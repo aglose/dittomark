@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <application>
+        <activity android:name=".A" />
+    </application>
+    <property android:name="com.google.wear.watchface.format.version" android:value="1" />
+</manifest>

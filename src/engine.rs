@@ -35,6 +35,10 @@ pub enum FileKind {
     /// A resource folder (`res/values-fr`), empty or not, as lint's resource-folder scanners see
     /// it; listed only when a project check runs. Findings about it have no line.
     Dir,
+    /// A Java source file. lintel does not check Java, but lint does, and a project check must
+    /// not conclude something Java code may contradict: Java files are listed (when a project
+    /// check runs) with their package, as `core::JAVA_FILE` facts.
+    Java,
 }
 
 pub struct SourceFile {
@@ -386,7 +390,7 @@ impl Engine {
                     d.modules.push(rel[..len].to_string());
                 }
                 if let Some(kind) = classify(rel, name) {
-                    if (kind != FileKind::Asset || want_assets) && self.wanted(rel) {
+                    if (!matches!(kind, FileKind::Asset | FileKind::Java) || want_assets) && self.wanted(rel) {
                         d.files.push(SourceFile { rel: rel.clone(), kind });
                     }
                 }
@@ -524,7 +528,7 @@ impl Engine {
                 modules.push(dir.to_string());
             }
             if let Some(kind) = classify(&rel, name) {
-                if (kind != FileKind::Asset || want_assets) && self.wanted(&rel) {
+                if (!matches!(kind, FileKind::Asset | FileKind::Java) || want_assets) && self.wanted(&rel) {
                     batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel, kind }));
                     if batch.len() == BATCH {
                         found.push(Task::Files(std::mem::take(&mut batch)));
@@ -584,6 +588,7 @@ impl Engine {
         if !self.project_checks.is_empty() {
             let mut project = Project::build(&files, &modules, has_version_catalog, self.cfg.min_sdk, fact_bufs);
             project.min_sdk_known = self.cfg.min_sdk_known;
+            project.root = self.cfg.root.clone();
             project.target_sdk = self.cfg.target_sdk;
             project.read_gradle_model(&self.cfg.root);
             if std::env::var_os("LINTEL_DEBUG_MODULES").is_some() {
@@ -634,7 +639,12 @@ fn file_on(st: &RuleState, rel: &[u8]) -> bool {
 }
 
 /// Whether a directory is a resource folder: a directory directly inside a `res` directory.
+/// A resource folder (`…/res/values-fr`), or a `res` directory itself (lint reports some
+/// findings, such as IconMissingDensityFolder, at the `res` directory).
 fn is_res_folder(rel: &str) -> bool {
+    if rel == "res" || rel.ends_with("/res") {
+        return true;
+    }
     let mut parts = rel.rsplit('/');
     parts.next();
     parts.next() == Some("res")
@@ -652,6 +662,9 @@ fn classify(rel: &str, name: &str) -> Option<FileKind> {
     }
     if name == "AndroidManifest.xml" {
         return Some(FileKind::Xml(XmlKind::Manifest));
+    }
+    if name.ends_with(".java") {
+        return Some(FileKind::Java);
     }
     // res/<type>[-qualifiers]/<file>
     let mut parts = rel.rsplit('/');
@@ -734,6 +747,25 @@ impl<'e> Worker<'e> {
                     self.sink.fact_as(crate::rules::CORE, crate::project::core::RES_DEF, u32::MAX, 0, ty.as_bytes(), res_name.as_bytes(), config.as_bytes(), crate::project::res_flags::FILE);
                     // A file resource is the file as a whole: no line, no column (what lint's
                     // `Location.create(file)` reports).
+                    for f in &mut self.sink.facts.facts[first..] {
+                        f.file = id;
+                        f.line = 0;
+                        f.col = 0;
+                    }
+                }
+                return;
+            }
+            FileKind::Java => {
+                if collect {
+                    self.path.clear();
+                    self.path.push_str(&e.cfg.root.to_string_lossy());
+                    self.path.push('/');
+                    self.path.push_str(&file.rel);
+                    let package = if read_file(&self.path, &mut self.buf) { java_package(&self.buf).to_vec() } else { Vec::new() };
+                    let name = file.rel.rsplit('/').next().unwrap_or("");
+                    let stem = name.strip_suffix(".java").unwrap_or(name);
+                    let first = self.sink.facts.facts.len();
+                    self.sink.fact_as(crate::rules::CORE, crate::project::core::JAVA_FILE, u32::MAX, 0, &package, stem.as_bytes(), b"", 0);
                     for f in &mut self.sink.facts.facts[first..] {
                         f.file = id;
                         f.line = 0;
@@ -993,7 +1025,7 @@ impl<'e> Worker<'e> {
                     f.ignore = ignore;
                 }
             }
-            FileKind::Asset | FileKind::Dir => {}
+            FileKind::Asset | FileKind::Dir | FileKind::Java => {}
         }
     }
 }
@@ -1049,6 +1081,64 @@ fn read_file(path: &str, buf: &mut Vec<u8>) -> bool {
             Err(_) => return false,
         }
     }
+}
+
+/// The package a Java source file declares (`package a.b;`), skipping comments before it; empty
+/// for the default package.
+fn java_package(src: &[u8]) -> &[u8] {
+    let mut i = 0;
+    let n = src.len();
+    while i < n {
+        match src[i] {
+            b' ' | b'\t' | b'\r' | b'\n' | 0xEF | 0xBB | 0xBF => i += 1,
+            b'/' if i + 1 < n && src[i + 1] == b'/' => {
+                while i < n && src[i] != b'\n' {
+                    i += 1;
+                }
+            }
+            b'/' if i + 1 < n && src[i + 1] == b'*' => {
+                i += 2;
+                while i + 1 < n && !(src[i] == b'*' && src[i + 1] == b'/') {
+                    i += 1;
+                }
+                i += 2;
+            }
+            b'@' => {
+                // A package annotation (package-info.java): skip the annotation's name and arguments.
+                i += 1;
+                while i < n && (src[i].is_ascii_alphanumeric() || src[i] == b'_' || src[i] == b'.') {
+                    i += 1;
+                }
+                if i < n && src[i] == b'(' {
+                    let mut depth = 0;
+                    while i < n {
+                        if src[i] == b'(' {
+                            depth += 1;
+                        } else if src[i] == b')' {
+                            depth -= 1;
+                            if depth == 0 {
+                                i += 1;
+                                break;
+                            }
+                        }
+                        i += 1;
+                    }
+                }
+            }
+            _ => {
+                if src[i..].starts_with(b"package") && src.get(i + 7).is_some_and(|b| b.is_ascii_whitespace()) {
+                    let start = i + 7;
+                    let end = src[start..].iter().position(|&b| b == b';').map_or(n, |p| start + p);
+                    let name = &src[start..end];
+                    let a = name.iter().position(|b| !b.is_ascii_whitespace()).unwrap_or(name.len());
+                    let z = name.iter().rposition(|b| !b.is_ascii_whitespace()).map_or(a, |p| p + 1);
+                    return &name[a..z];
+                }
+                return b"";
+            }
+        }
+    }
+    b""
 }
 
 /// Point the sink at a lint check: its issues, and its facts.

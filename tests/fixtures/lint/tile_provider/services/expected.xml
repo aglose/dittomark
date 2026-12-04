@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="TileProviderPermissions"
+        severity="Warning"
+        message="TileProvider does not specify BIND_TILE_PROVIDER permission"
+        category="Security"
+        priority="6"
+        summary="TileProvider does not set permission"
+        explanation="TileProviders should require the `com.google.android.wearable.permission.BIND_TILE_PROVIDER` permission to prevent arbitrary apps from binding to it."
+        errorLine1="        &lt;service android:name=&quot;.NoPermission&quot; android:exported=&quot;true&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="TileProviderPermissions"
+        severity="Warning"
+        message="TileProvider does not specify BIND_TILE_PROVIDER permission"
+        category="Security"
+        priority="6"
+        summary="TileProvider does not set permission"
+        explanation="TileProviders should require the `com.google.android.wearable.permission.BIND_TILE_PROVIDER` permission to prevent arbitrary apps from binding to it."
+        errorLine1="        &lt;service android:name=&quot;.WrongPermission&quot; android:exported=&quot;true&quot;"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="TileProviderPermissions"
+        severity="Warning"
+        message="TileProvider does not specify BIND_TILE_PROVIDER permission"
+        category="Security"
+        priority="6"
+        summary="TileProvider does not set permission"
+        explanation="TileProviders should require the `com.google.android.wearable.permission.BIND_TILE_PROVIDER` permission to prevent arbitrary apps from binding to it."
+        errorLine1="        &lt;service android:name=&quot;.Twice&quot; android:exported=&quot;true&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="64"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="TileProviderPermissions"
+        severity="Warning"
+        message="TileProvider does not specify BIND_TILE_PROVIDER permission"
+        category="Security"
+        priority="6"
+        summary="TileProvider does not set permission"
+        explanation="TileProviders should require the `com.google.android.wearable.permission.BIND_TILE_PROVIDER` permission to prevent arbitrary apps from binding to it."
+        errorLine1="        &lt;service android:name=&quot;.Twice&quot; android:exported=&quot;true&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="64"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="TileProviderPermissions"
+        severity="Warning"
+        message="TileProvider does not specify BIND_TILE_PROVIDER permission"
+        category="Security"
+        priority="6"
+        summary="TileProvider does not set permission"
+        explanation="TileProviders should require the `com.google.android.wearable.permission.BIND_TILE_PROVIDER` permission to prevent arbitrary apps from binding to it."
+        errorLine1="        &lt;service android:name=&quot;.NoNs&quot; android:exported=&quot;true&quot; android:permission=&quot;&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="86"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="TilePreviews"
+        severity="Warning"
+        message="Tiles need preview assets"
+        category="Usability:Icons"
+        priority="6"
+        summary="TileProvider does not have a preview"
+        explanation="Tile projects should specify a preview resource in the manifest under the tile service."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="        &lt;service android:name=&quot;.NoPermission&quot; android:exported=&quot;true&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TilePreviews"
+        severity="Warning"
+        message="Tiles need preview assets"
+        category="Usability:Icons"
+        priority="6"
+        summary="TileProvider does not have a preview"
+        explanation="Tile projects should specify a preview resource in the manifest under the tile service."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="        &lt;service android:name=&quot;.Twice&quot; android:exported=&quot;true&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="64"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TilePreviews"
+        severity="Warning"
+        message="Tiles need preview assets"
+        category="Usability:Icons"
+        priority="6"
+        summary="TileProvider does not have a preview"
+        explanation="Tile projects should specify a preview resource in the manifest under the tile service."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="        &lt;service android:name=&quot;.Twice&quot; android:exported=&quot;true&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="64"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TilePreviews"
+        severity="Warning"
+        message="Tiles need preview assets"
+        category="Usability:Icons"
+        priority="6"
+        summary="TileProvider does not have a preview"
+        explanation="Tile projects should specify a preview resource in the manifest under the tile service."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="        &lt;service android:name=&quot;.NoNs&quot; android:exported=&quot;true&quot; android:permission=&quot;&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="86"
+            column="9"/>
+    </issue>
+
+</issues>

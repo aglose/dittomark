@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="NotificationIconCompatibility"
+        severity="Warning"
+        message="Notification icon ic_stat_a has to have a raster image to support Android versions below 5.0 (API 21)"
+        category="Correctness"
+        priority="6"
+        summary="Notification Icon Compatibility"
+        explanation="Notification icons should define a raster image to support Android versions below 5.0 (API 21). Note that the way Lint decides whether an icon is a notification icon is based on the filename prefix `ic_stat_`. This corresponds to the naming convention documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable/ic_stat_a.xml"/>
+    </issue>
+
+    <issue
+        id="NotificationIconCompatibility"
+        severity="Warning"
+        message="Notification icon ic_stat_d has to have a raster image to support Android versions below 5.0 (API 21)"
+        category="Correctness"
+        priority="6"
+        summary="Notification Icon Compatibility"
+        explanation="Notification icons should define a raster image to support Android versions below 5.0 (API 21). Note that the way Lint decides whether an icon is a notification icon is based on the filename prefix `ic_stat_`. This corresponds to the naming convention documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap/ic_stat_d.xml"/>
+    </issue>
+
+    <issue
+        id="NotificationIconCompatibility"
+        severity="Warning"
+        message="Notification icon ic_stat_g has to have a raster image to support Android versions below 5.0 (API 21)"
+        category="Correctness"
+        priority="6"
+        summary="Notification Icon Compatibility"
+        explanation="Notification icons should define a raster image to support Android versions below 5.0 (API 21). Note that the way Lint decides whether an icon is a notification icon is based on the filename prefix `ic_stat_`. This corresponds to the naming convention documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable/ic_stat_g.txt"/>
+    </issue>
+
+    <issue
+        id="IconXmlAndPng"
+        severity="Warning"
+        message="The following images appear both as density independent `.xml` files and as bitmap files: res/drawable-nodpi/ic_stat_b.png, res/drawable/ic_stat_b.xml"
+        category="Usability:Icons"
+        priority="7"
+        summary="Icon is specified both as `.xml` file and as a bitmap"
+        explanation="If a drawable resource appears as an `.xml` file in the `drawable/` folder, it&apos;s usually not intentional for it to also appear as a bitmap using the same name; generally you expect the drawable XML file to define states and each state has a corresponding drawable bitmap.">
+        <location
+            file="res/drawable/ic_stat_b.xml"/>
+        <location
+            file="res/drawable-nodpi/ic_stat_b.png"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
+        severity="Warning"
+        message="Found bitmap drawable `res/drawable/ic_stat_f.9.png` in densityless folder"
+        category="Usability:Icons"
+        priority="5"
+        summary="Image defined in density-independent drawable folder"
+        explanation="The res/drawable folder is intended for density-independent graphics such as shapes defined in XML. For bitmaps, move it to `drawable-mdpi` and consider providing higher and lower resolution versions in `drawable-ldpi`, `drawable-hdpi` and `drawable-xhdpi`. If the icon **really** is density independent (for example a solid color) you can place it in `drawable-nodpi`."
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res/drawable/ic_stat_f.9.png"/>
+    </issue>
+
+</issues>

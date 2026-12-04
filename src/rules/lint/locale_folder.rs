@@ -10,24 +10,21 @@
 //!
 //! The detector is a `ResourceFolderScanner`: it looks at the *name* of every resource folder,
 //! once, and reports at the folder (`Location.create(context.file)`, a location with no line).
-//! lintel has no hook for a folder, so the folders are found at the end, from the list of the
-//! project's files: every `…/res/<folder>/<file>` names one.
+//! The folders are the project's `FileKind::Dir` entries (empty folders included), and the
+//! findings are made with `report_dir`.
 //!
 //! What a folder name means is decided by sdk-common's `FolderConfiguration`, `LocaleQualifier`
 //! and `LocaleManager`, which are ported here (`folder_config` and the tables at the end of the
 //! file) from the classes lint runs with, and compared with them over generated folder names.
-//!
-//! Switched off (`IMPLEMENTED` is false) for one reason: a lintel finding names a file and a line,
-//! and lint's findings here name a folder (`file="res/values-he"`, no line). Until a project check
-//! can report at a directory, `report_folder` can only put the finding on the folder's first file,
-//! at 1:1, which is not where lint reports it. With that one difference set aside, the fixtures
-//! under `tests/fixtures/lint/locale_folder` agree with lint finding for finding, folder and
-//! message. `plurals.rs` uses `folder_config` and the tables whether or not this check is on.
+//! `plurals.rs` and `locale_config.rs` use `folder_config` and the tables too.
+//! (`translation.rs` has its own private copy of the parser, which only answers the language;
+//! this one keeps region and script, which the messages here need. The two agree on that
+//! detector's table of folder names: see the test `translation_folders`.)
 //!
 //! Where this would still differ from lint:
-//! - a folder with no file in it (or only dot-files) is not seen.
-//! - of two source sets of one module that each have a folder of the same BCP 47 name, lint keeps
-//!   the one it visits first, lintel the first in path order.
+//! - folders of test source sets are not looked at (lint's resource folders are the variant's);
+//!   which other source sets lint's variant has (`debug`, not `release`) is not known, so every
+//!   other `res` folder is.
 //! - letters and digits are taken to be ASCII where sdk-common asks `Character.isLetter` or
 //!   `isDigit`; `aapt` accepts nothing else in a folder name.
 
@@ -35,8 +32,7 @@ use crate::engine::FileKind;
 use crate::rules::prelude::*;
 use std::borrow::Cow;
 
-/// See the note above: the port is complete, the place it must report at cannot be named yet.
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static LOCALE_FOLDER: RuleMeta = RuleMeta {
     id: "LocaleFolder",
@@ -100,28 +96,21 @@ impl LintCheck for Check {
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         // The folders named with BCP 47 (`b+…`), for the check lint makes after the last folder:
-        // (module, first file, folder name).
+        // (module, folder entry, folder name).
         let mut bcp47: Vec<(u32, u32, &str)> = Vec::new();
-        let mut seen = "";
         for (i, file) in p.files.iter().enumerate() {
-            match file.kind {
-                FileKind::Asset => {}
-                FileKind::Xml(kind) if kind != XmlKind::Manifest => {}
-                _ => continue,
-            }
-            let Some((dir, folder)) = resource_folder(&file.rel) else { continue };
-            // Files come sorted by path, so those of one folder follow each other.
-            if dir == seen {
-                continue;
-            }
-            seen = dir;
-            // A folder name with no qualifier has nothing to check.
-            let Some(dash) = folder.find('-') else { continue };
-            // lint only visits the folders `ResourceFolderType.getFolderType` knows.
-            if !FOLDER_TYPES.contains(&&folder[..dash]) {
+            if file.kind != FileKind::Dir {
                 continue;
             }
             let i = i as u32;
+            let Some(folder) = resource_folder(&file.rel) else { continue };
+            // A folder name with no qualifier has nothing to check.
+            let Some(dash) = folder.find('-') else { continue };
+            // lint only visits the folders `ResourceFolderType.getFolderType` knows, and only
+            // those of the variant's source sets.
+            if !FOLDER_TYPES.contains(&&folder[..dash]) || p.in_test_sources(i) {
+                continue;
+            }
             let config = folder_config(folder);
             if let Some(locale) = config.as_ref().and_then(|c| c.locale.as_ref()) {
                 check_locale(locale, i, out);
@@ -140,29 +129,20 @@ impl LintCheck for Check {
             }
         }
         if !bcp47.is_empty() && p.min_sdk < 21 {
-            same_language_scripts(&mut bcp47, out);
+            same_language_scripts(p, &mut bcp47, out);
         }
     }
 }
 
 /// Where lint says `Location.create(context.file)` for a folder: the folder itself, with no line.
-/// A lintel finding has to name a file, so this names the folder's first one, which is not the
-/// same place and is why the check is off.
-fn report_folder(out: &mut ProjectSink, issue: &'static RuleMeta, first_file: u32, message: String) {
-    out.report_file(issue, first_file, message);
+fn report_folder(out: &mut ProjectSink, issue: &'static RuleMeta, dir: u32, message: String) {
+    out.report_dir(issue, dir, message);
 }
 
-/// `…/res/<folder>/<file>`: the path of the folder, and its name.
-fn resource_folder(rel: &str) -> Option<(&str, &str)> {
-    let file = rel.rfind('/')?;
-    let dir = &rel[..file];
-    let folder = dir.rfind('/')?;
-    let res = &dir[..folder];
-    if res == "res" || res.ends_with("/res") {
-        Some((dir, &dir[folder + 1..]))
-    } else {
-        None
-    }
+/// `…/res/<folder>`: the folder's name.
+fn resource_folder(dir: &str) -> Option<&str> {
+    let (res, folder) = dir.rsplit_once('/')?;
+    (res == "res" || res.ends_with("/res")).then_some(folder)
 }
 
 /// `ResourceFolderType`: the names a resource folder can start with.
@@ -296,10 +276,11 @@ fn suggest_bcp47_correction(folder: &str) -> Option<String> {
 /// for one language (and region) that differ in script only are one folder there.
 ///
 /// lint keeps one folder per folder *name* for the project it checks, which is a module.
-fn same_language_scripts(folders: &mut Vec<(u32, u32, &str)>, out: &mut ProjectSink) {
-    folders.sort_by(|a, b| (a.0, a.2, a.1).cmp(&(b.0, b.2, b.1)));
+fn same_language_scripts(p: &Project, folders: &mut Vec<(u32, u32, &str)>, out: &mut ProjectSink) {
+    // Of two source sets with a folder of one name, the one lint visits first.
+    folders.sort_by(|a, b| (a.0, a.2, p.lint_rank(a.1)).cmp(&(b.0, b.2, p.lint_rank(b.1))));
     folders.dedup_by(|b, a| a.0 == b.0 && a.2 == b.2);
-    // (module, language[_region], the locale's folder segment, first file, folder name)
+    // (module, language[_region], the locale's folder segment, folder entry, folder name)
     let mut candidates: Vec<(u32, String, String, u32, &str)> = Vec::new();
     for &(module, file, folder) in folders.iter() {
         let Some(config) = folder_config(folder) else { continue };
@@ -1116,6 +1097,60 @@ mod tests {
         assert_eq!(config("values-sw99999999999dp"), None);
         assert_eq!(config("values--en"), None);
         assert_eq!(config("values-en-"), None);
+    }
+
+    /// The table `translation.rs` checked its own parser against (sdk-common 32.6.0): whether a
+    /// name is a configuration, and the language of its locale. This parser must agree.
+    #[test]
+    fn translation_folders() {
+        let cases: &[(&str, bool, Option<&str>)] = &[
+            ("values", true, None),
+            ("values-fr", true, Some("fr")),
+            ("values-fr-rCA", true, Some("fr")),
+            ("values-fr-r419", true, Some("fr")),
+            ("values-EN", true, Some("en")),
+            ("values-fil", true, Some("fil")),
+            ("values-car", true, None),
+            ("values-b+sr+Latn", true, Some("sr")),
+            ("values-b+zh+Hans+CN", true, Some("zh")),
+            ("values-b+e", false, None),
+            ("values-b+12", true, Some("12")),
+            ("values-mcc310-mnc004-en", true, Some("en")),
+            ("values-mnc004-mcc310", false, None),
+            ("values-en-land", true, Some("en")),
+            ("values-land-en", false, None),
+            ("values-land", true, None),
+            ("values-night", true, None),
+            ("values-v21", true, None),
+            ("values-v36.1", true, None),
+            ("values-hdpi", true, None),
+            ("values-hdpi-v21", true, None),
+            ("values-v21-hdpi", false, None),
+            ("values-240dpi", true, None),
+            ("values-sw600dp", true, None),
+            ("values-sw600dp-v21", true, None),
+            ("values-widecg-highdr", true, None),
+            ("values-highdr-widecg", false, None),
+            ("values-highdr-lowdr", false, None),
+            ("values-en--land", false, None),
+            ("values-", false, None),
+            ("values-foo", true, Some("foo")),
+            ("values-__", false, None),
+            ("values-v99999999999", false, None),
+            ("values-1024x768", true, None),
+            ("values-en-feminine", true, Some("en")),
+            ("values-feminine-en", false, None),
+            ("values-en-rUS-rUS", false, None),
+            ("values-rUS", true, Some("rus")),
+            ("values-b+en-rUS", true, Some("en")),
+            ("values-en-b+sr+Latn", false, None),
+        ];
+        for &(folder, valid, lang) in cases {
+            let cfg = folder_config(folder);
+            assert_eq!(cfg.is_some(), valid, "{folder}");
+            let got = cfg.as_ref().and_then(|c| c.locale.as_ref()).map(|l| l.language.to_string());
+            assert_eq!(got.as_deref(), lang, "{folder}");
+        }
     }
 
     #[test]

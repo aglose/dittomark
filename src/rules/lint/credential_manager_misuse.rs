@@ -19,8 +19,8 @@
 //!   not reported.
 //! - "named anywhere": any reference to the simple name `NoCredentialException` in the project's
 //!   Kotlin code counts (a superset of lint's type references, so lintel can only say less).
-//!   Java sources are not read: a project that handles the exception only in Java code would get
-//!   findings lint does not make.
+//!   Java sources are not read: a project with Java sources gets no finding, since it may handle
+//!   the exception there.
 //! - the project: lint reports from the app module, for the calls of the app and of the
 //!   libraries it depends on, and nothing for a library. lintel knows neither which Gradle module
 //!   is an app nor which depends on which, so in a Gradle build it reports nothing; in a project
@@ -94,7 +94,8 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
-        if !p.modules.is_empty() || !p.own(SAW).is_empty() {
+        // lintel does not read Java: the exception may be handled in Java code.
+        if !p.modules.is_empty() || !p.own(SAW).is_empty() || p.has_java() {
             return;
         }
         for c in p.own(CALL) {

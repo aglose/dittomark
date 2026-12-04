@@ -19,9 +19,8 @@
 //! any call of that name, as in lint (which also needs it to resolve).
 //!
 //! Not decided: a bare `setDefaultUncaughtExceptionHandler(…)` (static import, or inside a
-//! subclass of `Thread`): not reported. A module whose `getDefaultUncaughtExceptionHandler`
-//! call is only in Java code: lintel does not read Java and reports the Kotlin setter calls that
-//! lint would not.
+//! subclass of `Thread`): not reported. A module with Java sources: not reported, since its
+//! `getDefaultUncaughtExceptionHandler` call may be in Java code, which lintel does not read.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
 use crate::rules::lint::hardware_id::{call_start, receiver};
@@ -93,6 +92,11 @@ impl LintCheck for Check {
         }
         for s in p.own(SET) {
             if has_get[slot(s.file)] {
+                continue;
+            }
+            // lintel does not read Java: the module's getter call may be in Java code.
+            let m = p.module(s.file);
+            if if m == u32::MAX { p.has_java() } else { p.has_java_in_module(m) } {
                 continue;
             }
             for _ in 0..s.n {

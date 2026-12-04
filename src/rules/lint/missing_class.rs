@@ -15,7 +15,8 @@
 //! counted), and its package is a package in which the project's own Kotlin code declares classes
 //! (a library does not put classes into the app's packages). A typo in a library class name, or a
 //! name in a package the project does not use, is therefore not reported. lintel does not read
-//! Java: a project whose Java sources declare the class would get a false report. A relative name
+//! Java: a class in a package (or nested under one) where the project has Java sources is not
+//! reported, since Java code may declare it (`Project::java_may_declare`). A relative name
 //! (`.Main`) needs the manifest's `package` attribute; with a Gradle namespace instead, lintel does
 //! not know the package and does not report it. Names with manifest placeholders (`${…}`) are
 //! skipped (lint resolves them from the build).
@@ -189,6 +190,10 @@ impl LintCheck for Check {
             }
             // Under a package of the project's own: no library declares it.
             if !packages.contains(package_of(lookup)) {
+                continue;
+            }
+            // lintel does not read Java: where Java code may declare the class, say nothing.
+            if p.java_may_declare(lookup) {
                 continue;
             }
             let msg = format!("Class referenced in the {}, `{}`, was not found in the project or the libraries", p.str(r.c), p.str(r.a));

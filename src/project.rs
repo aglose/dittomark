@@ -21,6 +21,9 @@ pub mod core {
     /// A class, interface or object is declared: `a` its fully qualified name, `b` its simple
     /// name, `c` the simple names of its supertypes, comma-separated; `n` is `ClassFlags`.
     pub const CLASS: u16 = 3;
+    /// A Java source file: `a` the package it declares, `b` its name without `.java`. lintel does
+    /// not read Java; this says only that Java code is there (see `Project::java_may_declare`).
+    pub const JAVA_FILE: u16 = 7;
     /// A Gradle build script applies a plugin: `a` its id (`com.android.application`), or, for
     /// `alias(libs.plugins.x.y)`, `libs.plugins.x.y` (`Project::modules_info` resolves it).
     pub const GRADLE_PLUGIN: u16 = 4;
@@ -60,6 +63,9 @@ pub mod class_flags {
 
 pub struct Project<'a> {
     pub files: &'a [SourceFile],
+    /// The project root, absolute: a project check may read a file it needs that the engine does
+    /// not parse (an image's header, a ProGuard file) at `root.join(p.path(file))`.
+    pub root: std::path::PathBuf,
     /// Directories that hold a Gradle build file, relative to the root (`""` for the root itself),
     /// sorted. A file belongs to the nearest such directory above it.
     pub modules: &'a [String],
@@ -121,6 +127,7 @@ impl<'a> Project<'a> {
         let rank = lint_ranks(files, modules, &file_module);
         Project {
             files,
+            root: std::path::PathBuf::new(),
             modules,
             has_version_catalog,
             min_sdk,
@@ -213,6 +220,40 @@ impl<'a> Project<'a> {
     pub fn in_test_sources(&self, file: u32) -> bool {
         let rel = self.files[file as usize].rel.as_bytes();
         crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), rel))
+    }
+
+    /// Whether the project has Java sources at all.
+    pub fn has_java(&self) -> bool {
+        !self.core(core::JAVA_FILE).is_empty()
+    }
+
+    /// Whether a module (an index into `modules`) has Java sources.
+    pub fn has_java_in_module(&self, module: u32) -> bool {
+        self.core(core::JAVA_FILE).iter().any(|f| self.module(f.file) == module)
+    }
+
+    /// Whether Java code may declare the class with this fully qualified name (`a.b.C`, or a
+    /// nested `a.b.C.D`): some Java file is in its package, or in a package it could be nested
+    /// under. lintel does not read Java, so this is the conservative answer: a project check that
+    /// would report a class as missing, or conclude that nothing handles something, stays silent
+    /// where it says yes. Never wrong when it says no.
+    pub fn java_may_declare(&self, fq: &[u8]) -> bool {
+        let files = self.core(core::JAVA_FILE);
+        if files.is_empty() {
+            return false;
+        }
+        let mut cut = fq.len();
+        while let Some(dot) = fq[..cut].iter().rposition(|&b| b == b'.') {
+            let package = &fq[..dot];
+            if files.iter().any(|f| self.s(f.a) == package) {
+                return true;
+            }
+            cut = dot;
+        }
+        // A file in the default package declares classes with no package (`C`, nested `C.D`): it
+        // can only be the one whose first segment is that file's class.
+        let first = fq.split(|&b| b == b'.').next().unwrap_or(fq);
+        files.iter().any(|f| f.a.len == 0 && self.s(f.b) == first)
     }
 
     /// Whether Kotlin code in the project declares something by this name: a class, object,
