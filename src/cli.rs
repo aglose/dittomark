@@ -21,7 +21,7 @@ Usage:
   dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
                                      that are not, with the reason)
   dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
-  dittomark dump FILE                   Print a Kotlin file's syntax tree
+  dittomark dump FILE [--leaves]        Print a Kotlin file's syntax tree (or ktlint's leaves)
   dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
   dittomark test-rules PACK...          Run the examples in custom rule packs
 
@@ -90,6 +90,8 @@ struct Args {
     all: bool,
     examples: bool,
     unported: bool,
+    /// `dump --leaves`: print ktlint's leaves (white space and comments included) instead of the tree.
+    leaves: bool,
     rest: Vec<String>,
 }
 
@@ -126,6 +128,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         all: false,
         examples: false,
         unported: false,
+        leaves: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -169,6 +172,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--lint-base" => a.lint_base = value()?,
             "--all" => a.all = true,
             "--unported" => a.unported = true,
+            "--leaves" => a.leaves = true,
             "--examples" => a.examples = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
@@ -624,7 +628,11 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     let mut f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
     f.script = ws.script;
     let mut out = String::new();
-    dump(&f, 0, 0, &mut out);
+    if a.leaves {
+        out = crate::kotlin::leaves::dump(&f);
+    } else {
+        dump(&f, 0, 0, &mut out);
+    }
     print!("{out}");
     eprintln!("syntax errors: {}", ws.syntax_errors);
     Ok(0)
