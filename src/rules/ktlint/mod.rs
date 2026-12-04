@@ -43,6 +43,7 @@ ported! {
     double_colon_spacing,
     keyword_spacing,
     op_spacing,
+    curly_spacing,
 }
 
 /// The meta of a ktlint rule, by id.
