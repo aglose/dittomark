@@ -6,6 +6,7 @@
 //! `report` decide what is new and say so.
 
 pub mod baseline;
+pub mod catalog;
 pub mod classpath;
 pub mod cli;
 pub mod config;
