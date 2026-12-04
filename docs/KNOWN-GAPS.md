@@ -18,6 +18,12 @@ tools, run off the pull request path) still catches.
 - **Command-line layout manifests.** Outside Gradle, dittomark checks manifests below the root with
   the root's SDK levels; lint checks only the root project, or each top-level subproject with
   its own levels (12 extra findings in one probe). Gradle builds are not affected.
+- **Gradle settings dittomark cannot evaluate.** lint checks see only the projects
+  `settings.gradle(.kts)` includes. When the includes are not string literals (a loop, a list
+  variable, a settings plugin) or a `projectDir` line is not `project("…").projectDir =
+  file("…")` (or `File("…")`) with double quotes, every directory with a build script counts as a
+  project, so a left-over module the settings leave out is still checked. A `src/` folder of a
+  directory that is no project is left out either way.
 - **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by dittomark and not by lint.
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
@@ -78,6 +84,9 @@ them); the fixture test allows misses there and nothing else.
 - Rule packs: in a declaration pattern that lists no modifier or annotation (`fun $F($$$)`,
   `class $C`, `val $V = $_`), the name hole binds the modifier list of a declaration that has one,
   so `where`, `report` and the message see that instead of the name.
+- lint's source sets are taken to be `<project>/src/<set>/`: a source folder a build adds from
+  elsewhere (`java.srcDir("../shared/src/main/java")`, `res.srcDirs("legacy/src/res")`) is not
+  seen by lint checks (detekt rules still see it).
 
 ## Parser
 
