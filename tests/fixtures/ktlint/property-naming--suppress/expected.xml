@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;A.kt&apos;" source="standard:filename" />
+        <error line="17" column="9" severity="error" message="Property name should start with a lowercase letter and use camel case" source="standard:property-naming" />
+        <error line="19" column="9" severity="error" message="Property name should start with a lowercase letter and use camel case" source="standard:property-naming" />
+        <error line="24" column="19" severity="error" message="Property name should use the screaming snake case notation when the value can not be changed" source="standard:property-naming" />
+    </file>
+</checkstyle>
