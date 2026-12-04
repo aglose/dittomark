@@ -27,6 +27,8 @@ allprojects { p ->
             def lines = new ArrayList<String>()
             def clean = { Object s -> String.valueOf(s).replaceAll("[\t\r\n]+", " ").trim() }
             def emit = { Object... fields -> lines.add(fields.collect { clean(it) }.join("\t")) }
+            // Gradle's own message names what failed; its cause says why.
+            def reason = { Throwable t -> t.cause == null ? t.message : "${t.message} ${t.cause.message}" }
             def attributeOf = { c, String name ->
                 def key = c.attributes.keySet().find { it.name == name }
                 key == null ? null : String.valueOf(c.attributes.getAttribute(key))
@@ -73,9 +75,11 @@ allprojects { p ->
                 def n = c.name
                 try {
                     emit("config", p.path, n)
+                    def unresolved = false
                     c.incoming.resolutionResult.allDependencies.each { d ->
                         if (d instanceof UnresolvedDependencyResult) {
-                            emit("error", p.path, n + ": " + d.attempted.displayName, d.failure.message)
+                            unresolved = true
+                            emit("error", p.path, n + ": " + d.attempted.displayName, reason(d.failure))
                         }
                     }
                     def view = { String type ->
@@ -100,7 +104,10 @@ allprojects { p ->
                             emit("artifact", p.path, n, name, art.file.absolutePath)
                         }
                     }
-                    found.failures.each { f -> emit("error", p.path, n, f.cause == null ? f.message : "${f.message}: ${f.cause.message}") }
+                    // A dependency that did not resolve fails the artifacts too; said once.
+                    if (!unresolved) {
+                        found.failures.each { f -> emit("error", p.path, n, reason(f)) }
+                    }
                 } catch (Throwable t) {
                     emit("error", p.path, n, t.message)
                 }
