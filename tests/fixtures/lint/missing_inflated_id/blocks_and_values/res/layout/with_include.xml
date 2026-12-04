@@ -1,0 +1,3 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="@layout/activity_main" />
+</FrameLayout>

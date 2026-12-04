@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="Invalid resource type, expected integer value"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;@+id/login&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="6"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="Invalid resource type, expected integer value"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;@id/login&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="7"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="Invalid resource type, expected integer value"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;?attr/actionId&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="10"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="Invalid resource type, expected integer value"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;@string/x&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="11"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;2147483648&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;2147483648&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="17"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;99999999999999999999&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;99999999999999999999&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="18"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;abc&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;abc&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="19"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="20"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot; 6&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot; 6&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="21"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;6 &quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;6 &quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="22"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;0x10&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;0x10&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="23"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;&amp;&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;&amp;amp;&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="25"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;＋1&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;＋1&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="27"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;@null&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;@null&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="28"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;@&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;@&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="29"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;@foo/bar&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;@foo/bar&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="30"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;-&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;-&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="31"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;nope&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText a:imeActionId=&quot;nope&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="32"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;1 2&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="    &lt;EditText android:imeActionId=&quot;1 2&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="35"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidImeActionId"
+        severity="Error"
+        message="&quot;multi line&quot; is not an integer"
+        category="Correctness"
+        priority="6"
+        summary="Invalid imeActionId declaration"
+        explanation="`android:imeActionId` should not be a resource ID such as `@+id/resName`. It must be an integer constant, or an integer resource reference, as defined in `EditorInfo`."
+        url="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        urls="https://developer.android.com/reference/android/view/inputmethod/EditorInfo.html"
+        errorLine1="        android:layout_width=&quot;wrap_content&quot; android:imeActionId=&quot;multi"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="37"
+            column="45"/>
+    </issue>
+
+</issues>

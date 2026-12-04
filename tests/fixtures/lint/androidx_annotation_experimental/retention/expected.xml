@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class Aliased"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/com/example/Aliased.kt"
+            line="7"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class RetentionHiddenByAlias"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Aliased.kt"
+            line="18"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class DefaultRetention"
+        errorLine2="                 ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="7"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class ExplicitRuntime"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="15"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class SourceRetention"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="19"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class FullyQualifiedSource"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="27"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class ImportedEntry"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="31"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class JavaRetention"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="40"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class AndroidxExperimental"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="43"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class AndroidxRequiresOptIn"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="50"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="class NotAnAnnotation"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="60"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="    annotation class Nested"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="65"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class UnknownEntry"
+        errorLine2="                 ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="74"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class NoArgument"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="78"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class Twice"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="82"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class Twice"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="82"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class TwoMarkers"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="89"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class TwoMarkers"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="89"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="fun notAClass() {}"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="92"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class `Back Ticked`"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="103"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class QualifiedRetentionOnly"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="111"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class StarSource"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="12"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="object Obj"
+        errorLine2="       ~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="5"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="val prop = 1"
+        errorLine2="    ~~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="    fun member(@RequiresOptIn x: Int) {"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="    fun member(@RequiresOptIn x: Int) {"
+        errorLine2="                              ~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="12"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="        val local = 1"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="14"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="    var field = 0"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="interface I"
+        errorLine2="          ~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="enum class E { @RequiresOptIn A, B }"
+        errorLine2="           ~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="25"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="enum class E { @RequiresOptIn A, B }"
+        errorLine2="                              ~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="25"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has `SOURCE` retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class NamedValue"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="47"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class OtherName"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="src/com/example/Targets.kt"
+            line="51"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ExperimentalAnnotationRetention"
+        severity="Error"
+        message="Experimental annotation has default (`RUNTIME`) retention, should use `BINARY`"
+        category="Correctness"
+        priority="5"
+        summary="Experimental annotation with incorrect retention"
+        explanation="Experimental annotations defined in Java source should use default (`CLASS`) retention, while Kotlin-sourced annotations should use `BINARY` retention."
+        errorLine1="annotation class QualifiedStillCounts"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/other/Uses.kt"
+            line="8"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WrongRequiresOptIn"
+        severity="Error"
+        message="Experimental annotation should use kotlin.RequiresOptIn"
+        category="Correctness"
+        priority="4"
+        summary="Experimental annotations defined in Kotlin must use kotlin.RequiresOptIn"
+        explanation="Experimental features defined in Kotlin source code must be annotated with the Kotlin&#xA;`@RequiresOptIn` annotation. Using `androidx.annotation.RequiresOptIn` will prevent the&#xA;Kotlin compiler from enforcing its opt-in policies."
+        errorLine1="annotation class AndroidxRequiresOptIn"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="50"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WrongRequiresOptIn"
+        severity="Error"
+        message="Experimental annotation should use kotlin.RequiresOptIn"
+        category="Correctness"
+        priority="4"
+        summary="Experimental annotations defined in Kotlin must use kotlin.RequiresOptIn"
+        explanation="Experimental features defined in Kotlin source code must be annotated with the Kotlin&#xA;`@RequiresOptIn` annotation. Using `androidx.annotation.RequiresOptIn` will prevent the&#xA;Kotlin compiler from enforcing its opt-in policies."
+        errorLine1="annotation class AndroidxRequiresOptInBinary"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="54"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WrongRequiresOptIn"
+        severity="Error"
+        message="Experimental annotation should use kotlin.RequiresOptIn"
+        category="Correctness"
+        priority="4"
+        summary="Experimental annotations defined in Kotlin must use kotlin.RequiresOptIn"
+        explanation="Experimental features defined in Kotlin source code must be annotated with the Kotlin&#xA;`@RequiresOptIn` annotation. Using `androidx.annotation.RequiresOptIn` will prevent the&#xA;Kotlin compiler from enforcing its opt-in policies."
+        errorLine1="annotation class TwoMarkers"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/com/example/Markers.kt"
+            line="89"
+            column="18"/>
+    </issue>
+
+</issues>

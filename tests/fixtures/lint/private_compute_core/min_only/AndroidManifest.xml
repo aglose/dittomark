@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="test.pkg">
+    <uses-sdk android:minSdkVersion="37"  />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MANAGE_USERS"
+        android:maxSdkVersion="40" />
+    <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT"></uses-permission>
+    <uses-permission android:name="android.permission.DEVICE_POWER" tools:ignore="PrivateComputePermission" />
+    <uses-permission android:name="" />
+    <uses-permission-sdk-23 android:name="android.permission.HDMI_CEC" />
+    <permission android:name="android.permission.NOTIFY_TV_INPUTS" />
+    <uses-permission android:name="android.permission.internet" />
+    <application>
+        <uses-permission android:name="android.permission.MOVE_PACKAGE" />
+        <activity android:name=".A" android:isPrivateComputeCoreProcess="true" />
+        <service android:name=".S" android:isPrivateComputeCoreProcess="true" />
+        <receiver android:name=".R" android:isPrivateComputeCoreProcess="true" />
+        <provider android:name=".P" android:authorities="x" android:isPrivateComputeCoreProcess="true" />
+        <activity-alias android:name=".Alias" android:targetActivity=".A" />
+        <meta-data android:name="m" android:value="v" />
+    </application>
+</manifest>

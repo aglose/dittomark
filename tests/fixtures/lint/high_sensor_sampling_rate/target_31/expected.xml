@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="HighSamplingRate"
+        severity="Warning"
+        message="Most apps don&apos;t need access to high sensor sampling rate."
+        category="Correctness"
+        priority="5"
+        summary="High sensor sampling rate"
+        explanation="Most apps don&apos;t need access to high sensor sampling rate. Double check your use case to ensure your app absolutely needs access to sensor sampling rate > 200Hz. Be prepared for your app to be rejected from listing on Play Store until your use case for high sensor sampling rate has been reviewed and validated by the policy team."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="3"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="HighSamplingRate"
+        severity="Warning"
+        message="Most apps don&apos;t need access to high sensor sampling rate."
+        category="Correctness"
+        priority="5"
+        summary="High sensor sampling rate"
+        explanation="Most apps don&apos;t need access to high sensor sampling rate. Double check your use case to ensure your app absolutely needs access to sensor sampling rate > 200Hz. Be prepared for your app to be rejected from listing on Play Store until your use case for high sensor sampling rate has been reviewed and validated by the policy team."
+        errorLine1="    &lt;uses-permission a:name=&quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; />"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="HighSamplingRate"
+        severity="Warning"
+        message="Most apps don&apos;t need access to high sensor sampling rate."
+        category="Correctness"
+        priority="5"
+        summary="High sensor sampling rate"
+        explanation="Most apps don&apos;t need access to high sensor sampling rate. Double check your use case to ensure your app absolutely needs access to sensor sampling rate > 200Hz. Be prepared for your app to be rejected from listing on Play Store until your use case for high sensor sampling rate has been reviewed and validated by the policy team."
+        errorLine1="        &quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="HighSamplingRate"
+        severity="Warning"
+        message="Most apps don&apos;t need access to high sensor sampling rate."
+        category="Correctness"
+        priority="5"
+        summary="High sensor sampling rate"
+        explanation="Most apps don&apos;t need access to high sensor sampling rate. Double check your use case to ensure your app absolutely needs access to sensor sampling rate > 200Hz. Be prepared for your app to be rejected from listing on Play Store until your use case for high sensor sampling rate has been reviewed and validated by the policy team."
+        errorLine1="    &lt;a:uses-permission android:name=&quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="HighSamplingRate"
+        severity="Warning"
+        message="Most apps don&apos;t need access to high sensor sampling rate."
+        category="Correctness"
+        priority="5"
+        summary="High sensor sampling rate"
+        explanation="Most apps don&apos;t need access to high sensor sampling rate. Double check your use case to ensure your app absolutely needs access to sensor sampling rate > 200Hz. Be prepared for your app to be rejected from listing on Play Store until your use case for high sensor sampling rate has been reviewed and validated by the policy team."
+        errorLine1="        &lt;uses-permission android:name=&quot;android.permission.HIGH_SAMPLING_RATE_SENSORS&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="13"
+            column="40"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,6 @@
+<font-family xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:fontProviderAuthority="com.google.android.gms.fonts"
+    android:fontProviderPackage="com.example"
+    app:fontProviderPackage="com.example2"
+    android:fontProviderQuery="Roboto"
+    android:fontProviderCerts="@array/certs" />

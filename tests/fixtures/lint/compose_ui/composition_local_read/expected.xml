@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="Reading LocalThing lazily will only access the CompositionLocal&apos;s value once. To be notified of the latest value of the CompositionLocal, read the value in one of the modifier&apos;s callbacks."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="    val lazyValue by lazy { currentValueOf(LocalThing) }"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="11"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="CompositionLocals cannot be read in modifiers before the node is attached."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="        currentValueOf(LocalThing)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="Reading LocalThing in onAttach will only access the CompositionLocal&apos;s value when the modifier is attached. To be notified of the latest value of the CompositionLocal, read the value in one of the modifier&apos;s other callbacks."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="        currentValueOf(LocalThing)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="Reading LocalThing in onDetach will only access the CompositionLocal&apos;s value when the modifier is detached. To be notified of the latest value of the CompositionLocal, read the value in one of the modifier&apos;s other callbacks."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="        val x = currentValueOf(local = LocalThing)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="24"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="Reading LocalThing lazily will only access the CompositionLocal&apos;s value once. To be notified of the latest value of the CompositionLocal, read the value in one of the modifier&apos;s callbacks."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="        val y = lazy { currentValueOf(LocalThing) }"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="32"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="CompositionLocals cannot be read in modifiers before the node is attached."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="        currentValueOf(LocalThing)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="Reading LocalThing in onAttach will only access the CompositionLocal&apos;s value when the modifier is attached. To be notified of the latest value of the CompositionLocal, read the value in one of the modifier&apos;s other callbacks."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="        this.currentValueOf(LocalThing)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="46"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SuspiciousCompositionLocalModifierRead"
+        severity="Error"
+        message="Reading LocalThing lazily will only access the CompositionLocal&apos;s value once. To be notified of the latest value of the CompositionLocal, read the value in one of the modifier&apos;s callbacks."
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocals should not be read in Modifier.onAttach() or Modifier.onDetach()"
+        explanation="Jetpack Compose is unable to send updated values of a CompositionLocal when it&apos;s read in a Modifier.Node&apos;s initializer and onAttach() or onDetach() callbacks. Modifier.Node&apos;s callbacks are not aware of snapshot reads, and their lifecycle callbacks are not invoked on every recomposition. If you read a CompositionLocal in onAttach() or onDetach(), you will only get the CompositionLocal&apos;s value once at the moment of the read, which may lead to unexpected behaviors. We recommend instead reading CompositionLocals at time-of-use in callbacks that apply your Modifier&apos;s behavior, like measure() for LayoutModifierNode, draw() for DrawModifierNode, and so on. To observe the value of the CompositionLocal manually, extend from the ObserverNode interface and place the read inside an observeReads {} block within the onObservedReadsChanged() callback."
+        errorLine1="    val z by lazy { currentValueOf(LocalThing) }"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Nodes.kt"
+            line="58"
+            column="21"/>
+    </issue>
+
+</issues>

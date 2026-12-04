@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="urn:x"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-feature android:name="android.hardware.camera.front" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <x:uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <application>
+        <activity android:name=".A" android:resizeableActivity="false" />
+    </application>
+    <application>
+        <activity android:name=".A" android:screenOrientation="portrait" />
+        <x:activity android:name=".B" android:screenOrientation="portrait" />
+    </application>
+    <activity android:name=".C" android:screenOrientation="portrait" />
+</manifest>

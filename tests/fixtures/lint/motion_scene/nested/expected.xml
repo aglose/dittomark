@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Layout` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;ConstraintSet>&lt;Constraint>&lt;Layout>&lt;Foo />&lt;/Layout>&lt;/Constraint>&lt;/ConstraintSet>"
+        errorLine2="                                            ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="4"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="Can only have one `OnClick` per `Transition`"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Transition>&lt;OnClick />&lt;OnClick />&lt;/Transition>"
+        errorLine2="                                    ~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="6"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Layout` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;ConstraintSet>&lt;Constraint>&lt;Layout>&lt;Foo />&lt;/Layout>&lt;/Constraint>&lt;/ConstraintSet>"
+        errorLine2="                                            ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="10"
+            column="45"/>
+    </issue>
+
+</issues>

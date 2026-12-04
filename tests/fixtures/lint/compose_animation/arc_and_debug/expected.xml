@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="DisallowLookaheadAnimationVisualDebug"
+        severity="Fatal"
+        message="LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging are disallowed in production code."
+        category="Correctness"
+        priority="10"
+        summary="LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging are disallowed in production code."
+        explanation="Remove LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging. They are debugging tools&#xA;for shared element and animated bounds animations that can introduce performance overhead.&#xA;They are not intended for use in release builds."
+        errorLine1="    LookaheadAnimationVisualDebugging {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Debug.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DisallowLookaheadAnimationVisualDebug"
+        severity="Fatal"
+        message="LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging are disallowed in production code."
+        category="Correctness"
+        priority="10"
+        summary="LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging are disallowed in production code."
+        explanation="Remove LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging. They are debugging tools&#xA;for shared element and animated bounds animations that can introduce performance overhead.&#xA;They are not intended for use in release builds."
+        errorLine1="    CustomizedLookaheadAnimationVisualDebugging(Color.Red) {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Debug.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DisallowLookaheadAnimationVisualDebug"
+        severity="Fatal"
+        message="LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging are disallowed in production code."
+        category="Correctness"
+        priority="10"
+        summary="LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging are disallowed in production code."
+        explanation="Remove LookaheadAnimationVisualDebugging and CustomizedLookaheadAnimationVisualDebugging. They are debugging tools&#xA;for shared element and animated bounds animations that can introduce performance overhead.&#xA;They are not intended for use in release builds."
+        errorLine1="    androidx.compose.animation.LookaheadAnimationVisualDebugging(isEnabled = true) { }"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Debug.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="val b = ArcAnimationSpec&lt;Float>()"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="val e = ArcAnimationSpec&lt;Color>()"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="val f = ArcAnimationSpec&lt;Size?>()"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="val h = androidx.compose.animation.core.ArcAnimationSpec&lt;Int>()"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="18"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="val k = ArcAnimationSpec&lt;Double>(durationMillis = 100)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="fun &lt;T> generic() = ArcAnimationSpec&lt;T>()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="22"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="val l = ArcAnimationSpec&lt;List&lt;Int>>()"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Arc.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+</issues>

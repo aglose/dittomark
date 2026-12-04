@@ -1,0 +1,4 @@
+<resources>
+    <color name="black">#000</color>
+    <bool name="mirror">true</bool>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="41" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="52" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="83" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="103" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="150" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="165" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="171" column="17" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="176" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="189" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="4" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="19" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="32" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="41" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="52" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="63" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="72" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="83" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="96" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="103" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="117" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="139" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="150" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="165" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="176" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="189" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="3" column="12" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="8" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="22" column="7" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="8" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="17" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="5" severity="error" message="This @Composable function nests content emitters more deeply than the configured threshold. Extract inner sections into dedicated private @Composable functions to keep the structure readable.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-deeply-nested-composables for more information." source="detekt.ComposableNestingDepth" />
+	<error line="2" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+</file>
+</checkstyle>

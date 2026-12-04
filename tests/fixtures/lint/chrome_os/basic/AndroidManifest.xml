@@ -1,0 +1,39 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
+
+    <uses-feature android:name="android.hardware.touchscreen" />
+    <uses-feature android:name="android.hardware.telephony.gsm" android:required="true" />
+    <uses-feature android:name="android.hardware.nfc" android:required="TRUE" />
+    <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps.extra" android:required="yes" />
+    <uses-feature android:name="android.hardware.bluetooth" />
+    <uses-feature android:name="android.hardware.usb.host"
+        android:required="true" tools:ignore="UnsupportedChromeOsHardware" />
+    <!-- the same name as a required one: reported too -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission-sdk-23 android:name="android.permission.CALL_PHONE" />
+
+    <application>
+        <activity android:name=".A" android:resizeableActivity="false" />
+        <activity android:name=".B" android:resizeableActivity="true" />
+        <activity android:name=".C" android:resizeableActivity="False" android:screenOrientation="portrait" />
+        <activity android:name=".D" android:screenOrientation="landscape" />
+        <activity android:name=".E" android:screenOrientation="userPortrait" />
+        <activity android:name=".F" android:screenOrientation="Portrait" />
+        <activity android:name=".G"
+            android:screenOrientation="sensorPortrait"
+            android:resizeableActivity="no" />
+        <!-- same name as .A, no attribute: reported at its name -->
+        <activity android:name=".A" />
+        <activity android:resizeableActivity="false" android:screenOrientation="reversePortrait" />
+        <activity-alias android:name=".H" android:targetActivity=".A" />
+        <activity android:name=".I" android:screenOrientation="portrait" tools:ignore="LockedOrientationActivity" />
+    </application>
+</manifest>

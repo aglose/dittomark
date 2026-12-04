@@ -5,7 +5,7 @@
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   (none)
 
-use super::compose_parameter_naming::{is_preview, report_at_name};
+use super::compose_common::{is_preview, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;

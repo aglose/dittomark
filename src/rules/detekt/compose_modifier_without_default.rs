@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -62,7 +62,7 @@ impl KtRule for Rule {
         }
         for p in value_params(f, n) {
             if cx::is_modifier_param(f, p, &self.types) && f.own_token(p, T::Eq).is_none() {
-                out.name(f, p, MSG);
+                cx::report_at_name(f, p, out, MSG);
             }
         }
     }

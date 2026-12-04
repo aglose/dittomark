@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = a))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="31"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(a, 0.dp))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="32"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.absoluteOffset(x = a + 4.dp))"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="34"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = s.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="36"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(y = param.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="37"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = 10.dp * marker.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="40"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = 10.dp * anim.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="41"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(d))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="43"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(e, e))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="45"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = run { a }))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="48"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(g))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="53"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(h))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="56"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(i.floatValue.dp))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="58"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = mutable!!.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="59"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(j.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="61"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(k.value))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="63"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(x = (a)))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="64"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="    Box(Modifier.offset(y = 1.dp, x = a))"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="65"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="        Box(Modifier.offset(st.value))"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="src/test/pkg/Offsets.kt"
+            line="74"
+            column="22"/>
+    </issue>
+
+</issues>

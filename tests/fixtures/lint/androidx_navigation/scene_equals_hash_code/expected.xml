@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="open class SamePackageBase&lt;T : Any> : OtherFileBase&lt;T>()"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/base/Base.kt"
+            line="10"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class SamePackageDerived&lt;T : Any> : SamePackageBase&lt;T>()"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/base/Base.kt"
+            line="12"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class ImportedBase&lt;T : Any> : OtherFileBase&lt;T>()"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/impl/Impl.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class StarImportedBase&lt;T : Any> : SamePackageBase&lt;T>()"
+        errorLine2="      ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/impl/Impl.kt"
+            line="8"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class PlainScene&lt;T : Any>("
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="8"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class OnlyEquals&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="27"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class OnlyHashCode&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="31"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class WrongArity&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="35"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="abstract class BaseScene&lt;T : Any> : Scene&lt;T>"
+        errorLine2="               ~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="50"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class FromBase&lt;T : Any> : BaseScene&lt;T>()"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="52"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class FromGoodBase&lt;T : Any> : GoodBase&lt;T>()"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="59"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class ImplementsMine&lt;T : Any> : MyScene&lt;T>"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="65"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class Overlay&lt;T : Any> : OverlayScene&lt;T>"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="67"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class FullyQualified&lt;T : Any> : androidx.navigation3.scene.Scene&lt;T>"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="69"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="    abstract class NestedBase&lt;T : Any> : Scene&lt;T>"
+        errorLine2="                   ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="76"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="    class NestedImpl&lt;T : Any> : NestedBase&lt;T>()"
+        errorLine2="          ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="77"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class FromNested&lt;T : Any> : Outer.NestedBase&lt;T>()"
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="80"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="enum class EnumScene : Scene&lt;Any> { A }"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="82"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="    class LocalScene : Scene&lt;Any>"
+        errorLine2="          ~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="85"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class Delegated&lt;T : Any>(s: Scene&lt;T>) : Scene&lt;T> by s"
+        errorLine2="      ~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="95"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class InternalEquals&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="97"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class SuspendHashCode&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="102"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class InCompanion&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="112"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="SceneEqualsHashCode"
+        severity="Warning"
+        message="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        category="Correctness"
+        priority="3"
+        summary="Classes implementing `Scene` must either be a `data class` or explicitly override both `equals()` and `hashCode()`."
+        explanation="Navigation transitions depend on stable `Scene` identities across recompositions in order to avoid unexpected transition behaviour. To preserve a `Scene`&apos;s structural equality when reinstantiated across recompositions, you must either make this class a data class or explicitly override both `equals()` and `hashCode()`."
+        errorLine1="class NestedClassMethods&lt;T : Any> : Scene&lt;T> {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scenes.kt"
+            line="119"
+            column="7"/>
+    </issue>
+
+</issues>

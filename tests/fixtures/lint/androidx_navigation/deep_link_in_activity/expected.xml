@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="DeepLinkInActivityDestination"
+        severity="Warning"
+        message="Do not attach a &lt;deeplink> to an &lt;activity> destination. Attach the deeplink directly to the second activity or the start destination of a nav host in the second activity instead."
+        category="Correctness"
+        priority="5"
+        summary="A &lt;deeplink> should not be attached to an &lt;activity> destination"
+        explanation="Attaching a &lt;deeplink> to an &lt;activity> destination will never give                 the right behavior when using an implicit deep link on another app&apos;s task                 (where the system back should immediately take the user back to the app that                 triggered the deep link). Instead, attach the deep link directly to                 the second activity (either by manually writing the appropriate &lt;intent-filter>                 or by adding the &lt;deeplink> to the start destination of a nav host in that second                 activity)."
+        errorLine1="        &lt;deepLink app:uri=&quot;example://land&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation-land/nav_graph.xml"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DeepLinkInActivityDestination"
+        severity="Warning"
+        message="Do not attach a &lt;deeplink> to an &lt;activity> destination. Attach the deeplink directly to the second activity or the start destination of a nav host in the second activity instead."
+        category="Correctness"
+        priority="5"
+        summary="A &lt;deeplink> should not be attached to an &lt;activity> destination"
+        explanation="Attaching a &lt;deeplink> to an &lt;activity> destination will never give                 the right behavior when using an implicit deep link on another app&apos;s task                 (where the system back should immediately take the user back to the app that                 triggered the deep link). Instead, attach the deep link directly to                 the second activity (either by manually writing the appropriate &lt;intent-filter>                 or by adding the &lt;deeplink> to the start destination of a nav host in that second                 activity)."
+        errorLine1="        &lt;deepLink app:uri=&quot;example://second&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav_graph.xml"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DeepLinkInActivityDestination"
+        severity="Warning"
+        message="Do not attach a &lt;deeplink> to an &lt;activity> destination. Attach the deeplink directly to the second activity or the start destination of a nav host in the second activity instead."
+        category="Correctness"
+        priority="5"
+        summary="A &lt;deeplink> should not be attached to an &lt;activity> destination"
+        explanation="Attaching a &lt;deeplink> to an &lt;activity> destination will never give                 the right behavior when using an implicit deep link on another app&apos;s task                 (where the system back should immediately take the user back to the app that                 triggered the deep link). Instead, attach the deep link directly to                 the second activity (either by manually writing the appropriate &lt;intent-filter>                 or by adding the &lt;deeplink> to the start destination of a nav host in that second                 activity)."
+        errorLine1="        &lt;deepLink"
+        errorLine2="        ^">
+        <location
+            file="res/navigation/nav_graph.xml"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DeepLinkInActivityDestination"
+        severity="Warning"
+        message="Do not attach a &lt;deeplink> to an &lt;activity> destination. Attach the deeplink directly to the second activity or the start destination of a nav host in the second activity instead."
+        category="Correctness"
+        priority="5"
+        summary="A &lt;deeplink> should not be attached to an &lt;activity> destination"
+        explanation="Attaching a &lt;deeplink> to an &lt;activity> destination will never give                 the right behavior when using an implicit deep link on another app&apos;s task                 (where the system back should immediately take the user back to the app that                 triggered the deep link). Instead, attach the deep link directly to                 the second activity (either by manually writing the appropriate &lt;intent-filter>                 or by adding the &lt;deeplink> to the start destination of a nav host in that second                 activity)."
+        errorLine1="        &lt;activity android:id=&quot;@+id/inner&quot; android:name=&quot;com.example.Inner&quot;>&lt;deepLink app:uri=&quot;example://inner&quot;/>&lt;/activity>"
+        errorLine2="                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav_graph.xml"
+            line="26"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="DeepLinkInActivityDestination"
+        severity="Warning"
+        message="Do not attach a &lt;deeplink> to an &lt;activity> destination. Attach the deeplink directly to the second activity or the start destination of a nav host in the second activity instead."
+        category="Correctness"
+        priority="5"
+        summary="A &lt;deeplink> should not be attached to an &lt;activity> destination"
+        explanation="Attaching a &lt;deeplink> to an &lt;activity> destination will never give                 the right behavior when using an implicit deep link on another app&apos;s task                 (where the system back should immediately take the user back to the app that                 triggered the deep link). Instead, attach the deep link directly to                 the second activity (either by manually writing the appropriate &lt;intent-filter>                 or by adding the &lt;deeplink> to the start destination of a nav host in that second                 activity)."
+        errorLine1="        &lt;activity>&lt;deepLink app:uri=&quot;example://under-dialog&quot; />&lt;/activity>"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav_graph.xml"
+            line="31"
+            column="19"/>
+    </issue>
+
+</issues>

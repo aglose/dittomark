@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <application>
+        <uses-permission android:name="android.permission.SEND_SMS" />
+        <uses-feature android:name="android.hardware.nfc" />
+    </application>
+</manifest>

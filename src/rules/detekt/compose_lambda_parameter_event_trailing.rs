@@ -7,9 +7,8 @@
 //!
 //! The original's checks are side-effect free; they run here cheapest first.
 
-use super::compose_composable_annotation_naming::{
-    cfg_set, has_default_value, is_composable, is_composable_function, is_lambda, is_modifier_param, Emitters,
-};
+use super::compose_common::{
+    has_default_value, is_composable, is_composable_function, is_lambda, is_modifier_param, modifier_type_names, Emitters, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -30,12 +29,13 @@ See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-the-trailing-lam
 
 pub struct Rule {
     emitters: Emitters,
-    custom_modifiers: Vec<String>,
+    /// `modifierTypeNames`: `Modifier`, `GlanceModifier` and `customModifiers`.
+    modifier_types: Vec<String>,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { emitters: Emitters::default(), custom_modifiers: Vec::new() };
+        let mut r = Rule { emitters: Emitters::default(), modifier_types: Vec::new() };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -48,7 +48,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.emitters = Emitters::from_config(cfg);
-        self.custom_modifiers = cfg_set(cfg, "customModifiers");
+        self.modifier_types = modifier_type_names(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -69,12 +69,12 @@ impl KtRule for Rule {
             return;
         }
         // A modifier parameter, and content emitted.
-        if !value_params(f, n).any(|p| is_modifier_param(f, p, &self.custom_modifiers)) {
+        if !value_params(f, n).any(|p| is_modifier_param(f, p, &self.modifier_types)) {
             return;
         }
         if !self.emitters.function_emits_content(f, n) {
             return;
         }
-        out.name(f, trailing, MSG);
+        report_at_name(f, trailing, out, MSG);
     }
 }

@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Layout` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Layout android:layout_width=&quot;10dp&quot;>&lt;Foo />&lt;/Layout>"
+        errorLine2="                                                 ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="8"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Motion` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Motion>&lt;Bar />&lt;Baz />&lt;/Motion>"
+        errorLine2="                     ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="9"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Motion` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Motion>&lt;Bar />&lt;Baz />&lt;/Motion>"
+        errorLine2="                            ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="9"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`PropertySet` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="                &lt;Qux />"
+        errorLine2="                 ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="11"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Transform` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Transform>&lt;Fiz />&lt;/Transform>"
+        errorLine2="                        ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="13"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="The custom attribute `color` was specified multiple times"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;CustomAttribute custom:attributeName=&quot;color&quot; app:customColorValue=&quot;#0f0&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="15"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`attributeName` should be defined"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;CustomAttribute app:attributeName=&quot;&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="16"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`attributeName` should be defined"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;CustomAttribute attributeName=&quot;size&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="17"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`attributeName` should be defined"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;CustomAttribute"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="18"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="The custom attribute `color ` was specified multiple times"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;CustomAttribute app:attributeName=&quot;color &quot; app:customColorValue=&quot;#f00&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="25"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`OnSwipe` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;OnSwipe app:touchAnchorId=&quot;@id/widget&quot;>&lt;Foo />&lt;/OnSwipe>"
+        errorLine2="                                                 ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="32"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="Can only have one `OnClick` per `Transition`"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;OnClick app:targetId=&quot;@id/widget&quot;>&lt;Bar />&lt;/OnClick>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="33"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`OnClick` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;OnClick app:targetId=&quot;@id/widget&quot;>&lt;Bar />&lt;/OnClick>"
+        errorLine2="                                            ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="33"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="Can only have one `OnClick` per `Transition`"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;OnClick"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="34"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="The custom attribute `a` was specified multiple times"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="                &lt;CustomAttribute app:attributeName=&quot;a&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="39"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="The custom attribute `b` was specified multiple times"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="                &lt;CustomAttribute app:attributeName=&quot;b&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="45"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`attributeName` should be defined"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="                &lt;CustomAttribute />"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="48"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`KeyPosition` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;KeyPosition>&lt;Foo />&lt;/KeyPosition>"
+        errorLine2="                          ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="51"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`KeyTrigger` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;KeyTrigger>&lt;Foo />&lt;Bar />&lt;/KeyTrigger>"
+        errorLine2="                         ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="52"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`KeyTrigger` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;KeyTrigger>&lt;Foo />&lt;Bar />&lt;/KeyTrigger>"
+        errorLine2="                                ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="52"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Variant` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Variant app:constraints=&quot;@id/start&quot;>&lt;Foo />&lt;/Variant>"
+        errorLine2="                                                  ~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="58"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="`Variant` can not have any child tags"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="            &lt;Variant>&lt;Layout />&lt;/Variant>"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="59"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="MotionSceneFileValidationError"
+        severity="Error"
+        message="Can only have one `OnClick` per `Transition`"
+        category="Correctness"
+        priority="8"
+        summary="Validation errors in `MotionScene` files"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. This check performs various serious correctness checks in a motion scene file."
+        errorLine1="        &lt;OnClick />&lt;OnClick />"
+        errorLine2="                    ~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="64"
+            column="21"/>
+    </issue>
+
+</issues>

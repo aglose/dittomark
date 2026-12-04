@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target) { BasicText(&quot;x&quot;) }"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="23"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target) { state -> BasicText(&quot;x&quot;) }"
+        errorLine2="                              ~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="25"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target, content = { BasicText(&quot;x&quot;) })"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="28"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `_` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target, contentKey = { s -> s }) { _ -> BasicText(&quot;&quot;) }"
+        errorLine2="                                                       ~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="30"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target) { state -> listOf(1).map { state -> state } }"
+        errorLine2="                              ~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="32"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target) {"
+        errorLine2="                            ^">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="36"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target, Modifier, { (fadeIn()) togetherWith fadeOut() }) { BasicText(&quot;&quot;) }"
+        errorLine2="                                                                             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="40"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    androidx.compose.animation.AnimatedContent(target) { }"
+        errorLine2="                                                       ~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="41"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target) { val g: (Int) -> Unit = { BasicText(&quot;$it&quot;) } }"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="42"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="UnusedContentLambdaTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="AnimatedContent calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in AnimatedContent works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly animated. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous transition between the exact same content.`"
+        errorLine1="    AnimatedContent(target) { state: Int -> BasicText(&quot;&quot;) }"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="48"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { }"
+        errorLine2="                      ~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="53"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `s` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(targetState = target, label = &quot;&quot;) { s -> }"
+        errorLine2="                                                  ~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="55"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target, content = { })"
+        errorLine2="                                ~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="56"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `value` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target, Modifier) { value -> BasicText(&quot;&quot;) }"
+        errorLine2="                                  ~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="57"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    t.Crossfade { }"
+        errorLine2="                ~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="58"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnusedSharedTransitionModifierParameter"
+        severity="Error"
+        message="Supplied Modifier parameter should be used on the top most Composable. Otherwise, consider using `SharedTransitionLayout`."
+        category="Correctness"
+        priority="3"
+        summary="SharedTransitionScope calls should use the provided Modifier parameter."
+        explanation="When using `SharedTransitionScope` the provided `Modifier` should always be used on the top-most child, as the `Modifier` both obtains the root coordinates and creates an overlay. Otherwise, consider using `SharedTransitionLayout`."
+        errorLine1="    SharedTransitionScope { BasicText(&quot;&quot;) }"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="59"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnusedSharedTransitionModifierParameter"
+        severity="Error"
+        message="Supplied Modifier parameter should be used on the top most Composable. Otherwise, consider using `SharedTransitionLayout`."
+        category="Correctness"
+        priority="3"
+        summary="SharedTransitionScope calls should use the provided Modifier parameter."
+        explanation="When using `SharedTransitionScope` the provided `Modifier` should always be used on the top-most child, as the `Modifier` both obtains the root coordinates and creates an overlay. Otherwise, consider using `SharedTransitionLayout`."
+        errorLine1="    SharedTransitionScope { m -> }"
+        errorLine2="                            ~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="61"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="UnusedTargetStateInContentKeyLambda"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="`contentKey` lambda in AnimatedContent should always use the provided `T` parameter."
+        explanation="In `AnimatedContent`, the `contentKey` lambda may be used when the `targetState` is expected to mutate frequently but not all mutations are desired to be considered a target state change. So `contentKey` is expected to always use the given `targetState` parameter to calculate its result."
+        errorLine1="    AnimatedContent(target, contentKey = { 1 }) { BasicText(&quot;$it&quot;) }"
+        errorLine2="                                         ~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="29"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="UnusedTargetStateInContentKeyLambda"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="`contentKey` lambda in AnimatedContent should always use the provided `T` parameter."
+        explanation="In `AnimatedContent`, the `contentKey` lambda may be used when the `targetState` is expected to mutate frequently but not all mutations are desired to be considered a target state change. So `contentKey` is expected to always use the given `targetState` parameter to calculate its result."
+        errorLine1="    t.AnimatedContent { BasicText(&quot;x&quot;) }"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="50"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnusedTargetStateInContentKeyLambda"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="`contentKey` lambda in AnimatedContent should always use the provided `T` parameter."
+        explanation="In `AnimatedContent`, the `contentKey` lambda may be used when the `targetState` is expected to mutate frequently but not all mutations are desired to be considered a target state change. So `contentKey` is expected to always use the given `targetState` parameter to calculate its result."
+        errorLine1="    t.AnimatedContent(Modifier) { }"
+        errorLine2="                                ~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="52"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateFloat(label = &quot;&quot;) { 1f }"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="63"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateDp(transitionSpec = { spring() }) { 1.dp }"
+        errorLine2="                                               ~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="65"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateColor { Color.Red }"
+        errorLine2="                   ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="66"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateInt { 1 }"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="68"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateValue(Int.VectorConverter) { 1 }"
+        errorLine2="                                        ~~~~~">
+        <location
+            file="src/test/pkg/Anim.kt"
+            line="69"
+            column="41"/>
+    </issue>
+
+</issues>

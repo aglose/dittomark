@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -52,7 +52,7 @@ impl KtRule for Rule {
         if !cx::is_modifier_receiver(f, n, &self.types) || cx::is_composable(f, n) {
             return;
         }
-        let is_composed = |e: u32| f.tree.k(e) == K::Call && cx::callee_text(f, e) == b"composed";
+        let is_composed = |e: u32| f.tree.k(e) == K::Call && cx::callee_text(f, e) == Some(b"composed");
         match body_expression(f, n) {
             Some(b) if f.tree.k(b) == K::Block => {
                 // A `return composed { … }` among the block's own statements.
@@ -60,10 +60,10 @@ impl KtRule for Rule {
                     f.tree.children(r).find(|&c| f.tree.k(c) != K::LabelQualifier).map_or(false, is_composed)
                 });
                 if returns {
-                    out.name(f, n, MSG);
+                    cx::report_at_name(f, n, out, MSG);
                 }
             }
-            Some(e) if is_composed(e) => out.name(f, n, MSG),
+            Some(e) if is_composed(e) => cx::report_at_name(f, n, out, MSG),
             _ => {}
         }
     }

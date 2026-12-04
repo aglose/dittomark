@@ -1,0 +1,68 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <application>
+        <!-- both actions: reported at the name's value -->
+        <receiver android:name="com.google.android.c2dm.C2DMBroadcastReceiver"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <category android:name="test.pkg" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </intent-filter>
+        </receiver>
+        <!-- GCM receiver, both actions in one filter, value on its own line -->
+        <receiver
+            android:name=
+                "com.google.android.gcm.GCMBroadcastReceiver">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- only RECEIVE: not reported -->
+        <receiver android:name="com.google.android.c2dm.C2DMBroadcastReceiver">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+            </intent-filter>
+        </receiver>
+        <!-- another receiver class: not reported -->
+        <receiver android:name="test.pkg.MyReceiver">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </intent-filter>
+        </receiver>
+        <!-- actions not directly inside an intent-filter: not seen -->
+        <receiver android:name="com.google.android.gcm.GCMBroadcastReceiver">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <data><action android:name="com.google.android.c2dm.intent.REGISTRATION" /></data>
+            </intent-filter>
+        </receiver>
+        <!-- entity in the class name: decoded -->
+        <receiver android:name="com.google.android.c2dm.C2DM&#66;roadcastReceiver">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </intent-filter>
+        </receiver>
+        <!-- suppressed -->
+        <receiver android:name="com.google.android.c2dm.C2DMBroadcastReceiver" tools:ignore="UsingC2DM">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </intent-filter>
+        </receiver>
+        <!-- name without the android namespace: not reported -->
+        <receiver name="com.google.android.c2dm.C2DMBroadcastReceiver">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

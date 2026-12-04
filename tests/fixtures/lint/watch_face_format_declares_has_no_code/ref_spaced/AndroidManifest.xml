@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="34" />
+    <uses-feature android:name="android.hardware.type.watch" />
+    <application android:hasCode="@bool/spaced"
+        android:label="Face">
+        <property android:name="com.google.wear.watchface.format.version" android:value="1" />
+    </application>
+</manifest>

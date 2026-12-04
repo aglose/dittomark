@@ -5,7 +5,7 @@
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   (none)
 
-use super::compose_parameter_naming::{is_composable, matches_generic};
+use super::compose_common::{is_composable, matches_generic};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;

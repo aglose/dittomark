@@ -1,0 +1,3 @@
+<FrameLayout xmlns:x="urn:x">
+    <x:include />
+</FrameLayout>

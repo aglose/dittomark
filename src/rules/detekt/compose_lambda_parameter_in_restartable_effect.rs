@@ -10,10 +10,9 @@
 //! passes on, unless some restartable effect of the composable takes it as an argument (a key)
 //! or a local declaration shadows it before an effect.
 
-use super::compose_composable_annotation_naming::{
-    argument_expression, call_value_arguments, callee_text, cfg_set, contained, is_composable_function, is_lambda, is_shadowed, lambda_body,
-    lambda_of_argument, LambdaTypes,
-};
+use super::compose_common::{
+    arg_expr, call_args, callee_text, cfg_set, contained, is_composable_function, is_lambda, is_reference, is_shadowed, lambda_body,
+    lambda_of_argument, LambdaTypes, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -46,11 +45,6 @@ fn is_restartable_effect(name: &[u8]) -> bool {
             | b"produceRetainedState"
             | b"KeyedEffect"
     )
-}
-
-/// Kinds that are a `KtReferenceExpression` and can be an argument's expression.
-fn is_reference(k: K) -> bool {
-    matches!(k, K::NameRef | K::Call | K::ArrayAccess | K::CollectionLiteral)
 }
 
 pub struct Rule {
@@ -132,8 +126,8 @@ impl Rule {
                     }
                 }
                 // Passed on: `something(myLambda)`, `something(if (x) myLambda else other)`.
-                for arg in call_value_arguments(f, c) {
-                    let Some(e) = argument_expression(f, arg) else { continue };
+                for arg in call_args(f, c) {
+                    let Some(e) = arg_expr(f, arg) else { continue };
                     if is_reference(tree.k(e)) {
                         if known(f.text(e)) {
                             add(f.text(e), &mut used);
@@ -153,7 +147,7 @@ impl Rule {
         for name in used {
             // Used as a key of any of the effects.
             let keyed = (fun..end).filter(|&n| is_effect(n)).any(|effect| {
-                call_value_arguments(f, effect).any(|arg| argument_expression(f, arg).map_or(false, |e| is_reference(tree.k(e)) && f.text(e) == name))
+                call_args(f, effect).any(|arg| arg_expr(f, arg).map_or(false, |e| is_reference(tree.k(e)) && f.text(e) == name))
             });
             if keyed {
                 continue;
@@ -163,7 +157,7 @@ impl Rule {
                 continue;
             }
             if let Some(&(_, p)) = params.iter().find(|(n, _)| *n == name) {
-                out.name(f, p, MSG);
+                report_at_name(f, p, out, MSG);
             }
         }
     }

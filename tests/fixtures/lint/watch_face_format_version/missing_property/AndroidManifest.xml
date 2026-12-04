@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="30" />
+    <uses-feature android:name="android.hardware.type.watch" />
+    <application
+        android:label="x">
+        <property android:name="other.property" android:value="1" />
+        <activity android:name=".Main">
+            <property android:name="com.google.wear.watchface.format.version" android:value="1" />
+        </activity>
+    </application>
+</manifest>

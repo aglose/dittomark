@@ -7,7 +7,7 @@
 //! Option the rule reads all the same (ComposeKtConfig): `viewModelFactories` (added to the
 //! default factory names).
 
-use super::compose_parameter_naming::{callee_text, config_list, defined_in_interface, is_composable, report_at_name};
+use super::compose_common::{callee_text, cfg_set, defined_in_interface, is_composable, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -61,7 +61,7 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.view_model_factories = config_list(cfg, "viewModelFactories");
+        self.view_model_factories = cfg_set(cfg, "viewModelFactories");
     }
 
     fn kinds(&self) -> &'static [K] {

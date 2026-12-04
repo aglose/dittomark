@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -41,14 +41,6 @@ const INTERACTIONS: &[&[u8]] = &[b"clickable", b"selectable", b"toggleable", b"t
 /// `customModifiers` here, so only the default types count.
 const DEFAULT_TYPES: &[&str] = &["Modifier", "GlanceModifier"];
 
-fn unquote(s: &[u8]) -> &[u8] {
-    if s.len() >= 2 && s[0] == b'`' && s[s.len() - 1] == b'`' {
-        &s[1..s.len() - 1]
-    } else {
-        s
-    }
-}
-
 impl Rule {
     /// `KtValueArgument.isNamedShape` is `isNamed() && name == "shape"`, but `KtValueArgument`
     /// has no `getName()` of its own: the inherited one answers null, so it is never true and a
@@ -61,7 +53,7 @@ impl Rule {
     fn references_shape(f: &KtFile, arg: u32) -> bool {
         let Some(e) = cx::arg_expr(f, arg) else { return false };
         match f.tree.k(e) {
-            K::Call => cx::callee_text(f, e).ends_with(b"Shape"),
+            K::Call => cx::callee_text(f, e).map_or(false, |t| t.ends_with(b"Shape")),
             k if cx::is_reference(k) => f.text(e).ends_with(b"Shape"),
             K::If => {
                 let branch = |k: K| f.tree.child(e, k).and_then(|c| f.tree.first_child(c)).map_or(false, |b| f.text(b).ends_with(b"Shape"));
@@ -77,7 +69,7 @@ impl Rule {
     }
 
     fn is_shape_call(f: &KtFile, call: u32) -> bool {
-        match cx::callee_text(f, call) {
+        match cx::callee_text(f, call).unwrap_or(b"") {
             b"clip" => true,
             b"border" | b"background" => Self::with_shape(f, call),
             b"shadow" => Self::is_shadow_with_shape(f, call),
@@ -95,14 +87,14 @@ impl Rule {
             return false;
         }
         let expr_text = |a: u32| cx::arg_expr(f, a).map(|e| f.text(e));
-        let clip_disabled = if let Some(&clip) = args.iter().find(|&&a| cx::arg_name(f, a).map(unquote) == Some(b"clip")) {
+        let clip_disabled = if let Some(&clip) = args.iter().find(|&&a| cx::arg_name(f, a).map(cx::unquote) == Some(b"clip")) {
             expr_text(clip) == Some(b"false")
         } else if let Some(&clip) = args.get(2).filter(|&&a| !named(a)) {
             expr_text(clip) == Some(b"false")
         } else {
             let elevation = args
                 .iter()
-                .find(|&&a| cx::arg_name(f, a).map(unquote) == Some(b"elevation"))
+                .find(|&&a| cx::arg_name(f, a).map(cx::unquote) == Some(b"elevation"))
                 .or_else(|| args.first().filter(|&&a| !named(a)));
             elevation.map_or(false, |&a| expr_text(a) == Some(b"0.dp"))
         };
@@ -128,7 +120,7 @@ impl Rule {
         let mut candidate = false;
         loop {
             if f.tree.k(sel) == K::Call {
-                let name = cx::callee_text(f, sel);
+                let name = cx::callee_text(f, sel).unwrap_or(b"");
                 if candidate && INTERACTIONS.contains(&name) {
                     return Some(sel);
                 } else if Self::is_shape_call(f, sel) {

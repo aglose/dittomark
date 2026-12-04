@@ -10,9 +10,8 @@
 //! where a local declaration of the same name shadows it. The original computes the file's lambda
 //! types for each composable; here they are computed once per file.
 
-use super::compose_composable_annotation_naming::{
-    callee_text, cfg_set, is_composable_function, is_composable_ui_emitter_lambda, is_shadowed, type_element, LambdaTypes,
-};
+use super::compose_common::{
+    callee_text, cfg_set, is_composable_function, is_composable_ui_emitter_lambda, is_shadowed, type_element, LambdaTypes, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -76,7 +75,7 @@ impl KtRule for Rule {
                 let Some(name) = f.name(p).filter(|n| !n.is_empty()) else { continue };
                 let nullable = f.tree.k(el) == K::NullableType;
                 if usages(f, fun, name, nullable) >= 2 {
-                    out.name(f, p, MSG);
+                    report_at_name(f, p, out, MSG);
                 }
             }
         }

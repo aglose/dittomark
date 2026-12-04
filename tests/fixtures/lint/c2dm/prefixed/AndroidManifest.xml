@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:x="urn:other"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <application>
+        <!-- a prefixed tag: lint dispatches by local name -->
+        <x:receiver android:name="com.google.android.c2dm.C2DMBroadcastReceiver">
+            <x:intent-filter>
+                <x:action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <action a:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </x:intent-filter>
+        </x:receiver>
+        <!-- another prefix for the android namespace -->
+        <receiver a:name="com.google.android.gcm.GCMBroadcastReceiver">
+            <intent-filter>
+                <action a:name="com.google.android.c2dm.intent.RECEIVE" />
+                <action a:name="com.google.android.c2dm.intent.REGISTRATION" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

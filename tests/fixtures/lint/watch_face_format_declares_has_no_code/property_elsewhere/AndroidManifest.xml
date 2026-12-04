@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:a="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-feature android:name="android.hardware.type.watch" />
+    <property android:name="com.google.wear.watchface.format.version" android:value="1" />
+    <application android:label="Face"><activity android:name=".A"><property android:name="com.google.wear.watchface.format.version" android:value="1" /></activity></application>
+    <application android:label="Second"><property android:name="com.google.wear.watchface.format.version" /></application>
+</manifest>

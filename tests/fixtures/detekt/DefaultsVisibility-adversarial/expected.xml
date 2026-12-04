@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="3" column="25" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `TwoDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="8" column="25" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `TwoBDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="13" column="27" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `ThreeDefaults` is internal but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="27" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `TemplateDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="34" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `NamedArgDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="41" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `AnnotationDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="48" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `CallableRefDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="71" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `TypeArgDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="78" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `SuperDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="97" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `QualifiedDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="123" column="30" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `CompanionDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="131" column="15" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `Ctor2Defaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="153" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `SetterDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="161" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `InLambdaDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="168" column="18" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `ProtectedDefaults` is protected but it should be internal.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="175" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `PublicKeywordDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="182" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `MultiDefaults` is private but it should be internal.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="207" column="23" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `SixDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="212" column="26" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `SevenDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="217" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `EightDefaults` is private but it should be internal.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="222" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `NineDefaults` is private but it should be internal.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="227" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `TenDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="12" column="28" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `EntryDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="20" column="20" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `DataDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="25" column="19" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `IfaceDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="32" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `WhenDefaults` is private but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="17" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `ScriptDefaults` is internal but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="25" column="21" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `MemberDefaults` is internal but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+</file>
+</checkstyle>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android"
+    android:defaultValue="x">
+    <restriction />
+    <restriction android:key="noTitle" android:restrictionType="string" />
+    <restriction android:key="@string/localized" android:restrictionType="string" android:title="t" />
+    <restriction android:key="dup" android:restrictionType="string" android:title="t" />
+    <restriction android:key="dup" android:restrictionType="string" android:title="t" />
+    <restriction android:key="c1" android:restrictionType="choice" android:title="t" />
+    <restriction android:key="c2" android:restrictionType="multi-select" android:title="t" android:entries="@array/e" />
+    <restriction android:key="c3" android:restrictionType="multi-select" android:title="t" android:entryValues="@array/e" />
+    <restriction android:key="h" android:restrictionType="hidden" android:title="t" />
+    <restriction android:key="i1" android:restrictionType="integer" android:title="t" android:defaultValue="abc" />
+    <restriction android:key="i2" android:restrictionType="integer" android:title="t" android:defaultValue="@integer/x" />
+    <restriction android:key="i3" android:restrictionType="integer" android:title="t" android:defaultValue="-2147483648" />
+    <restriction android:key="i4" android:restrictionType="integer" android:title="t" android:defaultValue="2147483648" />
+    <restriction android:key="i5" android:restrictionType="integer" android:title="t" android:defaultValue="#7fffffff" />
+    <restriction android:key="i6" android:restrictionType="integer" android:title="t" android:defaultValue="017" />
+    <restriction android:key="i7" android:restrictionType="integer" android:title="t" android:defaultValue="018" />
+    <restriction android:key="i8" android:restrictionType="integer" android:title="t" android:defaultValue="" />
+    <restriction android:key="i9" android:restrictionType="integer" android:title="t" android:defaultValue=" 1" />
+    <restriction android:key="i10" android:restrictionType="integer" android:title="t" android:defaultValue="+-1" />
+    <restriction android:key="i11" android:restrictionType="integer" android:title="t" android:defaultValue="0x" />
+    <restriction android:key="i12" android:restrictionType="integer" android:title="t" android:defaultValue="&#1633;&#1634;" />
+    <restriction android:key="i13" android:restrictionType="integer" android:title="t" android:defaultValue="0x&#65313;" />
+    <restriction android:key="i14" android:restrictionType="integer" android:title="t" android:defaultValue="-0x80000000" />
+    <restriction android:key="i15" android:restrictionType="integer" android:title="t" android:defaultValue="0" />
+    <restriction android:key="i16" android:restrictionType="integer" android:title="t" android:defaultValue="-" />
+    <restriction android:key="i17" android:restrictionType="integer" android:title="t" android:defaultValue="1_000" />
+    <restriction android:key="b1" android:restrictionType="bundle" android:title="t" android:defaultValue="x" />
+    <restriction android:key="b2" android:restrictionType="bundle_array" android:title="t" />
+    <restriction android:key="b3" android:restrictionType="bundle_array" android:title="t">
+        <restriction android:key="b3a" android:restrictionType="string" android:title="t" />
+        <restriction android:key="b3b" android:restrictionType="string" android:title="t" />
+    </restriction>
+    <restriction android:key="s1" android:restrictionType="string" android:title="t">
+        <restriction android:key="s1a" android:restrictionType="string" android:title="t" />
+    </restriction>
+    <restriction android:key="b4" android:restrictionType="bundle" android:title="t">
+        <foo />
+        <restriction android:key="dup" android:restrictionType="string" android:title="t" />
+    </restriction>
+    <restriction android:key="multi"
+        android:restrictionType="choice"
+        android:title="t"
+        android:defaultValue=
+            "1" />
+</restrictions>

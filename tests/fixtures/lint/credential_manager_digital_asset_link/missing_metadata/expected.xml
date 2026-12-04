@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="CredManMissingDal"
+        severity="Error"
+        message="Missing `&lt;meta-data>` tag for asset statements for Credential Manager"
+        category="Correctness"
+        priority="5"
+        summary="Missing Digital Asset Link for Credential Manager"
+        explanation="When using password sign-in through Credential Manager, an asset statements string resource file that includes the `assetlinks.json` files to load must be declared in the manifest using a `&lt;meta-data>` element."
+        url="https://developer.android.com/identity/sign-in/credential-manager#add-support-dal"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#add-support-dal"
+        errorLine1="    &lt;application"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="3"
+            column="6"/>
+    </issue>
+
+</issues>

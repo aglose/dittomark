@@ -1,38 +1,32 @@
 //! lint's `WearableConfigurationActionDetector`.
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/WearableConfigurationActionDetector.kt`.
-//! Issues:
-//! - WearableActionDuplicate: Duplicate watch face configuration activities found (xml-local, off by default)
-//! - WearableConfigurationAction: Wear configuration action metadata must match an activity (xml-local, off by default)
+//! Issues: none ported. WearableActionDuplicate and WearableConfigurationAction are in `UNPORTED`.
+//!
+//! The detector works in `checkMergedProject` on the main project's merged manifest, and only when
+//! the build variant's compile classpath contains `androidx.wear.watchface:watchface`
+//! (`findCompileDependency`, transitive dependencies included) and the project is not a Watch Face
+//! Format project. On lint's command line there is no build variant and nothing is ever
+//! reported; in a Gradle build the answer needs the resolved dependency graph and the merged
+//! manifest (libraries' manifests included), which lintel does not have.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static WEARABLE_ACTION_DUPLICATE: RuleMeta = RuleMeta {
-    id: "WearableActionDuplicate",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static WEARABLE_CONFIGURATION_ACTION: RuleMeta = RuleMeta {
-    id: "WearableConfigurationAction",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&WEARABLE_ACTION_DUPLICATE, &WEARABLE_CONFIGURATION_ACTION];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    (
+        "WearableActionDuplicate",
+        "needs the build variant's resolved compile classpath (findCompileDependency(\"androidx.wear.watchface:watchface\"), transitive dependencies included) and the merged manifest; without a build variant (lint's command line) it never reports",
+    ),
+    (
+        "WearableConfigurationAction",
+        "needs the build variant's resolved compile classpath (findCompileDependency(\"androidx.wear.watchface:watchface\"), transitive dependencies included) and the merged manifest; without a build variant (lint's command line) it never reports",
+    ),
+];
 
 #[derive(Default)]
 pub struct Check;

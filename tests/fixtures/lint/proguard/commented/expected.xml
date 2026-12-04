@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="Proguard"
+        severity="Fatal"
+        message="Obsolete ProGuard file; use `-keepclasseswithmembers` instead of `-keepclasseswithmembernames`"
+        category="Correctness"
+        priority="8"
+        summary="Using obsolete ProGuard configuration"
+        explanation="Using `-keepclasseswithmembernames` in a proguard config file is not correct; it can cause some symbols to be renamed which should not be.&#xA;&#xA;Earlier versions of ADT used to create proguard.cfg files with the wrong format. Instead of `-keepclasseswithmembernames` use `-keepclasseswithmembers`, since the old flags also implies &quot;allow shrinking&quot; which means symbols only referred to from XML and not Java (such as possibly CustomViews) can get deleted."
+        url="https://issuetracker.google.com/36928077"
+        urls="https://issuetracker.google.com/36928077"
+        errorLine1="-keepclasseswithmembernames class * {"
+        errorLine2="^">
+        <location
+            file="proguard-project.txt"
+            line="7"
+            column="1"/>
+    </issue>
+
+</issues>

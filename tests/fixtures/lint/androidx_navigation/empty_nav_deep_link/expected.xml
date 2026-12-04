@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of Labeled.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinULabeledExpression cannot be cast to class org.jetbrains.uast.ULambdaExpression (org.jetbrains.uast.kotlin.KotlinULabeledExpression and org.jetbrains.uast.ULambdaExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.navigation.common.lint.EmptyNavDeepLinkDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;EmptyNavDeepLink&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:EmptyNavDeepLinkDetector.visitMethodCall(EmptyNavDeepLinkDetector.kt:62)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/com/example/crash/Labeled.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of Paren.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUParenthesizedExpression cannot be cast to class org.jetbrains.uast.ULambdaExpression (org.jetbrains.uast.kotlin.KotlinUParenthesizedExpression and org.jetbrains.uast.ULambdaExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.navigation.common.lint.EmptyNavDeepLinkDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;EmptyNavDeepLink&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:EmptyNavDeepLinkDetector.visitMethodCall(EmptyNavDeepLinkDetector.kt:62)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/com/example/crash/Paren.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of Ref.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUSimpleReferenceExpression cannot be cast to class org.jetbrains.uast.ULambdaExpression (org.jetbrains.uast.kotlin.KotlinUSimpleReferenceExpression and org.jetbrains.uast.ULambdaExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.navigation.common.lint.EmptyNavDeepLinkDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;EmptyNavDeepLink&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:EmptyNavDeepLinkDetector.visitMethodCall(EmptyNavDeepLinkDetector.kt:62)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/com/example/crash/Ref.kt"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val before = navDeepLink { }"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/com/example/crash/Labeled.kt"
+            line="5"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val empty: NavDeepLink = navDeepLink { }"
+        errorLine2="                         ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="9"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val emptyComment = navDeepLink {"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="10"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val emptyNamed = navDeepLink(deepLinkBuilder = {})"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="13"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val qualified = androidx.navigation.navDeepLink {}"
+        errorLine2="                                    ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="16"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val arrow = navDeepLink { -> }"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val nested = listOf(navDeepLink { }, navDeepLink { action = &quot;a&quot; })"
+        errorLine2="                    ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="20"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val semicolon = navDeepLink { ; }"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Links.kt"
+            line="21"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val before2 = navDeepLink { }"
+        errorLine2="              ~~~~~~~~~~~">
+        <location
+            file="src/com/example/crash/Paren.kt"
+            line="5"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val before3 = navDeepLink { }"
+        errorLine2="              ~~~~~~~~~~~">
+        <location
+            file="src/com/example/crash/Ref.kt"
+            line="7"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="EmptyNavDeepLink"
+        severity="Error"
+        message="Creation of empty NavDeepLink"
+        category="Correctness"
+        priority="5"
+        summary="NavDeepLink must define an uri, action, and/or mimetype to be valid."
+        explanation="Attempting to create an empty NavDeepLink will result in an IllegalStateException at runtime. You may set these arguments within the lambda of the call to navDeepLink."
+        errorLine1="val starred = navDeepLink { }"
+        errorLine2="              ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="5"
+            column="15"/>
+    </issue>
+
+</issues>

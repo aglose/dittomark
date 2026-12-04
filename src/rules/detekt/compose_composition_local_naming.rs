@@ -7,7 +7,7 @@
 //!
 //! The original visits the file and checks every `KtProperty` in it; here each property is a node.
 
-use super::compose_composable_annotation_naming::declares_composition_local;
+use super::compose_common::{declares_composition_local, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -45,6 +45,6 @@ impl KtRule for Rule {
         if f.name_node(n).map_or(false, |nm| f.text(nm).starts_with(b"Local")) {
             return;
         }
-        out.name(f, n, MSG);
+        report_at_name(f, n, out, MSG);
     }
 }

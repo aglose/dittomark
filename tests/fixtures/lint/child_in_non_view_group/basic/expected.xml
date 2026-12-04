@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A TextView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="        &lt;ImageView />"
+        errorLine2="         ~~~~~~~~~">
+        <location
+            file="res/layout/data_binding.xml"
+            line="9"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A ImageView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="        &lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="12"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A ImageView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="        &lt;Button android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;>&lt;/Button>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="13"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A View should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/View>"
+        errorLine2="                                                                  ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="21"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A android.view.View should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;android.view.View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/android.view.View>"
+        errorLine2="                                                                               ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="22"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A android.widget.CheckBox should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;android.widget.CheckBox android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/android.widget.CheckBox>"
+        errorLine2="                                                                                     ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="23"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A com.example.TextView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;com.example.TextView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/com.example.TextView>"
+        errorLine2="                                                                                  ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="24"
+            column="83"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A RatingBar should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;RatingBar android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/RatingBar>"
+        errorLine2="                                                                       ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="26"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A VideoView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;VideoView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/VideoView>"
+        errorLine2="                                                                       ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="27"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A ZoomButton should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;ZoomButton android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/ZoomButton>"
+        errorLine2="                                                                        ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="28"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A Chronometer should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;Chronometer android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/Chronometer>"
+        errorLine2="                                                                         ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="29"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A AnalogClock should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;AnalogClock android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/AnalogClock>"
+        errorLine2="                                                                         ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="30"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A ViewStub should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;ViewStub android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/ViewStub>"
+        errorLine2="                                                                      ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="31"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A MultiAutoCompleteTextView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;MultiAutoCompleteTextView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/MultiAutoCompleteTextView>"
+        errorLine2="                                                                                       ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="32"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A Switch should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;Switch android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/Switch>"
+        errorLine2="                                                                    ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="33"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A ProgressBar should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;ProgressBar android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/ProgressBar>"
+        errorLine2="                                                                         ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="34"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A SurfaceView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;SurfaceView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/SurfaceView>"
+        errorLine2="                                                                         ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="35"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A CheckedTextView should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;CheckedTextView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/CheckedTextView>"
+        errorLine2="                                                                             ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="36"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A DigitalClock should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="    &lt;DigitalClock android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;Space />&lt;/DigitalClock>"
+        errorLine2="                                                                          ~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="37"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="ChildInNonViewGroup"
+        severity="Error"
+        message="A ImageButton should have no children declared in XML"
+        category="Correctness"
+        priority="8"
+        summary="Only view groups can have children"
+        explanation="Only classes inheriting from `ViewGroup` can have children."
+        errorLine1="        android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot;>&lt;TextView"
+        errorLine2="                                                                ~~~~~~~~">
+        <location
+            file="res/layout/views.xml"
+            line="58"
+            column="65"/>
+    </issue>
+
+</issues>

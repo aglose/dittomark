@@ -1,0 +1,9 @@
+<FrameLayout xmlns:a="http://schemas.android.com/apk/res/android" xmlns:android="http://schemas.android.com/apk/res/android">
+    <android.support.constraint.motion.MotionLayout>
+        <Switch />
+        <Spinner a:id="@+id/s" />
+    </android.support.constraint.motion.MotionLayout>
+    <MotionLayout>
+        <Switch />
+    </MotionLayout>
+</FrameLayout>

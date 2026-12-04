@@ -1,0 +1,3 @@
+<MotionScene xmlns:android="http://schemas.android.com/apk/res/android">
+    <ConstraintSet><Constraint><Layout><Foo /></Layout></Constraint></ConstraintSet>
+</MotionScene>

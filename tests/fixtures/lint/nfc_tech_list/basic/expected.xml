@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech> android.nfc.tech.NfcA&lt;/tech>"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="4"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech>android.nfc.tech.NfcB &lt;/tech>"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="5"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="            android.nfc.tech.NfcF"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="7"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech>android.nfc.tech.NfcV&amp;#32;&lt;/tech>"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="9"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech>&amp;#9;android.nfc.tech.Ndef&lt;/tech>"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="10"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech> &lt;/tech>"
+        errorLine2="              ~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="18"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech>   a&amp;amp;b &lt;/tech>"
+        errorLine2="                 ~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="19"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="        &lt;tech>&amp;#x1F600; x &lt;/tech>"
+        errorLine2="              ~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="20"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NfcTechWhitespace"
+        severity="Fatal"
+        message="There should not be any whitespace inside `&lt;tech>` elements"
+        category="Correctness"
+        priority="5"
+        summary="Whitespace in NFC tech lists"
+        explanation="In a `&lt;tech-list>`, there can be whitespace around the `&lt;tech>` elements,but not inside them. This is because the code which reads in the tech list is currently very strict and will include the whitespace as part of the name.&#xA;&#xA;In other words, use `&lt;tech>name&lt;/tech>`, not `&lt;tech> name &lt;/tech>`."
+        url="https://issuetracker.google.com/36988969"
+        urls="https://issuetracker.google.com/36988969"
+        errorLine1="    &lt;tech-list>&lt;tech> inline&lt;/tech>&lt;/tech-list>"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="res/xml/nfc_tech_filter.xml"
+            line="22"
+            column="23"/>
+    </issue>
+
+</issues>

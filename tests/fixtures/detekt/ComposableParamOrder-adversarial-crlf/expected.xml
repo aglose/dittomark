@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="4" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+        Current params are: [text: String = &quot;&quot;, @StringRes
+title: Int, other: String = listOf(
+    &quot;a&quot;,
+).first()] but could be [@StringRes
+title: Int, text: String = &quot;&quot;, other: String = listOf(
+    &quot;a&quot;,
+).first()].
+        See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+</file>
+</checkstyle>

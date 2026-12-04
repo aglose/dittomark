@@ -8,9 +8,8 @@
 //! A `XDefaults` class or object less visible than the most visible composable `X` of the file
 //! that refers to it (by a name reference in a parameter's default value or in its block body).
 
-use super::compose_composable_annotation_naming::{
-    default_value, fun_body_block, fun_name, is_composable_function, is_local_declaration, visibility_modifier,
-};
+use super::compose_common::{
+    default_value, fun_body_block, fun_name, is_composable_function, is_local_declaration, visibility, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -59,7 +58,7 @@ impl KtRule for Rule {
             if !in_defaults && !fun_body_block(f, fun).map_or(false, |b| refers_to(f, b, defaults)) {
                 continue;
             }
-            let rank = visibility(f, fun).1;
+            let rank = visibility_rank(f, fun).1;
             // `maxByOrNull`: the first of the largest.
             if best.is_none() || rank > best_rank {
                 best = Some(fun);
@@ -67,13 +66,11 @@ impl KtRule for Rule {
             }
         }
         let Some(fun) = best else { return };
-        let (own, own_rank) = visibility(f, n);
+        let (own, own_rank) = visibility_rank(f, n);
         if own_rank < best_rank {
-            let (theirs, _) = visibility(f, fun);
+            let (theirs, _) = visibility_rank(f, fun);
             let name = String::from_utf8_lossy(defaults);
-            out.name(
-                f,
-                n,
+            report_at_name(f, n, out,
                 format!(
                     "`Defaults` objects should match visibility of the composables they serve. `{name}` is {own} but it should be {theirs}.\n\
 See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information."
@@ -84,28 +81,23 @@ See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-sho
 }
 
 /// `findAllChildrenByClass<KtReferenceExpression>().any { it.text == name }`, the node itself
-/// included. Of the reference expressions only a simple name can have that text: a `NameRef`, and
-/// the names PSI keeps inside a named argument's name and a `$name` template entry, which lintel
-/// keeps as their text.
+/// included. Of the reference expressions only a simple name can have that text (a label
+/// reference's text has its `@`).
 fn refers_to(f: &KtFile, root: u32, name: &[u8]) -> bool {
-    (root..f.tree.end[root as usize]).any(|n| match f.tree.k(n) {
-        K::NameRef | K::ValueArgumentName => f.text(n) == name,
-        K::ShortTemplateEntry => f.text(n).strip_prefix(b"$") == Some(name),
-        _ => false,
-    })
+    (root..f.tree.end[root as usize]).any(|n| f.tree.k(n) == K::NameRef && f.text(n) == name)
 }
 
 /// `visibilityString` and `visibilityInt`.
-fn visibility(f: &KtFile, decl: u32) -> (&'static str, i32) {
-    let v = visibility_modifier(f, decl);
+fn visibility_rank(f: &KtFile, decl: u32) -> (&'static str, i32) {
+    let v = visibility(f, decl);
     // `isPublic`: not local, and `public` or no visibility written.
-    if !is_local_declaration(f, decl) && matches!(v, Soft::None | Soft::Public) {
+    if !is_local_declaration(f, decl) && matches!(v, None | Some(Soft::Public)) {
         return ("public", 4);
     }
     match v {
-        Soft::Protected => ("protected", 2),
-        Soft::Internal => ("internal", 3),
-        Soft::Private => ("private", 1),
+        Some(Soft::Protected) => ("protected", 2),
+        Some(Soft::Internal) => ("internal", 3),
+        Some(Soft::Private) => ("private", 1),
         _ => ("not supported", 0),
     }
 }

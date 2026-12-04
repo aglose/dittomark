@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MotionScene xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:custom="http://schemas.android.com/apk/res-auto">
+
+    <ConstraintSet android:id="@+id/start">
+        <Constraint android:id="@+id/widget">
+            <Layout android:layout_width="10dp"><Foo /></Layout>
+            <Motion><Bar /><Baz /></Motion>
+            <PropertySet>
+                <Qux />
+            </PropertySet>
+            <Transform><Fiz /></Transform>
+            <CustomAttribute app:attributeName="color" app:customColorValue="#f00" />
+            <CustomAttribute custom:attributeName="color" app:customColorValue="#0f0" />
+            <CustomAttribute app:attributeName="" />
+            <CustomAttribute attributeName="size" />
+            <CustomAttribute
+                app:customColorValue="#00f" />
+            <app:CustomAttribute app:attributeName="color" />
+        </Constraint>
+        <Constraint android:id="@+id/widget2">
+            <CustomAttribute app:attributeName="color" app:customColorValue="#f00" />
+            <CustomAttribute app:attributeName="color&#x20;" app:customColorValue="#f00" />
+            <CustomAttribute app:attributeName="color " app:customColorValue="#f00" />
+        </Constraint>
+        <Layout><Foo /></Layout>
+    </ConstraintSet>
+
+    <Transition app:constraintSetStart="@id/start" app:constraintSetEnd="@id/end">
+        <OnClick app:targetId="@id/widget" />
+        <OnSwipe app:touchAnchorId="@id/widget"><Foo /></OnSwipe>
+        <OnClick app:targetId="@id/widget"><Bar /></OnClick>
+        <OnClick
+            app:targetId="@id/widget" />
+        <KeyFrameSet>
+            <KeyAttribute app:framePosition="50">
+                <CustomAttribute app:attributeName="a" />
+                <CustomAttribute app:attributeName="a" />
+                <Other />
+            </KeyAttribute>
+            <KeyCycle>
+                <CustomAttribute app:attributeName="a" />
+                <CustomAttribute app:attributeName="b" />
+                <CustomAttribute app:attributeName="b" />
+            </KeyCycle>
+            <KeyTimeCycle>
+                <CustomAttribute />
+                <CustomAttribute app:attributeName="b" />
+            </KeyTimeCycle>
+            <KeyPosition><Foo /></KeyPosition>
+            <KeyTrigger><Foo /><Bar /></KeyTrigger>
+        </KeyFrameSet>
+    </Transition>
+
+    <StateSet>
+        <State android:id="@+id/s">
+            <Variant app:constraints="@id/start"><Foo /></Variant>
+            <Variant><Layout /></Variant>
+        </State>
+        <Variant><Foo /></Variant>
+    </StateSet>
+    <Transition>
+        <OnClick /><OnClick />
+    </Transition>
+</MotionScene>

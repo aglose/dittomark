@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="MissingResourcesProperties"
+        severity="Warning"
+        message="Missing resources.properties file"
+        category="Correctness"
+        priority="2"
+        summary="Missing resources.properties file"
+        explanation="When `generateLocaleConfig` is turned on, the default locale must be specified in a resources.properties file."
+        url="https://developer.android.com/r/studio-ui/build/automatic-per-app-languages"
+        urls="https://developer.android.com/r/studio-ui/build/automatic-per-app-languages"
+        errorLine1="            generateLocaleConfig = true"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="missing/build.gradle.kts"
+            line="11"
+            column="13"/>
+    </issue>
+    <issue
+        id="MissingResourcesProperties"
+        severity="Warning"
+        message="Missing resources.properties file"
+        category="Correctness"
+        priority="2"
+        summary="Missing resources.properties file"
+        explanation="When `generateLocaleConfig` is turned on, the default locale must be specified in a resources.properties file."
+        url="https://developer.android.com/r/studio-ui/build/automatic-per-app-languages"
+        urls="https://developer.android.com/r/studio-ui/build/automatic-per-app-languages"
+        errorLine1="        androidResources.generateLocaleConfig = true"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="qualified/build.gradle.kts"
+            line="9"
+            column="9"/>
+    </issue>
+
+</issues>

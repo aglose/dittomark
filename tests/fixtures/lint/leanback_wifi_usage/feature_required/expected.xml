@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LeanbackUsesWifi"
+        severity="Warning"
+        message="Requiring `android.hardware.wifi` limits app availability on TVs that support only Ethernet"
+        category="Correctness"
+        priority="5"
+        summary="Using android.hardware.wifi on TV"
+        explanation="WiFi is not required for Android TV and many devices connect to the internet via alternative methods e.g. Ethernet.&#xA;&#xA;If your app is not focused specifically on WiFi functionality and only wishes to connect to the internet, please modify your Manifest to contain: `&lt;uses-feature android:name=&quot;android.hardware.wifi&quot; android:required=&quot;false&quot; />`&#xA;&#xA;Un-metered or non-roaming connections can be detected in software using `NetworkCapabilities#NET_CAPABILITY_NOT_METERED` and `NetworkCapabilities#NET_CAPABILITY_NOT_ROAMING.`"
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.wifi&quot;"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="6"/>
+    </issue>
+
+</issues>

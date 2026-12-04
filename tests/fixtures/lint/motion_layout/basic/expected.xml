@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The attribute: `layoutDescription` is missing"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="&lt;androidx.constraintlayout.motion.widget.MotionLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_ns.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="`@layout/scene` is an invalid value for layoutDescription"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;@layout/scene&quot;"
+        errorLine2="                                                               ~~~~~~~~~~~~~">
+        <location
+            file="res/layout/bad_type.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="`` is an invalid value for layoutDescription"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;&quot;"
+        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/empty.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="`@android:xml/scene` is an invalid value for layoutDescription"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;@android:xml/scene&quot;"
+        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/framework.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The attribute: `layoutDescription` is missing"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="&lt;androidx.constraintlayout.motion.widget.MotionLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/in_xml.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The attribute: `layoutDescription` is missing"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="        &lt;androidx.constraintlayout.motion.widget.MotionLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;>&lt;/androidx.constraintlayout.motion.widget.MotionLayout>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/inner.xml"
+            line="3"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="`scene` is an invalid value for layoutDescription"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;scene&quot;"
+        errorLine2="                                                               ~~~~~">
+        <location
+            file="res/layout/literal.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The attribute: `layoutDescription` is missing"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="&lt;androidx.constraintlayout.motion.widget.MotionLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/missing.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The motion scene file: @xml/nope doesn&apos;t exist"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;@xml/nope&quot;"
+        errorLine2="                                                               ~~~~~~~~~">
+        <location
+            file="res/layout/missing_scene.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="`@layout/x` is an invalid value for layoutDescription"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="        &quot;@layout/x&quot;"
+        errorLine2="         ~~~~~~~~~">
+        <location
+            file="res/layout/multiline.xml"
+            line="4"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The motion scene file: @xml/nope3 doesn&apos;t exist"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="        &quot;@xml/nope3&quot;"
+        errorLine2="         ~~~~~~~~~~">
+        <location
+            file="res/layout/multiline_ref.xml"
+            line="4"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The motion scene file: @xml/not_scene doesn&apos;t exist"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;@xml/not_scene&quot;"
+        errorLine2="                                                               ~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/not_scene.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The attribute: `layoutDescription` is missing"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="&lt;android.support.constraint.motion.MotionLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; />"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/old.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="`?attr/scene` is an invalid value for layoutDescription"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;?attr/scene&quot;"
+        errorLine2="                                                               ~~~~~~~~~~~">
+        <location
+            file="res/layout/theme.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The motion scene file: @xml/nope2 doesn&apos;t exist"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="    android:layout_width=&quot;match_parent&quot; app:layoutDescription=&quot;@xml/nope2&quot;"
+        errorLine2="                                                               ~~~~~~~~~~">
+        <location
+            file="res/layout-land/twice_a.xml"
+            line="4"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutInvalidSceneFileReference"
+        severity="Error"
+        message="The motion scene file: @xml/in_layout doesn&apos;t exist"
+        category="Correctness"
+        priority="8"
+        summary="layoutDescription must specify a scene file"
+        explanation="A motion scene file specifies the animations used in a `MotionLayout`. The `layoutDescription` is required to specify a valid motion scene file."
+        errorLine1="&lt;androidx.constraintlayout.motion.widget.MotionLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; app:layoutDescription=&quot;@xml/in_layout&quot; />"
+        errorLine2="                                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/uses_layout_scene.xml"
+            line="1"
+            column="262"/>
+    </issue>
+
+</issues>

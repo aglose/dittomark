@@ -30,6 +30,13 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
     let toml = root.join("lintel.toml");
     let mut cfg = if toml.is_file() { Config::load(root.to_path_buf(), &toml).unwrap() } else { Config::new(root.to_path_buf()) };
     cfg.only = only;
+    // Only the rules of the tool that made expected.xml: lint and compose-rules share some ids
+    // (ComposableNaming, CompositionLocalNaming).
+    if detekt {
+        cfg.lint_enabled = false;
+    } else {
+        cfg.detekt_enabled = false;
+    }
     cfg.exclude.push("expected.xml".into());
     cfg.exclude.push("lintel.toml".into());
     if detekt {

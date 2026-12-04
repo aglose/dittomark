@@ -1,0 +1,6 @@
+<resources>
+    <array name="certs">
+        <item>@string/cert</item>
+    </array>
+    <string name="cert">x</string>
+</resources>

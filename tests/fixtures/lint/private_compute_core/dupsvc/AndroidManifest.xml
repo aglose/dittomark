@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application>
+        <service android:name=".S" android:isPrivateComputeCoreProcess="true" />
+        <service android:name=".S" android:isPrivateComputeCoreProcess="true" android:enabled="true" />
+    </application>
+</manifest>

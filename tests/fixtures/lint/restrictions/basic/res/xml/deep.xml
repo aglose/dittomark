@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+  <restriction android:key="k1" android:restrictionType="bundle" android:title="t">
+    <restriction android:key="k2" android:restrictionType="bundle" android:title="t">
+      <restriction android:key="k3" android:restrictionType="bundle" android:title="t">
+        <restriction android:key="k4" android:restrictionType="bundle" android:title="t">
+          <restriction android:key="k5" android:restrictionType="bundle" android:title="t">
+            <restriction android:key="k6" android:restrictionType="bundle" android:title="t">
+              <restriction android:key="k7" android:restrictionType="bundle" android:title="t">
+                <restriction android:key="k8" android:restrictionType="bundle" android:title="t">
+                  <restriction android:key="k9" android:restrictionType="bundle" android:title="t">
+                    <restriction android:key="k10" android:restrictionType="bundle" android:title="t">
+                      <restriction android:key="k11" android:restrictionType="bundle" android:title="t">
+                        <restriction android:key="k12" android:restrictionType="bundle" android:title="t">
+                          <restriction android:key="k13" android:restrictionType="bundle" android:title="t">
+                            <restriction android:key="k14" android:restrictionType="bundle" android:title="t">
+                              <restriction android:key="k15" android:restrictionType="bundle" android:title="t">
+                                <restriction android:key="k16" android:restrictionType="bundle" android:title="t">
+                                  <restriction android:key="k17" android:restrictionType="bundle" android:title="t">
+                                    <restriction android:key="k18" android:restrictionType="bundle" android:title="t">
+                                      <restriction android:key="k19" android:restrictionType="bundle" android:title="t">
+                                        <restriction android:key="k20" android:restrictionType="bundle" android:title="t">
+                                          <restriction android:key="k21" android:restrictionType="bundle" android:title="t">
+                                            <restriction android:key="k22" android:restrictionType="bundle" android:title="t">
+                                              <restriction android:key="leaf" android:restrictionType="string" android:title="t" />
+                                            </restriction>
+                                          </restriction>
+                                        </restriction>
+                                      </restriction>
+                                    </restriction>
+                                  </restriction>
+                                </restriction>
+                              </restriction>
+                            </restriction>
+                          </restriction>
+                        </restriction>
+                      </restriction>
+                    </restriction>
+                  </restriction>
+                </restriction>
+              </restriction>
+            </restriction>
+          </restriction>
+        </restriction>
+      </restriction>
+    </restriction>
+  </restriction>
+</restrictions>

@@ -1,0 +1,3 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:x="http://x">
+    <EditText /><android.widget.EditText /><x:WebView /><com.example.Custom /><EditText /><Button><View /></Button>
+</LinearLayout>

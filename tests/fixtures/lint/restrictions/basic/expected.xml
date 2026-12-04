@@ -1,0 +1,716 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid nested restriction: nesting depth 21 too large (max 20"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="                                          &lt;restriction android:key=&quot;k21&quot; android:restrictionType=&quot;bundle&quot; android:title=&quot;t&quot;>"
+        errorLine2="                                           ~~~~~~~~~~~">
+        <location
+            file="res/xml/deep.xml"
+            line="23"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid nested restriction: nesting depth 22 too large (max 20"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="                                            &lt;restriction android:key=&quot;k22&quot; android:restrictionType=&quot;bundle&quot; android:title=&quot;t&quot;>"
+        errorLine2="                                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/deep.xml"
+            line="24"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Restriction type `null` should not have a default value"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    android:defaultValue=&quot;x&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:key`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction />"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:restrictionType`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction />"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:title`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction />"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:title`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;noTitle&quot; android:restrictionType=&quot;string&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Keys cannot be localized, they should be specified with a string literal"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;@string/localized&quot; android:restrictionType=&quot;string&quot; android:title=&quot;t&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="6"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Duplicate key `dup`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;dup&quot; android:restrictionType=&quot;string&quot; android:title=&quot;t&quot; />"
+        errorLine2="                              ~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="8"
+            column="31"/>
+        <location
+            file="res/xml/invalid.xml"
+            line="7"
+            column="31"
+            message="Previous use of key here"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:entries`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;c1&quot; android:restrictionType=&quot;choice&quot; android:title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:entryValues`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;c1&quot; android:restrictionType=&quot;choice&quot; android:title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:entries`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;c3&quot; android:restrictionType=&quot;multi-select&quot; android:title=&quot;t&quot; android:entryValues=&quot;@array/e&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:defaultValue`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;h&quot; android:restrictionType=&quot;hidden&quot; android:title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i1&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;abc&quot; />"
+        errorLine2="                                                                                                            ~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="13"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i4&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;2147483648&quot; />"
+        errorLine2="                                                                                                            ~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="16"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i7&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;018&quot; />"
+        errorLine2="                                                                                                            ~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="19"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i8&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;&quot; />"
+        errorLine2="                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="20"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i9&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot; 1&quot; />"
+        errorLine2="                                                                                                            ~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="21"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i10&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;+-1&quot; />"
+        errorLine2="                                                                                                             ~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="22"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i11&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;0x&quot; />"
+        errorLine2="                                                                                                             ~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="23"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i16&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;-&quot; />"
+        errorLine2="                                                                                                             ~">
+        <location
+            file="res/xml/invalid.xml"
+            line="28"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;i17&quot; android:restrictionType=&quot;integer&quot; android:title=&quot;t&quot; android:defaultValue=&quot;1_000&quot; />"
+        errorLine2="                                                                                                             ~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="29"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Restriction type `bundle` should have at least one nested restriction"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;b1&quot; android:restrictionType=&quot;bundle&quot; android:title=&quot;t&quot; android:defaultValue=&quot;x&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="30"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Restriction type `bundle` should not have a default value"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;b1&quot; android:restrictionType=&quot;bundle&quot; android:title=&quot;t&quot; android:defaultValue=&quot;x&quot; />"
+        errorLine2="                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="30"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Expected exactly one child for restriction of type `bundle_array`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;b2&quot; android:restrictionType=&quot;bundle_array&quot; android:title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Expected exactly one child for restriction of type `bundle_array`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;b3&quot; android:restrictionType=&quot;bundle_array&quot; android:title=&quot;t&quot;>"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="32"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Only restrictions of type `bundle` and `bundle_array` can have one or multiple nested restriction elements"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;s1&quot; android:restrictionType=&quot;string&quot; android:title=&quot;t&quot;>"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="36"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Unexpected tag `&lt;foo>`, expected `&lt;restriction>`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="        &lt;foo />"
+        errorLine2="         ~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="40"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Duplicate key `dup`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="        &lt;restriction android:key=&quot;dup&quot; android:restrictionType=&quot;string&quot; android:title=&quot;t&quot; />"
+        errorLine2="                                  ~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="41"
+            column="35"/>
+        <location
+            file="res/xml/invalid.xml"
+            line="7"
+            column="31"
+            message="Previous use of key here"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:entries`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;multi&quot;"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="43"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `android:entryValues`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction android:key=&quot;multi&quot;"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/xml/invalid.xml"
+            line="43"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid nested restriction: too many nested restrictions (was 1002, max 1000)"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="&lt;restrictions xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="res/xml/many.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid nested restriction: too many nested restrictions (was 1001, max 1000)"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="  &lt;restriction android:key=&quot;b&quot; android:restrictionType=&quot;bundle&quot; android:title=&quot;t&quot;>"
+        errorLine2="   ~~~~~~~~~~~">
+        <location
+            file="res/xml/many.xml"
+            line="1004"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `key`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction key=&quot;k&quot; restrictionType=&quot;string&quot; title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/no_prefix.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `restrictionType`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction key=&quot;k&quot; restrictionType=&quot;string&quot; title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/no_prefix.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `title`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction key=&quot;k&quot; restrictionType=&quot;string&quot; title=&quot;t&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/no_prefix.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `a:restrictionType`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction a:key=&quot;k&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/other_prefix.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Missing required attribute `a:title`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction a:key=&quot;k&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/other_prefix.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidRestrictions"
+        severity="Fatal"
+        message="Invalid number"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Restrictions Descriptor"
+        explanation="Ensures that an applications restrictions XML file is properly formed"
+        url="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        urls="https://developer.android.com/reference/android/content/RestrictionsManager.html"
+        errorLine1="    &lt;restriction a:key=&quot;k2&quot; a:restrictionType=&quot;integer&quot; a:title=&quot;t&quot; a:defaultValue=&quot;x1&quot; />"
+        errorLine2="                                                                                    ~~">
+        <location
+            file="res/xml/other_prefix.xml"
+            line="4"
+            column="85"/>
+    </issue>
+
+</issues>

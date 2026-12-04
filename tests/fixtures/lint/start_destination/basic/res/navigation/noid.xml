@@ -1,0 +1,3 @@
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" id="@+id/nothing" app:startDestination="@id/s1">
+    <fragment android:id="@+id/s1" />
+</navigation>

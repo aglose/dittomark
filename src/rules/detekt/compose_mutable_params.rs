@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -34,25 +34,6 @@ const GENERIC: &[&[u8]] = &[
 /// …and `Name\??` for these.
 const PLAIN: &[&[u8]] = &[b"SparseBooleanArray", b"SparseIntArray"];
 
-/// Whether `text` matches `name<.*>\??` in full (java.util.regex: `.` matches no line terminator).
-pub(crate) fn matches_generic(text: &[u8], name: &[u8]) -> bool {
-    let Some(rest) = text.strip_prefix(name).and_then(|r| r.strip_prefix(b"<")) else { return false };
-    let inner = match rest.strip_suffix(b">?") {
-        Some(i) => i,
-        None => match rest.strip_suffix(b">") {
-            Some(i) => i,
-            None => return false,
-        },
-    };
-    let s = String::from_utf8_lossy(inner);
-    !s.chars().any(|c| matches!(c, '\n' | '\r' | '\u{85}' | '\u{2028}' | '\u{2029}'))
-}
-
-/// Whether `text` matches `name\??` in full.
-pub(crate) fn matches_plain(text: &[u8], name: &[u8]) -> bool {
-    text.strip_prefix(name).map_or(false, |r| r.is_empty() || r == b"?")
-}
-
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
@@ -68,8 +49,8 @@ impl KtRule for Rule {
         }
         for p in value_params(f, n) {
             let Some(t) = cx::param_type_text(f, p) else { continue };
-            if GENERIC.iter().any(|g| matches_generic(t, g)) || PLAIN.iter().any(|g| matches_plain(t, g)) {
-                out.name(f, p, MSG);
+            if GENERIC.iter().any(|g| cx::matches_generic(t, g)) || PLAIN.iter().any(|g| cx::matches_plain(t, g)) {
+                cx::report_at_name(f, p, out, MSG);
             }
         }
     }

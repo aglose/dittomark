@@ -5,8 +5,10 @@
 //! to (a nightly job, the main branch, a merge queue), and their reports are read here, so that
 //! every finding, whichever tool made it, meets one baseline and one gate and is reported one way.
 //!
-//! A finding of a rule lintel runs natively is dropped from an imported report: the native rule
-//! is the one that speaks for that id.
+//! For a rule lintel also runs natively, the two are merged: every native finding stays, and an
+//! imported finding is added where lintel made none at that place. A native port reports exactly
+//! what the original does wherever the source decides it, and nothing where it cannot (types);
+//! the imported report fills in the latter, so the merge is the original tool's answer.
 
 use crate::engine::{Finding, Run, SourceFile};
 use crate::oracle::Expected;
@@ -19,7 +21,18 @@ pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, n
     let mut file_index: HashMap<String, u32> = run.files.iter().enumerate().map(|(i, f)| (f.rel.clone(), i as u32)).collect();
     let mut rule_index: HashMap<String, u16> = HashMap::new();
     // One file's findings together, so each file is read once.
-    let mut found: Vec<Expected> = found.into_iter().filter(|e| !native(&e.rule)).collect();
+    // Where lintel already reported this rule, at this place, the native finding stands.
+    let mut have: std::collections::HashSet<(String, String, u32, u32)> = std::collections::HashSet::new();
+    for f in &run.findings {
+        let id = run.metas[f.rule as usize].id;
+        if native(id) {
+            have.insert((id.to_string(), run.files[f.file as usize].rel.clone(), f.line, f.col));
+        }
+    }
+    let mut found: Vec<Expected> = found
+        .into_iter()
+        .filter(|e| !(native(&e.rule) && have.contains(&(e.rule.clone(), e.file.clone(), e.line, e.col))))
+        .collect();
     found.sort_by(|a, b| (&a.file, a.line, a.col).cmp(&(&b.file, b.line, b.col)));
     let mut added = 0;
     let mut text: Vec<u8> = Vec::new();

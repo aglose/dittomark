@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="25" />
+    <application android:theme="@style/AppTheme">
+        <activity android:name=".A" android:screenOrientation="portrait" />
+        <activity android:name=".B" android:screenOrientation="sensorLandscape" android:theme="@style/Dialog" />
+        <activity android:name=".C" android:screenOrientation="unspecified" android:theme="@style/NotFixed" />
+        <activity android:name=".D" android:screenOrientation="portrait" android:theme="@android:style/Theme.Translucent" />
+        <activity android:name=".F" android:screenOrientation="PORTRAIT" android:theme="@style/Floating" />
+        <activity android:name=".G" app:screenOrientation="portrait" android:theme="@style/OtherNs" />
+        <activity android:name=".H" android:screenOrientation="userLandscape" android:theme="?attr/themeAttr" />
+        <activity android:name=".I" android:screenOrientation="reversePortrait" android:theme="@style/Multi" />
+        <activity android:name=".J" android:screenOrientation="portrait" android:theme="@style/Suppressed" />
+        <activity android:name=".K" android:screenOrientation="portrait" android:theme="@style/Parent.Child" />
+        <activity android:name=".L" android:screenOrientation="portrait" android:theme="   " />
+    </application>
+</manifest>

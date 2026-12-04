@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    val a = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="12"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        use(TYPE_NUMBER_VARIATION_PASSWORD)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="14"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        use(android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="15"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        use(EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="16"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        e.setInputType(InputType.TYPE_TEXT_VARIATION_PASSWORD)"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="18"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        c = InputType.TYPE_TEXT_VARIATION_PASSWORD"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="20"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        c += InputType.TYPE_TEXT_VARIATION_PASSWORD"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="21"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        when (c) { InputType.TYPE_TEXT_VARIATION_PASSWORD -> {} }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="22"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        val s = &quot;${InputType.TYPE_TEXT_VARIATION_PASSWORD}&quot;"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="23"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        val z = android.view.inputmethod.EditorInfo.TYPE_NUMBER_VARIATION_PASSWORD"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Login.kt"
+            line="26"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="fun aliased(): Int = IT.TYPE_TEXT_VARIATION_PASSWORD or PW"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="6"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="fun aliased(): Int = IT.TYPE_TEXT_VARIATION_PASSWORD or PW"
+        errorLine2="                                                        ~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="6"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="fun star(): Int = TYPE_TEXT_VARIATION_WEB_PASSWORD or TYPE_TEXT_VARIATION_VISIBLE_PASSWORD"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Star.kt"
+            line="5"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="fun star(): Int = TYPE_TEXT_VARIATION_WEB_PASSWORD or TYPE_TEXT_VARIATION_VISIBLE_PASSWORD"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Star.kt"
+            line="5"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:inputType=&quot;textPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="6"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:inputType=&quot;numberPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="7"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:inputType=&quot;textVisiblePassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="8"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:inputType=&quot;textWebPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="9"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:inputType=&quot;text|textPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="10"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; app:inputType=&quot;textPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="13"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; inputType=&quot;textPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="14"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; android:inputType=&quot;mytextPasswordx&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="15"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="    &lt;EditText android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; tools:inputType=&quot;textPassword&quot; />"
+        errorLine2="                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="22"
+            column="88"/>
+    </issue>
+
+    <issue
+        id="WearPasswordInput"
+        severity="Error"
+        message="Don&apos;t ask Wear OS users for a password"
+        category="Usability"
+        priority="5"
+        summary="Wear: Using password input"
+        explanation="Your app must not ask the user to input password directly on the Wear device."
+        url="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        urls="https://developer.android.com/training/wearables/apps/auth-wear#auth-methods"
+        errorLine1="        android:inputType="
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/login.xml"
+            line="24"
+            column="9"/>
+    </issue>
+
+</issues>

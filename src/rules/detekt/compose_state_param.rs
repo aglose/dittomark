@@ -5,7 +5,7 @@
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   (none)
 
-use super::compose_parameter_naming::{matches_generic, report_at_name};
+use super::compose_common::{is_composable, matches_generic, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -45,7 +45,7 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        if !super::compose_parameter_naming::is_composable(f, n) {
+        if !is_composable(f, n) {
             return;
         }
         for p in value_params(f, n) {

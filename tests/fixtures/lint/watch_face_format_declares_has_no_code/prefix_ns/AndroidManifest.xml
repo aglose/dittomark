@@ -1,0 +1,4 @@
+<manifest xmlns:a="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="test.pkg">
+    <uses-feature a:name="android.hardware.type.watch" />
+    <application a:hasCode="true"><property a:name="com.google.wear.watchface.format.version" a:value="1" /></application>
+</manifest>

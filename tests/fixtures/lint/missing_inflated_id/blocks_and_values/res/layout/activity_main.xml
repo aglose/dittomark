@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView android:id="@+id/present" />
+    <TextView android:id="@+id/dotted.name" />
+    <TextView android:id="bare" />
+    <TextView android:id="@id/plain" />
+    <TextView app:id="@+id/auto_ns" />
+    <TextView id="@+id/no_ns" />
+    <TextView android:id="@+id/x@+id/suffix" />
+</LinearLayout>

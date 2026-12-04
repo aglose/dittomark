@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:a="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="30" />
+    <uses-feature android:name="android.hardware.type.watch" />
+    <application>
+        <property android:name="com.google.wear.watchface.format.version" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="1" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="+2" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="-3" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="abc" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="1.0" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="@string/version" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="${version}" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="${version" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="1${v}" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="1${v" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="99999999999" />
+        <property android:name="com.google.wear.watchface.format.version" android:value="١" />
+        <property android:name="com.google.wear.watchface.format.version" a:value=" 1" />
+        <property android:name="com.google.wear.watchface.format.version" value="x" />
+        <property name="com.google.wear.watchface.format.version" android:value="x" />
+        <property
+            android:name="com.google.wear.watchface.format.version"
+            android:value="two" />
+    </application>
+</manifest>

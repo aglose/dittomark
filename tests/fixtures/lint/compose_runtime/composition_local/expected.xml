@@ -1,0 +1,720 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val bad = compositionLocalOf { 0 }"
+        errorLine2="    ~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val badStatic = staticCompositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val badComputed = compositionLocalWithComputedDefaultOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val withTypeArgument = compositionLocalOf&lt;Int> { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val withNamedArgument = compositionLocalOf(defaultFactory = { 0 })"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val parenthesized = (compositionLocalOf { 0 })"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val fullyQualified = androidx.compose.runtime.compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val fullyQualifiedStatic = androidx.compose.runtime.staticCompositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="18"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="var mutable = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="private val privateBad = compositionLocalOf { 0 }"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="internal val internalBad = compositionLocalOf { 0 }"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="21"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="@JvmField val jvmField = compositionLocalOf { 0 }"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="22"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val `backtick bad` = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val Loca = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val Loc = compositionLocalOf { 0 }"
+        errorLine2="    ~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val myLocal = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="33"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val _Local = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="34"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val typed: CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="    ~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val typedProvidable: ProvidableCompositionLocal&lt;Int> = LocalGood"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val typedNullable: ProvidableCompositionLocal&lt;Int>? = null"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val typedQualified: androidx.compose.runtime.CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="40"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val typedQualifiedNullable: androidx.compose.runtime.ProvidableCompositionLocal&lt;Int>? = null"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="41"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="lateinit var lateBad: ProvidableCompositionLocal&lt;Int>"
+        errorLine2="             ~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="43"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val withGetterAndInitializer: CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="var varWithGetter: CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="var varWithSetter = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="var privateSet = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/com/example/Locals.kt"
+            line="82"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    val member = compositionLocalOf { 0 }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    val memberTyped: CompositionLocal&lt;Int> = plain"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    val initInBlock: CompositionLocal&lt;Int>"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    var varGetterOnly: CompositionLocal&lt;Int>"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    var varSetterOnly: CompositionLocal&lt;Int>"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    var varDefaultAccessors: CompositionLocal&lt;Int>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="33"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    lateinit var lateOne: CompositionLocal&lt;Int>"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="36"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="        val inCompanion = compositionLocalOf { 0 }"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="        val staticInCompanion = compositionLocalOf { 0 }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="            val inObjectLiteral = compositionLocalOf { 0 }"
+        errorLine2="                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="59"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    val inObject = compositionLocalOf { 0 }"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="65"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="        val inInterfaceCompanion = compositionLocalOf { 0 }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="75"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    open val openBad: CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="             ~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="82"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    override val abstractLocal: CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="86"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="    val enumMember = compositionLocalOf { 0 }"
+        errorLine2="        ~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="97"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="actual val actualBad: CompositionLocal&lt;Int> = LocalGood"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="102"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="external val externalBad: CompositionLocal&lt;Int>"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/com/example/Members.kt"
+            line="108"
+            column="14"/>
+    </issue>
+
+</issues>

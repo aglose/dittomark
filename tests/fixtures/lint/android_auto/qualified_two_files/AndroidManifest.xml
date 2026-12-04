@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <application android:label="x">
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/desc" />
+    </application>
+</manifest>

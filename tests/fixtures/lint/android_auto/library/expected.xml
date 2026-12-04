@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidUsesTagAttribute"
+        severity="Error"
+        message="Expecting one of `media`, `notification`, `sms`, or `template` for the name attribute in uses tag"
+        category="Correctness"
+        priority="6"
+        summary="Invalid `name` attribute for `uses` element"
+        explanation="The &lt;uses> element in `&lt;automotiveApp>` should contain a valid value for the `name` attribute. Valid values are `media`, `notification`, or `sms`."
+        url="https://developer.android.com/training/auto/start/index.html#auto-metadata"
+        urls="https://developer.android.com/training/auto/start/index.html#auto-metadata"
+        errorLine1="    &lt;uses name=&quot;x&quot; />"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="res/xml/auto.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+</issues>

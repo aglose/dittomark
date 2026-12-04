@@ -1,0 +1,39 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <EditText android:imeActionId="@+id/login" />
+    <EditText android:imeActionId="@id/login" />
+    <EditText android:imeActionId="@integer/action" />
+    <EditText android:imeActionId="@android:integer/config_shortAnimTime" />
+    <EditText android:imeActionId="?attr/actionId" />
+    <EditText android:imeActionId="@string/x" />
+    <EditText android:imeActionId="6" />
+    <EditText android:imeActionId="+6" />
+    <EditText android:imeActionId="-1" />
+    <EditText android:imeActionId="-2147483648" />
+    <EditText android:imeActionId="2147483647" />
+    <EditText android:imeActionId="2147483648" />
+    <EditText android:imeActionId="99999999999999999999" />
+    <EditText android:imeActionId="abc" />
+    <EditText android:imeActionId="" />
+    <EditText android:imeActionId=" 6" />
+    <EditText android:imeActionId="6 " />
+    <EditText android:imeActionId="0x10" />
+    <EditText android:imeActionId="&#54;" />
+    <EditText android:imeActionId="&amp;" />
+    <EditText android:imeActionId="١٢" />
+    <EditText android:imeActionId="＋1" />
+    <EditText android:imeActionId="@null" />
+    <EditText android:imeActionId="@" />
+    <EditText android:imeActionId="@foo/bar" />
+    <EditText android:imeActionId="-" />
+    <EditText a:imeActionId="nope" />
+    <EditText app:imeActionId="nope" />
+    <EditText imeActionId="nope" />
+    <EditText android:imeActionId="1	2" />
+    <EditText
+        android:layout_width="wrap_content" android:imeActionId="multi
+line" />
+</LinearLayout>

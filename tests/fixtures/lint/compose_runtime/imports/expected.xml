@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterNaming"
+        severity="Warning"
+        message="Composable lambda parameter should be named `content`"
+        category="Correctness"
+        priority="3"
+        summary="Primary composable lambda parameter not named `content`"
+        explanation="Composable functions with only one composable lambda parameter should use the name `content` for the parameter."
+        errorLine1="fun AliasedParams(body: @C () -> Unit, text: String) {}"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="14"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterNaming"
+        severity="Warning"
+        message="Composable lambda parameter should be named `content`"
+        category="Correctness"
+        priority="3"
+        summary="Primary composable lambda parameter not named `content`"
+        explanation="Composable functions with only one composable lambda parameter should use the name `content` for the parameter."
+        errorLine1="fun NotHiddenParams(body: @C () -> Unit, text: String) {}"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/com/example/Hidden.kt"
+            line="19"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterNaming"
+        severity="Warning"
+        message="Composable lambda parameter should be named `content`"
+        category="Correctness"
+        priority="3"
+        summary="Primary composable lambda parameter not named `content`"
+        explanation="Composable functions with only one composable lambda parameter should use the name `content` for the parameter."
+        errorLine1="fun QualifiedParams(body: @androidx.compose.runtime.Composable () -> Unit, text: String) {}"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/com/example/Qualified.kt"
+            line="8"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterNaming"
+        severity="Warning"
+        message="Composable lambda parameter should be named `content`"
+        category="Correctness"
+        priority="3"
+        summary="Primary composable lambda parameter not named `content`"
+        explanation="Composable functions with only one composable lambda parameter should use the name `content` for the parameter."
+        errorLine1="fun SamePackageParams(body: @Composable () -> Unit, text: String) {}"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/androidx/compose/runtime/SamePackage.kt"
+            line="8"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterNaming"
+        severity="Warning"
+        message="Composable lambda parameter should be named `content`"
+        category="Correctness"
+        priority="3"
+        summary="Primary composable lambda parameter not named `content`"
+        explanation="Composable functions with only one composable lambda parameter should use the name `content` for the parameter."
+        errorLine1="fun StarParams(body: @Composable () -> Unit, text: String) {}"
+        errorLine2="               ~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="9"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterPosition"
+        severity="Warning"
+        message="Composable lambda parameter should be the last parameter so it can be used as a trailing lambda"
+        category="Correctness"
+        priority="3"
+        summary="Non-trailing primary composable lambda parameter"
+        explanation="Composable functions with only one composable lambda parameter should place the parameter at the end of the parameter list, so it can be used as a trailing lambda."
+        errorLine1="fun AliasedParams(body: @C () -> Unit, text: String) {}"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="14"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterPosition"
+        severity="Warning"
+        message="Composable lambda parameter should be the last parameter so it can be used as a trailing lambda"
+        category="Correctness"
+        priority="3"
+        summary="Non-trailing primary composable lambda parameter"
+        explanation="Composable functions with only one composable lambda parameter should place the parameter at the end of the parameter list, so it can be used as a trailing lambda."
+        errorLine1="fun NotHiddenParams(body: @C () -> Unit, text: String) {}"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/com/example/Hidden.kt"
+            line="19"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterPosition"
+        severity="Warning"
+        message="Composable lambda parameter should be the last parameter so it can be used as a trailing lambda"
+        category="Correctness"
+        priority="3"
+        summary="Non-trailing primary composable lambda parameter"
+        explanation="Composable functions with only one composable lambda parameter should place the parameter at the end of the parameter list, so it can be used as a trailing lambda."
+        errorLine1="fun QualifiedParams(body: @androidx.compose.runtime.Composable () -> Unit, text: String) {}"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/com/example/Qualified.kt"
+            line="8"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterPosition"
+        severity="Warning"
+        message="Composable lambda parameter should be the last parameter so it can be used as a trailing lambda"
+        category="Correctness"
+        priority="3"
+        summary="Non-trailing primary composable lambda parameter"
+        explanation="Composable functions with only one composable lambda parameter should place the parameter at the end of the parameter list, so it can be used as a trailing lambda."
+        errorLine1="fun SamePackageParams(body: @Composable () -> Unit, text: String) {}"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/androidx/compose/runtime/SamePackage.kt"
+            line="8"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ComposableLambdaParameterPosition"
+        severity="Warning"
+        message="Composable lambda parameter should be the last parameter so it can be used as a trailing lambda"
+        category="Correctness"
+        priority="3"
+        summary="Non-trailing primary composable lambda parameter"
+        explanation="Composable functions with only one composable lambda parameter should place the parameter at the end of the parameter list, so it can be used as a trailing lambda."
+        errorLine1="fun StarParams(body: @Composable () -> Unit, text: String) {}"
+        errorLine2="               ~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="9"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun aliasedLower() {}"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun aliasedUnitLower(): U {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="21"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions with a return type should start with a lowercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun UnitHidden(): Unit = TODO()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="val notRenamed: U"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="        fun aliasStaticLower() {}"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="        fun aliasStaticLower() {}"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="        fun hiddenStaticLower() {}"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="        fun qualifiedStaticLower() {}"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="        fun qualifiedStaticLower() {}"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun bothLower() {}"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/Both.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun bothAliasLower() {}"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Both.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun notHiddenLower() {}"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Hidden.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun mixedQualifiedLower() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/other/Mixed.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun realLower() {}"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/other/OtherAlias.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun qualifiedLower() {}"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Qualified.kt"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun samePackageLower() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/runtime/SamePackage.kt"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ComposableNaming"
+        severity="Warning"
+        message="Composable functions that return Unit should start with an uppercase letter"
+        category="Correctness"
+        priority="3"
+        summary="Incorrect naming for @Composable functions"
+        explanation="@Composable functions without a return type should use similar naming to classes, starting with an uppercase letter and ending with a noun. @Composable functions with a return type should be treated as normal Kotlin functions, starting with a lowercase letter."
+        errorLine1="fun starLower() {}"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val aliasedBad = clo { 0 }"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val aliasedTyped: CL&lt;Int> = aliasedBad"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Alias.kt"
+            line="30"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val bothBad = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/com/example/Both.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val bothAliasBad = clo { 0 }"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Both.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val notHiddenStatic = staticCompositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Hidden.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val aliasType: CL&lt;Int> = clo { 0 }"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/Hidden.kt"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val providableType: ProvidableCompositionLocal&lt;Int> = clo { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Hidden.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val mixedStatic = staticCompositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/other/Mixed.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val mixedTyped: CompositionLocal&lt;Int> = mixedStatic"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/other/Mixed.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val qualifiedBad = androidx.compose.runtime.compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Qualified.kt"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val qualifiedTyped: androidx.compose.runtime.CompositionLocal&lt;Int> = qualifiedBad"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Qualified.kt"
+            line="20"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val samePackageBad = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/runtime/SamePackage.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val samePackageTyped: CompositionLocal&lt;Int> = samePackageBad"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/runtime/SamePackage.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val starBad = compositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val starTyped: ProvidableCompositionLocal&lt;Int> = starBad"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompositionLocalNaming"
+        severity="Warning"
+        message="CompositionLocal properties should be prefixed with `Local`"
+        category="Correctness"
+        priority="3"
+        summary="CompositionLocal properties should be prefixed with `Local`"
+        explanation="CompositionLocal properties should be prefixed with `Local`. This helps make it clear at their use site that these values are local to the current composition. Typically the full name will be `Local` + the type of the CompositionLocal, for example val LocalFoo = compositionLocalOf { Foo() }."
+        errorLine1="val starStatic = staticCompositionLocalOf { 0 }"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/com/example/Star.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+</issues>

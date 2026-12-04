@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { Text(&quot;a&quot;) }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="15"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter padding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { padding -> Text(&quot;a&quot;) }"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="30"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter padding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { padding: PaddingValues -> Text(&quot;a&quot;) }"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="40"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter _ is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { _ -> Text(&quot;a&quot;) }"
+        errorLine2="               ~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="45"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter innerPadding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold(content = { innerPadding -> Text(&quot;a&quot;) })"
+        errorLine2="                         ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="50"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold(topBar = { Text(&quot;t&quot;) }, content = { Text(&quot;a&quot;) })"
+        errorLine2="                                               ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="55"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    ) {"
+        errorLine2="      ^">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="63"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter padding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { padding ->"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="70"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter padding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { padding ->"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="97"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter padding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { padding ->"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="105"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    androidx.compose.material3.Scaffold { Text(&quot;a&quot;) }"
+        errorLine2="                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="121"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    M3Scaffold { Text(&quot;a&quot;) }"
+        errorLine2="               ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Scaffolds.kt"
+            line="126"
+            column="16"/>
+    </issue>
+
+</issues>

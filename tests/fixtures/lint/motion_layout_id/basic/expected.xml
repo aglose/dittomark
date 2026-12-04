@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="     ~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="5"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;Button app:id=&quot;@+id/nope&quot; />"
+        errorLine2="     ~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="7"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;ImageView"
+        errorLine2="     ~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="8"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;android.widget.TextView />"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="17"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;android.view.View />"
+        errorLine2="     ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="18"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;LinearLayout>"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="21"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;ProgressBar>&lt;/ProgressBar>"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="24"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;AdapterView />"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="25"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;ViewGroup />"
+        errorLine2="     ~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="26"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;ZoomButton />"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="28"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="    &lt;TextView id=&quot;@+id/x&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/motion.xml"
+            line="29"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `android:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="        &lt;CheckBox x:layout_width=&quot;1dp&quot; />"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="res/layout/nested_decl.xml"
+            line="3"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `a:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="        &lt;Switch />"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/old.xml"
+            line="3"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MotionLayoutMissingId"
+        severity="Error"
+        message="Views inside `MotionLayout` require an `a:id` attribute"
+        category="Correctness"
+        priority="8"
+        summary="Views inside `MotionLayout` require an `android:id`"
+        explanation="Views inside `MotionLayout` require an `android:id`."
+        errorLine1="        &lt;Switch />"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/old2.xml"
+            line="3"
+            column="10"/>
+    </issue>
+
+</issues>

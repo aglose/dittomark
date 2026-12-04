@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="WearMaterialTheme"
+        severity="Error"
+        message="Don&apos;t use `androidx.compose.material3.MaterialTheme` in a Wear OS project; use `androidx.wear.compose.material3.MaterialTheme` instead"
+        category="Correctness"
+        priority="6"
+        summary="Using not non-Wear `MaterialTheme` in a Wear OS project"
+        explanation="Wear projects should use `androidx.wear.compose.material3.MaterialTheme` instead of `androidx.compose.material.MaterialTheme` or `androidx.compose.material3.MaterialTheme`."
+        errorLine1="import androidx.compose.material3.MaterialTheme"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/A.kt"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="WearMaterialTheme"
+        severity="Error"
+        message="Don&apos;t use `androidx.compose.material.MaterialTheme` in a Wear OS project; use `androidx.wear.compose.material3.MaterialTheme` instead"
+        category="Correctness"
+        priority="6"
+        summary="Using not non-Wear `MaterialTheme` in a Wear OS project"
+        explanation="Wear projects should use `androidx.wear.compose.material3.MaterialTheme` instead of `androidx.compose.material.MaterialTheme` or `androidx.compose.material3.MaterialTheme`."
+        errorLine1="import androidx.compose.material.MaterialTheme as M2"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/A.kt"
+            line="4"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="WearMaterialTheme"
+        severity="Error"
+        message="Don&apos;t use `androidx.compose.material.MaterialTheme` in a Wear OS project; use `androidx.wear.compose.material3.MaterialTheme` instead"
+        category="Correctness"
+        priority="6"
+        summary="Using not non-Wear `MaterialTheme` in a Wear OS project"
+        explanation="Wear projects should use `androidx.wear.compose.material3.MaterialTheme` instead of `androidx.compose.material.MaterialTheme` or `androidx.compose.material3.MaterialTheme`."
+        errorLine1="import androidx.compose.material.MaterialTheme.*"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/A.kt"
+            line="6"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="WearMaterialTheme"
+        severity="Error"
+        message="Don&apos;t use `androidx.compose.material3.MaterialTheme` in a Wear OS project; use `androidx.wear.compose.material3.MaterialTheme` instead"
+        category="Correctness"
+        priority="6"
+        summary="Using not non-Wear `MaterialTheme` in a Wear OS project"
+        explanation="Wear projects should use `androidx.wear.compose.material3.MaterialTheme` instead of `androidx.compose.material.MaterialTheme` or `androidx.compose.material3.MaterialTheme`."
+        errorLine1="import androidx.compose.material3.MaterialTheme;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/A.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+</issues>

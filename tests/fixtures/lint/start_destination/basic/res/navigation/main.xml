@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:a2="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main">
+    <navigation android:id="@+id/empty" />
+    <navigation android:id="@+id/missing"><fragment android:id="@+id/f1" /></navigation>
+    <navigation android:id="@+id/blank" app:startDestination="  "><fragment android:id="@+id/f1" /></navigation>
+    <navigation android:id="@+id/notid" app:startDestination="@string/f1"><fragment android:id="@+id/f1" /></navigation>
+    <navigation android:id="@+id/notref" app:startDestination="f1"><fragment android:id="@+id/f1" /></navigation>
+    <navigation android:id="@+id/ok" app:startDestination="@id/f1"><fragment android:id="@+id/f1" /></navigation>
+    <navigation android:id="@+id/ok2" a2:startDestination="@+id/f2"><fragment /><activity android:id="@id/f2" /></navigation>
+    <navigation android:id="@+id/wrong" app:startDestination="@id/f9"><fragment android:id="@+id/f1" /></navigation>
+    <navigation android:id="@+id/wrong2"
+        app:startDestination=
+            "@id/f9">
+        <fragment android:id="@+id/f1" />
+    </navigation>
+    <navigation android:id="@+id/nested" app:startDestination="@id/f3">
+        <navigation android:id="@+id/inner"><fragment android:id="@+id/f3" /></navigation>
+    </navigation>
+    <navigation android:id="@+id/inc_ok" app:startDestination="@id/sub_root"><include app:graph="@navigation/sub" /></navigation>
+    <navigation android:id="@+id/inc_v21" app:startDestination="@id/v21_root"><include app:graph="@navigation/sub" /></navigation>
+    <navigation android:id="@+id/inc_bad" app:startDestination="@id/nothing"><include app:graph="@navigation/sub" /></navigation>
+    <navigation android:id="@+id/inc_missing" app:startDestination="@id/nothing"><include app:graph="@navigation/gone" /></navigation>
+    <navigation android:id="@+id/inc_noid" app:startDestination="@id/nothing"><include app:graph="@navigation/noid" /></navigation>
+    <navigation android:id="@+id/inc_blank" app:startDestination="@id/nothing"><include app:graph="" /><include /></navigation>
+    <navigation android:id="@+id/inc_android" app:startDestination="@id/sub_root"><include android:graph="@navigation/sub" /></navigation>
+    <navigation android:id="@+id/ignored" app:startDestination="@id/f9" xmlns:tools="http://schemas.android.com/tools" tools:ignore="InvalidNavigation"><fragment /></navigation>
+    <app:navigation android:id="@+id/prefixed"><fragment /></app:navigation>
+    <fragment android:id="@+id/top" />
+</navigation>

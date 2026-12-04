@@ -1,0 +1,30 @@
+<androidx.constraintlayout.motion.widget.MotionLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:layout_width="1dp" android:layout_height="1dp" />
+    <TextView android:id="@+id/ok" />
+    <Button app:id="@+id/nope" />
+    <ImageView
+        android:src="@null" />
+    <TextClock />
+    <Toolbar />
+    <view class="android.widget.TextView" />
+    <include layout="@layout/other" />
+    <merge />
+    <requestFocus />
+    <tag android:id="@+id/t" />
+    <android.widget.TextView />
+    <android.view.View />
+    <androidx.cardview.widget.CardView />
+    <test.pkg.Missing />
+    <LinearLayout>
+        <TextView />
+    </LinearLayout>
+    <ProgressBar></ProgressBar>
+    <AdapterView />
+    <ViewGroup />
+    <EditText android:id="" />
+    <ZoomButton />
+    <TextView id="@+id/x" />
+</androidx.constraintlayout.motion.widget.MotionLayout>

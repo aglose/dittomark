@@ -1,0 +1,22 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowSwipeToDismiss">false</item>
+        <item name="android:windowSwipeToDismiss">
+            false
+        </item>
+        <item name="android:windowSwipeToDismiss">true</item>
+        <item name="windowSwipeToDismiss">false</item>
+        <item name="android:windowSwipeToDismiss">@bool/no</item>
+        <item name="android:windowSwipeToDismiss">fal<!-- c -->se</item>
+        <item name="android:windowSwipeToDismiss"><![CDATA[false]]></item>
+        <item name="android:windowSwipeToDismiss">&#160;false&#x2003;</item>
+        <item name="android:windowSwipeToDismiss">&#xFEFF;false</item>
+        <item name="android:windowSwipeToDismiss">FALSE</item>
+        <item name="android:windowSwipeToDismiss" tools:ignore="WearBackNavigation">false</item>
+        <item name="android:windowSwipeToDismiss"
+              >false</item>
+        <item name='android:windowSwipeToDismiss'>f<b>al</b>se</item>
+    </style>
+    <item name="android:windowSwipeToDismiss">false</item>
+    <bool name="no">false</bool>
+</resources>

@@ -9,7 +9,7 @@
 //! `@Suppress("ComposableNaming")` on the function or around it) is a subset of what detekt's
 //! suppression, applied by the engine, already does for this id.
 
-use super::compose_composable_annotation_naming::{report_at_name, cfg_set, fun_name, has_block_body, has_receiver_type, is_composable_function, returns_value};
+use super::compose_common::{report_at_name, cfg_set, fun_name, has_block_body, has_receiver_type, is_composable_function, returns_value};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;

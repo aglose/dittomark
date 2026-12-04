@@ -1,0 +1,28 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="AppTheme" parent="Theme.AppCompat">
+        <item name="colorPrimary">#fff</item>
+        <item name="windowIsTranslucent">true</item>
+    </style>
+    <style name="Dialog">
+        <item name="android:windowIsFloating">false</item>
+        <item name="windowIsTranslucent">true</item>
+    </style>
+    <style name="NotFixed"><item name="windowIsTranslucent">true</item></style>
+    <style name="NoName"><item name="windowIsTranslucent">true</item></style>
+    <style name="Floating">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="windowIsTranslucent">true</item>
+    </style>
+    <style name="OtherNs"><item name="windowIsTranslucent">true</item></style>
+    <style name="Unused"><item name="android:windowIsFloating">true</item></style>
+    <style name="Multi">
+        <item
+            name=
+                "android:windowIsFloating">true</item>
+    </style>
+    <style name="Suppressed">
+        <item name="windowIsTranslucent" tools:ignore="TranslucentOrientation">true</item>
+    </style>
+    <style name="Parent.Child"><item name="windowIsTranslucent">true</item></style>
+    <style name="Translucent"><item name="windowIsTranslucent">true</item></style>
+</resources>

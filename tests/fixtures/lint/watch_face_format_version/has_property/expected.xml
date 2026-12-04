@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;@string/v&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="75"/>
+    </issue>
+
+</issues>

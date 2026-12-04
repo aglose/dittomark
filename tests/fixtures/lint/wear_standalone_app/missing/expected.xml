@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WearStandaloneAppFlag"
+        severity="Error"
+        message="Missing `&lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot; ../>` element"
+        category="Correctness"
+        priority="6"
+        summary="Invalid or missing Wear standalone app flag"
+        explanation="Wearable apps should specify whether they can work standalone, without a phone app. Add a valid meta-data entry for `com.google.android.wearable.standalone` to your application element and set the value to `true` or `false`.&#xA;```xml&#xA;&lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot;&#xA;           android:value=&quot;true&quot;/>`&#xA;```"
+        url="https://developer.android.com/training/wearables/apps/packaging.html"
+        urls="https://developer.android.com/training/wearables/apps/packaging.html"
+        errorLine1="    &lt;application"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="4"
+            column="6"/>
+    </issue>
+
+</issues>

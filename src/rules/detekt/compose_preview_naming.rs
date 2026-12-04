@@ -7,7 +7,7 @@
 //! Option the rule reads all the same (ComposeKtConfig): `previewNamingStrategy` (`suffix`, the
 //! default and the fallback for any other value; `prefix`; `anywhere`).
 
-use super::compose_parameter_naming::{has_preview_wrapper, is_composable, is_preview, report_at_name, safe_name};
+use super::compose_common::{has_preview_wrapper, is_composable, is_preview, report_at_name, safe_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;

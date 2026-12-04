@@ -1,0 +1,3 @@
+<intent-filter xmlns:android="http://schemas.android.com/apk/res/android">
+    <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+</intent-filter>

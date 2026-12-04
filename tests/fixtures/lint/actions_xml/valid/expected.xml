@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ValidActionsXml"
+        severity="Fatal"
+        message="Invalid BCP-47 locale qualifier `b+sr+Latn`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Action Descriptor"
+        explanation="Ensures that an actions XML file is properly formed"
+        errorLine1="&lt;actions supportedLocales=&quot;en,en-US, fr-rCA,b+sr+Latn&quot;>"
+        errorLine2="                                            ~~~~~~~~~">
+        <location
+            file="res/xml/actions.xml"
+            line="2"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="ValidActionsXml"
+        severity="Fatal"
+        message="This action resource should be registered in the manifest under the `&lt;application>` tag as `&lt;meta-data android:name=&quot;com.google.android.actions&quot; android:resource=&quot;@xml/unregistered&quot; />`"
+        category="Correctness"
+        priority="5"
+        summary="Invalid Action Descriptor"
+        explanation="Ensures that an actions XML file is properly formed"
+        errorLine1="&lt;actions>"
+        errorLine2=" ~~~~~~~">
+        <location
+            file="res/xml/unregistered.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+</issues>

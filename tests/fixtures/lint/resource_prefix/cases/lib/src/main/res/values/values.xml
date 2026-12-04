@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="lib_good">Good</string>
+    <string name="Lib_case">Case</string>
+    <string name="libother">No underscore needed</string>
+    <string name="bad">Bad</string>
+    <string name="Bad2">Bad</string>
+    <string name="ignored" tools:ignore="ResourceName">Ignored</string>
+    <item type="id" name="some_id" />
+    <dimen name="lib_gap">4dp</dimen>
+    <color name="red">#f00</color>
+    <declare-styleable name="LibView">
+        <attr name="lib_attr" format="string" />
+        <attr name="otherAttr" format="string" />
+        <attr name="android:textColor" />
+    </declare-styleable>
+    <declare-styleable name="MyView">
+        <attr name="lib_attr2" format="string" />
+    </declare-styleable>
+    <style name="LibTheme">
+        <item name="android:textColor">#fff</item>
+    </style>
+    <style name="Theme.Other" />
+    <eat-comment />
+</resources>

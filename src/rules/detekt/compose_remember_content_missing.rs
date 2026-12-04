@@ -5,7 +5,7 @@
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   (none)
 
-use super::compose_parameter_naming::{callee_text, is_composable_function};
+use super::compose_common::{callee_text, is_composable_function};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;

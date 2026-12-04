@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WearSplashScreen"
+        severity="Warning"
+        message="Applications using splash screens are strongly recommended to use the &apos;androidx.core:core-splashscreen&apos; library"
+        category="Usability"
+        priority="5"
+        summary="Wear: Use `SplashScreen` library"
+        explanation="If your app implements a custom splash screen or uses a launcher theme, migrate your app to the `SplashScreen` library, available in Jetpack, to ensure it displays correctly on all Wear OS versions. Starting in Android 12, the system always applies the new Android system default splash screen on cold and warm starts for all apps. By default, this system default splash screen is constructed using your app’s launcher icon element and the `windowBackground` of your theme (if it&apos;s a single color). If you do not migrate your app, your app launch experience on Android 12 and higher will be either degraded or may have unintended results."
+        url="https://developer.android.com/training/wearables/apps/splash-screen"
+        urls="https://developer.android.com/training/wearables/apps/splash-screen"
+        errorLine1="        &lt;activity android:name=&quot;.SplashActivity&quot; android:exported=&quot;true&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WearSplashScreen"
+        severity="Warning"
+        message="Applications using splash screens are strongly recommended to use the &apos;androidx.core:core-splashscreen&apos; library"
+        category="Usability"
+        priority="5"
+        summary="Wear: Use `SplashScreen` library"
+        explanation="If your app implements a custom splash screen or uses a launcher theme, migrate your app to the `SplashScreen` library, available in Jetpack, to ensure it displays correctly on all Wear OS versions. Starting in Android 12, the system always applies the new Android system default splash screen on cold and warm starts for all apps. By default, this system default splash screen is constructed using your app’s launcher icon element and the `windowBackground` of your theme (if it&apos;s a single color). If you do not migrate your app, your app launch experience on Android 12 and higher will be either degraded or may have unintended results."
+        url="https://developer.android.com/training/wearables/apps/splash-screen"
+        urls="https://developer.android.com/training/wearables/apps/splash-screen"
+        errorLine1="        &lt;activity-alias android:name=&quot;.SplashAlias&quot; android:targetActivity=&quot;.MainActivity&quot; android:exported=&quot;true&quot;>&lt;intent-filter>&lt;action android:name=&quot;android.intent.action.MAIN&quot; />&lt;category android:name=&quot;android.intent.category.LAUNCHER&quot; />&lt;/intent-filter>&lt;/activity-alias>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WearSplashScreen"
+        severity="Warning"
+        message="Applications using splash screens are strongly recommended to use the &apos;androidx.core:core-splashscreen&apos; library"
+        category="Usability"
+        priority="5"
+        summary="Wear: Use `SplashScreen` library"
+        explanation="If your app implements a custom splash screen or uses a launcher theme, migrate your app to the `SplashScreen` library, available in Jetpack, to ensure it displays correctly on all Wear OS versions. Starting in Android 12, the system always applies the new Android system default splash screen on cold and warm starts for all apps. By default, this system default splash screen is constructed using your app’s launcher icon element and the `windowBackground` of your theme (if it&apos;s a single color). If you do not migrate your app, your app launch experience on Android 12 and higher will be either degraded or may have unintended results."
+        url="https://developer.android.com/training/wearables/apps/splash-screen"
+        urls="https://developer.android.com/training/wearables/apps/splash-screen"
+        errorLine1="        &lt;activity android:name=&quot;.Splash4&quot; android:exported=&quot;true&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WearSplashScreen"
+        severity="Warning"
+        message="Applications using splash screens are strongly recommended to use the &apos;androidx.core:core-splashscreen&apos; library"
+        category="Usability"
+        priority="5"
+        summary="Wear: Use `SplashScreen` library"
+        explanation="If your app implements a custom splash screen or uses a launcher theme, migrate your app to the `SplashScreen` library, available in Jetpack, to ensure it displays correctly on all Wear OS versions. Starting in Android 12, the system always applies the new Android system default splash screen on cold and warm starts for all apps. By default, this system default splash screen is constructed using your app’s launcher icon element and the `windowBackground` of your theme (if it&apos;s a single color). If you do not migrate your app, your app launch experience on Android 12 and higher will be either degraded or may have unintended results."
+        url="https://developer.android.com/training/wearables/apps/splash-screen"
+        urls="https://developer.android.com/training/wearables/apps/splash-screen"
+        errorLine1="        &lt;activity android:name=&quot;.Splash5&quot; android:exported=&quot;true&quot;>&lt;intent-filter>&lt;action android:name=&quot;android.intent.action.MAIN&quot; />&lt;category android:name=&quot;android.intent.category.LAUNCHER&quot; />&lt;/intent-filter>&lt;/activity>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="65"
+            column="9"/>
+    </issue>
+
+</issues>

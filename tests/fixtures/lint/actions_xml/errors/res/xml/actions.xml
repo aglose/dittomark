@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<actions supportedLocales="en,xx-YYYYYYYYYY-1, also bad">
+    <action>
+        <fulfillment urlTemplate="a" />
+    </action>
+    <action intentName="  ">
+        <fulfillment urlTemplate="a" />
+    </action>
+    <action intentName="b">
+    </action>
+    <action intentName="c">
+        <fulfillment urlTemplate="myapp://x{?a,b}">
+            <parameter-mapping intentParameter="p" urlParameter="a" required="true" />
+        </fulfillment>
+    </action>
+    <action intentName="d">
+        <fulfillment urlTemplate="@string/template" />
+        <fulfillment urlTemplate="myapp://{+path}/{x,y:3,z*}{#frag}{}{a{b}">
+            <parameter-mapping intentParameter="p" urlParameter="path" />
+            <parameter-mapping intentParameter="p" urlParameter="x" />
+            <parameter-mapping intentParameter="q" urlParameter="@string/x" />
+            <parameter-mapping intentParameter="r" urlParameter="nothere" />
+            <parameter-mapping intentParameter="s" urlParameter="url" />
+            <parameter-mapping intentParameter="@string/t" urlParameter="y" />
+            <parameter-mapping urlParameter="z" />
+            <parameter-mapping intentParameter="u" />
+        </fulfillment>
+    </action>
+    <action intentName="e">
+        <parameter name="dup" />
+        <parameter name="dup" />
+        <parameter />
+        <parameter name="z"><entity-set-reference /></parameter>
+        <fulfillment urlTemplate="{url}{other}" />
+    </action>
+    <action intentName="f">
+        <fulfillment urlTemplate="x"><fulfillment urlTemplate="y" /></fulfillment>
+    </action>
+    <action intentName="g">
+        <parameter name="n"><parameter name="m" /></parameter>
+        <fulfillment urlTemplate="x" />
+    </action>
+    <action intentName="h">
+        <action intentName="nested" />
+    </action>
+    <action intentName="i">
+        <fulfillment urlTemplate="x"><entity-set-reference urlFilter="u" /></fulfillment>
+    </action>
+</actions>

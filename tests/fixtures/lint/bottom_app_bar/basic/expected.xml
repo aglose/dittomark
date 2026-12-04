@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="BottomAppBar"
+        severity="Error"
+        message="This `BottomAppBar` must be wrapped in a `CoordinatorLayout` (`android.support.design.widget.CoordinatorLayout`)"
+        category="Correctness"
+        priority="9"
+        summary="BottomAppBar Problems"
+        explanation="The `BottomAppBar` widget must be placed within a `CoordinatorLayout`."
+        errorLine1="  &lt;android.support.design.bottomappbar.BottomAppBar android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/merge.xml"
+            line="2"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="BottomAppBar"
+        severity="Error"
+        message="This `BottomAppBar` must be wrapped in a `CoordinatorLayout` (`androidx.coordinatorlayout.widget.CoordinatorLayout`)"
+        category="Correctness"
+        priority="9"
+        summary="BottomAppBar Problems"
+        explanation="The `BottomAppBar` widget must be placed within a `CoordinatorLayout`."
+        errorLine1="&lt;com.google.android.material.bottomappbar.BottomAppBar xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/root.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="BottomAppBar"
+        severity="Error"
+        message="This `BottomAppBar` must be wrapped in a `CoordinatorLayout` (`androidx.coordinatorlayout.widget.CoordinatorLayout`)"
+        category="Correctness"
+        priority="9"
+        summary="BottomAppBar Problems"
+        explanation="The `BottomAppBar` widget must be placed within a `CoordinatorLayout`."
+        errorLine1="    &lt;com.google.android.material.bottomappbar.BottomAppBar"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/unwrapped.xml"
+            line="5"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="BottomAppBar"
+        severity="Error"
+        message="This `BottomAppBar` must be wrapped in a `CoordinatorLayout` (`android.support.design.widget.CoordinatorLayout`)"
+        category="Correctness"
+        priority="9"
+        summary="BottomAppBar Problems"
+        explanation="The `BottomAppBar` widget must be placed within a `CoordinatorLayout`."
+        errorLine1="    &lt;android.support.design.bottomappbar.BottomAppBar android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/unwrapped.xml"
+            line="9"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="BottomAppBar"
+        severity="Error"
+        message="This `BottomAppBar` must be wrapped in a `CoordinatorLayout` (`androidx.coordinatorlayout.widget.CoordinatorLayout`)"
+        category="Correctness"
+        priority="9"
+        summary="BottomAppBar Problems"
+        explanation="The `BottomAppBar` widget must be placed within a `CoordinatorLayout`."
+        errorLine1="        &lt;com.google.android.material.bottomappbar.BottomAppBar android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;>&lt;/com.google.android.material.bottomappbar.BottomAppBar>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/unwrapped.xml"
+            line="12"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="BottomAppBar"
+        severity="Error"
+        message="This `BottomAppBar` must be wrapped in a `CoordinatorLayout` (`androidx.coordinatorlayout.widget.CoordinatorLayout`)"
+        category="Correctness"
+        priority="9"
+        summary="BottomAppBar Problems"
+        explanation="The `BottomAppBar` widget must be placed within a `CoordinatorLayout`."
+        errorLine1="        &lt;com.google.android.material.bottomappbar.BottomAppBar android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/unwrapped.xml"
+            line="15"
+            column="10"/>
+    </issue>
+
+</issues>

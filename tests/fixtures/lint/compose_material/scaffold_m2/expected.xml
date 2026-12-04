@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedMaterial3ScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    androidx.compose.material3.Scaffold { Text(&quot;b&quot;) }"
+        errorLine2="                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="50"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterialScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { Text(&quot;a&quot;) }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="14"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterialScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter innerPadding is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold(topBar = { Text(&quot;t&quot;) }) { innerPadding -> Text(&quot;a&quot;) }"
+        errorLine2="                                       ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="24"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterialScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter p is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold(content = { p: PaddingValues -> Text(&quot;a&quot;) })"
+        errorLine2="                         ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="34"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterialScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    Scaffold { listOf(1).forEach { it -> Text(&quot;$it&quot;) } }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="44"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnusedMaterialScaffoldPaddingParameter"
+        severity="Error"
+        message="Content padding parameter it is not used"
+        category="Correctness"
+        priority="3"
+        summary="Scaffold content should use the padding provided as a lambda parameter"
+        explanation="The `content` lambda in Scaffold has a padding parameter which will include any inner padding for the content due to app bars. If this parameter is ignored, then content may be obscured by the app bars resulting in visual issues or elements that can&apos;t be interacted with."
+        errorLine1="    androidx.compose.material.Scaffold { Text(&quot;a&quot;) }"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="49"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UsingMaterialAndMaterial3Libraries"
+        severity="Warning"
+        message="Using a material import while also using the material3 library"
+        category="Correctness"
+        priority="3"
+        summary="material and material3 are separate, incompatible design system libraries"
+        explanation="material and material3 are separate design system libraries that are incompatible with each other, as they have their own distinct theming systems. Using components from both libraries concurrently can cause issues: for example material components will not pick up the correct content color from a material3 container, and vice versa."
+        errorLine1="import androidx.compose.material.Scaffold"
+        errorLine2="       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/M2.kt"
+            line="7"
+            column="8"/>
+    </issue>
+
+</issues>

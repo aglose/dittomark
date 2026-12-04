@@ -1,0 +1,8 @@
+# expected.xml: lint 9.6 (scratchpad tools/lint96) --check CredManMissingDal with --libraries
+# android-35/android.jar:kotlin-stdlib-2.4.21.jar:credentials-1.5.0 classes.jar (lint must resolve the
+# constructor). Each case is one command-line project: a constructor call (import, alias, star import,
+# fully qualified; another package's class does not count), the manifest's asset_statements <meta-data>
+# (missing, without android:resource, duplicated identically or not), and the string's value as the
+# resource repository reads it (escapes, quotes, xliff, CDATA, entities, comments; the smallest key
+# among configurations; @android:string/ finds the project's string).
+# Not here: Gradle builds (lint's command line refuses them).

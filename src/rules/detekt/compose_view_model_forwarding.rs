@@ -7,7 +7,7 @@
 //! Options the rule reads all the same (ComposeKtConfig): `allowedStateHolderNames`,
 //! `allowedForwarding`, `allowedForwardingOfTypes` (regex lists, or one string split at `,` and `;`).
 
-use super::compose_parameter_naming::{callee_text, config_list, defined_in_interface, is_composable, no_line_terminator, unquote};
+use super::compose_common::{callee_text, cfg_set, defined_in_interface, is_composable, no_line_terminator, unquote};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -182,9 +182,9 @@ impl KtRule for Rule {
         // The original joins the configured names with its defaults into one alternation; a
         // full match of the alternation is a full match of one of its parts, so the defaults
         // are tested by hand and only the configured names need the engine.
-        self.extra_state_holder_names = join_to_regex(&config_list(cfg, "allowedStateHolderNames"));
-        self.allowed_forwarding = join_to_regex(&config_list(cfg, "allowedForwarding"));
-        self.allowed_forwarding_of_types = join_to_regex(&config_list(cfg, "allowedForwardingOfTypes"));
+        self.extra_state_holder_names = join_to_regex(&cfg_set(cfg, "allowedStateHolderNames"));
+        self.allowed_forwarding = join_to_regex(&cfg_set(cfg, "allowedForwarding"));
+        self.allowed_forwarding_of_types = join_to_regex(&cfg_set(cfg, "allowedForwardingOfTypes"));
     }
 
     fn kinds(&self) -> &'static [K] {

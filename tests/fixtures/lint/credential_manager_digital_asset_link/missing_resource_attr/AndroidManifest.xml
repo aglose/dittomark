@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="app.pkg">
+    <uses-sdk android:minSdkVersion="24" />
+    <application
+        android:label="App">
+        <meta-data android:name="asset_statements" android:value="@string/asset_statements" />
+    </application>
+</manifest>

@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature name="android.software.leanback" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <application>
+        <activity android:name=".Main">
+            <intent-filter>
+                <category name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

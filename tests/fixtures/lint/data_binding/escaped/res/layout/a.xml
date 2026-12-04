@@ -1,0 +1,11 @@
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <data>
+        <variable name="list" type="java.util.List&lt;String>" />
+        <variable name="map" type="java.util.Map&#60;String, String>" />
+    </data>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <TextView android:text="@{a &lt; b ? `x` : `y`}" />
+        <TextView android:text="@={a &gt; b}" />
+        <TextView android:text="@{x}" />
+    </LinearLayout>
+</layout>

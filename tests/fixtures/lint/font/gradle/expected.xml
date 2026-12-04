@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Missing required attributes: android:fontProviderPackage, android:fontProviderCerts"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="&lt;font-family xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~">
+        <location
+            file="high/src/main/res/font/partial.xml"
+            line="1"
+            column="2"/>
+    </issue>
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=26 only `app:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    android:fontProviderAuthority=&quot;com.google.android.gms.fonts&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="low/src/main/res/font/android_complete.xml"
+            line="2"
+            column="5"/>
+    </issue>
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=26 only `app:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    android:fontProviderAuthority=&quot;com.google.android.gms.fonts&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="low/src/main/res/font/partial.xml"
+            line="2"
+            column="5"/>
+    </issue>
+
+</issues>

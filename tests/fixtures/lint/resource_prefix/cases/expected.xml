@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`activity_main`&apos; does not start with the project&apos;s resource prefix &apos;`myApp`&apos;; rename to &apos;`my_app_activity_main`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/layout/activity_main.xml"
+            line="1"
+            column="2"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`title`&apos; does not start with the project&apos;s resource prefix &apos;`myApp`&apos;; rename to &apos;`myAppTitle`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;string name=&quot;title&quot;>Title&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/values/values.xml"
+            line="5"
+            column="13"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`Title2`&apos; does not start with the project&apos;s resource prefix &apos;`myApp`&apos;; rename to &apos;`MyAppTitle2`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;string name=&quot;Title2&quot;>Title&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/values/values.xml"
+            line="6"
+            column="13"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`data`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_data`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace.">
+        <location
+            file="lib/src/main/res/raw/data.txt"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`icon`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_icon`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace.">
+        <location
+            file="lib/src/main/res/drawable/icon.png"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`main`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_main`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/layout/main.xml"
+            line="1"
+            column="2"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`menu_main`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_menu_main`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="&lt;menu xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/menu/menu_main.xml"
+            line="1"
+            column="1"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`other`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_other`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/layout/other.xml"
+            line="1"
+            column="1"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`bad`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_bad`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;string name=&quot;bad&quot;>Bad&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="6"
+            column="13"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`Bad2`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`LibBad2`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;string name=&quot;Bad2&quot;>Bad&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="7"
+            column="13"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`some_id`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_some_id`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;item type=&quot;id&quot; name=&quot;some_id&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="9"
+            column="21"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`red`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_red`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;color name=&quot;red&quot;>#f00&lt;/color>"
+        errorLine2="           ~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="11"
+            column="12"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`otherAttr`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`lib_otherAttr`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="        &lt;attr name=&quot;otherAttr&quot; format=&quot;string&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="14"
+            column="15"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`MyView`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`LibMyView`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;declare-styleable name=&quot;MyView&quot;>"
+        errorLine2="                       ~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="17"
+            column="24"/>
+    </issue>
+    <issue
+        id="ResourceName"
+        severity="Fatal"
+        message="Resource named &apos;`Theme.Other`&apos; does not start with the project&apos;s resource prefix &apos;`lib_`&apos;; rename to &apos;`LibTheme.Other`&apos; ?"
+        category="Correctness"
+        priority="8"
+        summary="Resource with Wrong Prefix"
+        explanation="In Gradle projects you can specify a resource prefix that all resources in the project must conform to. This makes it easier to ensure that you don&apos;t accidentally combine resources from different libraries, since they all end up in the same shared app namespace."
+        errorLine1="    &lt;style name=&quot;Theme.Other&quot; />"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/values/values.xml"
+            line="23"
+            column="12"/>
+    </issue>
+
+</issues>

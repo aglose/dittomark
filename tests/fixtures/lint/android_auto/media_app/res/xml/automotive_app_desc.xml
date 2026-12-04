@@ -1,0 +1,14 @@
+<automotiveApp xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses name="media" />
+    <uses name="foo" />
+    <uses android:name="sms" />
+    <uses name="template" />
+    <uses name="notification" />
+    <uses name="sms" />
+    <uses name="" />
+    <uses name="Media" />
+    <uses />
+    <other name="bar" />
+    <uses
+        name="multi" />
+</automotiveApp>

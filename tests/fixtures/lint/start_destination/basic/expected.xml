@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="No start destination specified"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="&lt;navigation xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="No start destination specified"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/missing&quot;>&lt;fragment android:id=&quot;@+id/f1&quot; />&lt;/navigation>"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="7"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="No start destination specified"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/blank&quot; app:startDestination=&quot;  &quot;>&lt;fragment android:id=&quot;@+id/f1&quot; />&lt;/navigation>"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="8"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="`startDestination` must be an id"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/notid&quot; app:startDestination=&quot;@string/f1&quot;>&lt;fragment android:id=&quot;@+id/f1&quot; />&lt;/navigation>"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="9"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="`startDestination` must be an id"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/notref&quot; app:startDestination=&quot;f1&quot;>&lt;fragment android:id=&quot;@+id/f1&quot; />&lt;/navigation>"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="10"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/f9"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/wrong&quot; app:startDestination=&quot;@id/f9&quot;>&lt;fragment android:id=&quot;@+id/f1&quot; />&lt;/navigation>"
+        errorLine2="                                                              ~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="13"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/f9"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="            &quot;@id/f9&quot;>"
+        errorLine2="             ~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="15"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/f3"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/nested&quot; app:startDestination=&quot;@id/f3&quot;>"
+        errorLine2="                                                               ~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="19"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="No start destination specified"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="        &lt;navigation android:id=&quot;@+id/inner&quot;>&lt;fragment android:id=&quot;@+id/f3&quot; />&lt;/navigation>"
+        errorLine2="         ~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="20"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/nothing"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/inc_bad&quot; app:startDestination=&quot;@id/nothing&quot;>&lt;include app:graph=&quot;@navigation/sub&quot; />&lt;/navigation>"
+        errorLine2="                                                                ~~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="24"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/nothing"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/inc_missing&quot; app:startDestination=&quot;@id/nothing&quot;>&lt;include app:graph=&quot;@navigation/gone&quot; />&lt;/navigation>"
+        errorLine2="                                                                    ~~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="25"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/nothing"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/inc_noid&quot; app:startDestination=&quot;@id/nothing&quot;>&lt;include app:graph=&quot;@navigation/noid&quot; />&lt;/navigation>"
+        errorLine2="                                                                 ~~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="26"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/nothing"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/inc_blank&quot; app:startDestination=&quot;@id/nothing&quot;>&lt;include app:graph=&quot;&quot; />&lt;include />&lt;/navigation>"
+        errorLine2="                                                                  ~~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="27"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="Invalid start destination @id/sub_root"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;navigation android:id=&quot;@+id/inc_android&quot; app:startDestination=&quot;@id/sub_root&quot;>&lt;include android:graph=&quot;@navigation/sub&quot; />&lt;/navigation>"
+        errorLine2="                                                                    ~~~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="28"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="InvalidNavigation"
+        severity="Warning"
+        message="No start destination specified"
+        category="Correctness"
+        priority="3"
+        summary="No start destination specified"
+        explanation="All `&lt;navigation>` elements must have a start destination specified, and it must be a direct child of that `&lt;navigation>`."
+        errorLine1="    &lt;app:navigation android:id=&quot;@+id/prefixed&quot;>&lt;fragment />&lt;/app:navigation>"
+        errorLine2="     ~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/main.xml"
+            line="30"
+            column="6"/>
+    </issue>
+
+</issues>

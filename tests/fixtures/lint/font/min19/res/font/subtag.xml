@@ -1,0 +1,5 @@
+<font-family xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:fontProviderAuthority="com.example.fonts">
+    <font app:fontProviderQuery="" />
+    <font android:font="@font/x" />
+</font-family>

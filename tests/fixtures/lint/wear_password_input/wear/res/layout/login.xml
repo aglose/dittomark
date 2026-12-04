@@ -1,0 +1,26 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textVisiblePassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textWebPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text|textPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="TextPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" app:inputType="textPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" inputType="textPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="mytextPasswordx" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:inputType="textPassword" tools:ignore="WearPasswordInput" />
+    <android.widget.EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+    <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="@string/pw" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" tools:inputType="textPassword" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:inputType=
+            "textPassword" />
+</LinearLayout>

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;abc&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;1.0&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;@string/version&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;${version&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;1${v&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; android:value=&quot;99999999999&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; a:value=&quot; 1&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatInvalidVersion"
+        severity="Error"
+        message="The Watch Face Format version is invalid"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is invalid"
+        explanation="The Watch Face Format version must be an integer literal or a placeholder and cannot reference a resource."
+        url="https://developer.android.com/training/wearables/wff/features"
+        urls="https://developer.android.com/training/wearables/wff/features"
+        errorLine1="            android:value=&quot;two&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatMissingVersion"
+        severity="Error"
+        message="The `android:value` attribute is missing"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is missing"
+        explanation="When creating a watch face using the Watch Face Format, you need to add the &quot;com.google.wear.watchface.format.version&quot; application property. This property specifies which feature version the Watch Face Format is using.&#xA;&#xA;Add the property to your application element:&#xA;```xml&#xA;&lt;property android:name=&quot;com.google.wear.watchface.format.version&quot;&#xA;          android:value=&quot;1&quot; />&#xA;```"
+        url="https://developer.android.com/training/wearables/wff/setup#declare-wff-use"
+        urls="https://developer.android.com/training/wearables/wff/setup#declare-wff-use,https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; />"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="WatchFaceFormatMissingVersion"
+        severity="Error"
+        message="The `android:value` attribute is missing"
+        category="Correctness"
+        priority="7"
+        summary="The Watch Face Format version is missing"
+        explanation="When creating a watch face using the Watch Face Format, you need to add the &quot;com.google.wear.watchface.format.version&quot; application property. This property specifies which feature version the Watch Face Format is using.&#xA;&#xA;Add the property to your application element:&#xA;```xml&#xA;&lt;property android:name=&quot;com.google.wear.watchface.format.version&quot;&#xA;          android:value=&quot;1&quot; />&#xA;```"
+        url="https://developer.android.com/training/wearables/wff/setup#declare-wff-use"
+        urls="https://developer.android.com/training/wearables/wff/setup#declare-wff-use,https://developer.android.com/training/wearables/wff/features"
+        errorLine1="        &lt;property android:name=&quot;com.google.wear.watchface.format.version&quot; value=&quot;x&quot; />"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="10"/>
+    </issue>
+
+</issues>

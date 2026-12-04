@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -42,7 +42,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.types = cx::modifier_type_names(cfg);
-        self.emitters = cx::Emitters::from_cfg(cfg);
+        self.emitters = cx::Emitters::from_config(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -111,10 +111,10 @@ impl KtRule for Rule {
                     break;
                 }
                 if f.tree.k(a) == K::Call {
-                    if self.emitters.in_denylist(f, a) {
+                    if self.emitters.is_denylisted(f, a) {
                         break;
                     }
-                    if self.emitters.call_emits(f, a) {
+                    if self.emitters.call_emits_content(f, a) {
                         emits_above = true;
                         break;
                     }

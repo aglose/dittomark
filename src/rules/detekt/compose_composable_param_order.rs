@@ -7,8 +7,8 @@
 //!
 //! The rule's class is `ParameterOrder`; it visits the file and checks every composable in it.
 
-use super::compose_composable_annotation_naming::{report_at_name, 
-    cfg_set, has_default_value, is_composable_function, is_composable_lambda, is_lambda, is_modifier_param, param_text, trim_indent, LambdaTypes,
+use super::compose_common::{report_at_name, 
+    cfg_set, has_default_value, is_composable_function, is_composable_lambda, is_lambda, is_modifier_param, modifier_type_names, param_text, trim_indent, LambdaTypes,
 };
 use crate::rules::prelude::*;
 
@@ -27,12 +27,13 @@ pub static META: RuleMeta = RuleMeta {
 pub struct Rule {
     treat_as_lambda: Vec<String>,
     treat_as_composable_lambda: Vec<String>,
-    custom_modifiers: Vec<String>,
+    /// `modifierTypeNames`: `Modifier`, `GlanceModifier` and `customModifiers`.
+    modifier_types: Vec<String>,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { treat_as_lambda: Vec::new(), treat_as_composable_lambda: Vec::new(), custom_modifiers: Vec::new() };
+        let mut r = Rule { treat_as_lambda: Vec::new(), treat_as_composable_lambda: Vec::new(), modifier_types: Vec::new() };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -46,7 +47,7 @@ impl KtRule for Rule {
     fn configure(&mut self, cfg: &RuleConfig) {
         self.treat_as_lambda = cfg_set(cfg, "treatAsLambda");
         self.treat_as_composable_lambda = cfg_set(cfg, "treatAsComposableLambda");
-        self.custom_modifiers = cfg_set(cfg, "customModifiers");
+        self.modifier_types = modifier_type_names(cfg);
     }
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
@@ -62,7 +63,7 @@ impl KtRule for Rule {
 impl Rule {
     /// The sort key of a parameter with a default: modifiers first, then the one named `modifier`.
     fn key(&self, f: &KtFile, p: u32) -> (bool, bool) {
-        (!is_modifier_param(f, p, &self.custom_modifiers), f.name(p) != Some(b"modifier"))
+        (!is_modifier_param(f, p, &self.modifier_types), f.name(p) != Some(b"modifier"))
     }
 
     /// Whether the first `take` parameters are already in the order the rule wants: those without

@@ -10,7 +10,7 @@
 //! checks itself against the function's own annotations.
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -62,9 +62,9 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.types = cx::modifier_type_names(cfg);
-        self.emitters = cx::Emitters::from_cfg(cfg);
+        self.emitters = cx::Emitters::from_config(cfg);
         self.ignore_annotated = cfg.list("ignoreAnnotated", &[]).iter().map(|s| s.trim().to_string()).collect();
-        self.missing_ignore_annotated = cx::compose_list(cfg, "modifierMissingIgnoreAnnotated");
+        self.missing_ignore_annotated = cx::cfg_set(cfg, "modifierMissingIgnoreAnnotated");
         // Any other value behaves as `only_public`.
         self.visibility = match cfg.str("checkModifiersForVisibility", "only_public").as_str() {
             "public_and_internal" => Visibility::PublicAndInternal,
@@ -108,8 +108,8 @@ impl KtRule for Rule {
         if !check || cx::modifier_parameter(f, n, &self.types).is_some() {
             return;
         }
-        if self.emitters.function_emits(f, n) {
-            out.name(f, n, MSG);
+        if self.emitters.function_emits_content(f, n) {
+            cx::report_at_name(f, n, out, MSG);
         }
     }
 }

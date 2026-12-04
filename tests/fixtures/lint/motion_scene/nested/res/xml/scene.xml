@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:m="http://example.com">
+    <MotionScene>
+        <ConstraintSet><Constraint><Layout><Foo /></Layout></Constraint></ConstraintSet>
+        <MotionScene>
+            <Transition><OnClick /><OnClick /></Transition>
+        </MotionScene>
+    </MotionScene>
+    <m:MotionScene>
+        <ConstraintSet><Constraint><Layout><Foo /></Layout></Constraint></ConstraintSet>
+    </m:MotionScene>
+</root>

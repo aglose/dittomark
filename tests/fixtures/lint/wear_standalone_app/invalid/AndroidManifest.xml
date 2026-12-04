@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="26" />
+    <uses-feature android:name="android.hardware.type.watch" android:required="false" />
+    <uses-feature android:name="android.hardware.type.watch" android:required="TRUE" />
+    <uses-feature android:name="android.hardware.type.watch" android:required="yes" />
+    <uses-feature android:name="android.hardware.type.watch" android:required="" tools:ignore="InvalidWearFeatureAttribute" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <application>
+        <meta-data android:name="com.google.android.wearable.standalone" />
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="True" />
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="FALSE" />
+        <meta-data android:name="com.google.android.wearable.standalone" android:value="yes" />
+        <meta-data android:name="com.google.android.wearable.standalone"
+            android:value=
+              "@bool/standalone" />
+        <meta-data android:name="other" android:value="yes" />
+        <activity android:name=".A">
+            <meta-data android:name="com.google.android.wearable.standalone" android:value="1" />
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:description="@string/description_number"
+        android:key="number"
+        android:restrictionType="integer"
+        android:title="@string/title_number"
+        android:defaultValue="0x10" />
+    <restriction
+        android:key="choice"
+        android:restrictionType="choice"
+        android:entries="@array/e"
+        android:entryValues="@array/v"
+        android:title="@string/title" />
+    <restriction
+        android:key="bundle"
+        android:restrictionType="bundle"
+        android:title="@string/title">
+        <restriction android:key="inner" android:restrictionType="string" android:title="t" />
+    </restriction>
+    <restriction android:key="arr" android:restrictionType="bundle_array" android:title="t">
+        <restriction android:key="arr_item" android:restrictionType="bundle" android:title="t">
+            <restriction android:key="leaf" android:restrictionType="bool" android:title="t" />
+        </restriction>
+    </restriction>
+    <restriction android:key="h" android:restrictionType="hidden" android:title="t" android:defaultValue="x" />
+</restrictions>

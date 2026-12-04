@@ -7,7 +7,7 @@
 //!   composableNestingDepthThreshold: 3
 //!   contentEmitters / contentEmittersDenylist: (none)
 
-use super::compose_composable_annotation_naming::{report_at_name, fun_body_expression, is_composable_function, Emitters};
+use super::compose_common::{report_at_name, fun_body_expression, is_composable_function, Emitters};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;

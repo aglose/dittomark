@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -79,7 +79,7 @@ fn message(i: usize) -> String {
 
 /// `mutableStateOf(…)` with exactly one argument (a trailing lambda counts), and that argument.
 fn mutable_state_of_arg(f: &KtFile, call: u32) -> Option<u32> {
-    if f.tree.k(call) != K::Call || cx::callee_text(f, call) != b"mutableStateOf" {
+    if f.tree.k(call) != K::Call || cx::callee_text(f, call) != Some(b"mutableStateOf") {
         return None;
     }
     let mut args = cx::call_args(f, call);

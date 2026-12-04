@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/home">
+
+    <fragment android:id="@+id/home" android:name="com.example.Home">
+        <deepLink app:uri="example://home" />
+    </fragment>
+
+    <activity android:id="@+id/second" android:name="com.example.Second">
+        <argument android:name="x" app:argType="integer" />
+        <deepLink app:uri="example://second" />
+        <deepLink
+            app:uri="example://second/{x}"
+            app:action="android.intent.action.VIEW" />
+    </activity>
+
+    <activity android:id="@+id/third" android:name="com.example.Third">
+        <deeplink app:uri="example://lowercase" />
+        <deepLink app:uri="example://suppressed" tools:ignore="DeepLinkInActivityDestination" />
+    </activity>
+
+    <navigation android:id="@+id/nested" app:startDestination="@id/inner">
+        <activity android:id="@+id/inner" android:name="com.example.Inner"><deepLink app:uri="example://inner"/></activity>
+        <deepLink app:uri="example://nested" />
+    </navigation>
+
+    <dialog android:id="@+id/dialog" android:name="com.example.Dialog">
+        <activity><deepLink app:uri="example://under-dialog" /></activity>
+    </dialog>
+
+    <include app:graph="@navigation/other" />
+    <deepLink app:uri="example://root" />
+</navigation>

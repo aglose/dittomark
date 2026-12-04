@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Unexpected font provider package"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    android:fontProviderPackage=&quot;com.example&quot;"
+        errorLine2="                                 ~~~~~~~~~~~">
+        <location
+            file="res/font/bad_android_package.xml"
+            line="3"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Missing required attributes: android:fontProviderAuthority, android:fontProviderQuery, android:fontProviderCerts"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="&lt;font-family xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot;"
+        errorLine2=" ~~~~~~~~~~~">
+        <location
+            file="res/font/bad_package.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Unexpected font provider package"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderPackage=&quot;com.example&quot;"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/font/bad_package.xml"
+            line="3"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Missing provider query"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderQuery=&quot;&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/bad_package.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Missing required attributes: android:fontProviderPackage, android:fontProviderCerts"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="&lt;font-family xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot;"
+        errorLine2=" ~~~~~~~~~~~">
+        <location
+            file="res/font/both.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="A downloadable font cannot have a `&lt;font>` sub tag"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    &lt;font app:fontProviderQuery=&quot;&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/subtag.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Unknown font provider authority"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderAuthority=&quot;com.example.fonts&quot;"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/unknown_provider.xml"
+            line="2"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Error"
+        message="Unknown font provider authority"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    &quot;com.other&quot; app:fontProviderQuery=&quot;Roboto&quot; />"
+        errorLine2="     ~~~~~~~~~">
+        <location
+            file="res/font/value_line.xml"
+            line="1"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderAuthority=&quot;com.google.android.gms.fonts&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/app_complete.xml"
+            line="2"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderPackage=&quot;com.example2&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/bad_android_package.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderAuthority=&quot;com.google.android.gms.fonts&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/bad_package.xml"
+            line="2"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderPackage=&quot;com.google.android.gms&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/both.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    &lt;font app:fontProviderQuery=&quot;&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/subtag.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="    app:fontProviderAuthority=&quot;com.example.fonts&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/unknown_provider.xml"
+            line="2"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FontValidation"
+        severity="Warning"
+        message="For `minSdkVersion`=28 only `android:` attributes should be used"
+        category="Correctness"
+        priority="8"
+        summary="Validation of font files"
+        explanation="Look for problems in various font files."
+        url="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        urls="https://developer.android.com/guide/topics/text/downloadable-fonts.html"
+        errorLine1="&lt;font-family xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot; app:fontProviderAuthority="
+        errorLine2="                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/value_line.xml"
+            line="1"
+            column="125"/>
+    </issue>
+
+</issues>

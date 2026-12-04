@@ -1,0 +1,3 @@
+<resources>
+    <style name="Dialog"><item name="android:windowIsFloating">true</item></style>
+</resources>

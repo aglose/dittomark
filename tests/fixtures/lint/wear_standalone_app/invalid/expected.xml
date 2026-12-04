@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidWearFeatureAttribute"
+        severity="Error"
+        message="`android:required=&quot;false&quot;` is not supported for this feature"
+        category="Correctness"
+        priority="6"
+        summary="Invalid attribute for Wear uses-feature"
+        explanation="For the `android.hardware.type.watch` uses-feature, android:required=&quot;false&quot; is disallowed. A single APK for Wear and non-Wear devices is not supported."
+        url="https://developer.android.com/training/wearables/apps/packaging.html"
+        urls="https://developer.android.com/training/wearables/apps/packaging.html"
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.type.watch&quot; android:required=&quot;false&quot; />"
+        errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="InvalidWearFeatureAttribute"
+        severity="Error"
+        message="`android:required=&quot;false&quot;` is not supported for this feature"
+        category="Correctness"
+        priority="6"
+        summary="Invalid attribute for Wear uses-feature"
+        explanation="For the `android.hardware.type.watch` uses-feature, android:required=&quot;false&quot; is disallowed. A single APK for Wear and non-Wear devices is not supported."
+        url="https://developer.android.com/training/wearables/apps/packaging.html"
+        urls="https://developer.android.com/training/wearables/apps/packaging.html"
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.type.watch&quot; android:required=&quot;yes&quot; />"
+        errorLine2="                                                             ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="62"/>
+    </issue>
+
+    <issue
+        id="WearStandaloneAppFlag"
+        severity="Error"
+        message="Missing `android:value` attribute"
+        category="Correctness"
+        priority="6"
+        summary="Invalid or missing Wear standalone app flag"
+        explanation="Wearable apps should specify whether they can work standalone, without a phone app. Add a valid meta-data entry for `com.google.android.wearable.standalone` to your application element and set the value to `true` or `false`.&#xA;```xml&#xA;&lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot;&#xA;           android:value=&quot;true&quot;/>`&#xA;```"
+        url="https://developer.android.com/training/wearables/apps/packaging.html"
+        urls="https://developer.android.com/training/wearables/apps/packaging.html"
+        errorLine1="        &lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot; />"
+        errorLine2="         ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="WearStandaloneAppFlag"
+        severity="Error"
+        message="Expecting a boolean value for attribute `android:value`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid or missing Wear standalone app flag"
+        explanation="Wearable apps should specify whether they can work standalone, without a phone app. Add a valid meta-data entry for `com.google.android.wearable.standalone` to your application element and set the value to `true` or `false`.&#xA;```xml&#xA;&lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot;&#xA;           android:value=&quot;true&quot;/>`&#xA;```"
+        url="https://developer.android.com/training/wearables/apps/packaging.html"
+        urls="https://developer.android.com/training/wearables/apps/packaging.html"
+        errorLine1="        &lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot; android:value=&quot;yes&quot; />"
+        errorLine2="                                                                                        ~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="WearStandaloneAppFlag"
+        severity="Error"
+        message="Expecting a boolean value for attribute `android:value`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid or missing Wear standalone app flag"
+        explanation="Wearable apps should specify whether they can work standalone, without a phone app. Add a valid meta-data entry for `com.google.android.wearable.standalone` to your application element and set the value to `true` or `false`.&#xA;```xml&#xA;&lt;meta-data android:name=&quot;com.google.android.wearable.standalone&quot;&#xA;           android:value=&quot;true&quot;/>`&#xA;```"
+        url="https://developer.android.com/training/wearables/apps/packaging.html"
+        urls="https://developer.android.com/training/wearables/apps/packaging.html"
+        errorLine1="              &quot;@bool/standalone&quot; />"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="16"/>
+    </issue>
+
+</issues>

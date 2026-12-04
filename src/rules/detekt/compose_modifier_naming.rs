@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -58,13 +58,13 @@ impl KtRule for Rule {
         if count == 1 {
             let p = value_params(f, n).find(|&p| cx::is_modifier_param(f, p, &self.types)).unwrap();
             if f.name(p) != Some(b"modifier") {
-                out.name(f, p, ALONE);
+                cx::report_at_name(f, p, out, ALONE);
             }
         } else if count > 1 {
             for p in value_params(f, n).filter(|&p| cx::is_modifier_param(f, p, &self.types)) {
                 let valid = f.name(p).map_or(false, |name| String::from_utf8_lossy(name).to_lowercase().ends_with("modifier"));
                 if !valid {
-                    out.name(f, p, MULTIPLE);
+                    cx::report_at_name(f, p, out, MULTIPLE);
                 }
             }
         }

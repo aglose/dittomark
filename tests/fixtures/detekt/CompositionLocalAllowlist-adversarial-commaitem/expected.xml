@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="5" severity="error" message="CompositionLocals are implicit dependencies and creating new ones should be avoided.
+See https://mrmans0n.github.io/compose-rules/rules/#compositionlocals for more information." source="detekt.CompositionLocalAllowlist" />
+	<error line="4" column="5" severity="error" message="CompositionLocals are implicit dependencies and creating new ones should be avoided.
+See https://mrmans0n.github.io/compose-rules/rules/#compositionlocals for more information." source="detekt.CompositionLocalAllowlist" />
+	<error line="5" column="5" severity="error" message="CompositionLocals are implicit dependencies and creating new ones should be avoided.
+See https://mrmans0n.github.io/compose-rules/rules/#compositionlocals for more information." source="detekt.CompositionLocalAllowlist" />
+	<error line="7" column="5" severity="error" message="CompositionLocals are implicit dependencies and creating new ones should be avoided.
+See https://mrmans0n.github.io/compose-rules/rules/#compositionlocals for more information." source="detekt.CompositionLocalAllowlist" />
+	<error line="7" column="5" severity="error" message="CompositionLocals should be named using the `Local` prefix as an adjective, followed by a descriptive noun.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-compositionlocals-properly for more information." source="detekt.CompositionLocalNaming" />
+</file>
+</checkstyle>

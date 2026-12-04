@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+    </ImageView>
+
+    <EditText android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <requestFocus />
+        <tag android:id="@+id/t" android:value="v" />
+    </EditText>
+
+    <View android:layout_width="1dp" android:layout_height="1dp"><Space /></View>
+    <android.view.View android:layout_width="1dp" android:layout_height="1dp"><Space /></android.view.View>
+    <android.widget.CheckBox android:layout_width="1dp" android:layout_height="1dp"><Space /></android.widget.CheckBox>
+    <com.example.TextView android:layout_width="1dp" android:layout_height="1dp"><Space /></com.example.TextView>
+    <com.example.CustomView android:layout_width="1dp" android:layout_height="1dp"><Space /></com.example.CustomView>
+    <RatingBar android:layout_width="1dp" android:layout_height="1dp"><Space /></RatingBar>
+    <VideoView android:layout_width="1dp" android:layout_height="1dp"><Space /></VideoView>
+    <ZoomButton android:layout_width="1dp" android:layout_height="1dp"><Space /></ZoomButton>
+    <Chronometer android:layout_width="1dp" android:layout_height="1dp"><Space /></Chronometer>
+    <AnalogClock android:layout_width="1dp" android:layout_height="1dp"><Space /></AnalogClock>
+    <ViewStub android:layout_width="1dp" android:layout_height="1dp"><Space /></ViewStub>
+    <MultiAutoCompleteTextView android:layout_width="1dp" android:layout_height="1dp"><Space /></MultiAutoCompleteTextView>
+    <Switch android:layout_width="1dp" android:layout_height="1dp"><Space /></Switch>
+    <ProgressBar android:layout_width="1dp" android:layout_height="1dp"><Space /></ProgressBar>
+    <SurfaceView android:layout_width="1dp" android:layout_height="1dp"><Space /></SurfaceView>
+    <CheckedTextView android:layout_width="1dp" android:layout_height="1dp"><Space /></CheckedTextView>
+    <DigitalClock android:layout_width="1dp" android:layout_height="1dp"><Space /></DigitalClock>
+
+    <!-- view groups and unknown views: not reported -->
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp"><Space /></FrameLayout>
+    <ListView android:layout_width="1dp" android:layout_height="1dp"><Space /></ListView>
+    <WebView android:layout_width="1dp" android:layout_height="1dp"><Space /></WebView>
+    <Spinner android:layout_width="1dp" android:layout_height="1dp"><Space /></Spinner>
+    <ViewFlipper android:layout_width="1dp" android:layout_height="1dp"><Space /></ViewFlipper>
+    <TextClock android:layout_width="1dp" android:layout_height="1dp"><Space /></TextClock>
+    <include layout="@layout/other"><Space /></include>
+    <merge><TextView /></merge>
+
+    <!-- aapt:attr inside a TextView is a marker; what is inside it is not checked against TextView -->
+    <TextView android:layout_width="1dp" android:layout_height="1dp">
+        <aapt:attr name="android:background"><shape><solid android:color="#f00" /></shape></aapt:attr>
+    </TextView>
+
+    <!-- a marker tag's own children are not checked -->
+    <TextView android:layout_width="1dp" android:layout_height="1dp" tools:ignore="ChildInNonViewGroup"><Space /></TextView>
+
+    <ImageButton
+        android:layout_width="1dp" android:layout_height="1dp"><TextView
+        android:layout_width="1dp"
+        android:layout_height="1dp" /></ImageButton>
+</LinearLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<actions supportedLocales="en,en-US, fr-rCA,b+sr+Latn">
+    <action intentName="actions.intent.ORDER_MENU_ITEM">
+        <fulfillment urlTemplate="myapp://order{?item,size}">
+            <parameter-mapping intentParameter="menuItem.name" urlParameter="item" />
+            <parameter-mapping intentParameter="menuItem.size" urlParameter="size" required="true" />
+        </fulfillment>
+        <fulfillment urlTemplate="myapp://order" />
+        <parameter name="menuItem.name">
+            <entity-set-reference urlFilter="https://example.com/{id}" />
+        </parameter>
+    </action>
+    <action intentName="actions.intent.OPEN">
+        <fulfillment urlTemplate="{url}" />
+        <parameter name="x"><entity-set-reference urlFilter="u" /></parameter>
+    </action>
+    <action intentName="actions.intent.ENTITY">
+        <parameter name="y"><entity-set-reference urlFilter="u" /></parameter>
+    </action>
+    <unknown><whatever /></unknown>
+</actions>

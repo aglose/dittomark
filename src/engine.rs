@@ -585,7 +585,13 @@ impl Engine {
 
     /// Run the project checks, and put the findings in order.
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, stats: Stats, fact_bufs: Vec<FactBuf>) -> Run {
-        if !self.project_checks.is_empty() {
+        // lint analyses only Android modules: in a Gradle build, a lint finding in a module that
+        // applies no Android plugin (a JVM or desktop-only module) is not lint's to make. The
+        // module model comes from the Gradle scripts' facts, so the project is built once, here,
+        // for this and for the project checks.
+        let lint_on = self.metas.iter().zip(&self.states).any(|(m, s)| s.active && m.origin == Origin::Lint);
+        let filter_modules = lint_on && !modules.is_empty();
+        if !self.project_checks.is_empty() || filter_modules {
             let mut project = Project::build(&files, &modules, has_version_catalog, self.cfg.min_sdk, fact_bufs);
             project.min_sdk_known = self.cfg.min_sdk_known;
             project.root = self.cfg.root.clone();
@@ -597,7 +603,23 @@ impl Engine {
                     eprintln!("{m:?} {:?} deps={:?} min={:?} target={:?} plugins={:?}", mi.kind, mi.dependencies.iter().map(|&d| &project.modules[d as usize]).collect::<Vec<_>>(), mi.min_sdk, mi.target_sdk, mi.plugins);
                 }
             }
-            findings.extend(self.finish(project));
+            let android: Vec<bool> = project.module_info.iter().map(|mi| mi.plugins.iter().any(|p| p.starts_with("com.android."))).collect();
+            let any_android = filter_modules && android.iter().any(|&a| a);
+            let keep: Vec<bool> = (0..files.len() as u32)
+                .map(|file| match project.module(file) {
+                    _ if !any_android => true,
+                    u32::MAX => true,
+                    m => android.get(m as usize).copied().unwrap_or(true),
+                })
+                .collect();
+            let keep_file = |file: u32| keep.get(file as usize).copied().unwrap_or(true);
+            let metas = &self.metas;
+            findings.retain(|f| metas[f.rule as usize].origin != Origin::Lint || keep_file(f.file));
+            if !self.project_checks.is_empty() {
+                let mut more = self.finish(&mut project);
+                more.retain(|f| keep_file(f.file));
+                findings.extend(more);
+            }
         }
         let metas = self.metas.clone();
         findings.sort_by(|a, b| {
@@ -608,7 +630,7 @@ impl Engine {
     }
 
     /// Run the project checks over the joined facts.
-    fn finish(&self, mut project: Project) -> Vec<Finding> {
+    fn finish(&self, project: &mut Project) -> Vec<Finding> {
         let mut out = Vec::new();
         for &ci in &self.project_checks {
             let check = &self.registry.checks[ci as usize];
@@ -953,7 +975,10 @@ impl<'e> Worker<'e> {
                                     e.registry.checks[ci as usize].element(&xf, el, &mut self.sink);
                                 }
                             }
-                            if let Some(list) = e.elem_map.get(&name_hash(xf.name(el))) {
+                            // lint matches an element by its local name: `<x:receiver>` is a receiver.
+                            let tag = xf.name(el);
+                            let local = tag.iter().position(|&b| b == b':').map_or(tag, |i| &tag[i + 1..]);
+                            if let Some(list) = e.elem_map.get(&name_hash(local)) {
                                 for &ci in list {
                                     if self.check_on[ci as usize] {
                                         enter(&mut self.sink, e, ci);

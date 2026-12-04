@@ -5,7 +5,7 @@
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   treatAsLambda / treatAsComposableLambda: (none)
 
-use super::compose_composable_annotation_naming::{cfg_set, is_composable_function, is_composable_lambda, LambdaTypes};
+use super::compose_common::{cfg_set, is_composable_function, is_composable_lambda, LambdaTypes, report_at_name};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -74,7 +74,7 @@ impl KtRule for Rule {
         }
         if let Some(c) = candidate {
             if Some(c) != last {
-                out.name(f, c, MSG);
+                report_at_name(f, c, out, MSG);
             }
         }
     }

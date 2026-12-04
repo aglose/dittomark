@@ -1,0 +1,3 @@
+<actions>
+    <action intentName="a"><fulfillment urlTemplate="x" /></action>
+</actions>

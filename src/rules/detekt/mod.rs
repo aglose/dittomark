@@ -6,6 +6,8 @@
 
 use crate::rules::{KtRule, Registry, RuleMeta};
 
+pub mod compose_common;
+
 macro_rules! rules {
     ($($m:ident),* $(,)?) => {
         $(pub mod $m;)*

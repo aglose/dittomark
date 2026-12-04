@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to product flavors. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a product flavor specific dependency, use `freeImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="            dependencies { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="14"
+            column="13"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to build types. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a build type specific dependency, use `releaseImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="            dependencies { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="22"
+            column="13"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="This does not resolve to the right method; you need to explicitly add `import com.google.firebase.appdistribution.gradle.firebaseAppDistribution` to this file!"
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="            firebaseAppDistribution { }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="23"
+            column="13"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to build types. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a build type specific dependency, use `debugImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="            dependencies { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="26"
+            column="13"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to build types. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a build type specific dependency, use `debugImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="            dependencies { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="30"
+            column="13"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to build types. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a build type specific dependency, use `releaseImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="        dependencies { }"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="35"
+            column="9"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to build types. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a build type specific dependency, use `releaseImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="        dependencies { }"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="41"
+            column="9"/>
+    </issue>
+    <issue
+        id="WrongGradleMethod"
+        severity="Error"
+        message="Suspicious receiver type; this does not apply to build types. This will apply to a receiver of type `Project`, found in one of the enclosing lambdas. Make sure it&apos;s declared in the right place in the file. If you wanted a build type specific dependency, use `releaseImplementation` rather than `implementation` in the top level `dependencies` block."
+        category="Correctness"
+        priority="2"
+        summary="Wrong Gradle method invoked"
+        explanation="This lint check looks for suspicious Gradle DSL calls.&#xA;&#xA;One common example is attempting to create product flavor or build type specific dependencies by placing the `dependencies` block inside a product flavor or build type.&#xA;&#xA;Another one is KTS specific. When migrating from Groovy to KTS, be extra careful with some calls into plugin DSL methods; in some cases, you might have to insert an explicit `import` statement, even if the code compiles without it; instead you are silently calling a generated method.&#xA;&#xA;For example, with the Firebase App Distribution plugin, you *cannot* just convert this `build.gradle` snippet:&#xA;```groovy&#xA;buildTypes {&#xA;    release {&#xA;        firebaseAppDistribution {&#xA;            artifactType=&quot;APK&quot;&#xA;            releaseNotesFile=&quot;/path/to/releasenotes.txt&quot;&#xA;            testers=&quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;to this KTS:&#xA;```kotlin&#xA;buildTypes {&#xA;    getByName(&quot;release&quot;) {&#xA;        firebaseAppDistribution {&#xA;            artifactType = &quot;APK&quot;&#xA;            releaseNotesFile = &quot;/path/to/releasenotes.txt&quot;&#xA;            testers = &quot;ali@example.com, bri@example.com, cal@example.com&quot;&#xA;        }&#xA;    }&#xA;}&#xA;```&#xA;You have to *also* add this import at the top of the file:&#xA;```kotlin&#xA;import com.google.firebase.appdistribution.gradle.firebaseAppDistribution&#xA;```&#xA;&#xA;If you get this error on other DSL constructs inside build types or product flavors, check the plugin documentation."
+        errorLine1="            dependencies { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="lib/build.gradle.kts"
+            line="13"
+            column="13"/>
+    </issue>
+
+</issues>

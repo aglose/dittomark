@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="4" column="40" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="11" column="22" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="15" column="26" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="21" column="50" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="25" column="56" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="30" column="18" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="33" column="18" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="35" column="50" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="41" column="26" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="47" column="25" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="51" column="7" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="10" column="16" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="18" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+	<error line="5" column="46" severity="error" message="Composable annotations (e.g. tagged with `@ComposableTargetMarker`) should have the `Composable` suffix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-annotations-properly for more information." source="detekt.ComposableAnnotationNaming" />
+</file>
+</checkstyle>

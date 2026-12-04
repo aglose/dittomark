@@ -1,0 +1,5 @@
+# expected.xml: lint 9.6 --check LeanbackUsesWifi. The merged manifest of a command-line project: the
+# last wifi feature unless required="false" (exactly), else the last Wi-Fi state permission; placed at
+# the first element with its key when lint's merge succeeds (identical duplicates), at the element
+# itself when it fails (duplicates that differ, here or anywhere in the manifest).
+# Not here: tools: merge instructions (not reported by lintel), Gradle builds.

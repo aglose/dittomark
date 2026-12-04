@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:a="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="30" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS2" />
+    <uses-permission name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission a:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name=
+        "android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" tools:ignore="HighSamplingRate" />
+    <uses-permission-sdk-23 android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <application>
+        <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    </application>
+</manifest>

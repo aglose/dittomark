@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.pkg">
+    <uses-sdk android:minSdkVersion="24" />
+    <application
+        android:label="App">
+        <meta-data android:name="other" android:value="x" />
+    </application>
+</manifest>

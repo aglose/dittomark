@@ -1,0 +1,5 @@
+<FrameLayout>
+    <androidx.constraintlayout.motion.widget.MotionLayout xmlns:x="http://schemas.android.com/apk/res/android">
+        <CheckBox x:layout_width="1dp" />
+    </androidx.constraintlayout.motion.widget.MotionLayout>
+</FrameLayout>

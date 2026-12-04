@@ -6,7 +6,7 @@
 //!   (none)
 
 use crate::rules::prelude::*;
-use super::compose_missing_non_restartable_composable as cx;
+use super::compose_common as cx;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -48,10 +48,10 @@ impl KtRule for Rule {
         }
         for p in value_params(f, n) {
             let Some(t) = cx::param_type_text(f, p) else { continue };
-            if super::compose_mutable_params::matches_generic(t, b"MutableState")
-                || PLAIN.iter().any(|g| super::compose_mutable_params::matches_plain(t, g))
+            if cx::matches_generic(t, b"MutableState")
+                || PLAIN.iter().any(|g| cx::matches_plain(t, g))
             {
-                out.name(f, p, MSG);
+                cx::report_at_name(f, p, out, MSG);
             }
         }
     }

@@ -1,0 +1,10 @@
+<resources>
+    <bool name="no_code">false</bool>
+    <bool name="spaced"> false </bool>
+    <bool name="yes">true</bool>
+    <string name="quoted">"false"</string>
+    <string name="str">false</string>
+    <item type="bool" name="item_false">false</item>
+    <bool name="multi">false</bool>
+    <integer name="zero">0</integer>
+</resources>

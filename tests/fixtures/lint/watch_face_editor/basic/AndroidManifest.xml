@@ -1,0 +1,58 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="26" />
+    <application>
+        <activity android:name=".A" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".B" android:launchMode="standard">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".C">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".D" android:launchMode="">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".E"
+            android:launchMode="singleInstance">
+            <!-- any parent element counts -->
+            <foo>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </foo>
+        </activity>
+        <activity android:name=".F" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="other.ACTION" />
+            </intent-filter>
+            <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+        </activity>
+        <activity-alias android:name=".G" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </intent-filter>
+        </activity-alias>
+        <activity android:name=".H" android:launchMode="singleTop" tools:ignore="WatchFaceEditor">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".I" android:launchMode="Standard">
+            <intent-filter>
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+                <action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

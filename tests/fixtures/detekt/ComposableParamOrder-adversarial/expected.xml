@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="4" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, title: Int] but could be [title: Int, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="10" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, title: Int] but could be [title: Int, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="16" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+        Current params are: [/** doc */
+// line after doc
+text: String = &quot;&quot;, title: Int] but could be [title: Int, /** doc */
+// line after doc
+text: String = &quot;&quot;].
+        See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="24" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+        Current params are: [/** doc */
+text: String = &quot;&quot;, title: Int] but could be [title: Int, /** doc */
+text: String = &quot;&quot;].
+        See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="32" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+        Current params are: [/** two */
+text: String = &quot;&quot;, title: Int] but could be [title: Int, /** two */
+text: String = &quot;&quot;].
+        See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="40" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [/** doc */ text: String = &quot;&quot;, title: Int] but could be [title: Int, /** doc */ text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="43" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [vararg texts: String = arrayOf(), title: Int] but could be [title: Int, vararg texts: String = arrayOf()].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="46" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+        Current params are: [text: String = listOf(
+    &quot;a&quot;,
+    &quot;b&quot;,
+).joinToString(), title: Int] but could be [title: Int, text: String = listOf(
+    &quot;a&quot;,
+    &quot;b&quot;,
+).joinToString()].
+        See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="55" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, title: Int] but could be [title: Int, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="61" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text&#xe9;: String = &quot;&#xe9;&quot;, title: Int] but could be [title: Int, text&#xe9;: String = &quot;&#xe9;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="64" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, modifier: @Foo Modifier = Modifier, title: Int] but could be [title: Int, modifier: @Foo Modifier = Modifier, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="67" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, modifier: Modifier? = null, title: Int] but could be [title: Int, modifier: Modifier? = null, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="70" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, modifier: androidx.compose.ui.Modifier = Modifier, title: Int] but could be [title: Int, modifier: androidx.compose.ui.Modifier = Modifier, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="73" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Modifier = Modifier, `modifier`: Modifier = Modifier, title: Int] but could be [title: Int, `modifier`: Modifier = Modifier, a: Modifier = Modifier].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="76" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: String = &quot;&quot;, b: Int, onClick: (() -&gt; Unit)?] but could be [b: Int, a: String = &quot;&quot;, onClick: (() -&gt; Unit)?].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="79" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: String = &quot;&quot;, b: Int, onClick: suspend () -&gt; Unit] but could be [b: Int, a: String = &quot;&quot;, onClick: suspend () -&gt; Unit].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="82" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: String = &quot;&quot;, b: Int, onClick: adv.LambdaType] but could be [b: Int, a: String = &quot;&quot;, onClick: adv.LambdaType].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="88" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [content: @Composable (() -&gt; Unit)? = null, a: Int] but could be [a: Int, content: @Composable (() -&gt; Unit)? = null].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="94" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [b: Int = 1, modifier: Modifier = Modifier] but could be [modifier: Modifier = Modifier, b: Int = 1].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="97" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [b: Int = 1, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit] but could be [modifier: Modifier = Modifier, b: Int = 1, content: @Composable () -&gt; Unit].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="114" column="12" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Int = 1, b: Int] but could be [b: Int, a: Int = 1].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="117" column="9" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: T? = null, b: T] but could be [b: T, a: T? = null].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="120" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Int = 1, b: Int, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit = {}] but could be [b: Int, modifier: Modifier = Modifier, a: Int = 1, content: @Composable () -&gt; Unit = {}].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="99" column="12" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Int = 1, b: Int] but could be [b: Int, a: Int = 1].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="108" column="12" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Int = 1, b: Int] but could be [b: Int, a: Int = 1].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="109" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: String = &quot;&quot;, b: String, c: Int] but could be [b: String, c: Int, a: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="104" column="9" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Int = 1, b: Int] but could be [b: Int, a: Int = 1].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="88" column="34" severity="error" message="A @Composable `content` parameter should be moved to be the trailing lambda in a composable function.
+See https://mrmans0n.github.io/compose-rules/rules/#slots-for-main-content-should-be-the-trailing-lambda for more information." source="detekt.ContentTrailingLambda" />
+	<error line="73" column="28" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="4" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+            Current params are: [text: String = &quot;&quot;&quot;
+abc
+  def
+&quot;&quot;&quot;, title: Int] but could be [title: Int, text: String = &quot;&quot;&quot;
+abc
+  def
+&quot;&quot;&quot;].
+            See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="13" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+        Current params are: [text: String = listOf(
+
+    1,
+).toString(), title: Int] but could be [title: Int, text: String = listOf(
+
+    1,
+).toString()].
+        See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="22" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, title: Int] but could be [title: Int, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="37" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: String = &quot;&#x1f600;&quot;, b: Int] but could be [b: Int, a: String = &quot;&#x1f600;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="40" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [text: String = &quot;&quot;, title: Int] but could be [title: Int, text: String = &quot;&quot;].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: Int = 1, b: Int] but could be [b: Int, a: Int = 1].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+</file>
+</checkstyle>

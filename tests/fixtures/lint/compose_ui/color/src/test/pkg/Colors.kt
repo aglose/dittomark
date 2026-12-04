@@ -1,0 +1,27 @@
+package test.pkg
+
+import androidx.compose.ui.graphics.Color
+
+val ok = Color(0xFF000000)
+val okInt = Color(0x12345678)
+val missing = Color(0xFF0000)
+val missingLower = Color(0xff0000)
+val missingDigitsFirst = Color(0x00abcd)
+val missingUpperX = Color(0X00ABCD)
+val underscores = Color(0xFF_00_00)
+val longSuffix = Color(0xFF0000L)
+val tooShort = Color(0xFFF)
+val tooLong = Color(0xFFFFFFFFFF)
+val five = Color(0x12345)
+val decimal = Color(16711680)
+val named = Color(color = 0xFF0000)
+val negative = Color(-0x1)
+val parens = Color((0xFF0000))
+val three = Color(0.1f, 0.2f, 0.3f)
+val qualified = androidx.compose.ui.graphics.Color(0xFF0000)
+val allDigits = Color(0x123456)
+val binary = Color(0b1010)
+val unsigned = Color(0xFF0000u)
+val sevenL = Color(0x1234567L)
+val underscoreFirst = Color(0x_ab_cd_ef)
+val unsignedLong = Color(0xFF0000uL)

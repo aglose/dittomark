@@ -234,13 +234,18 @@ pub fn field_name(name: &[u8]) -> std::borrow::Cow<'_, [u8]> {
 /// The file's package name (empty if it declares none).
 pub fn package_name<'a>(f: &KtFile<'a>) -> &'a [u8] {
     let Some(p) = f.tree.child(0, K::PackageDirective) else { return b"" };
+    // From after the `package` keyword (modifiers or annotations may come before it in invalid
+    // code) to the last token that is not the `;` the compiler's directive takes in.
     let r = f.tok_range(p);
-    if r.len() < 2 {
+    let Some(kw) = r.clone().find(|&i| f.tok(i).kind == T::Package) else { return b"" };
+    let mut end = r.end;
+    while end > kw + 1 && f.tok(end - 1).kind == T::Semi {
+        end -= 1;
+    }
+    if end <= kw + 1 {
         return b"";
     }
-    let first = f.tok(r.start + 1);
-    let last = f.tok(r.end - 1);
-    &f.src[first.start as usize..last.end as usize]
+    &f.src[f.tok(kw + 1).start as usize..f.tok(end - 1).end as usize]
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -291,6 +296,8 @@ pub fn imports<'a, 'f>(f: &'f KtFile<'a>) -> impl Iterator<Item = Import<'a>> + 
             let t = f.tok(i);
             match t.kind {
                 T::Dot => {}
+                // The compiler's directive takes in a `;` that ends it.
+                T::Semi => break,
                 T::Mul => star = true,
                 T::As => {
                     if i + 1 < r.end {

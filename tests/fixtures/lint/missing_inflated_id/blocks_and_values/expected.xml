@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `in_init`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.in_init)"
+        errorLine2="                           ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="13"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `in_getter`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="    val prop: View get() { setContentView(R.layout.activity_main); return findViewById&lt;View>(R.id.in_getter) }"
+        errorLine2="                                                                                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="16"
+            column="94"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `var_no_reassign`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.var_no_reassign)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="21"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `after_if`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.after_if)"
+        errorLine2="                           ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="48"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `paren_stmt`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.paren_stmt)"
+        errorLine2="                           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="53"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `if_false_branch`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(if (false) R.id.present else R.id.if_false_branch)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="58"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `chain_val`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.chain_val)"
+        errorLine2="                           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="67"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `local_fun`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        fun local() { setContentView(R.layout.activity_main); findViewById&lt;View>(R.id.local_fun) }"
+        errorLine2="                                                                                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="80"
+            column="82"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `inferred_type`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        val t: View? = findViewById(R.id.inferred_type)"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="82"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `chained`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.chained).setOnClickListener(null)"
+        errorLine2="                           ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="83"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `after_lambdas`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        findViewById&lt;View>(R.id.after_lambdas)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="86"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `when_braces`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="            true -> { if (true) { } ; findViewById&lt;View>(R.id.when_braces) }"
+        errorLine2="                                                         ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="88"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `while_nobrace`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        while (false) findViewById&lt;View>(R.id.while_nobrace)"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="91"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `for_nobrace`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        for (i in 0..1) findViewById&lt;View>(R.id.for_nobrace)"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="93"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `if_nobrace`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        val x = if (true) findViewById&lt;View>(R.id.if_nobrace) else null"
+        errorLine2="                                             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="94"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `obj_prop`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        val z = object { val p = findViewById&lt;View>(R.id.obj_prop) }"
+        errorLine2="                                                    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="96"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `in_return`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        return findViewById&lt;View>(R.id.in_return)"
+        errorLine2="                                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="97"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `inner_class`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="    inner class In { fun f() { setContentView(R.layout.activity_main); findViewById&lt;View>(R.id.inner_class) } }"
+        errorLine2="                                                                                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="100"
+            column="91"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `local_class_prop`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        class L2 { val p = findViewById&lt;View>(R.id.local_class_prop) }"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="105"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="MissingInflatedId"
+        severity="Error"
+        message="`@layout/activity_main` does not contain a declaration with id `local_default_param`"
+        category="Correctness"
+        priority="5"
+        summary="ID not found in inflated resource"
+        explanation="Checks calls to layout inflation and makes sure that the referenced ids are found in the corresponding layout (or at least one of them, if the layout has multiple configurations.)"
+        errorLine1="        fun localDefault(v: View? = findViewById&lt;View>(R.id.local_default_param)) = v"
+        errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Blocks.kt"
+            line="109"
+            column="56"/>
+    </issue>
+
+</issues>

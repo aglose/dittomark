@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="Missing does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read Missing&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="data class Missing(val x: Int) : ModifierNodeElement&lt;MyNode>() {"
+        errorLine2="           ~~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="9"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="WrongSignature does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read WrongSignature&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="class WrongSignature : ModifierNodeElement&lt;MyNode>() {"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="24"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="Qualified does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read Qualified&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="class Qualified : androidx.compose.ui.node.ModifierNodeElement&lt;MyNode>() {"
+        errorLine2="      ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="32"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="AbstractElement does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read AbstractElement&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="abstract class AbstractElement : ModifierNodeElement&lt;MyNode>()"
+        errorLine2="               ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="39"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="Singleton does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read Singleton&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="object Singleton : ModifierNodeElement&lt;MyNode>() {"
+        errorLine2="       ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="41"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="null does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read null&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="val anonymous = object : ModifierNodeElement&lt;MyNode>() {"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="46"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ModifierNodeInspectableProperties"
+        severity="Hint"
+        message="Nested does not override inspectableProperties(). The layout inspector will use the default implementation of this function, which will attempt to read Nested&apos;s properties reflectively. Override inspectableProperties() if you&apos;d like to customize this modifier&apos;s presentation in the layout inspector."
+        category="Productivity"
+        priority="4"
+        summary="ModifierNodeElement missing inspectableProperties"
+        explanation="ModifierNodeElements may override inspectableProperties() to provide information about the modifier in the layout inspector. The default implementation attempts to read all of the properties on the class reflectively, which may not comprehensively or effectively describe the modifier."
+        errorLine1="        Nested(val y: Int) : ModifierNodeElement&lt;MyNode>() {"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Elements.kt"
+            line="55"
+            column="9"/>
+    </issue>
+
+</issues>

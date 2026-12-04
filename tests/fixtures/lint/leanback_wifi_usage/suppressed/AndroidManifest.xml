@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <uses-feature android:name="android.software.leanback" />
+    <uses-feature android:name="android.hardware.wifi" tools:ignore="LeanbackUsesWifi" />
+    <application />
+</manifest>
