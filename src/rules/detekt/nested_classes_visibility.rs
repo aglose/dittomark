@@ -33,7 +33,7 @@ impl KtRule for Rule {
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         // `klass.isTopLevel()`: the parent is the file. In a script the parent is the script's
         // block, so nothing in a `.kts` file is top-level.
-        if !is_top_level(f, n) || f.path.ends_with(".kts") {
+        if !is_top_level(f, n) {
             return;
         }
         if is_interface(f, n) || !f.has_modifier(n, Soft::Internal) {

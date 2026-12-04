@@ -1,5 +1,181 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2A.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="5" severity="error" message="The function f appears to be too complex based on Cognitive Complexity (complexity: 28). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="5" column="5" severity="error" message="The function f appears to be too complex based on Cyclomatic Complexity (complexity: 38). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function f is too long (72). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="5" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="14" severity="error" message="Parentheses in (@Ann a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="7" column="14" severity="error" message="Parentheses in (lbl@ { 1 }) are unnecessary and can be replaced with: { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="7" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="8" column="14" severity="error" message="Parentheses in ( /* c */ a ) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="9" column="14" severity="error" message="Parentheses in (/** kdoc */ a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="10" column="14" severity="error" message="Parentheses in (a // trailing
+    ) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="17" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="14" severity="error" message="Parentheses in (g) are unnecessary and can be replaced with: g" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="14" severity="error" message="Parentheses in (h) are unnecessary and can be replaced with: h" source="detekt.UnnecessaryParentheses" />
+	<error line="15" column="14" severity="error" message="Parentheses in (::f) are unnecessary and can be replaced with: ::f" source="detekt.UnnecessaryParentheses" />
+	<error line="16" column="15" severity="error" message="Parentheses in (s!!) are unnecessary and can be replaced with: s!!" source="detekt.UnnecessaryParentheses" />
+	<error line="17" column="15" severity="error" message="Parentheses in (a.inc()) are unnecessary and can be replaced with: a.inc()" source="detekt.UnnecessaryParentheses" />
+	<error line="19" column="15" severity="error" message="Parentheses in (s ?: &quot;&quot;) are unnecessary and can be replaced with: s ?: &quot;&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="21" column="16" severity="error" message="Parentheses in (+a) are unnecessary and can be replaced with: +a" source="detekt.UnnecessaryParentheses" />
+	<error line="22" column="16" severity="error" message="Parentheses in (!c) are unnecessary and can be replaced with: !c" source="detekt.UnnecessaryParentheses" />
+	<error line="23" column="15" severity="error" message="Parentheses in (c &amp;&amp; d) are unnecessary and can be replaced with: c &amp;&amp; d" source="detekt.UnnecessaryParentheses" />
+	<error line="24" column="20" severity="error" message="Parentheses in (d &amp;&amp; c) are unnecessary and can be replaced with: d &amp;&amp; c" source="detekt.UnnecessaryParentheses" />
+	<error line="25" column="15" severity="error" message="Parentheses in (c || d) are unnecessary and can be replaced with: c || d" source="detekt.UnnecessaryParentheses" />
+	<error line="26" column="15" severity="error" message="Parentheses in (a + b) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="29" column="15" severity="error" message="Parentheses in (a is Int) are unnecessary and can be replaced with: a is Int" source="detekt.UnnecessaryParentheses" />
+	<error line="30" column="15" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="30" column="21" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="32" column="15" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="34" column="15" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="36" column="17" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="38" column="15" severity="error" message="Parentheses in (a
+        ..b) are unnecessary and can be replaced with: a
+        ..b" source="detekt.UnnecessaryParentheses" />
+	<error line="39" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="40" column="12" severity="error" message="Parentheses in (c
+        || d) are unnecessary and can be replaced with: c
+        || d" source="detekt.UnnecessaryParentheses" />
+	<error line="41" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="42" column="9" severity="error" message="Parentheses in (c
+        &amp;&amp; d) are unnecessary and can be replaced with: c
+        &amp;&amp; d" source="detekt.UnnecessaryParentheses" />
+	<error line="43" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="44" column="15" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="45" column="14" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="46" column="22" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="48" column="15" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="51" column="19" severity="error" message="Parentheses in (if (c) 1 else 2) are unnecessary and can be replaced with: if (c) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="52" column="39" severity="error" message="Parentheses in (if (c) 1 else 2) are unnecessary and can be replaced with: if (c) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="53" column="15" severity="error" message="Parentheses in (when (a) { else -&gt; 1 }) are unnecessary and can be replaced with: when (a) { else -&gt; 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="54" column="15" severity="error" message="Parentheses in (try { 1 } catch (e: Exception) { 2 }) are unnecessary and can be replaced with: try { 1 } catch (e: Exception) { 2 }" source="detekt.UnnecessaryParentheses" />
+	<error line="54" column="33" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="54" column="33" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="55" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="56" column="15" severity="error" message="Parentheses in (object {}) are unnecessary and can be replaced with: object {}" source="detekt.UnnecessaryParentheses" />
+	<error line="57" column="15" severity="error" message="Parentheses in (fun() = 1) are unnecessary and can be replaced with: fun() = 1" source="detekt.UnnecessaryParentheses" />
+	<error line="57" column="16" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="59" column="11" severity="error" message="Parentheses in (fun() = 1) are unnecessary and can be replaced with: fun() = 1" source="detekt.UnnecessaryParentheses" />
+	<error line="59" column="12" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="60" column="11" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="61" column="12" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="62" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="63" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="64" column="23" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="15" severity="error" message="Parentheses in (if (c) 1 else 2) are unnecessary and can be replaced with: if (c) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="66" column="15" severity="error" message="Parentheses in ((a)) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="66" column="16" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="67" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="67" column="22" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+	<error line="69" column="15" severity="error" message="Parentheses in (a to b) are unnecessary and can be replaced with: a to b" source="detekt.UnnecessaryParentheses" />
+	<error line="70" column="15" severity="error" message="Parentheses in (a ?: b) are unnecessary and can be replaced with: a ?: b" source="detekt.UnnecessaryParentheses" />
+	<error line="71" column="15" severity="error" message="Parentheses in (a * b) are unnecessary and can be replaced with: a * b" source="detekt.UnnecessaryParentheses" />
+	<error line="72" column="18" severity="error" message="Parentheses in (b + 1) are unnecessary and can be replaced with: b + 1" source="detekt.UnnecessaryParentheses" />
+	<error line="73" column="15" severity="error" message="Parentheses in (&quot;x&quot;) are unnecessary and can be replaced with: &quot;x&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="74" column="15" severity="error" message="Parentheses in (this) are unnecessary and can be replaced with: this" source="detekt.UnnecessaryParentheses" />
+	<error line="75" column="15" severity="error" message="Parentheses in (super.toString()) are unnecessary and can be replaced with: super.toString()" source="detekt.UnnecessaryParentheses" />
+	<error line="76" column="15" severity="error" message="Parentheses in (l[0]) are unnecessary and can be replaced with: l[0]" source="detekt.UnnecessaryParentheses" />
+	<error line="77" column="12" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="80" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="80" column="5" severity="error" message="The function g2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="18" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="81" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="81" column="5" severity="error" message="The function g3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="17" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="82" column="5" severity="error" message="The property p1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="82" column="16" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="83" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="83" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="7" severity="error" message="Q is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="29" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="85" column="5" severity="error" message="The function lam is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="9" severity="error" message="Parentheses in ({ 1 }) are unnecessary and can be replaced with: { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="90" column="5" severity="error" message="Parentheses in ({ 1 }) are unnecessary and can be replaced with: { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="92" column="5" severity="error" message="Parentheses in ({ 2 }) are unnecessary and can be replaced with: { 2 }" source="detekt.UnnecessaryParentheses" />
+	<error line="94" column="8" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="96" column="5" severity="error" message="Parentheses in ({ 4 }) are unnecessary and can be replaced with: { 4 }" source="detekt.UnnecessaryParentheses" />
+	<error line="96" column="8" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="98" column="5" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="98" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Adversarial2B.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Adversarial2B&apos; does not match the name of the single top-level declaration &apos;X&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="X is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="24" severity="error" message="invoke is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="24" severity="error" message="The function invoke is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="38" severity="error" message="property `y` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="3" column="42" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="53" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="53" severity="error" message="The function z is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="14" severity="error" message="Parentheses in (x.z()) are unnecessary and can be replaced with: x.z()" source="detekt.UnnecessaryParentheses" />
+	<error line="7" column="14" severity="error" message="Parentheses in (xs?.z()) are unnecessary and can be replaced with: xs?.z()" source="detekt.UnnecessaryParentheses" />
+	<error line="8" column="14" severity="error" message="Parentheses in (x.z) are unnecessary and can be replaced with: x.z" source="detekt.UnnecessaryParentheses" />
+	<error line="10" column="14" severity="error" message="Parentheses in (l[0]) are unnecessary and can be replaced with: l[0]" source="detekt.UnnecessaryParentheses" />
+	<error line="11" column="14" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="14" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="14" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="16" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="17" column="15" severity="error" message="Parentheses in (a as Int) are unnecessary and can be replaced with: a as Int" source="detekt.UnnecessaryParentheses" />
+	<error line="18" column="15" severity="error" message="Parentheses in (a is Int) are unnecessary and can be replaced with: a is Int" source="detekt.UnnecessaryParentheses" />
+	<error line="20" column="15" severity="error" message="Parentheses in (x.y) are unnecessary and can be replaced with: x.y" source="detekt.UnnecessaryParentheses" />
+	<error line="21" column="15" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="23" column="15" severity="error" message="Parentheses in (a++) are unnecessary and can be replaced with: a++" source="detekt.UnnecessaryParentheses" />
+	<error line="24" column="16" severity="error" message="Parentheses in (a++) are unnecessary and can be replaced with: a++" source="detekt.UnnecessaryParentheses" />
+	<error line="25" column="16" severity="error" message="Parentheses in (a.inc()) are unnecessary and can be replaced with: a.inc()" source="detekt.UnnecessaryParentheses" />
+	<error line="26" column="17" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="28" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="28" column="27" severity="error" message="Parentheses in (c) are unnecessary and can be replaced with: c" source="detekt.UnnecessaryParentheses" />
+	<error line="30" column="15" severity="error" message="Parentheses in (c &amp;&amp; c) are unnecessary and can be replaced with: c &amp;&amp; c" source="detekt.UnnecessaryParentheses" />
+	<error line="30" column="16" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="32" column="15" severity="error" message="Parentheses in (a * 1) are unnecessary and can be replaced with: a * 1" source="detekt.UnnecessaryParentheses" />
+	<error line="33" column="19" severity="error" message="Parentheses in (1 * 2) are unnecessary and can be replaced with: 1 * 2" source="detekt.UnnecessaryParentheses" />
+	<error line="35" column="15" severity="error" message="Parentheses in (x.z().z()) are unnecessary and can be replaced with: x.z().z()" source="detekt.UnnecessaryParentheses" />
+	<error line="36" column="15" severity="error" message="Parentheses in (l.map { it }) are unnecessary and can be replaced with: l.map { it }" source="detekt.UnnecessaryParentheses" />
+	<error line="37" column="18" severity="error" message="Parentheses in (.5) are unnecessary and can be replaced with: .5" source="detekt.UnnecessaryParentheses" />
+	<error line="38" column="20" severity="error" message="Parentheses in (.5) are unnecessary and can be replaced with: .5" source="detekt.UnnecessaryParentheses" />
+	<error line="40" column="21" severity="error" message="Parentheses in (1 + 1) are unnecessary and can be replaced with: 1 + 1" source="detekt.UnnecessaryParentheses" />
+	<error line="41" column="15" severity="error" message="Parentheses in (a shl 1) are unnecessary and can be replaced with: a shl 1" source="detekt.UnnecessaryParentheses" />
+	<error line="42" column="20" severity="error" message="Parentheses in (s + s) are unnecessary and can be replaced with: s + s" source="detekt.UnnecessaryParentheses" />
+	<error line="44" column="15" severity="error" message="Parentheses in (s ?: s) are unnecessary and can be replaced with: s ?: s" source="detekt.UnnecessaryParentheses" />
+	<error line="45" column="15" severity="error" message="Parentheses in (s ?: s) are unnecessary and can be replaced with: s ?: s" source="detekt.UnnecessaryParentheses" />
+	<error line="46" column="15" severity="error" message="Parentheses in (s ?: s) are unnecessary and can be replaced with: s ?: s" source="detekt.UnnecessaryParentheses" />
+	<error line="47" column="20" severity="error" message="Parentheses in (a to a) are unnecessary and can be replaced with: a to a" source="detekt.UnnecessaryParentheses" />
+	<error line="48" column="15" severity="error" message="Parentheses in (a / 2) are unnecessary and can be replaced with: a / 2" source="detekt.UnnecessaryParentheses" />
+	<error line="48" column="24" severity="error" message="Parentheses in (a * 2) are unnecessary and can be replaced with: a * 2" source="detekt.UnnecessaryParentheses" />
+	<error line="49" column="16" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="50" column="11" severity="error" message="Parentheses in (IllegalStateException()) are unnecessary and can be replaced with: IllegalStateException()" source="detekt.UnnecessaryParentheses" />
+	<error line="50" column="12" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="53" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="53" column="5" severity="error" message="Function r has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="53" column="5" severity="error" message="The function r is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="17" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="55" column="25" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="56" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="60" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="60" column="5" severity="error" message="The function t is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="21" severity="error" message="Parentheses in (if (c) 1 else 2) are unnecessary and can be replaced with: if (c) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="61" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="61" column="5" severity="error" message="The function u is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="13" severity="error" message="Parentheses in (if (c) 1 else 2) are unnecessary and can be replaced with: if (c) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="63" column="29" severity="error" message="Parentheses in (if (c) 1 else 2) are unnecessary and can be replaced with: if (c) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="64" column="42" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+</file>
 <file name="Branches.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
@@ -286,6 +462,22 @@
 	<error line="327" column="12" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
 	<error line="330" column="5" severity="error" message="multiline can be a `const val`." source="detekt.MayBeConstant" />
 	<error line="330" column="5" severity="error" message="The property multiline is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="9" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="1" severity="error" message="Parentheses in (2) are unnecessary and can be replaced with: 2" source="detekt.UnnecessaryParentheses" />
+	<error line="4" column="1" severity="error" message="Parentheses in (if (true) 1 else 2) are unnecessary and can be replaced with: if (true) 1 else 2" source="detekt.UnnecessaryParentheses" />
+	<error line="6" column="9" severity="error" message="Parentheses in (3) are unnecessary and can be replaced with: 3" source="detekt.UnnecessaryParentheses" />
+	<error line="11" column="1" severity="error" message="Parentheses in ({ 1 }) are unnecessary and can be replaced with: { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="11" severity="error" message="Parentheses in (4) are unnecessary and can be replaced with: 4" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="15" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="19" severity="error" message="Parentheses in (5) are unnecessary and can be replaced with: 5" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="1" severity="error" message="Parentheses in (fun() {}) are unnecessary and can be replaced with: fun() {}" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="8" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="1" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
 </file>
 <file name="Spec01.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
@@ -656,5 +848,9 @@
 	<error line="3" column="5" severity="error" message="The property range is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="3" column="13" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
 	<error line="3" column="18" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="build.gradle.kts">
+	<error line="2" column="21" severity="error" message="Parentheses in (&quot;1&quot;) are unnecessary and can be replaced with: &quot;1&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="5" column="31" severity="error" message="Parentheses in (&quot;a&quot;) are unnecessary and can be replaced with: &quot;a&quot;" source="detekt.UnnecessaryParentheses" />
 </file>
 </checkstyle>

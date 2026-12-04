@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="OnlyCompanionBlockWithComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="37" severity="error" message="The class or object OnlyCompanionBlockWithComment is empty." source="detekt.EmptyClassBlock" />
+	<error line="10" column="7" severity="error" message="The file contains 8 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="10" column="7" severity="error" message="OnlyCompanionBlockWithKdoc is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="34" severity="error" message="The class or object OnlyCompanionBlockWithKdoc is empty." source="detekt.EmptyClassBlock" />
+	<error line="16" column="7" severity="error" message="CommentBesideCompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="35" severity="error" message="The class or object CommentBesideCompanionBlock is empty." source="detekt.EmptyClassBlock" />
+	<error line="22" column="7" severity="error" message="CommentAfterCompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="34" severity="error" message="The class or object CommentAfterCompanionBlock is empty." source="detekt.EmptyClassBlock" />
+	<error line="27" column="7" severity="error" message="CommentAfterBlankLine is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="7" severity="error" message="CommentOnNextLine is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="7" severity="error" message="KdocBeforeCompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="32" severity="error" message="The class or object KdocBeforeCompanionBlock is empty." source="detekt.EmptyClassBlock" />
+	<error line="47" column="7" severity="error" message="CommentBetweenTwoCompanionBlocks is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="47" column="40" severity="error" message="The class or object CommentBetweenTwoCompanionBlocks is empty." source="detekt.EmptyClassBlock" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="5" column="7" severity="error" message="OnlyCompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />

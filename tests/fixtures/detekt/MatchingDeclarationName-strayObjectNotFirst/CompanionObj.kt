@@ -1,0 +1,1 @@
+foo(companion object {})

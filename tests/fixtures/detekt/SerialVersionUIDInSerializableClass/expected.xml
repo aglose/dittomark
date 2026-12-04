@@ -1,5 +1,130 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="7" severity="error" message="The class TwoCompanions implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="7" column="7" severity="error" message="TwoCompanions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="22" severity="error" message="Second is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="7" severity="error" message="The file contains 37 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="16" column="7" severity="error" message="The class TwoCompanionsBad implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="16" column="7" severity="error" message="TwoCompanionsBad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="13" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="18" column="13" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="22" severity="error" message="Second is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="7" severity="error" message="CompanionNotFirst is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="12" severity="error" message="Plain is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="13" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="26" column="13" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="7" severity="error" message="CompanionWrong is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="12" severity="error" message="Plain is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="22" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="19" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="36" column="19" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="7" severity="error" message="Backticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="27" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="46" column="7" severity="error" message="BacktickedBad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="47" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="19" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="48" column="19" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="19" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="52" column="7" severity="error" message="Signs is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="7" severity="error" message="Overflow is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="64" column="7" severity="error" message="MinValue is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="70" column="7" severity="error" message="Parenthesized is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="71" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="72" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="72" column="46" severity="error" message="Parentheses in (1L) are unnecessary and can be replaced with: 1L" source="detekt.UnnecessaryParentheses" />
+	<error line="76" column="7" severity="error" message="DoubleMinus is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="82" column="7" severity="error" message="TypedNullable is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="88" column="7" severity="error" message="Commented is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="27" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="95" column="7" severity="error" message="Getter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="21" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="101" column="7" severity="error" message="Delegated is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="103" column="21" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="107" column="7" severity="error" message="Extension is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="108" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="109" column="25" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="113" column="7" severity="error" message="Var is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="114" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="21" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="119" column="7" severity="error" message="PrivateCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="125" column="7" severity="error" message="The class GenericSer implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="125" column="7" severity="error" message="GenericSer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="127" column="7" severity="error" message="The class SpacedSuper implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="127" column="7" severity="error" message="SpacedSuper is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="129" column="7" severity="error" message="The class Multi implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="129" column="7" severity="error" message="Multi is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="133" column="7" severity="error" message="Constructed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="133" column="35" severity="error" message="Line 133 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="135" column="7" severity="error" message="Delegate is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="137" column="7" severity="error" message="AnnotatedSuper is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="139" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="140" column="17" severity="error" message="The class Inner implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="140" column="17" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="141" column="11" severity="error" message="The class Nested implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="141" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="142" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="144" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="145" column="13" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="145" column="13" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="149" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="150" column="11" severity="error" message="The class Local implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="155" column="13" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="157" column="13" severity="error" message="The object &lt;no name provided&gt; implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="158" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="162" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="163" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="163" column="8" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="164" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="169" column="12" severity="error" message="The class EnBad implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="169" column="12" severity="error" message="EnBad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="170" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="173" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="173" column="18" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="176" column="14" severity="error" message="The class Sealed implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="176" column="14" severity="error" message="Sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="177" column="16" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="177" column="22" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="178" column="17" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="181" column="13" severity="error" message="The object DataObj implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="181" column="13" severity="error" message="DataObj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="183" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="185" column="12" severity="error" message="The object Inner implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="185" column="12" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="189" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="191" column="7" severity="error" message="SuppressedProperty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="192" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="194" column="13" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="198" column="16" severity="error" message="The class Abstract implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="198" column="16" severity="error" message="Abstract is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="200" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="202" column="15" severity="error" message="FunIface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="202" column="45" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="202" column="45" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="204" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="204" column="7" severity="error" message="The class Back ticked implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="204" column="7" severity="error" message="Back ticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="206" column="13" severity="error" message="The class Value implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="206" column="13" severity="error" message="Value is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="206" column="23" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="5" column="7" severity="error" message="The class NoUid implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
@@ -188,5 +313,14 @@
 	<error line="342" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
 	<error line="343" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
 	<error line="348" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Script.kts">
+	<error line="3" column="7" severity="error" message="The class S implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="3" column="7" severity="error" message="S is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="8" severity="error" message="The object O implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="4" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="7" severity="error" message="Ok is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="9" severity="error" message="The object &lt;no name provided&gt; implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
 </file>
 </checkstyle>

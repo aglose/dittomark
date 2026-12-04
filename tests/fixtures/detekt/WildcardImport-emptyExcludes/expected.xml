@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="A.kt">
+	<error line="3" column="1" severity="error" message="java.util.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="4" column="1" severity="error" message="a.b.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+</file>
+</checkstyle>

@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="MIME types prevent Android App Links from matching"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                &lt;data android:mimeType=&quot;text/plain&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="138"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="MIME types prevent Android App Links from matching"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                &lt;data android:mimeType=&quot;text/plain&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="175"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="MIME types prevent Android App Links from matching"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                &lt;data android:scheme=&quot;http&quot; android:mimeType=&quot;image/*&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="176"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="VIEW action is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="97"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Activity supporting ACTION_VIEW is not set as BROWSABLE"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="            ^">
+        <location
+            file="AndroidManifest.xml"
+            line="103"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="BROWSABLE category is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="103"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="DEFAULT category is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="109"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`http(s)` scheme is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="115"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`host` attribute is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="122"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Activity supporting ACTION_VIEW is not set as BROWSABLE"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="            ^">
+        <location
+            file="AndroidManifest.xml"
+            line="129"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="BROWSABLE category and DEFAULT category are missing, but are required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="129"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`http(s)` scheme and `host` attribute are missing, but are required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="134"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Several elements/attributes (such as VIEW action) required for Android App Links are missing"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="141"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="At least one `scheme` must be specified"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:host=&quot;example.com&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="150"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="The port must be specified in the same `&lt;data>` element as the `host`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:port=&quot;8080&quot; />"
+        errorLine2="                                    ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="158"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="AppLinkWarning"
+        severity="Warning"
+        message="This intent filter has the format of an Android App Link but is missing the `autoVerify` attribute; add `android:autoVerify=&quot;true&quot;` to ensure your domain will be validated and enable App Link-related Lint warnings. If you do not want clicked URLs to bring the user to your app, remove the `android.intent.category.BROWSABLE` category, or set `android:autoVerify=&quot;false&quot;` to make it clear this is not intended to be an Android App Link."
+        category="Correctness"
+        priority="5"
+        summary="App Link warning"
+        explanation="From Android 12, intent filters that use the HTTP and HTTPS schemes will no longer               bring the user to your app when the user clicks a link, unless the intent filter is               an Android App Link. Such intent filters must include certain elements, and at least               one Android App Link for each domain must have `android:autoVerify=&quot;true&quot;` to verify               ownership of the domain. We recommend adding `android:autoVerify=&quot;true&quot;` to any intent               filter that is intended to be an App Link, in case the other App Links are modified."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkWarning"
+        severity="Warning"
+        message="This intent filter has the format of an Android App Link but is missing the `autoVerify` attribute; add `android:autoVerify=&quot;true&quot;` to ensure your domain will be validated and enable App Link-related Lint warnings. If you do not want clicked URLs to bring the user to your app, remove the `android.intent.category.BROWSABLE` category, or set `android:autoVerify=&quot;false&quot;` to make it clear this is not intended to be an Android App Link."
+        category="Correctness"
+        priority="5"
+        summary="App Link warning"
+        explanation="From Android 12, intent filters that use the HTTP and HTTPS schemes will no longer               bring the user to your app when the user clicks a link, unless the intent filter is               an Android App Link. Such intent filters must include certain elements, and at least               one Android App Link for each domain must have `android:autoVerify=&quot;true&quot;` to verify               ownership of the domain. We recommend adding `android:autoVerify=&quot;true&quot;` to any intent               filter that is intended to be an App Link, in case the other App Links are modified."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:label=&quot;x&quot;"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkWarning"
+        severity="Warning"
+        message="This intent filter has the format of an Android App Link but is missing the `autoVerify` attribute; add `android:autoVerify=&quot;true&quot;` to ensure your domain will be validated and enable App Link-related Lint warnings. If you do not want clicked URLs to bring the user to your app, remove the `android.intent.category.BROWSABLE` category, or set `android:autoVerify=&quot;false&quot;` to make it clear this is not intended to be an Android App Link."
+        category="Correctness"
+        priority="5"
+        summary="App Link warning"
+        explanation="From Android 12, intent filters that use the HTTP and HTTPS schemes will no longer               bring the user to your app when the user clicks a link, unless the intent filter is               an Android App Link. Such intent filters must include certain elements, and at least               one Android App Link for each domain must have `android:autoVerify=&quot;true&quot;` to verify               ownership of the domain. We recommend adding `android:autoVerify=&quot;true&quot;` to any intent               filter that is intended to be an App Link, in case the other App Links are modified."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;TRUE&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="40"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkWarning"
+        severity="Warning"
+        message="This intent filter has the format of an Android App Link but is missing the `autoVerify` attribute; add `android:autoVerify=&quot;true&quot;` to ensure your domain will be validated and enable App Link-related Lint warnings. If you do not want clicked URLs to bring the user to your app, remove the `android.intent.category.BROWSABLE` category, or set `android:autoVerify=&quot;false&quot;` to make it clear this is not intended to be an Android App Link."
+        category="Correctness"
+        priority="5"
+        summary="App Link warning"
+        explanation="From Android 12, intent filters that use the HTTP and HTTPS schemes will no longer               bring the user to your app when the user clicks a link, unless the intent filter is               an Android App Link. Such intent filters must include certain elements, and at least               one Android App Link for each domain must have `android:autoVerify=&quot;true&quot;` to verify               ownership of the domain. We recommend adding `android:autoVerify=&quot;true&quot;` to any intent               filter that is intended to be an App Link, in case the other App Links are modified."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;${verify}&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="47"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="IntentFilterUniqueDataAttributes"
+        severity="Warning"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        category="Correctness"
+        priority="5"
+        summary="Data tags should only declare unique attributes"
+        explanation="`&lt;intent-filter>` `&lt;data>` tags should only declare a single unique attribute (i.e. scheme OR host, but not both). This better matches the runtime behavior of intent filters, as they combine all of the declared data attributes into a single matcher which is allowed to handle any combination across attribute types.&#xA;&#xA;For example, the following two `&lt;intent-filter>` declarations are the same:&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />&#xA;    &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot;/>&#xA;    &lt;data android:scheme=&quot;https&quot;/>&#xA;    &lt;data android:host=&quot;example.com&quot; />&#xA;    &lt;data android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;They both handle all of the following:&#xA;* http://example.com&#xA;* https://example.com&#xA;* http://example.org&#xA;* https://example.org&#xA;&#xA;The second one better communicates the combining behavior and is clearer to an external reader that one should not rely on the scheme/host being self contained. It is not obvious in the first that http://example.org is also matched, which can lead to confusion (or incorrect behavior) with a more complex set of schemes/hosts.&#xA;&#xA;Note that this does not apply to host + port, as those must be declared in the same `&lt;data>` tag and are only associated with each other."
+        url="https://developer.android.com/guide/components/intents-filters"
+        urls="https://developer.android.com/guide/components/intents-filters"
+        errorLine1="                &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="IntentFilterUniqueDataAttributes"
+        severity="Warning"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        category="Correctness"
+        priority="5"
+        summary="Data tags should only declare unique attributes"
+        explanation="`&lt;intent-filter>` `&lt;data>` tags should only declare a single unique attribute (i.e. scheme OR host, but not both). This better matches the runtime behavior of intent filters, as they combine all of the declared data attributes into a single matcher which is allowed to handle any combination across attribute types.&#xA;&#xA;For example, the following two `&lt;intent-filter>` declarations are the same:&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />&#xA;    &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot;/>&#xA;    &lt;data android:scheme=&quot;https&quot;/>&#xA;    &lt;data android:host=&quot;example.com&quot; />&#xA;    &lt;data android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;They both handle all of the following:&#xA;* http://example.com&#xA;* https://example.com&#xA;* http://example.org&#xA;* https://example.org&#xA;&#xA;The second one better communicates the combining behavior and is clearer to an external reader that one should not rely on the scheme/host being self contained. It is not obvious in the first that http://example.org is also matched, which can lead to confusion (or incorrect behavior) with a more complex set of schemes/hosts.&#xA;&#xA;Note that this does not apply to host + port, as those must be declared in the same `&lt;data>` tag and are only associated with each other."
+        url="https://developer.android.com/guide/components/intents-filters"
+        urls="https://developer.android.com/guide/components/intents-filters"
+        errorLine1="                &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="17"/>
+    </issue>
+
+</issues>

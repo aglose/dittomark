@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Mixed" android:exported="true">
+            <!-- web and custom schemes together, and no other filter verifies the host. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="unverified.example.com" />
+            </intent-filter>
+            <!-- the host is verified by the next filter: nothing. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="verified.example.com" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="verified.example.com" />
+                <data android:host="also.example.com" android:port="8080" />
+            </intent-filter>
+            <!-- one of two hosts is not. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="myapp" />
+                <data android:host="verified.example.com" />
+                <data android:host="another.example.com" />
+            </intent-filter>
+            <!-- both are; the port does not matter. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="myapp" />
+                <data android:host="verified.example.com" />
+                <data android:host="also.example.com" />
+            </intent-filter>
+            <!-- no host, or no web scheme, or no autoVerify: not this problem. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="myapp" />
+                <data android:scheme="other" />
+                <data android:host="unverified.example.com" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="unverified.example.com" />
+            </intent-filter>
+            <!-- a placeholder scheme beside a web one may be a web one: the filter is taken for a good App Link. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="${scheme}" />
+                <data android:host="placeholder.example.com" />
+            </intent-filter>
+            <!-- web, custom and a MIME type. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="mime.example.com" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- suppressed. -->
+            <intent-filter android:autoVerify="true" tools:ignore="AppLinkSplitToWebAndCustom">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="suppressed.example.com" />
+            </intent-filter>
+            <!-- missing a category as well: both are said. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="nodefault.example.com" />
+            </intent-filter>
+        </activity>
+        <activity-alias android:name=".Alias" android:exported="true" android:targetActivity=".Mixed">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="alias.example.com" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

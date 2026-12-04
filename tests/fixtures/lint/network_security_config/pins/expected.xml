@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MissingBackupPin"
+        severity="Warning"
+        message="A backup `&lt;pin>` declaration is highly recommended"
+        category="Correctness"
+        priority="6"
+        summary="Missing Backup Pin"
+        explanation="It is highly recommended to declare a backup `&lt;pin>` element. Not having a second pin defined can cause connection failures when the particular site certificate is rotated and the app has not yet been updated."
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin-set expiration=&quot;2999-12-31&quot;>"
+        errorLine2="             ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="13"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingBackupPin"
+        severity="Warning"
+        message="A backup `&lt;pin>` declaration is highly recommended"
+        category="Correctness"
+        priority="6"
+        summary="Missing Backup Pin"
+        explanation="It is highly recommended to declare a backup `&lt;pin>` element. Not having a second pin defined can cause connection failures when the particular site certificate is rotated and the app has not yet been updated."
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="77"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2018-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="5"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Multiple `&lt;pin-set>` elements are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="10"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="5"
+            column="10"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin-set expiration=&quot;01/02/2030&quot;>"
+        errorLine2="                                 ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="19"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `&lt;pin>` element(s)"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin-set expiration=&quot;01/02/2030&quot;>"
+        errorLine2="             ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid digest algorithm. Supported digests: `SHA-256`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-1&quot;>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pin>"
+        errorLine2="                             ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="25"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>&lt;/pin>"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;/>"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="27"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>&lt;!-- c -->7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pin>"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="28"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>&lt;![CDATA[7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=]]&gt;&lt;/pin>"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="29"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>not base64!&lt;/pin>"
+        errorLine2="                                      ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="30"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                    7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y="
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="32"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `3` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AAAA&lt;/pin>"
+        errorLine2="                                      ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="34"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>A&lt;/pin>"
+        errorLine2="                                      ~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="36"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AA=&lt;/pin>"
+        errorLine2="                                      ~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="37"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `1` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AA==&lt;/pin>"
+        errorLine2="                                      ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="38"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `2` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AAA=&lt;/pin>"
+        errorLine2="                                      ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="39"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AAAAA&lt;/pin>"
+        errorLine2="                                      ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="40"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AAAA=&lt;/pin>"
+        errorLine2="                                      ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="41"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AA==AAAA&lt;/pin>"
+        errorLine2="                                      ~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="42"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AAA=A&lt;/pin>"
+        errorLine2="                                      ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="43"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>AA=A&lt;/pin>"
+        errorLine2="                                      ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="44"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=AAAA&lt;/pin>"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="45"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y-&lt;/pin>"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="46"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;> &lt;/pin>"
+        errorLine2="                                      ~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="50"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digest=&quot;SHA-256&quot;>é&lt;/pin>"
+        errorLine2="                                      ~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="51"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `digest` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pin>"
+        errorLine2="                 ~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="52"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `digets`: Did you mean `digest`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pin digets=&quot;SHA-256&quot;>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pin>"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="53"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `expiratin`: Did you mean `expiration`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin-set expiratin=&quot;2999-01-01&quot;>"
+        errorLine2="                     ~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="58"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;pim>`: Did you mean `pin`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pim digest=&quot;SHA-256&quot;>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pim>"
+        errorLine2="                 ~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="59"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;pn>`: Did you mean `pin`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;pn digest=&quot;SHA-256&quot;>fwza0LRMXouZHRC8Ei+4PyuldPDcf3UKgO/04cDM1oE=&lt;/pn>"
+        errorLine2="                 ~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="66"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;key>`: Did you mean `pin`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;key digest=&quot;SHA-256&quot;>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/key>"
+        errorLine2="                 ~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="72"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`pin-set` element not allowed in `base-config`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="77"
+            column="10"/>
+    </issue>
+
+</issues>

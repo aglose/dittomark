@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Broken2.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="9" column="1" severity="error" message="Top level property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="10" column="5" severity="error" message="Top level property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="11" column="11" severity="error" message="Top level constant names should match the pattern: [A-Z][_A-Z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="13" column="5" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="15" column="13" severity="error" message="Private top level property names should match the pattern: _?[A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="16" column="5" severity="error" message="Variable names should be at least 3 characters long." source="detekt.VariableMinLength" />
+</file>
+<file name="Statements.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="6" column="12" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="6" column="12" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="7" column="20" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="7" column="20" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="8" column="27" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="8" column="27" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="9" column="25" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="9" column="25" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="10" column="23" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="10" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="11" column="12" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="11" column="12" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="16" column="14" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="16" column="14" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="18" column="9" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="18" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="19" column="32" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="19" column="32" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="20" column="9" severity="error" message="Variable names should be at least 3 characters long." source="detekt.VariableMinLength" />
+	<error line="21" column="15" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="22" column="13" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="22" column="29" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="23" column="9" severity="error" message="Variable names should be at least 3 characters long." source="detekt.VariableMinLength" />
+	<error line="24" column="15" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="24" column="42" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="25" column="16" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="26" column="30" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="26" column="30" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="27" column="9" severity="error" message="Variable names should be at least 3 characters long." source="detekt.VariableMinLength" />
+	<error line="28" column="19" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="28" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="29" column="22" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="33" column="5" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="37" column="9" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="37" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="38" column="16" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="38" column="16" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="39" column="9" severity="error" message="Variable names should be at least 3 characters long." source="detekt.VariableMinLength" />
+	<error line="44" column="14" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="46" column="11" severity="error" message="Top level constant names should match the pattern: [A-Z][_A-Z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="46" column="11" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="47" column="19" severity="error" message="Top level constant names should match the pattern: [A-Z][_A-Z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="47" column="19" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+	<error line="50" column="11" severity="error" message="Variable names should be at most 10 characters long." source="detekt.VariableMaxLength" />
+</file>
+</checkstyle>

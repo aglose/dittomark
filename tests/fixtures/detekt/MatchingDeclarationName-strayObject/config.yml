@@ -1,0 +1,7 @@
+# A statement at the top level is read token by token by the compiler: `object`, `fun`, a `{`
+# there start top-level declarations. Only this rule is configured: with every rule on, detekt
+# fails on some of these files.
+naming:
+  active: true
+  MatchingDeclarationName:
+    active: true

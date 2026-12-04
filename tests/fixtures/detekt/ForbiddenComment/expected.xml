@@ -1,5 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property inTemplate is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="22" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="4" column="5" severity="error" message="The property inTemplateLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="8" column="5" severity="error" message="nested can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="8" column="5" severity="error" message="The property nested is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="16" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="9" column="5" severity="error" message="nestedAfter can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="5" severity="error" message="The property nestedAfter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="21" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="11" column="5" severity="error" message="The function freeDocs is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="8" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="14" column="23" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="15" column="19" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="19" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="19" column="2" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="22" column="4" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="25" column="7" severity="error" message="@property TODO doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="27" column="5" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="27" column="35" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="27" column="35" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="28" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="28" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="31" column="2" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="40" column="4" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="41" column="6" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="42" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="52" column="5" severity="error" message="The function suppressedDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="5" severity="error" message="The function typeArguments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="27" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="56" column="9" severity="error" message="The function constraints is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="37" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="58" column="5" severity="error" message="unterminated can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="58" column="5" severity="error" message="The property unterminated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="58" column="22" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
 	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
@@ -164,6 +203,34 @@
 	<error line="469" column="9" severity="error" message="The function inner is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="469" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
 	<error line="471" column="5" severity="error" message="Forbidden FIXME todo marker in comment, please fix the problem." source="detekt.ForbiddenComment" />
+</file>
+<file name="KDocTags.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="2" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="4" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="7" column="5" severity="error" message="scriptFun is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="5" severity="error" message="The function scriptFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="10" column="5" severity="error" message="constant is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="10" column="5" severity="error" message="The function constant is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="The function withReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="18" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="22" column="5" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="24" column="1" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="34" column="8" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="35" column="15" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaMultipleParameters" />
+	<error line="38" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="7" severity="error" message="InScript is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="9" severity="error" message="member is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="41" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="9" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="46" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="46" column="2" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="48" column="5" severity="error" message="documented is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 </file>
 <file name="Semicolons.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />

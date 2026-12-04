@@ -67,11 +67,17 @@ fn constructor_is_local(f: &KtFile, ctor: u32) -> bool {
 }
 
 /// `isPublic` of the Kotlin PSI utilities: not local, and no visibility modifier or `public`.
+/// The visibility modifier is the first of `VISIBILITY_MODIFIERS` (private, public, internal,
+/// protected, in that order) that the list has, not the first written: with `public internal`
+/// (invalid, but parsed) it is `public`.
 fn is_public(f: &KtFile, ctor: u32) -> bool {
     if constructor_is_local(f, ctor) {
         return false;
     }
-    !(f.has_modifier(ctor, Soft::Private) || f.has_modifier(ctor, Soft::Protected) || f.has_modifier(ctor, Soft::Internal))
+    if f.has_modifier(ctor, Soft::Private) {
+        return false;
+    }
+    f.has_modifier(ctor, Soft::Public) || !(f.has_modifier(ctor, Soft::Internal) || f.has_modifier(ctor, Soft::Protected))
 }
 
 /// `UtilityClassConstructor.hasConstructorWithoutParameters(publicModifier)`.
@@ -113,6 +119,8 @@ impl KtRule for Rule {
             match tree.k(d) {
                 K::ObjectDeclaration if is_companion(f, d) => companion = true,
                 K::SecondaryConstructor | K::ClassInitializer => {}
+                // Not `KtDeclaration`s, so not among the body's `declarations`.
+                K::CompanionBlock | K::Error => {}
                 _ => return,
             }
         }
@@ -122,6 +130,8 @@ impl KtRule for Rule {
         // `canBeCheckedForUtilityClass`.
         if is_interface(f, n)
             || tree.child(n, K::SuperTypeList).map_or(false, |l| tree.first_child(l).is_some())
+            // An enum entry's supertype list is its initializer list: `A()` has one entry.
+            || (tree.k(n) == K::EnumEntry && tree.child(n, K::ValueArgumentList).is_some())
             || f.has_modifier(n, Soft::Annotation)
             || f.has_modifier(n, Soft::Sealed)
         {

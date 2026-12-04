@@ -1,0 +1,12 @@
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - 'TODO:'
+      - ' $'
+      - 'end$'
+      - '\r'
+      - '^$'
+      - '(?-m)end$'
+      - 'a\nb'
+      - 'c.d'

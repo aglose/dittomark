@@ -110,6 +110,20 @@
 	<error line="1" column="1" severity="error" message="The empty Kotlin file OnlyNewline.kt can be removed." source="detekt.EmptyKotlinFile" />
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 </file>
+<file name="Quotes.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="c can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="12" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="5" severity="error" message="d can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="5" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="13" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="7" column="5" severity="error" message="t can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="7" column="5" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="10" severity="error" message="Line 7 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
 <file name="RawString.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 	<error line="1" column="5" severity="error" message="multiLineStringWithIndents can be a `const val`." source="detekt.MayBeConstant" />
@@ -148,6 +162,12 @@
 	<error line="39" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
 	<error line="41" column="8" severity="error" message="Line 41 ends with a whitespace." source="detekt.TrailingWhitespace" />
 </file>
+<file name="Script.kts">
+	<error line="1" column="10" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="11" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+</file>
 <file name="Suppressed.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 	<error line="3" column="7" severity="error" message="The file name &apos;Suppressed&apos; does not match the name of the single top-level declaration &apos;B&apos;." source="detekt.MatchingDeclarationName" />
@@ -179,5 +199,44 @@
 	<error line="2" column="14" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
 	<error line="2" column="14" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
 	<error line="3" column="6" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="Unterminated.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="s can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="13" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="5" severity="error" message="t can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="5" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="10" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="5" severity="error" message="u can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property u is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="10" severity="error" message="Line 5 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+</file>
+<file name="UnterminatedCrlf.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="s can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="13" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="5" severity="error" message="t can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="5" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="10" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="5" severity="error" message="v can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="10" severity="error" message="Line 5 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="UnterminatedNested.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="7" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="5" severity="error" message="t can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="10" severity="error" message="Line 5 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="UnterminatedRaw.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="s can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
 </file>
 </checkstyle>

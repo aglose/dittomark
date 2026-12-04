@@ -1,5 +1,269 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2A.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="Adversarial2B.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="a.b.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+</file>
+<file name="Adversarial2C.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="5" column="1" severity="error" message="Private class X.Y is unused." source="detekt.UnusedPrivateClass" />
+	<error line="5" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+</file>
+<file name="Adversarial2C2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="p3b.X.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="5" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+</file>
+<file name="Adversarial2D.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="15" severity="error" message="The file contains 9 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="10" column="1" severity="error" message="Private class GenAnn is unused." source="detekt.UnusedPrivateClass" />
+	<error line="11" column="1" severity="error" message="Private class NullRecvArg is unused." source="detekt.UnusedPrivateClass" />
+	<error line="13" column="5" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="5" severity="error" message="The property j is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="5" severity="error" message="The property k is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="5" severity="error" message="The property l is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="5" severity="error" message="The property m is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="22" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="18" column="18" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="5" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial2E.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="5" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="5" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="7" column="15" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="8" column="5" severity="error" message="The property e is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial2F.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="p.q.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="5" column="1" severity="error" message="Private class Esc is unused." source="detekt.UnusedPrivateClass" />
+</file>
+<file name="Adversarial3A1.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3A2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3A3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class A3 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3A4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3A5.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3A6.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class A6 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+</file>
+<file name="Adversarial3A7.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class A7 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="14" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="14" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Adversarial3A8.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class A8 is unused." source="detekt.UnusedPrivateClass" />
+</file>
+<file name="Adversarial3A9.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class A9 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+</file>
+<file name="Adversarial3B1.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="4" column="25" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="4" column="32" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+</file>
+<file name="Adversarial3B2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class B2 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3B3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="20" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="20" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Adversarial3B4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class B4 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="17" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Adversarial3B5.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3B6.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3B7.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="18" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+</file>
+<file name="Adversarial3B8.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class B8 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="Parentheses in (B8) are unnecessary and can be replaced with: B8" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Adversarial3B9.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3C1.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class C1 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="19" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+</file>
+<file name="Adversarial3C2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3C3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="15" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+</file>
+<file name="Adversarial3C4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class C4 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="8" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="8" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Adversarial3C5.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class C5 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="8" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3C6.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class C6 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+</file>
+<file name="Adversarial3C7.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3C8.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class C8 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+</file>
+<file name="Adversarial3C9.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3D1.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class D1 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="4" column="12" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="16" severity="error" message="The property X is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="20" severity="error" message="Private class D1 is unused." source="detekt.UnusedPrivateClass" />
+</file>
+<file name="Adversarial3D2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3D3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="Z is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Adversarial3D4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3D5.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3D7.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+</file>
+<file name="Adversarial3D8.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Adversarial3D9.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="Private class D9 is unused." source="detekt.UnusedPrivateClass" />
+</file>
 <file name="ImportAlias.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="4" column="12" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />

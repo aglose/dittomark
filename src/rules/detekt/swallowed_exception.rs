@@ -63,14 +63,12 @@ fn contains_ignore_case(hay: &[u8], needle: &str) -> bool {
 }
 
 /// The text of a `KtNameReferenceExpression`, for the nodes that are or hold one in the
-/// compiler's tree: a name (in an expression or in a type), the name of a named argument, the
-/// name after the `$` of a string template (`"$e"`), and the `this` or `super` inside a this- or
-/// super-expression.
+/// compiler's tree: a name (in an expression, a type, a named argument's name or a `$name`
+/// template), and the `this` or `super` inside a this- or super-expression.
 #[inline]
 fn name_reference_text<'a>(f: &KtFile<'a>, n: u32) -> Option<&'a [u8]> {
     match f.tree.k(n) {
-        K::NameRef | K::ValueArgumentName => Some(f.text(n)),
-        K::ShortTemplateEntry => f.text(n).get(1..),
+        K::NameRef => Some(f.text(n)),
         K::This => Some(b"this"),
         K::Super => Some(b"super"),
         _ => None,
@@ -227,18 +225,7 @@ impl KtRule for Rule {
                 return;
             }
         }
-        out.at(param, parameter_start(f, param), MSG);
+        // `Entity.from(catchParameter)`: a parameter takes only a doc comment before it.
+        out.at(param, psi_start(f, param), MSG);
     }
-}
-
-/// Where the compiler's tree says a parameter starts: at its doc comment, if it has one (plain
-/// comments are not bound to parameters).
-fn parameter_start(f: &KtFile, param: u32) -> u32 {
-    let first = f.span(param).0;
-    let t = f.tree.tok_start[param as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
-    let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    let lo = comments[..hi].partition_point(|c| c.start < prev_end);
-    comments[lo..hi].iter().rev().find(|c| c.kind == CommentKind::KDoc).map_or(first, |c| c.start)
 }

@@ -44,7 +44,7 @@ impl Glob {
         if !pattern.contains(|c| matches!(c, '\\' | '^' | '$' | '|' | '+' | '(' | ')' | '[' | ']' | '{' | '}')) {
             return Some(Glob::Simple(pattern.to_string()));
         }
-        // A pattern the matcher cannot compile matches nothing.
+        // `None`: a pattern `java.util.regex` does not compile.
         Regex::new(&pattern.replace('.', "\\.").replace('*', ".*").replace('?', ".")).ok().map(Glob::Regex)
     }
 
@@ -95,24 +95,19 @@ fn wildcard(p: &[u8], s: &[u8]) -> bool {
     }
 }
 
-/// The entries of a `valuesWithReason` option: each a value and, perhaps, the reason given for it.
-///
-/// `RuleConfig` hands over the values only (`list` reads `- value: x` and drops the `reason:`
-/// beside it), so until it can say more every configured entry comes back without its reason.
-fn values_with_reason(cfg: &RuleConfig, key: &str) -> Vec<(String, Option<String>)> {
-    cfg.list(key, &[]).into_iter().map(|value| (value, None)).collect()
-}
-
 const KEYWORDS: &[&str] = &[
     "package", "as", "typealias", "class", "this", "super", "val", "var", "fun", "for", "null", "true", "false", "is", "in", "throw", "return", "break",
     "continue", "object", "if", "try", "else", "while", "do", "when", "interface", "typeof",
 ];
 
-/// The compiler's `Name.shouldBeEscaped`: a name that could not be written without backticks.
+/// The compiler's `shouldBeEscaped` (`NameRenderingUtils`): a keyword, a name with a UTF-16 unit
+/// that `Character.isLetterOrDigit(char)` rejects other than `_` (so every character outside the
+/// Basic Multilingual Plane, whose two surrogates are neither), an empty name, or one whose first
+/// code point `Character.isJavaIdentifierStart` rejects.
 fn should_be_escaped(name: &str) -> bool {
     KEYWORDS.contains(&name)
-        || name.chars().any(|c| !c.is_alphanumeric() && c != '_')
-        || name.chars().next().map_or(true, |c| c.is_numeric())
+        || name.chars().any(|c| c != '_' && (c as u32 > 0xFFFF || !java::is_letter_or_digit(c)))
+        || name.chars().next().map_or(true, |c| !java::is_java_identifier_start(c))
 }
 
 impl Rule {
@@ -131,7 +126,9 @@ impl Rule {
             match tok.kind {
                 T::Ident => {
                     names += 1;
-                    plain &= f.src[tok.start as usize] != b'`';
+                    // A name the renderer leaves alone is ASCII without backticks (written
+                    // without them it is no keyword, and does not start with a digit).
+                    plain &= f.tok_text(end).is_ascii() && f.src[tok.start as usize] != b'`';
                 }
                 T::Dot => {}
                 T::Mul => star = true,
@@ -155,11 +152,15 @@ impl Rule {
             if !path.is_empty() {
                 path.push('.');
             }
+            // Each segment is a `Name` (the identifier without its backticks), rendered again.
             let text = std::str::from_utf8(f.tok_text(t)).unwrap_or("");
-            match text.strip_prefix('`').and_then(|s| s.strip_suffix('`')) {
-                Some(bare) if should_be_escaped(bare) => path.push_str(text),
-                Some(bare) => path.push_str(bare),
-                None => path.push_str(text),
+            let bare = text.strip_prefix('`').and_then(|s| s.strip_suffix('`')).unwrap_or(text);
+            if should_be_escaped(bare) {
+                path.push('`');
+                path.push_str(bare);
+                path.push('`');
+            } else {
+                path.push_str(bare);
             }
         }
         if star {
@@ -175,9 +176,20 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.forbidden_imports =
-            values_with_reason(cfg, "forbiddenImports").into_iter().filter_map(|(value, reason)| Glob::new(&value).map(|g| (g, reason))).collect();
-        self.allowed_imports = cfg.list("allowedImports", &[]).iter().filter_map(|p| Glob::new(p)).collect();
+        // A pattern that does not compile after glob translation fails detekt's run.
+        let glob = |key: &str, p: &str| {
+            let g = Glob::new(p);
+            if g.is_none() {
+                cfg.invalid(key, format!("`{p}` is not a valid pattern"));
+            }
+            g
+        };
+        self.forbidden_imports = cfg
+            .values_with_reason("forbiddenImports", &[])
+            .into_iter()
+            .filter_map(|(value, reason)| glob("forbiddenImports", &value).map(|g| (g, reason)))
+            .collect();
+        self.allowed_imports = cfg.list("allowedImports", &[]).iter().filter_map(|p| glob("allowedImports", p)).collect();
     }
 
     fn kinds(&self) -> &'static [K] {

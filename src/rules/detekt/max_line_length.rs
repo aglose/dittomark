@@ -58,11 +58,8 @@ impl KtRule for Rule {
         let src = f.src;
         let starts = &f.lexed.line_starts;
         for (i, &ls) in starts.iter().enumerate() {
-            // The line without its terminator (`\n` or `\r\n`).
-            let mut le = if i + 1 < starts.len() { starts[i + 1] - 1 } else { src.len() as u32 };
-            if le > ls && src[le as usize - 1] == b'\r' {
-                le -= 1;
-            }
+            // The line without its `\n` (the engine has made every line end one).
+            let le = if i + 1 < starts.len() { starts[i + 1] - 1 } else { src.len() as u32 };
             // A line of at most `max` bytes has at most `max` characters: nearly every line
             // ends here.
             if (le - ls) as i64 <= self.max_line_length {
@@ -177,7 +174,7 @@ fn java_space(b: u8) -> bool {
 /// It is meant for KDoc references, but an index expression at the end of a line of code
 /// (`… = values[index]`) fits it as well and exempts the line.
 fn last_argument_matches_kotlin_reference_url_syntax(t: &str) -> bool {
-    let b = t.as_bytes();
+    let b = before_final_terminator(t.as_bytes());
     let mut e = b.len();
     if e > 0 && matches!(b[e - 1], b'.' | b',') && e > 1 && b[e - 2] == b']' {
         e -= 1;
@@ -198,7 +195,7 @@ fn last_argument_matches_kotlin_reference_url_syntax(t: &str) -> bool {
 /// whitespace and `TITLE` is a quoted string (`"…"` or `'…'`, with backslash escapes) or a
 /// parenthesized one.
 fn last_argument_matches_markdown_url_syntax(t: &str) -> bool {
-    let b = t.as_bytes();
+    let b = before_final_terminator(t.as_bytes());
     // The closing `)`, perhaps followed by one `.` or `,`.
     let close = match b.last() {
         Some(b')') => b.len() - 1,
@@ -245,7 +242,7 @@ fn last_argument_matches_markdown_url_syntax(t: &str) -> bool {
 fn markdown_link_ends_at(b: &[u8], end: usize) -> bool {
     // The run of non-whitespace that ends at `end`.
     let mut r = end;
-    while r > 0 && !java_space(b[r - 1]) {
+    while r > 0 && !java_space(b[r - 1]) && terminator_ending_at(b, r) == 0 {
         r -= 1;
     }
     // The `(` is in that run (the `]` may be just before it, but is not whitespace either, so
@@ -256,8 +253,8 @@ fn markdown_link_ends_at(b: &[u8], end: usize) -> bool {
     let mut at = end - 3;
     loop {
         if b[at] == b']' && b[at + 1] == b'(' {
-            // `[`, then at least one character, then this `]`.
-            return at >= 2 && b[..at - 1].contains(&b'[');
+            // `[`, then at least one character that is no line terminator, then this `]`.
+            return at >= 2 && b[..at - 1].iter().rposition(|&c| c == b'[').map_or(false, |j| !has_terminator(&b[j + 1..at]));
         }
         if at == r {
             return false;
@@ -283,7 +280,8 @@ fn is_quoted_title_body(body: &[u8], quote: u8) -> bool {
         }
         i += 1;
     }
-    true
+    // (`.` matches no line terminator.)
+    !has_terminator(body)
 }
 
 /// The inside of `\([^\(\\\n]*(?:\\.[^\)\\\n]*)*\)`: no `(` before the first backslash, no `)`
@@ -294,7 +292,8 @@ fn is_parenthesized_title_body(body: &[u8]) -> bool {
     while i < body.len() {
         match body[i] {
             b'\\' => {
-                if i + 1 >= body.len() {
+                // (`\\.`: `.` matches no line terminator.)
+                if i + 1 >= body.len() || terminator_ending_at(body, i + 1 + terminator_len(body[i + 1])) != 0 {
                     return false;
                 }
                 escaped = true;
@@ -307,6 +306,35 @@ fn is_parenthesized_title_body(body: &[u8]) -> bool {
         i += 1;
     }
     true
+}
+
+/// The length in bytes of the line terminator, other than `\n` and `\r`, that ends at byte `end`
+/// (`\u0085`, `\u2028`, `\u2029`), or 0. java.util.regex's `.` matches none of them, and its `$`
+/// also matches before one that ends the input. Kotlin's `trimEnd` leaves a `\u0085` in place.
+fn terminator_ending_at(b: &[u8], end: usize) -> usize {
+    if end >= 2 && end <= b.len() && b[end - 2] == 0xC2 && b[end - 1] == 0x85 {
+        2
+    } else if end >= 3 && end <= b.len() && b[end - 3] == 0xE2 && b[end - 2] == 0x80 && matches!(b[end - 1], 0xA8 | 0xA9) {
+        3
+    } else {
+        0
+    }
+}
+
+/// The byte length of the character that starts with this byte (a `\u0085`, `\u2028` or
+/// `\u2029` is checked for by [`terminator_ending_at`]).
+fn terminator_len(first: u8) -> usize {
+    utf8_len(first) + 1
+}
+
+/// Whether there is a line terminator other than `\n` and `\r` in the text.
+fn has_terminator(b: &[u8]) -> bool {
+    b.windows(2).any(|w| w == [0xC2, 0x85]) || b.windows(3).any(|w| w[0] == 0xE2 && w[1] == 0x80 && matches!(w[2], 0xA8 | 0xA9))
+}
+
+/// The text without a line terminator that ends it: where java.util.regex's `$` matches too.
+fn before_final_terminator(b: &[u8]) -> &[u8] {
+    &b[..b.len() - terminator_ending_at(b, b.len())]
 }
 
 /// How many bytes the character starting with this byte takes, less one.
@@ -354,53 +382,29 @@ fn innermost(f: &KtFile, t: u32) -> u32 {
     n
 }
 
-/// Where the nearest doc comment between the previous token and this node starts, if there is
-/// one: the compiler binds it to a parameter or a local variable, which take no plain comments.
-fn doc_start(f: &KtFile, n: u32) -> u32 {
-    let first = f.span(n).0;
-    let t = f.tree.tok_start[n as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
-    let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    for c in comments[..hi].iter().rev() {
-        if c.start < prev_end {
-            break;
-        }
-        if c.kind == CommentKind::KDoc {
-            return c.start;
-        }
-    }
-    first
-}
-
-/// Where a node starts in the compiler's tree: a declaration starts at the comments bound to it.
-fn psi_node_start(f: &KtFile, n: u32) -> u32 {
+/// Where a node ends in the compiler's tree: a declaration's `TrailingCommentsBinder` takes the
+/// plain comments after it on its last line, and every node that ends with the same token holds
+/// them as well. (Such a block comment may run on to further lines.)
+fn psi_end(f: &KtFile, n: u32) -> u32 {
     let tree = f.tree;
-    match tree.k(n) {
-        K::Class | K::Fun | K::TypeAlias | K::SecondaryConstructor | K::ClassInitializer | K::EnumEntry | K::PropertyAccessor => psi_start(f, n),
-        K::ObjectDeclaration => {
-            if tree.parent_of(n).map_or(false, |p| tree.k(p) == K::ObjectLiteral) {
-                f.span(n).0
-            } else {
-                psi_start(f, n)
-            }
+    let e = f.span(n).1;
+    let t = tree.tok_end[n as usize];
+    if t == tree.tok_start[n as usize] {
+        return e;
+    }
+    match trailing_binder_at(f, t - 1) {
+        Some(d) if d >= n && d < tree.end[n as usize] => {
+            let limit = f.toks().get(t as usize).map_or(f.src.len() as u32, |t| t.start);
+            trailing_end(f, e, limit)
         }
-        K::Property | K::DestructuringDeclaration => {
-            if is_local(f, n) {
-                doc_start(f, n)
-            } else {
-                psi_start(f, n)
-            }
-        }
-        K::ValueParameter => doc_start(f, n),
-        _ => f.span(n).0,
+        _ => e,
     }
 }
 
 /// Whether the whole of a node is on the line `ls..le`.
 fn in_line(f: &KtFile, n: u32, ls: u32, le: u32) -> bool {
     let (s, e) = f.span(n);
-    s >= ls && e <= le && e > s && psi_node_start(f, n) >= ls
+    s >= ls && e > s && psi_end(f, n) <= le && psi_start(f, n) >= ls
 }
 
 /// The outermost ancestor of `n` (or `n` itself) that is wholly on the line; `n` must be.
@@ -483,9 +487,7 @@ fn contains_ignored_raw_string(f: &KtFile, ls: u32, le: u32) -> bool {
         let Some(parent) = tree.parent_of(string) else { return true };
         // (A script's statement is wrapped in a `KtScriptInitializer`, which spans what the
         // statement spans.)
-        let parent_in_line =
-            if tree.k(parent) == K::File && f.path.ends_with(".kts") { in_line(f, string, ls, le) } else { in_line(f, parent, ls, le) };
-        if !parent_in_line {
+        if !in_line(f, parent, ls, le) {
             return true;
         }
     }
@@ -521,6 +523,16 @@ fn comment_owner(f: &KtFile, start: u32, end: u32) -> u32 {
     let tree = f.tree;
     let toks = f.toks();
     let next = toks.partition_point(|t| t.start < end) as u32;
+    // A plain comment after a declaration on its last line is part of it.
+    if next > 0 {
+        let prev = next - 1;
+        if let Some(d) = trailing_binder_at(f, prev) {
+            let limit = toks.get(next as usize).map_or(f.src.len() as u32, |t| t.start);
+            if end <= trailing_end(f, toks[prev as usize].end, limit) {
+                return d;
+            }
+        }
+    }
     // The innermost node that has both the token before the comment and the one after it.
     let mut enclosing = 0;
     if next > 0 && (next as usize) < toks.len() && toks[next as usize].kind != T::Eof {
@@ -537,7 +549,7 @@ fn comment_owner(f: &KtFile, start: u32, end: u32) -> u32 {
     if (next as usize) < toks.len() && toks[next as usize].kind != T::Eof {
         let mut n = innermost(f, next);
         while n != enclosing && tree.tok_start[n as usize] == next {
-            if psi_node_start(f, n) <= start {
+            if psi_start(f, n) <= start {
                 return n;
             }
             match tree.parent_of(n) {
@@ -578,8 +590,8 @@ fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> u32 {
                 let n = innermost(f, ti as u32);
                 if t.start >= ls && t.end <= le && in_line(f, n, ls, le) {
                     let element = climb(f, n, ls, le);
-                    let (_, e) = f.span(element);
-                    if !blank_or_quotes(&f.src[psi_node_start(f, element) as usize..e as usize]) {
+                    let e = psi_end(f, element);
+                    if !blank_or_quotes(&f.src[psi_start(f, element) as usize..e as usize]) {
                         return element;
                     }
                     pos = e;

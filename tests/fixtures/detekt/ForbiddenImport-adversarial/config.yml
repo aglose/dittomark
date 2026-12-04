@@ -1,0 +1,9 @@
+style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - 'u.*'
+      - 'v.?'
+      - 'e.*'
+    allowedImports:
+      - 'u.allowed.*'

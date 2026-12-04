@@ -3,7 +3,7 @@
 //! detekt source: detekt-rules-naming/src/main/kotlin/dev/detekt/rules/naming/ConstructorParameterNaming.kt
 //! Default options: {"parameterPattern": "[a-z][A-Za-z0-9]*", "privateParameterPattern": "[a-z][A-Za-z0-9]*", "excludeClassPattern": "$^"}
 
-use super::class_naming::{class_or_object_name, exclude_pattern, parameter_start, NamePattern};
+use super::class_naming::{class_or_object_name, exclude_pattern, NamePattern};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -38,9 +38,9 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.parameter_pattern = NamePattern::new(cfg.str("parameterPattern", "[a-z][A-Za-z0-9]*"));
-        self.private_parameter_pattern = NamePattern::new(cfg.str("privateParameterPattern", "[a-z][A-Za-z0-9]*"));
-        self.exclude_class_pattern = exclude_pattern(cfg.str("excludeClassPattern", "$^"));
+        self.parameter_pattern = NamePattern::option(cfg, "parameterPattern", "[a-z][A-Za-z0-9]*");
+        self.private_parameter_pattern = NamePattern::option(cfg, "privateParameterPattern", "[a-z][A-Za-z0-9]*");
+        self.exclude_class_pattern = exclude_pattern(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -85,8 +85,8 @@ impl KtRule for Rule {
             return;
         }
         // `Entity.from(parameter)`: the parameter's start (its modifiers and annotations, and
-        // the doc comment bound to it).
+        // the doc comment bound to it: a parameter takes no plain comment).
         let what = if private { "Constructor private parameter names" } else { "Constructor parameter names" };
-        out.at(n, parameter_start(f, n), format!("{what} should match the pattern: {}", pattern.text()));
+        out.at(n, psi_start(f, n), format!("{what} should match the pattern: {}", pattern.text()));
     }
 }

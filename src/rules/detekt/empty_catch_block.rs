@@ -30,9 +30,9 @@ pub(super) fn has_comment_inside(f: &KtFile, n: u32) -> bool {
 }
 
 /// `EmptyRule.checkBlockExpr`: the expression is a `{ … }` block (`KtBlockExpression`) with no
-/// statement (`children.isEmpty()`) and no comment in it. A lone `;` is neither, so `{ ; }` is
-/// empty too. But `;;` is one token for Kotlin's lexer, which no statement can start with: the
-/// parser leaves an error element for it, and that is a child (`{ ;; }` is not empty).
+/// child element (`children.isEmpty()`: statements, errors) and no comment in it. A lone `;` is
+/// a leaf, so `{ ; }` is empty too; `;;` is one token that no statement can start with, and the
+/// error element the parser leaves for it is a child (`{ ;; }` is not empty).
 pub(super) fn is_empty_block(f: &KtFile, n: u32) -> bool {
     let tree = f.tree;
     tree.k(n) == K::Block
@@ -40,14 +40,6 @@ pub(super) fn is_empty_block(f: &KtFile, n: u32) -> bool {
         && tree.tok_end[n as usize] > tree.tok_start[n as usize]
         && f.first_tok(n).kind == T::LBrace
         && !has_comment_inside(f, n)
-        && !has_double_semicolon(f, n)
-}
-
-/// Two `;` with nothing between them among a childless block's tokens.
-fn has_double_semicolon(f: &KtFile, n: u32) -> bool {
-    let range = f.tok_range(n);
-    let toks = &f.toks()[range.start as usize..range.end as usize];
-    toks.windows(2).any(|w| w[0].kind == T::Semi && w[1].kind == T::Semi && w[0].end == w[1].start)
 }
 
 pub struct Rule {

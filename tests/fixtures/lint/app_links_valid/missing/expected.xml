@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="At least one `scheme` must be specified"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:host=&quot;example.com&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="At least one `host` must be specified"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:mimeType=&quot;text/plain&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="At least one `scheme` must be specified"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:mimeType=&quot;text/plain&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="At least one `host` must be specified"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:scheme=&quot;myapp&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="The port must be specified in the same `&lt;data>` element as the `host`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:port=&quot;80&quot; />"
+        errorLine2="                                    ~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="VIEW actions require a URI"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:port=&quot;80&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="VIEW actions require a URI"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data />"
+        errorLine2="                ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="The port must be specified in the same `&lt;data>` element as the `host`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:port=&quot;80&quot; />"
+        errorLine2="                                    ~~">
+        <location
+            file="AndroidManifest.xml"
+            line="43"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Activity supporting ACTION_VIEW is not set as BROWSABLE"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter>"
+        errorLine2="            ^">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Activity supporting ACTION_VIEW is not set as BROWSABLE"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter>"
+        errorLine2="            ^">
+        <location
+            file="AndroidManifest.xml"
+            line="55"
+            column="13"/>
+    </issue>
+
+</issues>

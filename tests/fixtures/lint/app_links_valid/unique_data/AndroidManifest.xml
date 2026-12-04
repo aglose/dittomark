@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".A" android:exported="true">
+            <!-- one data element may hold everything. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" android:host="example.com" android:path="/x" />
+            </intent-filter>
+            <!-- with more than one, each should hold one kind. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" android:host="example.com" />
+                <data android:scheme="other" />
+                <data android:host="example.org" android:port="8080" />
+                <data android:host="example.net" android:pathPrefix="/x" />
+                <data android:path="/a" android:pathPrefix="/b" />
+                <data android:pathPattern="/a" android:pathAdvancedPattern="/b" android:pathSuffix="c" />
+                <data android:scheme="third" android:mimeType="text/plain" />
+                <data android:scheme="fourth" android:port="80" />
+                <data android:mimeType="text/plain" android:port="80" />
+                <data
+                    android:scheme="${scheme}"
+                    android:host="" />
+            </intent-filter>
+        </activity>
+
+        <!-- any intent filter, whatever it is in. -->
+        <service android:name=".S" android:exported="true">
+            <intent-filter>
+                <data android:scheme="myapp" android:host="example.com" />
+                <data android:scheme="other" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".R" android:exported="true">
+            <intent-filter>
+                <data android:scheme="myapp" android:host="example.com" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </receiver>
+        <provider android:name=".P" android:authorities="com.example.app.p" android:exported="false">
+            <intent-filter>
+                <data android:scheme="content" android:pathPattern="/x" />
+                <data android:scheme="file" android:pathPattern="/y" />
+            </intent-filter>
+        </provider>
+    </application>
+
+    <queries>
+        <intent>
+            <data android:scheme="https" android:host="example.com" />
+            <data android:scheme="http" android:host="example.com" />
+        </intent>
+    </queries>
+</manifest>

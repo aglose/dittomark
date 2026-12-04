@@ -28,9 +28,6 @@ impl KtRule for Rule {
     fn file(&self, f: &KtFile, out: &mut Sink) {
         // `file.declarations.filterIsInstance<KtClassOrObject>()`. A script's declarations are
         // inside its `KtScript`, so a `.kts` file has none.
-        if f.path.ends_with(".kts") {
-            return;
-        }
         let tree = f.tree;
         let mut count = 0usize;
         let mut second = None;

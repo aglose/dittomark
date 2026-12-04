@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.pv">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="30" />
+
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission
+        android:maxSdkVersion="32"
+        android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission-sdk-23 android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="QUERY_ALL_PACKAGES" />
+
+    <application>
+        <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    </application>
+
+</manifest>

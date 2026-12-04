@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of AndroidManifest.xml (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: Set was not terminated!&#xA;&#xA;The crash seems to involve the detector `com.android.tools.lint.checks.AppLinksValidDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;AppLinkWarning&quot;, &quot;AppLinkSplitToWebAndCustom&quot;, &quot;IntentFilterUniqueDataAttributes&quot;, &quot;TestAppLink&quot;, &quot;AppLinkUriRelativeFilterGroupError&quot;, &quot;AppLinkUrlError&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `IllegalArgumentException:AndroidPatternMatcher.parseAndVerifyAdvancedPattern(AndroidPatternMatcher.java:409)←AndroidPatternMatcher.&lt;init>(AndroidPatternMatcher.java:99)←AppLinksValidDetector$Companion$Path.toPatternMatcher(AppLinksValidDetector.kt:1089)←AppLinksValidDetector$Companion$IntentFilterData.match(AppLinksValidDetector.kt:1269)←AppLinksValidDetector.checkTestUrlMatchesAtLeastOneInfo(AppLinksValidDetector.kt:235)←AppLinksValidDetector.checkActivity(AppLinksValidDetector.kt:186)←AppLinksValidDetector.visitElement(AppLinksValidDetector.kt:116)←ResourceVisitor.visitElement(ResourceVisitor.kt:163)←ResourceVisitor.visitElement(ResourceVisitor.kt:204)←ResourceVisitor.visitElement(ResourceVisitor.kt:204)←ResourceVisitor.visitFile(ResourceVisitor.kt:113)←LintDriver$runFileDetectors$1$1.run(LintDriver.kt:1185)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.runFileDetectors(LintDriver.kt:1180)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="AndroidManifest.xml"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Activity supporting ACTION_VIEW is not set as BROWSABLE"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter>"
+        errorLine2="            ^">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Scheme matching is case sensitive and should only use lower-case characters"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data android:scheme=&quot;Before&quot; android:host=&quot;before.com&quot; />"
+        errorLine2="                                      ~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host before.com or did not match host example.com"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://other.com/&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="40"/>
+    </issue>
+
+</issues>

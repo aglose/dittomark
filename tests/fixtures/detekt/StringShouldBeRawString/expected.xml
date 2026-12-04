@@ -1,5 +1,110 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function id is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="7" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="16" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="32" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="6" column="32" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="9" column="7" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="7" severity="error" message="Derived is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="22" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="11" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="19" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="7" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="13" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="7" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="16" column="5" severity="error" message="The function templates is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="17" column="22" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="18" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="19" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="21" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="24" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="25" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="26" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="27" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="28" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="29" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="29" column="16" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="29" column="19" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="32" column="5" severity="error" message="The function raws is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="36" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="37" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="38" column="18" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="41" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="43" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="45" column="24" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="46" column="13" severity="error" message="Parentheses in (/* in */ &quot;\n\n\n&quot;) are unnecessary and can be replaced with: &quot;\n\n\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="46" column="23" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="49" column="5" severity="error" message="The function calls is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="30" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="52" column="48" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="54" column="20" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="55" column="22" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="56" column="32" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="60" column="39" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="63" column="5" severity="error" message="The function binaries is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="15" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="65" column="18" severity="error" message="Parentheses in (&quot;\n\n\n&quot;.length) are unnecessary and can be replaced with: &quot;\n\n\n&quot;.length" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="19" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="66" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="67" column="20" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="68" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="69" column="13" severity="error" message="Parentheses in (&quot;\n&quot; + &quot;\n&quot;) are unnecessary and can be replaced with: &quot;\n&quot; + &quot;\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="69" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="69" column="29" severity="error" message="Parentheses in (&quot;\n&quot;) are unnecessary and can be replaced with: &quot;\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="70" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="71" column="29" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="72" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="73" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="73" column="22" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="73" column="25" severity="error" message="Parentheses in (&quot;\n&quot; + x) are unnecessary and can be replaced with: &quot;\n&quot; + x" source="detekt.UnnecessaryParentheses" />
+	<error line="74" column="13" severity="error" message="Parentheses in (lbl@ (&quot;\n&quot; + &quot;\n&quot; + &quot;\n&quot;)) are unnecessary and can be replaced with: &quot;\n&quot; + &quot;\n&quot; + &quot;\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="74" column="14" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="74" column="19" severity="error" message="Parentheses in (&quot;\n&quot; + &quot;\n&quot; + &quot;\n&quot;) are unnecessary and can be replaced with: &quot;\n&quot; + &quot;\n&quot; + &quot;\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="74" column="20" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="76" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="77" column="13" severity="error" message="Parentheses in ((x + &quot;\n&quot;) + &quot;\n&quot;) are unnecessary and can be replaced with: (x + &quot;\n&quot;) + &quot;\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="77" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="77" column="14" severity="error" message="Parentheses in (x + &quot;\n&quot;) are unnecessary and can be replaced with: x + &quot;\n&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="79" column="21" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="80" column="20" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="82" column="5" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="83" column="5" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="86" column="18" severity="error" message="The function shl is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="90" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="17" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="94" column="17" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="96" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="13" severity="error" message="b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="97" column="13" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="17" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="99" column="5" severity="error" message="method `local()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="99" column="9" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="13" severity="error" message="inner is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="100" column="23" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="101" column="34" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="106" column="5" severity="error" message="The property suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="5" severity="error" message="The property suppressedPart is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="22" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="110" column="5" severity="error" message="The function whens is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="111" column="5" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="111" column="22" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="112" column="17" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="112" column="30" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="113" column="19" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="113" column="37" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="113" column="37" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="113" column="53" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="113" column="79" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;19&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
@@ -232,5 +337,10 @@
 	<error line="274" column="5" severity="error" message="topLevelConcat can be a `const val`." source="detekt.MayBeConstant" />
 	<error line="274" column="5" severity="error" message="The property topLevelConcat is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="274" column="22" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="9" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="2" column="9" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="3" column="1" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
 </file>
 </checkstyle>

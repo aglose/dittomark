@@ -1,0 +1,1 @@
+foo(fun interface I)

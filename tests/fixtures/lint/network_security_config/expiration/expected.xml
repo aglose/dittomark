@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2018-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="5"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;-0001-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="61"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;0000-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="68"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2024-02-29&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="75"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2000-02-29&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="145"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;-2030-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="152"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;12345-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="26"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;+2030-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="33"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-1-01&quot;>"
+        errorLine2="                             ~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="40"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot; 2030-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="47"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-01-01 &quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="54"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2023-02-29&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="82"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-01-01T00:00&quot;>"
+        errorLine2="                             ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="89"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-13-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="96"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-00-10&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="103"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-04-31&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="110"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-01-00&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="117"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;20300101&quot;>"
+        errorLine2="                             ~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="124"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;&quot;>"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="131"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;1900-02-29&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="138"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;+9999999999-12-31&quot;>"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="166"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030-01-1&quot;>"
+        errorLine2="                             ~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="173"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2030/01/01&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="180"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;-0000-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="187"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid expiration in `pin-set`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;+0000-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="194"
+            column="30"/>
+    </issue>
+
+</issues>

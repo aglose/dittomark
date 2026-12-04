@@ -83,70 +83,14 @@ fn is_guard_clause(f: &KtFile, stmt: u32, kind: K) -> bool {
 }
 
 /// `Entity.atName(function)` as a byte offset (shared with `ThrowsCount`): the name, or for a
-/// function without one `Entity.from(function)`, the start of the function in PSI. That is not
-/// always the `fun` keyword:
-///
-/// - The Kotlin parser reads `fun (…) {…}` in an expression as a local declaration, so the
-///   comments before it are bound to it as they are to any declaration: the nearest doc comment
-///   (`val f = /** doc */ fun() {}`), else the plain comments that start the lines directly above
-///   it, or one that is the very first thing after the previous token (`call(/* c */ fun() {})`).
-///   Plain comments that follow a declaration on its own line are that declaration's.
-/// - `@Ann fun() {}` in an expression is a function with a modifier list, so it starts at the
-///   annotation. lintel's parser makes that `Annotated > Fun` (reported as a parser issue); the
-///   enclosing `Annotated` is used as the start here until it does not.
+/// function without one `Entity.from(function)`, the start of the function in PSI, which takes
+/// the comments its parser binds to it: the Kotlin parser reads `fun (…) {…}` in an expression as
+/// a declaration, so `val f = /** doc */ fun() {}` starts at the doc comment.
 pub(super) fn name_offset(f: &KtFile, fun: u32) -> u32 {
-    let tree = f.tree;
-    if let Some(name) = f.name_node(fun) {
-        return f.span(name).0;
+    match f.name_node(fun) {
+        Some(name) => f.span(name).0,
+        None => psi_start(f, fun),
     }
-    let n = match tree.parent_of(fun) {
-        Some(p) if tree.k(p) == K::Annotated && tree.last_child(p) == Some(fun) => p,
-        _ => fun,
-    };
-    let first = f.span(n).0;
-    let t = tree.tok_start[n as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
-    let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    let lo = comments[..hi].partition_point(|c| c.start < prev_end);
-    let mut rest = &comments[lo..hi];
-    if rest.is_empty() {
-        return first;
-    }
-    let has_nl = |a: u32, b: u32| f.src[a as usize..b as usize].contains(&b'\n');
-    // `TrailingCommentsBinder` of the declaration that ends at the previous token.
-    let mut rest_start = prev_end;
-    let sibling = tree.parent_of(n).and_then(|p| tree.children(p).take_while(|&c| c != n).last());
-    let ends_declaration = sibling.map_or(false, |s| {
-        tree.tok_end[s as usize] == t
-            && matches!(tree.k(s), K::Property | K::Fun | K::Class | K::ObjectDeclaration | K::TypeAlias | K::DestructuringDeclaration)
-    });
-    if ends_declaration {
-        while let Some(c) = rest.first() {
-            if c.kind == CommentKind::KDoc || has_nl(rest_start, c.start) {
-                break;
-            }
-            rest_start = c.end;
-            rest = &rest[1..];
-        }
-    }
-    // `PrecedingCommentsBinder`.
-    if let Some(c) = rest.iter().rev().find(|c| c.kind == CommentKind::KDoc) {
-        return c.start;
-    }
-    let mut start = first;
-    let mut next = first;
-    for (i, c) in rest.iter().enumerate().rev() {
-        if f.src[c.end as usize..next as usize].iter().filter(|&&b| b == b'\n').count() > 1 {
-            break;
-        }
-        let before = if i == 0 { rest_start } else { rest[i - 1].end };
-        if (i == 0 && before == c.start) || has_nl(before, c.start) {
-            start = c.start;
-        }
-        next = c.start;
-    }
-    start
 }
 
 impl KtRule for Rule {

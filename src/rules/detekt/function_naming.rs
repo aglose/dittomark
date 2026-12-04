@@ -55,8 +55,8 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.function_pattern = NamePattern::new(cfg.str("functionPattern", "[a-z][a-zA-Z0-9]*"));
-        self.exclude_class_pattern = exclude_pattern(cfg.str("excludeClassPattern", "$^"));
+        self.function_pattern = NamePattern::option(cfg, "functionPattern", "[a-z][a-zA-Z0-9]*");
+        self.exclude_class_pattern = exclude_pattern(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -85,8 +85,20 @@ impl KtRule for Rule {
             return;
         }
         // `containingClassOrObject`: the class, object or enum entry the function is a member of.
+        // A member of a companion block (`companion { … }`) belongs to the class around the block:
+        // the compiler's `KtClassBody.containingClassOrObject` passes over a `KtCompanionBlock`.
         if let Some(exclude) = &self.exclude_class_pattern {
-            let container = f.tree.parent_of(n).filter(|&p| f.tree.k(p) == K::ClassBody).and_then(|body| f.tree.parent_of(body));
+            let mut container = None;
+            let mut at = n;
+            while let Some(body) = f.tree.parent_of(at).filter(|&p| f.tree.k(p) == K::ClassBody) {
+                match f.tree.parent_of(body) {
+                    Some(block) if f.tree.k(block) == K::CompanionBlock => at = block,
+                    owner => {
+                        container = owner;
+                        break;
+                    }
+                }
+            }
             if container.and_then(|c| class_or_object_name(f, c)).map_or(false, |name| exclude.matches(name)) {
                 return;
             }

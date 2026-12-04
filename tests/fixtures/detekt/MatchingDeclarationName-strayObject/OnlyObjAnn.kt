@@ -1,0 +1,1 @@
+foo(@Ann object {})

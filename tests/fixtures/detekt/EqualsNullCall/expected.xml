@@ -1,5 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="26" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="7" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="18" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="5" severity="error" message="method `inTypeArgument()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="10" column="9" severity="error" message="The function inTypeArgument is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="30" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="11" column="5" severity="error" message="method `inTypeArgumentNotReported()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="12" column="9" severity="error" message="The function inTypeArgumentNotReported is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="55" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="13" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="15" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="14" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="21" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="15" column="14" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="16" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="13" severity="error" message="The function c is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="27" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="19" column="17" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="29" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="29" severity="error" message="The function i is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="37" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="22" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="18" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="10" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="24" column="31" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="26" column="14" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="26" column="14" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="5" severity="error" message="The function shapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="32" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="33" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="37" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="38" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="39" column="8" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="39" column="22" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="40" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="41" column="24" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="42" column="32" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="43" column="28" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="44" column="21" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="45" column="10" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="45" column="31" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="46" column="13" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="47" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="47" column="20" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="47" column="30" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="48" column="14" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="50" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="52" column="15" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="53" column="18" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="56" column="16" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="57" column="16" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="58" column="21" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="59" column="5" severity="error" message="Parentheses in (b.equals) are unnecessary and can be replaced with: b.equals" source="detekt.UnnecessaryParentheses" />
+	<error line="60" column="7" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="60" column="22" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="63" column="5" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="63" column="37" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="64" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="14" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="65" column="5" severity="error" message="The property nullx is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
@@ -55,5 +123,13 @@
 	<error line="68" column="9" severity="error" message="contentEquals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 	<error line="68" column="9" severity="error" message="The function contentEquals is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="69" column="5" severity="error" message="The property Null is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="3" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="3" column="11" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="4" column="11" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="13" severity="error" message="Equals() method is called with null as parameter. Consider using == to compare to null." source="detekt.EqualsNullCall" />
 </file>
 </checkstyle>

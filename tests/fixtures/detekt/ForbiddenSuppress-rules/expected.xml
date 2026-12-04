@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="3" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="6" column="1" severity="error" message="Cannot @Suppress rules &quot;ARule&quot;, &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="9" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="12" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="15" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="18" column="1" severity="error" message="Cannot @Suppress rule &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="21" column="12" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="25" column="14" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="27" column="11" severity="error" message="Cannot @Suppress rule &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="30" column="17" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="32" column="9" severity="error" message="Cannot @Suppress rule &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="34" column="5" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="37" column="17" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="38" column="20" severity="error" message="Cannot @Suppress rule &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="41" column="5" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="42" column="5" severity="error" message="Cannot @Suppress rule &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="45" column="1" severity="error" message="Cannot @Suppress rules &quot;ARule&quot;, &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="51" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+	<error line="55" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="Cannot @Suppress rule &quot;ARule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />
 	<error line="2" column="1" severity="error" message="Cannot @Suppress rule &quot;BRule&quot; due to the current configuration." source="detekt.ForbiddenSuppress" />

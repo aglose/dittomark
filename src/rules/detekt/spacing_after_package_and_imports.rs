@@ -119,8 +119,17 @@ impl KtRule for Rule {
             while ws_end < src.len() && is_ws(src[ws_end]) {
                 ws_end += 1;
             }
+            // `siblings().filterIsInstance<KtElement>().firstOrNull()` names the declaration: an
+            // error element (what follows `import a.b` in `import a.b⏎}⏎class C`, or a statement
+            // at the top level) is no `KtElement`, so the name is the next declaration's.
+            // With none at all, nothing is checked.
+            let Some(named) = tree.children(FILE).skip_while(|&c| c != next).find(|&c| tree.k(c) != K::Error) else { return };
+            let named = Some(named);
             if ws_end > end as usize {
-                (end, FILE, newlines(&src[end as usize..ws_end]) != 2, Some(next))
+                (end, FILE, newlines(&src[end as usize..ws_end]) != 2, named)
+            } else if tree.k(next) == K::Error {
+                // `nextSibling` is the error element: neither whitespace nor a `KtElement`.
+                return;
             } else if psi_start(f, next) == end {
                 // No whitespace: the sibling is the declaration, and the line breaks counted are
                 // those of the declaration's own text.

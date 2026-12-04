@@ -1,0 +1,9 @@
+exceptions:
+  ThrowingExceptionsWithoutMessageOrCause:
+    active: true
+    exceptions:
+      - '(Exception)'
+      - 'Exception()'
+      - 'a.b'
+      - '(::Exception)'
+      - 'x.Exception'

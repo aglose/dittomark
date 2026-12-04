@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function labeledInnerBody appears to be too complex based on Cognitive Complexity (complexity: 18). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="3" column="5" severity="error" message="The function labeledInnerBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="4" column="22" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="4" column="38" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="5" column="34" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="5" column="50" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="8" column="5" severity="error" message="The function inLambdas is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="14" column="25" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="19" column="5" severity="error" message="The function inTry is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="23" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="23" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="25" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="29" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="33" column="5" severity="error" message="The function inStrings is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="39" column="5" severity="error" message="The function inWhenSubject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="47" column="5" severity="error" message="The function loopsInLoopRanges is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="28" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="49" column="53" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="55" column="7" severity="error" message="InClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="9" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="63" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="13" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="73" column="5" severity="error" message="The function suppressedOnBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="74" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;21&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
@@ -67,5 +99,29 @@
 	<error line="178" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
 	<error line="182" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
 	<error line="185" column="17" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="4" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="7" column="5" severity="error" message="scriptFun is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="5" severity="error" message="The function scriptFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="10" column="5" severity="error" message="constant is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="10" column="5" severity="error" message="The function constant is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="The function withReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="18" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="22" column="5" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="24" column="1" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="34" column="8" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="35" column="15" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaMultipleParameters" />
+	<error line="38" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="7" severity="error" message="InScript is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="9" severity="error" message="member is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="41" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="9" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="46" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="46" column="2" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="48" column="5" severity="error" message="documented is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 </file>
 </checkstyle>

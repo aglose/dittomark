@@ -1,0 +1,3 @@
+@Ann({ }) foo
+
+class Other

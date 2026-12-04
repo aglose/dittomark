@@ -27,10 +27,10 @@ impl KtRule for Rule {
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
         // The compiler's text of a file has no byte-order mark, and its line separators are all
-        // `\n` (a lone `\r` counts as one too).
+        // `\n` (the engine has made them so).
         let text = f.src.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(f.src);
         match text.last() {
-            None | Some(b'\n') | Some(b'\r') => {}
+            None | Some(b'\n') => {}
             Some(_) => {
                 // Reported at the end of the file (the column after the last character), about
                 // the file itself.

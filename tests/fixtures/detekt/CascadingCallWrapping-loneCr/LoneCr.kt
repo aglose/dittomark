@@ -1,0 +1,1 @@
+// Lone CR line ends.package adversarialfun cr(a: String?) {    a!!        .trim().length    a!!.trim() ?: a        .trim().length}

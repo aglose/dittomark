@@ -51,6 +51,15 @@
 <file name="src/foo/bar/rootPackageMissing.kt">
 	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
 </file>
+<file name="src/mods/x/y/Modifiers.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/mods/x/y/ModifiersAnnotated.kt">
+	<error line="2" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/mods/x/y/ModifiersWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
 <file name="src/partial/bar/Partial3.kt">
 	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
 </file>

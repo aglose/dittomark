@@ -1,0 +1,3 @@
+x = object {}
+
+class Other

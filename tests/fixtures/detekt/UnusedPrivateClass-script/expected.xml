@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="1st.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="s4._1st.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="17" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of _1st." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="build.gradle.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="s5.Build_gradle.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="25" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Build_gradle." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="8" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="11" severity="error" message="Private class Local is unused." source="detekt.UnusedPrivateClass" />
+</file>
+<file name="my-script$3.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="s3.My_script_3.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="24" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of My_script_3." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="script1.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="s1.Script1.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="20" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Script1." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="script2.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="s2.Wrong.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="18" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Script2." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="5" column="1" severity="error" message="Private class InScript2 is unused." source="detekt.UnusedPrivateClass" />
+</file>
+<file name="script6.main.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="1" severity="error" message="s6.Script6.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="20" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Script6_main." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="5" column="1" severity="error" message="Private class NotImported is unused." source="detekt.UnusedPrivateClass" />
+</file>
+</checkstyle>

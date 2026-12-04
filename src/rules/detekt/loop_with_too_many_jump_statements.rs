@@ -46,14 +46,17 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
-        // Only the body is searched: a jump in the loop's own condition does not count.
-        let Some(body) = tree.child(n, K::Body) else { return };
+        // Only the body is searched: a jump in the loop's own condition does not count. A loop
+        // without one (`do while (c)`) counts zero jumps, which a negative `maxJumpCount` still
+        // reports.
         // Every `break` and `continue` in the body, whatever it is nested in (a lambda, a local
         // function) and whatever its label, except that detekt's visitor does not enter a nested
         // loop at all: not its body, and not its condition or range either.
         let mut count = 0i64;
-        let mut i = body + 1;
-        let end = tree.end[body as usize];
+        let (mut i, end) = match tree.child(n, K::Body) {
+            Some(body) => (body + 1, tree.end[body as usize]),
+            None => (0, 0),
+        };
         while i < end {
             match tree.k(i) {
                 K::For | K::While | K::DoWhile => {

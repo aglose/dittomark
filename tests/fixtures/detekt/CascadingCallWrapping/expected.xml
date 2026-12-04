@@ -221,6 +221,35 @@
 	<error line="360" column="14" severity="error" message="Chained call `f(@Suppress(&quot;CascadingCallWrapping&quot;) c
             .f().f())` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
 </file>
+<file name="Adversarial2.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="5" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="7" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="9" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="18" severity="error" message="The function unaryMinus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="18" severity="error" message="The function not is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="12" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="20" column="26" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="22" column="27" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="30" column="12" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="33" column="5" severity="error" message="The function prefixes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="37" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="42" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="45" column="15" severity="error" message="Parentheses in (c
+        .f()) are unnecessary and can be replaced with: c
+        .f()" source="detekt.UnnecessaryParentheses" />
+	<error line="47" column="14" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="52" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="55" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="14" severity="error" message="Chained call `let @Suppress(&quot;CascadingCallWrapping&quot;) { it }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="The property a0 is missing documentation." source="detekt.UndocumentedPublicProperty" />
@@ -250,6 +279,20 @@
 	<error line="64" column="14" severity="error" message="Chained call `run {
   42
 }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Crlf.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="The function crlf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="17" severity="error" message="Chained call `map {
+            it
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="10" column="17" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="14" column="19" severity="error" message="Chained call `let {
+            it
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="18" column="20" severity="error" message="Chained call `listOf(
+            1
+        )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
 </file>
 <file name="Directives.kt">
 	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
@@ -336,5 +379,11 @@
             self
                 .next().next()
         }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Script.kts">
+	<error line="3" column="23" severity="error" message="Chained call `apply(false)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="6" column="17" severity="error" message="Chained call `filter { it &gt; 0 }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="8" column="20" severity="error" message="Chained call `0` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="10" column="17" severity="error" message="Chained call `size` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
 </file>
 </checkstyle>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config cleartextTrafficPermitted="tru&#101;">
+        <trust-anchors>
+            <certificates src="us&#101;r" />
+            <certificates src="&#64;raw/certs" />
+            <certificates src="sys&amp;tem" />
+        </trust-anchors>
+    </base-config>
+    <domain-config>
+        <domain includeSubdomains="true">example.com</domain>
+        <domain includeSubdomains="true">exa<x>mple</x>.com</domain>
+        <domain includeSubdomains="true">&#10;  EXAMPLE.com</domain>
+        <domain includeSubdomains="true">	example.com	</domain>
+        <pin-set expiration="2018&#45;01-01">
+            <pin digest="SHA&#45;256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin digest="SHA-256">
+                <!-- c -->7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin digest="SHA-256">&#55;HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin digest="SHA-256">A&#10;AAA</pin>
+        </pin-set>
+    </domain-config>
+    <domain-config>
+        <domain includeSubdomains="true">other.example.com</domain>
+        <pin-set
+            expiration=
+                "2018-01-01">
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+        </pin-set>
+    </domain-config>
+    <debug-overrides>
+        <trust-anchors tools:ignore="NetworkSecurityConfig">
+            <certificates src="bogus" />
+        </trust-anchors>
+        <trust-anchors>
+            <certificates src="bogus" />
+        </trust-anchors>
+        <pin-set tools:ignore="all" />
+    </debug-overrides>
+</network-security-config>

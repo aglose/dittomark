@@ -389,7 +389,13 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
             }
         }
     }
-    let lo = comments[..hi].partition_point(|c| c.start < from);
+    let mut lo = comments[..hi].partition_point(|c| c.start < from);
+    // A shebang line is a child of the file in PSI, never bound to a declaration (the empty
+    // package directive's `BindFirstShebangWithWhitespaceOnly` keeps it out).
+    if lo < hi && comments[lo].kind == CommentKind::Shebang {
+        lo += 1;
+        from = comments[lo - 1].end;
+    }
     let between = &comments[lo..hi];
     if let Some(doc) = between.iter().rev().find(|c| c.kind == CommentKind::KDoc) {
         return doc.start;

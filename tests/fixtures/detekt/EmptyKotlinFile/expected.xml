@@ -74,6 +74,28 @@
 <file name="PackageComment.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 </file>
+<file name="PackageModifiersAlias.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageModifiersAlias.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageModifiersAnn.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageModifiersAnn.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageModifiersAnn2.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageModifiersAnn2.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageModifiersAnn3.kt">
+	<error line="1" column="4" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageModifiersMod.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageModifiersMod.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageModifiersOwn.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
 <file name="PackageNbsp.kt">
 	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageNbsp.kt can be removed." source="detekt.EmptyKotlinFile" />
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
@@ -93,6 +115,18 @@
 <file name="PackageThenSemicolon.kt">
 	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageThenSemicolon.kt can be removed." source="detekt.EmptyKotlinFile" />
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="ScriptBlank.kts">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file ScriptBlank.kts can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="2" column="1" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="ScriptEmpty.kts">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file ScriptEmpty.kts can be removed." source="detekt.EmptyKotlinFile" />
+</file>
+<file name="ScriptPkg.kts">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file ScriptPkg.kts can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
 </file>
 <file name="Semicolon.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />

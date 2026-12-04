@@ -1,0 +1,6 @@
+style:
+  DataClassContainsFunctions:
+    active: true
+    conversionFunctionPrefix:
+      - ''
+      - 'xyz'

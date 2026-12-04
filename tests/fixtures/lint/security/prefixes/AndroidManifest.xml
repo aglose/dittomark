@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:t="http://schemas.android.com/tools"
+    package="com.example.prefixes">
+
+    <uses-sdk a:minSdkVersion="21" a:targetSdkVersion="30" />
+
+    <application>
+        <service a:name=".Explicit" a:exported="tru&#101;" />
+        <service a:name=".Implicit">
+            <intent-filter>
+                <action a:name="com.example.ACTION" />
+            </intent-filter>
+        </service>
+        <service a:name=".Todo" a:exported="true" a:permission="TO&#68;O" />
+        <service xmlns:android="http://example.com/not-android" a:name=".OtherNs" android:exported="true" />
+        <receiver a:name=".Receiver" a:exported="true">
+            <intent-filter>
+                <action a:name="android&#46;intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver a:name=".Receiver2" a:exported="true">
+            <intent-filter>
+                <action a:name="com.example.X" />
+            </intent-filter>
+        </receiver>
+        <provider a:name=".Provider" a:authorities="com.example.p" />
+        <provider a:name=".Removed" a:authorities="com.example.r" t:node="remove" />
+        <provider a:name=".Exported" a:authorities="com.example.e" a:exported="FALSE" />
+        <provider a:name=".WithPerm" a:authorities="com.example.w" a:readPermission="&#120;" />
+        <provider a:name=".Granted" a:authorities="com.example.g" a:permission="x">
+            <grant-uri-permission a:path="&#47;" />
+            <grant-uri-permission a:pathPrefix="/" a:pathPattern="/" />
+            <grant-uri-permission android:path="/" xmlns:android="http://example.com/not-android" />
+        </provider>
+    </application>
+
+</manifest>

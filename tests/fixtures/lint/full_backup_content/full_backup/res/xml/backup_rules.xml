@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="file" path="dd" />
+    <include domain="file" path="keep/" />
+    <exclude domain="file" path="dd/fo3o.txt" />
+    <exclude domain="file" path="dd" />
+    <exclude domain="file" path="other.txt" />
+    <exclude domain="file" path="keep" />
+    <exclude domain="file" path="keep/more" />
+    <exclude domain="database" path="db.db" />
+    <include domain="sharedpref" path="a/b.xml" />
+    <include domain="database" path="x//y" />
+    <include domain="file" path="../x" />
+    <include domain="file" path="x//../y" />
+    <include domain="root" path="sub/dir" />
+    <include path="nodomain" />
+    <include
+        path="nodomain2" />
+    <include path="nodomain3"></include>
+    <include path="nodomain4">
+    </include>
+    <include domain="bogus" path="x" />
+    <exclude domain="bogus" path="x" />
+    <exclude domain="bogus" path="y" />
+    <exclude domain="file" />
+    <exclude path="x" />
+    <exclude domain="root" path="" />
+    <exclude domain="FILE" path="dd/x" />
+    <something />
+    <include domain="device_root" path="." />
+    <exclude domain="device_root" path="anything/at/all" />
+    <exclude domain="device_root" path="." />
+    <include domain="external" />
+    <exclude domain="external" path="whatever" />
+    <platform-specific-params />
+    <include domain="device_sharedpref" path="a/b.xml" />
+    <include domain="device_database" path="a/b.db" />
+    <include domain="device_file" path="a/b.db">
+        <include path="nested" />
+        <exclude path="nested" />
+    </include>
+    <exclude domain="sharedpref" path="a/b.xml" />
+    <exclude domain="database" path="x/..//y" />
+</full-backup-content>

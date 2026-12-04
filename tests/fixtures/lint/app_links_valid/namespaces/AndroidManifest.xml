@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:t="http://schemas.android.com/tools"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:other="http://example.com/other"
+    package="com.example.app">
+
+    <application>
+        <!-- Attributes by namespace, whatever the prefix. -->
+        <activity android:name=".Prefixes" a:exported="false">
+            <intent-filter a:autoVerify="true">
+                <action a:name="android.intent.action.VIEW" />
+                <category a:name="android.intent.category.DEFAULT" />
+                <category a:name="android.intent.category.BROWSABLE" />
+                <data a:scheme="HTTPS" />
+                <data a:host="Example.com" a:port="0" />
+                <data a:path="nope" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data other:scheme="X" other:host="Y" />
+                <data other:path="z" />
+            </intent-filter>
+            <t:validation testUrl="https://example.com/nope" />
+            <validation xmlns="http://schemas.android.com/tools" testUrl="https://example.com/also" />
+            <other:validation testUrl="https://example.com/x" />
+            <validation testUrl="https://example.com/y" />
+        </activity>
+        <!-- A value that starts on a later line than its name. -->
+        <activity android:name=".Lines" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme=
+                    "HTTP" />
+                <data android:host="example.com" />
+                <data
+                    android:pathPrefix=
+                        "nope" />
+            </intent-filter>
+            <tools:validation testUrl=
+                "https://other.com/" />
+        </activity>
+    </application>
+</manifest>

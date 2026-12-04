@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="dd/fo3o.txt" />
+    <exclude domain="database" path="db.db" />
+    <exclude domain="sharedpref" path="prefs.xml" />
+</full-backup-content>

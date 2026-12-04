@@ -29,8 +29,9 @@ impl Default for Rule {
     }
 }
 
-/// `KtDeclaration`: every declaration is an expression to PSI. A file stands for a script's
-/// top-level initializer, the parent PSI gives a script's top-level expressions.
+/// `KtDeclaration`: every declaration is an expression to PSI; so are a script and its
+/// top-level statements (`KtScriptInitializer`). The file is not, but the walk up from an `if`
+/// stops there as at a declaration.
 fn is_declaration(k: K) -> bool {
     matches!(
         k,
@@ -49,6 +50,8 @@ fn is_declaration(k: K) -> bool {
             | K::ValueParameter
             | K::TypeParameter
             | K::FunctionLiteral
+            | K::Script
+            | K::ScriptInitializer
             | K::File
     )
 }
@@ -227,10 +230,7 @@ fn are_parentheses_necessary(f: &KtFile, inner: u32, cur: u32, parent: u32) -> b
             if is_declaration_or_statement(k) {
                 break;
             }
-            // A condition's node here takes in the parentheses around it; PSI's is the
-            // expression alone, so it ends where that ends.
-            let ends = if k == K::Condition { tree.last_child(c).map_or(end, |e| f.span(e).1) } else { f.span(c).1 };
-            if ends != end {
+            if f.span(c).1 != end {
                 return k != K::Parenthesized && k != K::ValueArgumentList;
             }
             current = tree.parent_of(c);
@@ -423,9 +423,8 @@ impl KtRule for Rule {
         if self.allow_for_unclear_precedence && self.precedence_is_unclear(f, n, inner, parent) {
             return;
         }
-        // Both texts as PSI has them: detekt parses the file with its line ends turned into
-        // line feeds.
+        // Both texts as PSI has them (the engine has already turned line ends into `\n`).
         let message = format!("Parentheses in {} are unnecessary and can be replaced with: {}", f.text_str(n), f.text_str(deparenthesize(f, n)));
-        out.node(f, n, if message.contains('\r') { message.replace("\r\n", "\n").replace('\r', "\n") } else { message });
+        out.node(f, n, message);
     }
 }

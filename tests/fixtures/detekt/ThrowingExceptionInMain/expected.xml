@@ -1,5 +1,283 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kts">
+	<error line="1" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="9" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="3" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="1" severity="error" message="The class C only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="18" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="24" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="20" column="24" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="33" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="25" column="40" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="29" column="40" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="33" column="5" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="34" column="10" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="35" column="5" severity="error" message="Do not print a stack trace. These debug statements should be removed or replaced with a logger." source="detekt.PrintStackTrace" />
+	<error line="38" column="5" severity="error" message="Do not throw an exception within a finally statement. This can discard exceptions and is confusing." source="detekt.ThrowingExceptionFromFinally" />
+	<error line="38" column="5" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="38" column="11" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="41" column="5" severity="error" message="This method is not expected to throw exceptions. This can cause weird behavior." source="detekt.ExceptionRaisedInUnexpectedLocation" />
+	<error line="41" column="5" severity="error" message="The function toString is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="26" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="41" column="32" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="43" column="7" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="18" severity="error" message="This method is not expected to throw exceptions. This can cause weird behavior." source="detekt.ExceptionRaisedInUnexpectedLocation" />
+	<error line="44" column="39" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="44" column="45" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="45" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="45" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="46" column="51" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="49" column="8" severity="error" message="Do not print a stack trace. These debug statements should be removed or replaced with a logger." source="detekt.PrintStackTrace" />
+	<error line="50" column="1" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+</file>
+<file name="Adversarial2Main1.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="12" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="3" column="12" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="21" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="3" column="27" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+</file>
+<file name="Adversarial2Main2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="13" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="45" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="3" column="51" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+</file>
+<file name="Adversarial2Main3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="9" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="3" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="37" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="3" column="43" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+</file>
+<file name="Adversarial2Main4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="8" severity="error" message="The method &apos;main&apos; is overloaded 13 times." source="detekt.MethodOverloading" />
+	<error line="3" column="8" severity="error" message="Object &apos;O1&apos; with &apos;13&apos; functions detected. The maximum allowed functions per object is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="8" severity="error" message="O1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="37" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="4" column="37" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="46" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="4" column="52" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="5" column="31" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="5" column="31" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="56" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="5" column="62" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="6" column="24" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="6" column="24" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="49" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="6" column="55" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="7" column="22" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="7" column="22" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="47" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="7" column="53" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="8" column="6" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="8" column="22" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="48" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="8" column="54" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="9" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="36" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="9" column="36" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="45" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="9" column="51" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="10" column="17" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="36" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="10" column="36" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="45" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="10" column="51" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="11" column="29" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="46" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="12" column="52" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="13" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="52" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="13" column="58" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="14" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="47" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="14" column="53" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="15" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="46" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="15" column="52" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="16" column="20" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="16" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="57" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="16" column="63" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="17" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="46" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="17" column="52" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="18" column="27" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="18" column="27" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="64" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="18" column="70" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="20" column="11" severity="error" message="The file contains 17 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="20" column="11" severity="error" message="I1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="16" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="50" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="20" column="50" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="59" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="20" column="65" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="21" column="50" severity="error" message="W is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="56" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="28" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="22" column="37" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="22" column="43" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="23" column="7" severity="error" message="K1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="7" severity="error" message="K2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="41" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="25" column="47" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="26" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="26" column="9" severity="error" message="The function x is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="28" column="7" severity="error" message="K3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="14" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="56" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="28" column="62" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="29" column="7" severity="error" message="K4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="50" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="29" column="56" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="30" column="12" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="5" severity="error" message="The property k5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="43" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="31" column="49" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="32" column="8" severity="error" message="K6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="17" severity="error" message="The property k is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="54" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="32" column="60" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="33" column="12" severity="error" message="K7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="25" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="60" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="33" column="66" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="34" column="8" severity="error" message="K8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="20" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="35" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="19" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="36" column="25" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="39" column="8" severity="error" message="K9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="28" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="39" column="28" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="53" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="39" column="59" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="40" column="8" severity="error" message="K10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="46" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="40" column="52" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="41" column="8" severity="error" message="K11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="48" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="41" column="54" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="42" column="8" severity="error" message="K12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="14" severity="error" message="Modifier order should be: public internal" source="detekt.ModifierOrder" />
+	<error line="42" column="45" severity="error" message="main is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="42" column="45" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="42" column="45" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="54" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="42" column="60" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="43" column="8" severity="error" message="K13 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="47" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="43" column="53" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="44" column="8" severity="error" message="K14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="36" severity="error" message="main is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="44" column="36" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="44" column="36" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="45" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="44" column="51" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+</file>
+<file name="Adversarial2Objects.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Cb is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="10" severity="error" message="The class or object Cb is empty." source="detekt.EmptyClassBlock" />
+	<error line="5" column="24" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="22" severity="error" message="This method is not expected to throw exceptions. This can cause weird behavior." source="detekt.ExceptionRaisedInUnexpectedLocation" />
+	<error line="9" column="12" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="17" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="28" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="47" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="9" column="47" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="The property topLambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="5" severity="error" message="The function withParam is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="109" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="12" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="12" column="111" severity="error" message="W is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="117" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="45" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="14" column="7" severity="error" message="Wc is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="8" severity="error" message="Ctx is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="36" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="16" column="36" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="8" severity="error" message="Ret is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="20" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="19" column="20" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="7" severity="error" message="Prop is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="24" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+</file>
+<file name="Adversarial2Objects.kts">
+	<error line="1" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="12" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="31" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="2" column="31" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="13" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="15" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="49" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="7" column="49" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="16" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="19" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="53" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="8" column="53" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="9" column="15" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="9" column="15" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="9" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="10" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="10" column="18" severity="error" message="Do not throw an exception within a finally statement. This can discard exceptions and is confusing." source="detekt.ThrowingExceptionFromFinally" />
+	<error line="11" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="11" column="43" severity="error" message="Do not rethrow a caught exception of the same type." source="detekt.RethrowCaughtException" />
+</file>
+<file name="Adversarial2Packaged.kts">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Adversarial2Packaged." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="6" column="8" severity="error" message="Main is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="9" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="8" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="9" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="9" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+</file>
+<file name="Adversarial2Suppressed.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="Too many throw statements in the function s1. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="3" column="5" severity="error" message="The function s1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="4" column="94" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="5" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="5" column="19" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="5" column="65" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="6" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="7" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="7" column="61" severity="error" message="Do not throw an exception within a finally statement. This can discard exceptions and is confusing." source="detekt.ThrowingExceptionFromFinally" />
+	<error line="8" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="10" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="10" column="19" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="11" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="11" column="19" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="11" column="35" severity="error" message="Parentheses in (@Suppress(&quot;PrintStackTrace&quot;) e) are unnecessary and can be replaced with: e" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="14" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="16" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="16" column="7" severity="error" message="S2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="18" severity="error" message="This method is not expected to throw exceptions. This can cause weird behavior." source="detekt.ExceptionRaisedInUnexpectedLocation" />
+	<error line="21" column="8" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="21" column="8" severity="error" message="S3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="9" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="23" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="1" column="1" severity="error" message="The method &apos;main&apos; is overloaded 36 times." source="detekt.MethodOverloading" />

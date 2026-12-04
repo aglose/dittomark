@@ -1,0 +1,5 @@
+File 3:1 "fun main() {}"
+  Fun 3:1 "fun main() {}"
+    Name 3:5 "main"
+    ValueParameterList 3:9 "()"
+    Block 3:12 "{}"

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Schemes" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="" />
+                <data android:scheme="  " />
+                <data android:scheme="myapp:" />
+                <data android:scheme="MyApp" />
+                <data android:scheme="MyApp:" />
+                <data android:scheme="myapp" />
+                <data android:scheme="my app" />
+                <data android:scheme="${Scheme}:" />
+                <data android:scheme="@{Scheme}" />
+                <data android:scheme="é" />
+                <data android:scheme="É" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".Hosts" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="myapp" />
+                <data android:host="" />
+                <data android:host=" " />
+                <data android:host="*.example.com" />
+                <data android:host="www.*.com" />
+                <data android:host="**.example.com" />
+                <data android:host="*" />
+                <data android:host="Example.com" />
+                <data android:host="WWW.*.com" />
+                <data android:host="example" />
+                <data android:host="${Host}" />
+                <data android:host="hello world" />
+            </intent-filter>
+            <!-- autoVerify: a host needs a dot. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="example" />
+                <data android:host="example.com" />
+                <data android:host="EXAMPLE" />
+                <data android:host="exa*mple" />
+                <data android:host="${host}" />
+                <data android:host="" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".Ports" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="myapp" />
+                <data android:host="a.example.com" android:port="8080" />
+                <data android:host="b.example.com" android:port="" />
+                <data android:host="c.example.com" android:port="0" />
+                <data android:host="d.example.com" android:port="65535" />
+                <data android:host="e.example.com" android:port="65536" />
+                <data android:host="f.example.com" android:port="-1" />
+                <data android:host="g.example.com" android:port="+80" />
+                <data android:host="h.example.com" android:port="80a" />
+                <data android:host="i.example.com" android:port=" 80" />
+                <data android:host="j.example.com" android:port="${port}" />
+                <data android:host="k.example.com" android:port="99999999999" />
+                <!-- a port without its host. -->
+                <data android:port="8080" />
+                <data android:port="abc" />
+                <data android:port="" />
+                <data android:port="${port}" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".MimeTypes" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="Text/Plain" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="${Mime}" />
+                <data android:mimeType="" />
+            </intent-filter>
+        </activity>
+
+        <!-- not an activity: none of this is checked. -->
+        <receiver android:name=".R" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="MyApp:" />
+                <data android:host="Example.com" />
+                <data android:port="abc" />
+                <data android:mimeType="Text/Plain" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

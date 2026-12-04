@@ -33,8 +33,8 @@ fn default_package(name: &[u8]) -> bool {
     })
 }
 
-/// A pattern option. detekt's default is matched by hand over the name's bytes, which allocates
-/// nothing; any other pattern goes through the regex matcher.
+/// A pattern option. detekt's default is matched by hand over the name's bytes; any other
+/// pattern goes through the regex matcher.
 struct Pattern {
     text: String,
     fast: Option<fn(&[u8]) -> bool>,
@@ -42,23 +42,17 @@ struct Pattern {
 }
 
 impl Pattern {
-    fn new(rule: &str, key: &str, text: String, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+    /// The option `key`. detekt's default is matched by hand; any other pattern is compiled,
+    /// and one that does not compile is an invalid option, on which detekt fails the run.
+    fn new(cfg: &RuleConfig, key: &str, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+        let text = cfg.str(key, default);
         if text == default {
             return Pattern { text, fast: Some(fast), regex: None };
         }
-        let regex = match Regex::new(&text) {
-            Ok(r) => Some(r),
-            Err(e) => {
-                // detekt would either use the pattern or fail on it; lintel can do neither, so
-                // it says so and reports nothing where this pattern would decide.
-                eprintln!("lintel: {rule}: {key}: {e}; nothing is reported where this pattern would decide");
-                None
-            }
-        };
-        Pattern { text, fast: None, regex }
+        Pattern { regex: cfg.regex(key, default), text, fast: None }
     }
 
-    /// `name.matches(pattern)`: the whole name. True when the pattern could not be compiled.
+    /// `name.matches(pattern)`: the whole name. True when the pattern is invalid (the run fails).
     fn matches(&self, name: &[u8]) -> bool {
         if let Some(fast) = self.fast {
             return fast(name);
@@ -89,7 +83,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.package_pattern =
-            Pattern::new(META.id, "packagePattern", cfg.str("packagePattern", DEFAULT_PACKAGE_PATTERN), DEFAULT_PACKAGE_PATTERN, default_package);
+            Pattern::new(cfg, "packagePattern", DEFAULT_PACKAGE_PATTERN, default_package);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -101,26 +95,20 @@ impl KtRule for Rule {
         // directive, joined with dots, each without its backticks.
         //
         // Which names those are is decided by `KotlinParsing.parsePackageName`, token by token,
-        // and by which of its pieces `getPackageNames` can still reach. lintel's parser reads a
-        // package name differently where the source is not a plain dotted name (it reads on
-        // across line breaks, and stops at a keyword, a doubled or a leading dot), so the name is
-        // worked out here from the tokens after `package`, the way the compiler does:
+        // and by which of its pieces `getPackageNames` can still reach. The directive's tokens
+        // are the compiler's (it ends at the first name with a line break before it:
+        // `package⏎foo` has the empty name, `package foo.⏎Bar` is `foo`, `package foo⏎.bar` is
+        // `foo.bar`), but its name has no nodes, so it is worked out here from those tokens, the
+        // way the compiler does:
         //
-        // - every name must be on the `package` line: at the first position that has a line break
-        //   before it the name ends (`package⏎foo` is the empty name, `package foo.⏎Bar` is
-        //   `foo`; a break before a dot is not looked at, so `package foo⏎.bar` is `foo.bar`);
         // - where a name is expected and something else stands (`package foo.in.Bar`), that
         //   token is skipped and the name goes on if a dot follows: `foo.Bar`;
         // - a dot where a name is expected (`package .Foo`, `package a. .b`) turns everything
         //   before it into an error element, and the name starts again after it.
         // (The directive may start with modifiers: `public package a`.)
         let Some(package) = f.own_token(n, T::Package) else { return };
-        // The compiler's IDENTIFIER. lintel's lexer also makes an identifier of `$name`, which
-        // is a FIELD_IDENTIFIER to the compiler.
-        let is_name = |t: u32| {
-            let tok = f.tok(t);
-            tok.kind == T::Ident && f.src[tok.start as usize] != b'$'
-        };
+        let is_name = |t: u32| f.tok(t).kind == T::Ident;
+        let end = f.tok_range(n).end;
         let mut t = package + 1;
         // The tokens of the expression the directive ends up with: `chain..t`.
         let mut chain = t;
@@ -129,7 +117,7 @@ impl KtRule for Rule {
         let mut broken = false;
         loop {
             let tok = f.tok(t);
-            if tok.kind == T::Eof || tok.nl_before() {
+            if t >= end {
                 break;
             }
             if tok.kind == T::Dot {
@@ -159,7 +147,7 @@ impl KtRule for Rule {
                 broken = true;
             }
             fresh = false;
-            if f.tok(t).kind != T::Dot {
+            if t >= end || f.tok(t).kind != T::Dot {
                 break;
             }
             t += 1;

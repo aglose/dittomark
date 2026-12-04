@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Plain.kt">
+	<error line="1" column="1" severity="error" message="File &apos;Plain.kt&apos; with &apos;2&apos; functions detected. The maximum allowed functions per file is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+</file>
+<file name="Script.kts">
+	<error line="6" column="7" severity="error" message="Class &apos;InScript&apos; with &apos;2&apos; functions detected. The maximum allowed functions per class is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+	<error line="11" column="8" severity="error" message="Object &apos;ObjInScript&apos; with &apos;2&apos; functions detected. The maximum allowed functions per object is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+	<error line="16" column="11" severity="error" message="Interface &apos;IfaceInScript&apos; with &apos;2&apos; functions detected. The maximum allowed functions per interface is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+	<error line="21" column="12" severity="error" message="Enum class &apos;EnumInScript&apos; with &apos;2&apos; functions detected. The maximum allowed functions per enum class is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+	<error line="22" column="5" severity="error" message="Class &apos;X&apos; with &apos;2&apos; functions detected. The maximum allowed functions per class is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+	<error line="37" column="11" severity="error" message="Object &apos;null&apos; with &apos;2&apos; functions detected. The maximum allowed functions per object is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+	<error line="43" column="11" severity="error" message="Class &apos;InStatement&apos; with &apos;2&apos; functions detected. The maximum allowed functions per class is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+</file>
+<file name="sub/build.gradle.kts">
+	<error line="4" column="7" severity="error" message="Class &apos;InGradle&apos; with &apos;2&apos; functions detected. The maximum allowed functions per class is set to &apos;1&apos;" source="detekt.TooManyFunctions" />
+</file>
+</checkstyle>

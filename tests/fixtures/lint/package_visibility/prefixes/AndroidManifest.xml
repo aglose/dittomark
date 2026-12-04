@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.prefixes">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
+
+    <uses-permission a:name="android.permission.QUERY_ALL_PACK&#65;GES" />
+    <uses-permission
+        a:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission xmlns:android="http://example.com/not-android" android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission a:name="android.permission.QUERY_ALL_PACKAGES " />
+
+    <application />
+
+</manifest>

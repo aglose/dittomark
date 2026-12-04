@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="CompanionBlocks.kt">
+	<error line="4" column="7" severity="error" message="Class &apos;WithBlock&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="26" column="5" severity="error" message="Object &apos;Companion&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+</file>
+<file name="Exotic.kt">
+	<error line="3" column="1" severity="error" message="File &apos;Exotic.kt&apos; with &apos;9&apos; functions detected. The maximum allowed functions per file is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="16" column="7" severity="error" message="Class &apos;Back Ticked Class&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="22" column="15" severity="error" message="Class &apos;InConstructor&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="27" column="9" severity="error" message="Object &apos;null&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="33" column="19" severity="error" message="Class &apos;InGetter&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="40" column="13" severity="error" message="Object &apos;null&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="47" column="5" severity="error" message="Object &apos;null&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="52" column="24" severity="error" message="Object &apos;null&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="58" column="12" severity="error" message="Enum class &apos;E&apos; with &apos;1&apos; functions detected. The maximum allowed functions per enum class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="59" column="5" severity="error" message="Class &apos;A&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="59" column="7" severity="error" message="Object &apos;null&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="66" column="18" severity="error" message="Class &apos;Ann&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="70" column="13" severity="error" message="Object &apos;DataObj&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="74" column="13" severity="error" message="Class &apos;Value&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="78" column="18" severity="error" message="Interface &apos;Sealed&apos; with &apos;2&apos; functions detected. The maximum allowed functions per interface is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="83" column="15" severity="error" message="Interface &apos;Sam&apos; with &apos;1&apos; functions detected. The maximum allowed functions per interface is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+</file>
+<file name="&#xdc;n&#xef;c&#xf6;d&#xe9; F&#xef;l&#xe9;.kt">
+	<error line="1" column="1" severity="error" message="File &apos;&#xdc;n&#xef;c&#xf6;d&#xe9; F&#xef;l&#xe9;.kt&apos; with &apos;1&apos; functions detected. The maximum allowed functions per file is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="5" column="7" severity="error" message="Class &apos;&#xdc;n&#xef;c&#xf6;d&#xe9;&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="9" column="7" severity="error" message="Class &apos;&#x65e5;&#x672c; &#x8a9e;&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+</file>
+</checkstyle>

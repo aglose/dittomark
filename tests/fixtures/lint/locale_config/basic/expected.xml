@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `de (German)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `en (English)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `es (Spanish)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `es (Spanish)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `fr (French)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `it (Italian)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `it (Italian)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `ja (Japanese)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `ja (Japanese)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `ko (Korean)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `ko (Korean)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `sr (Serbian)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `zz` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `zz` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="        android:localeConfig=&quot;@xml/locales_config&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `de (German)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `es (Spanish)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `es (Spanish)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `fr (French)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `it (Italian)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `ja (Japanese)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `ko (Korean)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `sr (Serbian)` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnusedTranslation"
+        severity="Warning"
+        message="The language `zz` is present in this project, but not declared in the `localeConfig` resource"
+        category="Correctness:Messages"
+        priority="2"
+        summary="Unused Translation"
+        explanation="If an application defines a translation for a language which is not included in the app&apos;s `localeConfig` file (when declared in the manifest), that language will be &quot;unused&quot;; it will not be presented to the user. Usually this means you have forgotten to include it in the locale config file."
+        url="https://developer.android.com/about/versions/13/features/app-languages"
+        urls="https://developer.android.com/about/versions/13/features/app-languages"
+        errorLine1="                &quot;@xml/other_config&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="18"/>
+    </issue>
+
+</issues>

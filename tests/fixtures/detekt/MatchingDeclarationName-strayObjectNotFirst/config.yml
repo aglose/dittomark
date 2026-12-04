@@ -1,0 +1,6 @@
+# As MatchingDeclarationName-strayObject, with mustBeFirst: false.
+naming:
+  active: true
+  MatchingDeclarationName:
+    active: true
+    mustBeFirst: false

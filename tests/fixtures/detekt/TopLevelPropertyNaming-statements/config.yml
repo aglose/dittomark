@@ -1,0 +1,23 @@
+# Statements.kt is not all valid Kotlin: with every rule on, detekt fails on it, so only these rules are configured.
+naming:
+  VariableMinLength:
+    active: true
+    minimumVariableNameLength: 3
+  VariableMaxLength:
+    active: true
+    maximumVariableNameLength: 10
+  LambdaParameterNaming:
+    active: true
+  VariableNaming:
+    active: true
+    aliases: ['PropertyName']
+  ObjectPropertyNaming:
+    active: true
+    aliases: ['ObjectPropertyName']
+  TopLevelPropertyNaming:
+    active: true
+  PackageNaming:
+    active: true
+    aliases: ['PackageName']
+  MatchingDeclarationName:
+    active: true

@@ -192,9 +192,12 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
         i = 3;
     }
     if src[i..].starts_with(b"#!") {
+        // The compiler's `SHEBANG_COMMENT`, only at the very start of the file.
+        let s = i;
         while i < n && src[i] != b'\n' {
             i += 1;
         }
+        out.comments.push(Comment { start: s as u32, end: i as u32, kind: CommentKind::Shebang });
     }
     let mut modes: Vec<Mode> = Vec::new();
     let mut nl: u8 = 0;
@@ -242,7 +245,14 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                 continue;
             }
             if b == b'\\' && !raw {
-                let e = if i + 1 < n && src[i + 1] == b'u' { (i + 6).min(n) } else { (i + 2).min(n) };
+                if i + 1 >= n || src[i + 1] == b'\n' {
+                    // A backslash before the line break (or the end) escapes nothing: it is a
+                    // `BAD_CHARACTER`, and the unterminated string ends with the line.
+                    push!(T::Unknown, i, i + 1, 0);
+                    i += 1;
+                    continue;
+                }
+                let e = if src[i + 1] == b'u' { (i + 6).min(n) } else { i + 2 };
                 push!(T::StrEscape, i, e, 0);
                 i = e;
                 continue;
@@ -711,5 +721,22 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                 push!(T::Unknown, s, i, 0);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The compiler's lexer: `#!` at the very start is a `SHEBANG_COMMENT`; a backslash before
+    /// a line break in a one-line string is a `BAD_CHARACTER` and the string ends with the line.
+    #[test]
+    fn shebang_and_backslash_newline() {
+        let mut out = Lexed::default();
+        lex(b"#!/usr/bin/env kotlin\nval s = \"x\\\nval t = 1\n", &mut out);
+        assert_eq!(out.comments.len(), 1);
+        assert_eq!((out.comments[0].start, out.comments[0].end, out.comments[0].kind), (0, 21, CommentKind::Shebang));
+        let kinds: Vec<T> = out.toks.iter().map(|t| t.kind).collect();
+        assert_eq!(&kinds[..8], &[T::Val, T::Ident, T::Eq, T::OpenQuote, T::StrPart, T::Unknown, T::CloseQuote, T::Val]);
     }
 }

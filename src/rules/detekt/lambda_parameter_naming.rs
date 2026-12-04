@@ -28,8 +28,8 @@ fn default_parameter(name: &[u8]) -> bool {
     }
 }
 
-/// A pattern option. detekt's default is matched by hand over the name's bytes, which allocates
-/// nothing; any other pattern goes through the regex matcher.
+/// A pattern option. detekt's default is matched by hand over the name's bytes; any other
+/// pattern goes through the regex matcher.
 struct Pattern {
     text: String,
     fast: Option<fn(&[u8]) -> bool>,
@@ -37,23 +37,17 @@ struct Pattern {
 }
 
 impl Pattern {
-    fn new(rule: &str, key: &str, text: String, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+    /// The option `key`. detekt's default is matched by hand; any other pattern is compiled,
+    /// and one that does not compile is an invalid option, on which detekt fails the run.
+    fn new(cfg: &RuleConfig, key: &str, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+        let text = cfg.str(key, default);
         if text == default {
             return Pattern { text, fast: Some(fast), regex: None };
         }
-        let regex = match Regex::new(&text) {
-            Ok(r) => Some(r),
-            Err(e) => {
-                // detekt would either use the pattern or fail on it; lintel can do neither, so
-                // it says so and reports nothing where this pattern would decide.
-                eprintln!("lintel: {rule}: {key}: {e}; nothing is reported where this pattern would decide");
-                None
-            }
-        };
-        Pattern { text, fast: None, regex }
+        Pattern { regex: cfg.regex(key, default), text, fast: None }
     }
 
-    /// `name.matches(pattern)`: the whole name. True when the pattern could not be compiled.
+    /// `name.matches(pattern)`: the whole name. True when the pattern is invalid (the run fails).
     fn matches(&self, name: &[u8]) -> bool {
         if let Some(fast) = self.fast {
             return fast(name);
@@ -97,7 +91,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.parameter_pattern =
-            Pattern::new(META.id, "parameterPattern", cfg.str("parameterPattern", DEFAULT_PARAMETER_PATTERN), DEFAULT_PARAMETER_PATTERN, default_parameter);
+            Pattern::new(cfg, "parameterPattern", DEFAULT_PARAMETER_PATTERN, default_parameter);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -107,14 +101,9 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
+        // (A lambda's parameters take no annotation or modifier: with one before the arrow,
+        // `{ @Ann x -> … }`, the compiler's parser, and so lintel's, makes no parameter list.)
         let Some(list) = tree.child(n, K::ValueParameterList) else { return };
-        // The compiler's parser takes no annotation or modifier on a lambda's parameter: with
-        // one anywhere before the arrow (`{ @Ann x -> … }`, `{ a, @Ann b -> … }`) it gives up
-        // on the parameter list and reads the lambda's start as (broken) statements, so the
-        // lambda has no parameters at all. lintel's parser accepts them; follow the compiler.
-        if tree.children(list).any(|p| tree.child(p, K::ModifierList).is_some()) {
-            return;
-        }
         for p in tree.children(list) {
             if tree.k(p) != K::ValueParameter {
                 continue;

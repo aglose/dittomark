@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Values" android:exported="true">
+            <intent-filter>
+                <action android:name="@string/view" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/scheme" />
+                <data android:host="@string/upper_host" android:port="@integer/port" />
+                <data android:host="@string/same" android:port="@integer/good_port" />
+                <data android:path="@string/path" />
+                <data android:mimeType="@string/scheme" />
+            </intent-filter>
+            <tools:validation testUrl="myapp://example.com/x" />
+            <tools:validation testUrl="MyApp://Example.com:99999/nope" />
+        </activity>
+        <activity android:name=".Raw" android:exported="false">
+            <intent-filter android:autoVerify="@bool/verify">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/web_scheme" />
+                <data android:host="@string/missing" />
+                <data android:host="@android:string/ok" />
+                <data android:host="?attr/missing" />
+                <data android:host="@string/bare_host" />
+            </intent-filter>
+            <tools:validation testUrl="https://@string/missing/" />
+        </activity>
+        <activity android:name=".Split" android:exported="true">
+            <!-- The hosts are substituted, the merged manifest's are not. -->
+            <intent-filter android:autoVerify="@string/true_value">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="@string/host" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="@string/host" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="@string/missing" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Spaced" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="@string/spaced" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Literal" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="Literal" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

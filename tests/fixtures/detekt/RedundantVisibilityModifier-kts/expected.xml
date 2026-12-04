@@ -21,4 +21,34 @@
 	<error line="22" column="7" severity="error" message="Plain is missing required documentation." source="detekt.UndocumentedPublicClass" />
 	<error line="23" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
 </file>
+<file name="Script2.kts">
+	<error line="4" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="5" column="5" severity="error" message="property `p` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="5" column="16" severity="error" message="p is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="8" column="1" severity="error" message="Private class PrivInScript is unused." source="detekt.UnusedPrivateClass" />
+	<error line="9" column="5" severity="error" message="The `internal` modifier on member is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="9" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="10" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="10" column="5" severity="error" message="The `internal` modifier on PrivInScript is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="13" column="5" severity="error" message="The function scriptFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="9" severity="error" message="The `internal` modifier on inLocal is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="15" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="16" column="20" severity="error" message="pub is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="16" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="16" severity="error" message="localPub is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="18" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="21" column="8" severity="error" message="ScriptObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="16" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="16" severity="error" message="f is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="22" column="16" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="23" column="5" severity="error" message="property `v` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="23" column="18" severity="error" message="v can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="27" column="20" severity="error" message="The `internal` modifier on x is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="31" column="18" severity="error" message="The `internal` modifier on y is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="34" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="17" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="34" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="34" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
 </checkstyle>

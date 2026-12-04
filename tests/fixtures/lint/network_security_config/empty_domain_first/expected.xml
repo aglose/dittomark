@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of network_security_config.xml (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: Parameter specified as non-null is null: method com.android.tools.lint.detector.api.XmlContext.getLocation, parameter node&#xA;&#xA;The crash seems to involve the detector `com.android.tools.lint.checks.NetworkSecurityConfigDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;AcceptsUserCertificates&quot;, &quot;InsecureBaseConfiguration&quot;, &quot;NetworkSecurityConfig&quot;, &quot;MissingBackupPin&quot;, &quot;PinSetExpiry&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `NullPointerException:XmlContext.getLocation(XmlContext.kt:-1)←NetworkSecurityConfigDetector.handleConfigElement(NetworkSecurityConfigDetector.java:269)←NetworkSecurityConfigDetector.visitDocument(NetworkSecurityConfigDetector.java:220)←ResourceVisitor.visitFile(ResourceVisitor.kt:104)←LintDriver$checkResourceFolder$1.run(LintDriver.kt:2237)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.checkResourceFolder(LintDriver.kt:2233)←LintDriver.checkResFolder(LintDriver.kt:2186)←LintDriver.runFileDetectors(LintDriver.kt:1214)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="res/xml/network_security_config.xml"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>Example.com&lt;/domain>"
+        errorLine2="                                         ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="7"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="5"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="InsecureBaseConfiguration"
+        severity="Warning"
+        message="Insecure Base Configuration"
+        category="Security"
+        priority="5"
+        summary="Insecure Base Configuration"
+        explanation="Permitting cleartext traffic could allow eavesdroppers to intercept data sent by your app, which impacts the privacy of your users. Consider only allowing encrypted traffic by setting the `cleartextTrafficPermitted` tag to `false`."
+        url="https://goo.gle/InsecureBaseConfiguration"
+        urls="https://goo.gle/InsecureBaseConfiguration,https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;base-config cleartextTrafficPermitted=&quot;true&quot; />"
+        errorLine2="                                            ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="3"
+            column="45"/>
+    </issue>
+
+</issues>

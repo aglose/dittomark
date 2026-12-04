@@ -1,5 +1,96 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="18" severity="error" message="The property any is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="The function semicolons is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="6" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="6" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="7" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="8" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="8" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="12" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="14" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="15" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="15" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="16" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="18" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="19" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="19" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="19" column="44" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="23" column="5" severity="error" message="The function shapes appears to be too complex based on Cognitive Complexity (complexity: 25). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="23" column="5" severity="error" message="The function shapes appears to be too complex based on Cyclomatic Complexity (complexity: 15). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="23" column="5" severity="error" message="The function shapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="30" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="25" column="37" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="27" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="28" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="28" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="28" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="29" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="30" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="33" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="38" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="39" column="13" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="39" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="40" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="44" column="5" severity="error" message="The function nested appears to be too complex based on Cognitive Complexity (complexity: 19). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="44" column="5" severity="error" message="The function nested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="29" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="46" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="47" column="17" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="50" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="51" column="19" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="54" column="16" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="56" column="19" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="58" column="19" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="58" column="57" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="58" column="57" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="59" column="25" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="63" column="5" severity="error" message="The function insideIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="69" column="12" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="72" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="72" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="72" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="74" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="17" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="77" column="17" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="79" column="9" severity="error" message="The function dflt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="79" column="36" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="80" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="81" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="81" column="13" severity="error" message="The function c is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="25" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="85" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="85" column="18" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="86" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="34" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="89" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="89" column="18" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="92" column="5" severity="error" message="The function labels is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="93" column="30" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="95" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="95" column="22" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="96" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="97" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="97" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="97" column="32" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="98" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="99" column="13" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="99" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="99" column="32" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="104" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="106" column="5" severity="error" message="The function statement is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="5" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="108" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="108" column="5" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="108" column="28" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;21&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
@@ -63,5 +154,12 @@
 	<error line="175" column="36" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
 	<error line="176" column="36" severity="error" message="Parentheses in (@Suppress(&quot;x&quot;) element) are unnecessary and can be replaced with: element" source="detekt.UnnecessaryParentheses" />
 	<error line="181" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="9" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="3" column="1" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="17" severity="error" message="This cast should be replaced with a safe cast: as?" source="detekt.SafeCast" />
 </file>
 </checkstyle>

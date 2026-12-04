@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:scheme=&quot;https&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:host=&quot;example.com&quot; android:path=&quot;/x&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:port=&quot;80&quot; android:mimeType=&quot;a/b&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:label=&quot;x&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`query` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:query=&quot;&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`queryPrefix` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:queryPrefix=&quot; &quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`queryAdvancedPattern` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:queryPattern=&quot;&quot; android:queryAdvancedPattern=&quot;&quot; android:querySuffix=&quot;&quot; />"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`queryPattern` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:queryPattern=&quot;&quot; android:queryAdvancedPattern=&quot;&quot; android:querySuffix=&quot;&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`querySuffix` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:queryPattern=&quot;&quot; android:queryAdvancedPattern=&quot;&quot; android:querySuffix=&quot;&quot; />"
+        errorLine2="                                                                                  ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="83"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`fragment` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:fragment=&quot;&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`fragmentAdvancedPattern` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:fragmentPrefix=&quot;&quot; android:fragmentPattern=&quot; &quot; android:fragmentAdvancedPattern=&quot;&quot; android:fragmentSuffix=&quot;&quot; />"
+        errorLine2="                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`fragmentPattern` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:fragmentPrefix=&quot;&quot; android:fragmentPattern=&quot; &quot; android:fragmentAdvancedPattern=&quot;&quot; android:fragmentSuffix=&quot;&quot; />"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`fragmentPrefix` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:fragmentPrefix=&quot;&quot; android:fragmentPattern=&quot; &quot; android:fragmentAdvancedPattern=&quot;&quot; android:fragmentSuffix=&quot;&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`fragmentSuffix` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:fragmentPrefix=&quot;&quot; android:fragmentPattern=&quot; &quot; android:fragmentAdvancedPattern=&quot;&quot; android:fragmentSuffix=&quot;&quot; />"
+        errorLine2="                                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="116"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="`query` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:query=&quot;&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data android:host=&quot;x&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="51"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`android:path` cannot be empty"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:path=&quot;&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`android:path` attribute should start with `/`, but it is `no-slash`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:path=&quot;no-slash&quot; />"
+        errorLine2="                                        ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`path` attributes do not support query parameters or fragments"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:pathPattern=&quot;/a?b&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="pathPattern does not support `?` as a Regex character"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:pathPattern=&quot;/a?b&quot; />"
+        errorLine2="                                               ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`path` attributes do not support query parameters or fragments"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:path=&quot;/a?b=c&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`path` attributes do not support query parameters or fragments"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:path=&quot;/a#frag&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="36"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="pathAdvancedPattern does not support `?` as a Regex character"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &lt;data android:pathAdvancedPattern=&quot;/a?&quot; />"
+        errorLine2="                                                       ~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="39"
+            column="56"/>
+    </issue>
+
+</issues>

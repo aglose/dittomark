@@ -1,5 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="26" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="12" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="5" column="12" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="21" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="7" severity="error" message="NonEmpty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="5" severity="error" message="nonX is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="5" severity="error" message="The function nonX is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="The function isNotX is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="The function negations is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="10" severity="error" message="Double negative through using `!`, `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="13" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="14" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="15" column="10" severity="error" message="Double negative through using `!=` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="17" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="18" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="19" column="10" severity="error" message="Double negative through using `nonX()` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="20" column="10" severity="error" message="Double negative through using `nonX()` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="20" column="17" severity="error" message="Parentheses in (@Ann(nonX()) it) are unnecessary and can be replaced with: it" source="detekt.UnnecessaryParentheses" />
+	<error line="21" column="10" severity="error" message="Double negative through using `NonEmpty()` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="22" column="10" severity="error" message="Double negative through using `isNotX()`, `isNotX()()` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="24" column="10" severity="error" message="Double negative through using `not()`, `not()` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="26" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="27" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="28" column="10" severity="error" message="Double negative through using `!=` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="31" column="5" severity="error" message="The function lambdaArguments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="32" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="33" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="34" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="36" column="8" severity="error" message="Double negative through using `!=` inside a `takeUnless` lambda. Use `takeIf` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="37" column="9" severity="error" message="Double negative through using `!=` inside a `takeUnless` lambda. Use `takeIf` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="38" column="7" severity="error" message="Double negative through using `!=` inside a `takeUnless` lambda. Use `takeIf` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="39" column="10" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="40" column="5" severity="error" message="Parentheses in (list.none) are unnecessary and can be replaced with: list.none" source="detekt.UnnecessaryParentheses" />
+	<error line="41" column="10" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="41" column="22" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="42" column="10" severity="error" message="Double negative through using `!=` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="42" column="27" severity="error" message="Double negative through using `!=` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="47" column="7" severity="error" message="InClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="47" column="19" severity="error" message="The property list is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="18" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="49" column="17" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="50" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="50" column="9" severity="error" message="The function d is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="29" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="51" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="51" column="28" severity="error" message="The function c is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="52" severity="error" message="Double negative through using `!` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="54" column="9" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="17" severity="error" message="Double negative through using `!=` inside a `takeUnless` lambda. Use `takeIf` instead." source="detekt.DoubleNegativeLambda" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;12&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
@@ -55,6 +111,18 @@
 	<error line="75" column="5" severity="error" message="The property list is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="76" column="5" severity="error" message="The property result is missing documentation." source="detekt.UndocumentedPublicProperty" />
 </file>
+<file name="Crlf.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="The function crlf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="7" severity="error" message="Double negative through using `isNotEmpty(
+        )`, `!` inside a `takeUnless` lambda. Use `takeIf` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="13" column="7" severity="error" message="Double negative through using `!=` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="14" column="14" severity="error" message="Parentheses in (
+            &quot;x&quot;
+        ) are unnecessary and can be replaced with: &quot;x&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="20" column="9" severity="error" message="The function isNot is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="9" severity="error" message="The function isNotEmpty is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
 <file name="Extra.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 	<error line="4" column="5" severity="error" message="The function order is missing documentation." source="detekt.UndocumentedPublicFunction" />
@@ -108,5 +176,13 @@
 	<error line="135" column="5" severity="error" message="The function twoLambdas is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="136" column="5" severity="error" message="The function none is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="137" column="5" severity="error" message="The function takeUnless is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="3" severity="error" message="Double negative through using `!=` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="3" column="11" severity="error" message="Double negative through using `!` inside a `takeUnless` lambda. Use `takeIf` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="13" severity="error" message="Double negative through using `isNotX()` inside a `none` lambda. Use `all` instead." source="detekt.DoubleNegativeLambda" />
+	<error line="5" column="9" severity="error" message="The function isNotX is missing documentation." source="detekt.UndocumentedPublicFunction" />
 </file>
 </checkstyle>

@@ -3,7 +3,7 @@
 //! detekt source: detekt-rules-naming/src/main/kotlin/dev/detekt/rules/naming/FunctionParameterNaming.kt
 //! Default options: {"parameterPattern": "[a-z][A-Za-z0-9]*", "excludeClassPattern": "$^"}
 
-use super::class_naming::{exclude_pattern, parameter_start, NamePattern};
+use super::class_naming::{exclude_pattern, NamePattern};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -37,8 +37,8 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.parameter_pattern = NamePattern::new(cfg.str("parameterPattern", "[a-z][A-Za-z0-9]*"));
-        self.exclude_class_pattern = exclude_pattern(cfg.str("excludeClassPattern", "$^"));
+        self.parameter_pattern = NamePattern::option(cfg, "parameterPattern", "[a-z][A-Za-z0-9]*");
+        self.exclude_class_pattern = exclude_pattern(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -80,6 +80,6 @@ impl KtRule for Rule {
         }
         // `Entity.from(parameter)`: the parameter's start (its modifiers and annotations, and the
         // doc comment bound to it).
-        out.at(n, parameter_start(f, n), format!("Function parameter names should match the pattern: {}", self.parameter_pattern.text()));
+        out.at(n, psi_start(f, n), format!("Function parameter names should match the pattern: {}", self.parameter_pattern.text()));
     }
 }

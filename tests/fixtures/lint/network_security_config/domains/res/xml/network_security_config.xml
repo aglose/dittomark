@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <!-- no domain seen yet anywhere in the document -->
+    </domain-config>
+    <domain-config>
+        <domain-config>
+        </domain-config>
+        <domain includeSubdomains="true">example.com</domain>
+        <domain includeSubdomains="true">  Example.COM
+        </domain>
+        <domain includeSubdomains="true">other.com</domain>
+        <domain-config>
+            <domain includeSubdomains="true">other.com</domain>
+        </domain-config>
+    </domain-config>
+    <domain-config>
+        <!-- a domain was seen earlier in the document -->
+    </domain-config>
+    <domain-config>
+        <domain includeSubdomains="true">example.com</domain>
+        <domain>missing.attr.example.com</domain>
+        <domain includeSubdomains="true"><!-- c -->example.com</domain>
+        <domain includeSubdomains="true">exa<!-- c -->mple.com</domain>
+        <domain includeSubdomains="true">ex&#97;mple.com</domain>
+        <domain includeSubdomains="true"><![CDATA[example.com]]></domain>
+        <domain includeSubdomains="true">
+            example.com</domain>
+        <domain includeSubdomains="true">example.com/</domain>
+    </domain-config>
+</network-security-config>

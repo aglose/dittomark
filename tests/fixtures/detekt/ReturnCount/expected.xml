@@ -551,4 +551,15 @@
 	<error line="530" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="533" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
 </file>
+<file name="Script.kts">
+	<error line="1" column="5" severity="error" message="Function scriptFun has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="1" column="5" severity="error" message="The function scriptFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="12" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="7" column="15" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="13" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="14" column="9" severity="error" message="Function m has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="14" column="9" severity="error" message="The function m is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="9" severity="error" message="Function inStatement has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+</file>
 </checkstyle>

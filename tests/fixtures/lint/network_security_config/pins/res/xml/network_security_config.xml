@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">a.example.com</domain>
+        <pin-set expiration="2018-01-01">
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin digest="SHA-256">fwza0LRMXouZHRC8Ei+4PyuldPDcf3UKgO/04cDM1oE=</pin>
+        </pin-set>
+        <pin-set>
+        </pin-set>
+        <domain-config>
+            <domain includeSubdomains="true">b.example.com</domain>
+            <pin-set expiration="2999-12-31">
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            </pin-set>
+        </domain-config>
+        <domain-config>
+            <domain includeSubdomains="true">c.example.com</domain>
+            <pin-set expiration="01/02/2030">
+            </pin-set>
+        </domain-config>
+        <domain-config>
+            <domain includeSubdomains="true">d.example.com</domain>
+            <pin-set>
+                <pin digest="SHA-1">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+                <pin digest="SHA-256"></pin>
+                <pin digest="SHA-256"/>
+                <pin digest="SHA-256"><!-- c -->7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+                <pin digest="SHA-256"><![CDATA[7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=]]></pin>
+                <pin digest="SHA-256">not base64!</pin>
+                <pin digest="SHA-256">
+                    7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=
+                </pin>
+                <pin digest="SHA-256">AAAA</pin>
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y</pin>
+                <pin digest="SHA-256">A</pin>
+                <pin digest="SHA-256">AA=</pin>
+                <pin digest="SHA-256">AA==</pin>
+                <pin digest="SHA-256">AAA=</pin>
+                <pin digest="SHA-256">AAAAA</pin>
+                <pin digest="SHA-256">AAAA=</pin>
+                <pin digest="SHA-256">AA==AAAA</pin>
+                <pin digest="SHA-256">AAA=A</pin>
+                <pin digest="SHA-256">AA=A</pin>
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=AAAA</pin>
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y-</pin>
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3&#89;=</pin>
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=<!-- c --></pin>
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=<!-- c -->AAAA</pin>
+                <pin digest="SHA-256"> </pin>
+                <pin digest="SHA-256">é</pin>
+                <pin>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+                <pin digets="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            </pin-set>
+        </domain-config>
+        <domain-config>
+            <domain includeSubdomains="true">e.example.com</domain>
+            <pin-set expiratin="2999-01-01">
+                <pim digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pim>
+            </pin-set>
+        </domain-config>
+        <domain-config>
+            <domain includeSubdomains="true">f.example.com</domain>
+            <pin-set expiration="2999-01-01">
+                <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+                <pn digest="SHA-256">fwza0LRMXouZHRC8Ei+4PyuldPDcf3UKgO/04cDM1oE=</pn>
+            </pin-set>
+        </domain-config>
+        <domain-config>
+            <domain includeSubdomains="true">g.example.com</domain>
+            <pin-set>
+                <key digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</key>
+            </pin-set>
+        </domain-config>
+    </domain-config>
+    <base-config>
+        <pin-set>
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+        </pin-set>
+    </base-config>
+</network-security-config>

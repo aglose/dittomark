@@ -1,0 +1,10 @@
+style:
+  DoubleNegativeLambda:
+    active: true
+    negativeFunctions:
+      - reason: 'Prefer all.'
+        value: 'none'
+      - value: 'takeUnless'
+      - reason: 'Use filter.'
+        value: 'filterNot'
+      - 'dropWhile'

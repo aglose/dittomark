@@ -12,7 +12,9 @@
 //!   `KDocTag.getContent()`. That is the text before the first `@tag`; a section that begins with
 //!   a tag (the ones `@property` and `@constructor` open, or `/**@tag`) is the text of that tag
 //!   alone. Text of any other tag is never looked at, so `@param x TODO: …` goes unreported. The
-//!   compiler's KDoc lexer and parser are ported below for this.
+//!   tokens are `crate::kotlin::kdoc`'s (the compiler's KDoc lexer); the parser's sections and
+//!   `getContent()` are ported below.
+//! - a `#!` line at the start of the file (the compiler's SHEBANG_COMMENT): as a block comment.
 //!
 //! The finding is at the comment, or at the section: the first thing after `/**` that is not
 //! white space (the `*` of the second line, usually).
@@ -63,21 +65,18 @@ enum Matcher {
     Text(String),
     /// A match anywhere in the content.
     Search(Regex),
-    /// A match of the whole content: how a pattern anchored with `\A` or `\Z` is run.
-    Whole(Regex),
-    /// Syntax the regex matcher does not have: it matches nothing.
-    Unsupported,
 }
 
 impl Matcher {
-    fn new(value: &str) -> Matcher {
+    /// `None`: a pattern `java.util.regex` does not compile, which fails detekt's run.
+    fn new(value: &str) -> Option<Matcher> {
         if !value.contains(|c| matches!(c, '\\' | '^' | '$' | '.' | '|' | '?' | '*' | '+' | '(' | ')' | '[' | ']' | '{' | '}')) {
             if !value.is_empty() && !value.contains(|c: char| c.is_whitespace() || c == '/' || c.is_control()) {
-                return Matcher::Literal(value.as_bytes().to_vec());
+                return Some(Matcher::Literal(value.as_bytes().to_vec()));
             }
-            return Matcher::Text(value.to_string());
+            return Some(Matcher::Text(value.to_string()));
         }
-        compile(value).unwrap_or(Matcher::Unsupported)
+        Regex::with_flags(value, crate::regex::flags::DOTALL | crate::regex::flags::MULTILINE).ok().map(Matcher::Search)
     }
 
     fn matches(&self, content: &str) -> bool {
@@ -85,180 +84,8 @@ impl Matcher {
             Matcher::Literal(l) => contains(content.as_bytes(), l),
             Matcher::Text(t) => content.contains(t.as_str()),
             Matcher::Search(r) => r.contains_match(content),
-            Matcher::Whole(r) => r.matches(content),
-            Matcher::Unsupported => false,
         }
     }
-}
-
-/// Compile a pattern as Java would with DOT_MATCHES_ALL and MULTILINE, within what the regex
-/// matcher offers, and only where the result is exact:
-///
-/// - leading flag groups are read here, so that `(?-m)` and `(?-s)` can turn the defaults off;
-/// - an `(?i)` further in (detekt's own example is `^\s*(?i)REVIEW\b`) is moved to the front when
-///   nothing before it could tell the difference (anchors, `\s`-like classes, no letters);
-/// - `\A` at the very start and `\Z` / `\z` at the very end become a whole-content match, since
-///   the matcher's own `\A` and `\Z` are line anchors once MULTILINE is on;
-/// - a MULTILINE `^` is given a lookahead for one more character: Java's never matches at the
-///   very end of the input (so not in empty content either), the matcher's does.
-///
-/// Anything else it cannot express gives `None`.
-fn compile(value: &str) -> Option<Matcher> {
-    let (mut ignore_case, mut dot_all, mut multiline) = (false, true, true);
-    let mut rest = value;
-    // Leading `(?flags)` / `(?flags-flags)` groups.
-    while let Some(group) = flag_group(rest) {
-        let mut on = true;
-        for c in group[2..group.len() - 1].chars() {
-            match c {
-                '-' => on = false,
-                'i' => ignore_case = on,
-                's' => dot_all = on,
-                'm' => multiline = on,
-                _ => return None,
-            }
-        }
-        rest = &rest[group.len()..];
-    }
-    // A flag group further in: only `(?i)`, outside any group, after nothing a letter case could
-    // matter to.
-    let mut body = String::with_capacity(rest.len());
-    let bytes = rest.as_bytes();
-    let (mut i, mut depth, mut class, mut neutral) = (0usize, 0u32, 0u32, true);
-    while i < bytes.len() {
-        let c = bytes[i];
-        if class > 0 && c != b'\\' {
-            // Inside a character class nothing here applies; it ends at its `]`.
-            match c {
-                b'[' => class += 1,
-                b']' => class -= 1,
-                _ => {}
-            }
-            let len = std::str::from_utf8(&bytes[i..]).ok().and_then(|s| s.chars().next()).map_or(1, |ch| ch.len_utf8());
-            body.push_str(&rest[i..i + len]);
-            i += len;
-            continue;
-        }
-        if c == b'\\' {
-            // An escape: classes and anchors do not depend on case; `\x41`-like ones may.
-            let next = bytes.get(i + 1).copied().unwrap_or(0);
-            neutral &= matches!(next, b's' | b'S' | b'd' | b'D' | b'w' | b'W' | b'b' | b'B' | b'A' | b'z' | b'Z' | b't' | b'n' | b'r' | b'f') || next.is_ascii_punctuation();
-            let len = 1 + std::str::from_utf8(&bytes[i + 1..]).ok().and_then(|s| s.chars().next()).map_or(0, |ch| ch.len_utf8());
-            body.push_str(&rest[i..i + len]);
-            i += len;
-            continue;
-        }
-        if c == b'(' {
-            if let Some(group) = flag_group(&rest[i..]) {
-                if group != "(?i)" || depth != 0 || !neutral {
-                    return None;
-                }
-                ignore_case = true;
-                i += group.len();
-                continue;
-            }
-            depth += 1;
-        } else if c == b')' {
-            depth = depth.saturating_sub(1);
-        } else if c == b'[' {
-            class = 1;
-            neutral = false;
-        } else if c.is_ascii_alphabetic() || c >= 0x80 {
-            neutral = false;
-        } else if c == b'^' && multiline {
-            // Java's multiline `^` does not match at the very end of the text, not after a final
-            // line break and not in an empty text ("Perl does not match ^ at end of input even
-            // after newline"). The matcher's does, so ask for one more character.
-            body.push_str("^(?=[\\s\\S])");
-            i += 1;
-            continue;
-        }
-        let len = std::str::from_utf8(&bytes[i..]).ok().and_then(|s| s.chars().next()).map_or(1, |ch| ch.len_utf8());
-        body.push_str(&rest[i..i + len]);
-        i += len;
-    }
-    // `\A` first, `\Z` / `\z` last; anywhere else they cannot be expressed.
-    let mut body = body.as_str();
-    let from_start = body.starts_with("\\A");
-    if from_start {
-        body = &body[2..];
-    }
-    let to_end = if ends_with_escape(body, 'Z') {
-        Some('Z')
-    } else if ends_with_escape(body, 'z') {
-        Some('z')
-    } else {
-        None
-    };
-    if to_end.is_some() {
-        body = &body[..body.len() - 2];
-    }
-    if has_escape(body, &['A', 'Z', 'z']) {
-        return None;
-    }
-    let mut pattern = String::from("(?");
-    for (flag, on) in [('i', ignore_case), ('s', dot_all), ('m', multiline)] {
-        if on {
-            pattern.push(flag);
-        }
-    }
-    if pattern.len() == 2 {
-        pattern.clear();
-    } else {
-        pattern.push(')');
-    }
-    if !from_start && to_end.is_none() {
-        pattern.push_str(body);
-        return Regex::new(&pattern).ok().map(Matcher::Search);
-    }
-    if !from_start {
-        pattern.push_str("[\\s\\S]*");
-    }
-    pattern.push_str("(?:");
-    pattern.push_str(body);
-    pattern.push(')');
-    match to_end {
-        // `\Z`: the end, but for a final line terminator.
-        Some('Z') => pattern.push_str("(?:\\r\\n|[\\n\\r\\u0085\\u2028\\u2029])?"),
-        Some(_) => {}
-        None => pattern.push_str("[\\s\\S]*"),
-    }
-    Regex::new(&pattern).ok().map(Matcher::Whole)
-}
-
-/// A `(?flags)` group at the start of a pattern, if it starts with one.
-fn flag_group(pattern: &str) -> Option<&str> {
-    let rest = pattern.strip_prefix("(?")?;
-    let close = rest.find(')')?;
-    if close == 0 || !rest[..close].chars().all(|c| c.is_ascii_alphabetic() || c == '-') {
-        return None;
-    }
-    Some(&pattern[..close + 3])
-}
-
-/// Whether a pattern ends with the escape `\c` (and not with an escaped backslash and a `c`).
-fn ends_with_escape(pattern: &str, c: char) -> bool {
-    let b = pattern.as_bytes();
-    if b.len() < 2 || b[b.len() - 1] != c as u8 {
-        return false;
-    }
-    let backslashes = b[..b.len() - 1].iter().rev().take_while(|&&x| x == b'\\').count();
-    backslashes % 2 == 1
-}
-
-/// Whether a pattern has one of the escapes `\c` anywhere.
-fn has_escape(pattern: &str, escapes: &[char]) -> bool {
-    let mut chars = pattern.chars();
-    while let Some(c) = chars.next() {
-        if c == '\\' {
-            if let Some(next) = chars.next() {
-                if escapes.contains(&next) {
-                    return true;
-                }
-            }
-        }
-    }
-    false
 }
 
 /// `allowedPatterns`: a comment whose content it is found in is not reported at all.
@@ -282,32 +109,28 @@ impl Default for Rule {
     }
 }
 
-/// The entries of a `valuesWithReason` option: each a value and, perhaps, the reason given for it.
-///
-/// `RuleConfig` hands over the values only (`list` reads `- value: x` and drops the `reason:`
-/// beside it), so until it can say more every configured entry comes back without its reason and
-/// is reported with detekt's message for an entry that has none.
-fn values_with_reason(cfg: &RuleConfig, key: &str) -> Vec<(String, Option<String>)> {
-    cfg.list(key, &[]).into_iter().map(|value| (value, None)).collect()
-}
-
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        let entries = if cfg.has("comments") {
-            values_with_reason(cfg, "comments")
-        } else {
-            DEFAULT_COMMENTS.iter().map(|(value, reason)| (value.to_string(), Some(reason.to_string()))).collect()
-        };
-        self.comments = entries.into_iter().map(|(value, reason)| Forbidden { matcher: Matcher::new(&value), value, reason }).collect();
+        let defaults = DEFAULT_COMMENTS.map(|(value, reason)| (value, Some(reason)));
+        let entries = cfg.values_with_reason("comments", &defaults);
+        self.comments = entries
+            .into_iter()
+            .filter_map(|(value, reason)| match Matcher::new(&value) {
+                Some(matcher) => Some(Forbidden { matcher, value, reason }),
+                None => {
+                    cfg.invalid("comments", format!("`{value}` is not a valid pattern"));
+                    None
+                }
+            })
+            .collect();
         self.only_literals = self.comments.iter().all(|c| matches!(c.matcher, Matcher::Literal(_)));
-        let allowed = cfg.str("allowedPatterns", "");
-        self.allowed = match Regex::new(&allowed) {
-            Ok(pattern) if !allowed.is_empty() => Allowed::Pattern(pattern),
-            // Empty: nothing is allowed. Not compilable: nothing can be shown to be allowed.
+        // `String::toRegex`, with no flags; an empty pattern allows nothing.
+        self.allowed = match cfg.regex("allowedPatterns", "") {
+            Some(pattern) if !cfg.str("allowedPatterns", "").is_empty() => Allowed::Pattern(pattern),
             _ => Allowed::Nothing,
         };
     }
@@ -315,6 +138,15 @@ impl KtRule for Rule {
     fn file(&self, f: &KtFile, out: &mut Sink) {
         if self.comments.is_empty() {
             return;
+        }
+        // A `#!` line at the start of the file is the compiler's SHEBANG_COMMENT, a `PsiComment`
+        // that `visitComment` sees; the lexer skips it rather than list it among the comments.
+        // Not starting with `//`, its content is taken as a block comment's is.
+        let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+        if f.src[bom..].starts_with(b"#!") {
+            let end = f.src[bom..].iter().position(|&b| b == b'\n').map_or(f.src.len(), |p| bom + p);
+            let c = crate::kotlin::Comment { start: bom as u32, end: end as u32, kind: CommentKind::Block };
+            self.comment(f, &c, &f.src[bom..end], out);
         }
         for c in f.lexed.comments.iter() {
             let raw = &f.src[c.start as usize..c.end as usize];
@@ -339,6 +171,8 @@ impl Rule {
                 self.content(f, c, c.start, content, &mut owner, out);
             }
             CommentKind::Block => self.content(f, c, c.start, &block_content(text), &mut owner, out),
+            // (The shebang line is checked from the source in `file`.)
+            CommentKind::Shebang => {}
             CommentKind::KDoc => {
                 for (start, content) in kdoc::sections(text) {
                     self.content(f, c, c.start + start as u32, &content, &mut owner, out);
@@ -478,7 +312,7 @@ fn block_content(text: &str) -> String {
     out
 }
 
-// --- KDoc: the compiler's lexer, parser and KDocTag.getContent() ----------------------------
+// --- KDoc: the compiler's parser (sections) and KDocTag.getContent() ------------------------
 
 mod kdoc {
     use super::{drop_chars, indent_end, kt_blank, kt_lines, kt_whitespace};
@@ -510,22 +344,6 @@ mod kdoc {
         }
     }
 
-    #[derive(Clone, Copy, PartialEq, Eq)]
-    enum State {
-        Initial,
-        LineBeginning,
-        ContentsBeginning,
-        TagBeginning,
-        TagTextBeginning,
-        Contents,
-        CodeBlock,
-        CodeBlockLineBeginning,
-        CodeBlockContentsBeginning,
-        IndentedCodeBlock,
-        CodeSpanContents,
-        CodeSpanLineBeginning,
-    }
-
     #[derive(Clone, Copy)]
     struct Tok {
         ty: Ty,
@@ -555,390 +373,33 @@ mod kdoc {
         KNOWN_TAGS.iter().find(|(n, _, _)| n.eq_ignore_ascii_case(name)).map(|&(_, reference, section)| (reference, section))
     }
 
-    fn is_space(b: u8) -> bool {
-        b == b' ' || b == b'\t' || b == 0x0c
-    }
-
-    fn is_line_break(b: u8) -> bool {
-        b == b'\r' || b == b'\n'
-    }
-
-    fn run(s: &[u8], i: usize, pred: impl Fn(u8) -> bool) -> usize {
-        s[i..].iter().take_while(|&&b| pred(b)).count()
-    }
-
-    fn char_at(s: &[u8], i: usize) -> (char, usize) {
-        let len = match s[i] {
-            b if b < 0x80 => 1,
-            b if b >= 0xf0 => 4,
-            b if b >= 0xe0 => 3,
-            _ => 2,
-        };
-        let end = (i + len).min(s.len());
-        let c = std::str::from_utf8(&s[i..end]).ok().and_then(|t| t.chars().next()).unwrap_or('\u{fffd}');
-        (c, end - i)
-    }
-
-    /// JFlex's `[:jletter:]`: `Character.isJavaIdentifierStart`.
-    fn is_jletter(c: char) -> bool {
-        c.is_alphabetic() || c == '_' || c == '$' || matches!(c, '\u{a2}'..='\u{a5}' | '\u{20a0}'..='\u{20cf}' | '\u{203f}' | '\u{2040}')
-    }
-
-    /// `PLAIN_IDENTIFIER = {LETTER} ({LETTER} | {DIGIT})*`: its length at `i`, or 0.
-    fn plain_identifier(s: &[u8], i: usize) -> usize {
-        let mut j = i;
-        while j < s.len() {
-            let (c, len) = char_at(s, j);
-            if is_jletter(c) || (j > i && c.is_ascii_digit()) {
-                j += len;
-            } else {
-                break;
-            }
-        }
-        j - i
-    }
-
-    /// `IDENTIFIER = {PLAIN_IDENTIFIER} | `[^`\n]+``.
-    fn identifier(s: &[u8], i: usize) -> usize {
-        if i < s.len() && s[i] == b'`' {
-            let inner = run(s, i + 1, |b| b != b'`' && b != b'\n');
-            if inner > 0 && s.get(i + 1 + inner) == Some(&b'`') {
-                return inner + 2;
-            }
-            return 0;
-        }
-        plain_identifier(s, i)
-    }
-
-    /// `QUALIFIED_NAME = {IDENTIFIER} ([\.] {IDENTIFIER}?)*`.
-    fn qualified_name(s: &[u8], i: usize) -> usize {
-        let mut j = i + identifier(s, i);
-        if j == i {
-            return 0;
-        }
-        while j < s.len() && s[j] == b'.' {
-            j += 1;
-            j += identifier(s, j);
-        }
-        j - i
-    }
-
-    /// `CODE_LINK = \[{QUALIFIED_NAME}\]`.
-    fn code_link(s: &[u8], i: usize) -> usize {
-        if s[i] != b'[' {
-            return 0;
-        }
-        let name = qualified_name(s, i + 1);
-        if name > 0 && s.get(i + 1 + name) == Some(&b']') {
-            name + 2
-        } else {
-            0
-        }
-    }
-
-    /// `CODE_FENCE_START / {LINE_BREAK_CHAR}`: three or more backticks and an info string without
-    /// one, or three or more tildes and anything, up to the end of the line.
-    fn code_fence_start(s: &[u8], i: usize) -> usize {
-        let c = s[i];
-        if c != b'`' && c != b'~' {
-            return 0;
-        }
-        let fence = run(s, i, |b| b == c);
-        if fence < 3 {
-            return 0;
-        }
-        let info = run(s, i + fence, |b| !is_line_break(b) && (c == b'~' || b != b'`'));
-        let end = i + fence + info;
-        if end < s.len() && is_line_break(s[end]) {
-            end - i
-        } else {
-            0
-        }
-    }
-
-    struct Lexer<'a> {
-        s: &'a [u8],
-        pos: usize,
-        state: State,
-        /// Line breaks since the last text; white space and leading asterisks do not reset it.
-        consecutive_line_breaks: u32,
-        code_fence_char: u8,
-        code_fence_length: usize,
-        /// `lastBlockType == BlockType.Paragraph` (it starts as neither paragraph nor code).
-        last_block_is_paragraph: bool,
-    }
-
-    impl Lexer<'_> {
-        /// The lexer's `yybeginAndUpdate`.
-        fn begin(&mut self, state: State) {
-            self.consecutive_line_breaks =
-                if state == State::LineBeginning || state == State::CodeBlockLineBeginning { self.consecutive_line_breaks + 1 } else { 0 };
-            self.state = state;
-        }
-
-        fn start_fence(&mut self, c: u8) {
-            self.code_fence_char = c;
-            self.code_fence_length = run(self.s, self.pos, |b| b == c);
-        }
-
-        fn end_fence(&mut self) {
-            self.code_fence_char = 0;
-            self.code_fence_length = usize::MAX;
-        }
-
-        /// The rules shared by LINE_BEGINNING, CONTENTS_BEGINNING and CONTENTS.
-        fn contents(&mut self) -> (Ty, usize) {
-            let (s, i) = (self.s, self.pos);
-            let c = s[i];
-            if is_line_break(c) {
-                self.begin(State::LineBeginning);
-                return (Ty::WhiteSpace, 1);
-            }
-            if is_space(c) {
-                let n = run(s, i, is_space);
-                // After the leading asterisk, four spaces or a tab begin an indented code block,
-                // unless a paragraph is still going on (no blank line since).
-                if self.state == State::ContentsBeginning
-                    && (n >= 4 || c == b'\t' || s[i + n - 1] == b'\t')
-                    && (!self.last_block_is_paragraph || self.consecutive_line_breaks >= 2)
-                {
-                    self.state = State::IndentedCodeBlock;
-                    self.last_block_is_paragraph = false;
-                    return (Ty::CodeBlockText, n);
-                }
-                if self.state != State::ContentsBeginning {
-                    self.state = State::Contents;
-                }
-                return (Ty::Text, n);
-            }
-            self.last_block_is_paragraph = true;
-            self.begin(State::Contents);
-            if c == b'\\' && i + 1 < s.len() && b"!#$%&'()*+,-./:;<=>?@_`{|}~\"^[\\]".contains(&s[i + 1]) {
-                return (Ty::MarkdownEscapedChar, 2);
-            }
-            if c == b'(' {
-                return (Ty::LPar, 1);
-            }
-            if c == b')' {
-                return (Ty::RPar, 1);
-            }
-            if c == b'[' {
-                // A link, unless `(` or `[` follows it (or nothing does).
-                let link = code_link(s, i);
-                if link > 0 && i + link < s.len() && s[i + link] != b'(' && s[i + link] != b'[' {
-                    return (Ty::MarkdownLink, link);
-                }
-            }
-            (Ty::Text, char_at(s, i).1)
-        }
-
-        /// A closing fence in a fenced code block: backticks or tildes, then only spaces to the
-        /// end of the line.
-        fn code_fence_end(&mut self) -> Option<(Ty, usize)> {
-            let (s, i) = (self.s, self.pos);
-            let c = s[i];
-            if c != b'`' && c != b'~' {
-                return None;
-            }
-            let n = run(s, i, |b| b == c);
-            let after = i + n + run(s, i + n, is_space);
-            if s.get(after) != Some(&b'\n') {
-                return None;
-            }
-            if n == self.code_fence_length && c == self.code_fence_char {
-                self.end_fence();
-                self.begin(State::Contents);
-                Some((Ty::Text, n))
-            } else {
-                Some((Ty::CodeBlockText, n))
-            }
-        }
-
-        /// The rules shared by the code block states.
-        fn code_block(&mut self) -> (Ty, usize) {
-            let (s, i) = (self.s, self.pos);
-            let c = s[i];
-            let indented = self.state == State::IndentedCodeBlock;
-            if is_line_break(c) {
-                self.begin(if indented { State::LineBeginning } else { State::CodeBlockLineBeginning });
-                return (Ty::WhiteSpace, 1);
-            }
-            if is_space(c) {
-                return (Ty::CodeBlockText, run(s, i, is_space));
-            }
-            self.begin(if indented { State::IndentedCodeBlock } else { State::CodeBlock });
-            (Ty::CodeBlockText, char_at(s, i).1)
-        }
-
-        fn next(&mut self) -> Option<Tok> {
-            let (s, i) = (self.s, self.pos);
-            if i >= s.len() {
-                return None;
-            }
-            let c = s[i];
-            let stars = if c == b'*' { run(s, i, |b| b == b'*') } else { 0 };
-            let (ty, len) = if stars > 0 && s.get(i + stars) == Some(&b'/') {
-                // In every state: asterisks and a slash end the comment if nothing follows them,
-                // and are text otherwise. It is the longest match wherever it applies.
-                (if i + stars + 1 == s.len() { Ty::End } else { Ty::Text }, stars + 1)
-            } else {
-                match self.state {
-                    State::Initial => {
-                        if s[i..].starts_with(b"/**") {
-                            self.begin(State::ContentsBeginning);
-                            (Ty::Start, 3)
-                        } else {
-                            self.last_block_is_paragraph = true;
-                            (Ty::BadCharacter, char_at(s, i).1)
-                        }
-                    }
-                    State::LineBeginning => {
-                        if is_space(c) {
-                            (Ty::WhiteSpace, run(s, i, is_space))
-                        } else if stars > 0 {
-                            self.state = State::ContentsBeginning;
-                            (Ty::LeadingAsterisk, stars)
-                        } else {
-                            self.contents()
-                        }
-                    }
-                    State::ContentsBeginning | State::Contents => {
-                        let beginning = self.state == State::ContentsBeginning;
-                        let tag = if beginning && c == b'@' { plain_identifier(s, i + 1) } else { 0 };
-                        let fence = if beginning { code_fence_start(s, i) } else { 0 };
-                        if tag > 0 {
-                            self.last_block_is_paragraph = true;
-                            let reference = known_tag(std::str::from_utf8(&s[i..i + 1 + tag]).unwrap_or("")).map_or(false, |t| t.0);
-                            self.begin(if reference { State::TagBeginning } else { State::TagTextBeginning });
-                            (Ty::TagName, 1 + tag)
-                        } else if fence > 0 {
-                            self.last_block_is_paragraph = false;
-                            self.start_fence(c);
-                            self.begin(State::CodeBlockLineBeginning);
-                            (Ty::Text, fence)
-                        } else if c == b'`' {
-                            self.start_fence(c);
-                            self.begin(State::CodeSpanContents);
-                            (Ty::Text, self.code_fence_length)
-                        } else {
-                            self.contents()
-                        }
-                    }
-                    State::TagBeginning | State::TagTextBeginning => {
-                        let subject = self.state == State::TagBeginning;
-                        if is_line_break(c) {
-                            self.begin(State::LineBeginning);
-                            (Ty::WhiteSpace, 1)
-                        } else if is_space(c) {
-                            (Ty::WhiteSpace, run(s, i, is_space))
-                        } else {
-                            // `@param name`, `@return[x]`: the subject is lexed as a link.
-                            let link = if c == b'[' { code_link(s, i) } else { 0 };
-                            let link = if link == 0 && subject { qualified_name(s, i) } else { link };
-                            if link > 0 {
-                                self.begin(if subject { State::TagTextBeginning } else { State::Contents });
-                                (Ty::MarkdownLink, link)
-                            } else {
-                                self.begin(State::Contents);
-                                (Ty::Text, char_at(s, i).1)
-                            }
-                        }
-                    }
-                    State::CodeSpanContents => {
-                        if is_line_break(c) {
-                            self.begin(State::CodeSpanLineBeginning);
-                            (Ty::WhiteSpace, 1)
-                        } else if c == b'`' {
-                            let n = run(s, i, |b| b == b'`');
-                            if n == self.code_fence_length && c == self.code_fence_char {
-                                self.end_fence();
-                                self.begin(State::Contents);
-                                (Ty::Text, n)
-                            } else {
-                                (Ty::CodeSpanText, n)
-                            }
-                        } else {
-                            (Ty::CodeSpanText, char_at(s, i).1)
-                        }
-                    }
-                    State::CodeSpanLineBeginning => {
-                        if is_space(c) {
-                            (Ty::WhiteSpace, run(s, i, is_space))
-                        } else if stars > 0 {
-                            self.begin(State::CodeSpanContents);
-                            (Ty::LeadingAsterisk, stars)
-                        } else {
-                            // A code span's next line that does not start with an asterisk: no rule
-                            // of this state takes it, and the state does not change.
-                            self.last_block_is_paragraph = true;
-                            (Ty::BadCharacter, char_at(s, i).1)
-                        }
-                    }
-                    State::CodeBlockLineBeginning => {
-                        if is_space(c) {
-                            (Ty::WhiteSpace, run(s, i, is_space))
-                        } else if stars > 0 {
-                            self.state = State::CodeBlockContentsBeginning;
-                            (Ty::LeadingAsterisk, stars)
-                        } else if let Some(t) = self.code_fence_end() {
-                            t
-                        } else {
-                            self.code_block()
-                        }
-                    }
-                    State::CodeBlockContentsBeginning => match self.code_fence_end() {
-                        Some(t) => t,
-                        None => self.code_block(),
-                    },
-                    State::CodeBlock | State::IndentedCodeBlock => self.code_block(),
-                }
-            };
-            self.pos = i + len;
-            Some(Tok { ty, start: i, end: i + len })
-        }
-    }
-
-    /// The tokens of a KDoc comment as `KDocLexer` gives them: the lexer's, with runs of text, of
-    /// code and of white space merged.
+    /// The tokens of a KDoc comment as `KDocLexer` gives them (`crate::kotlin::kdoc`'s lexer),
+    /// with runs of text, of code and of white space merged; offsets are in `text`.
     fn tokens(text: &str) -> Vec<Tok> {
-        let s = text.as_bytes();
-        let mut lexer = Lexer {
-            s,
-            pos: 0,
-            state: State::Initial,
-            consecutive_line_breaks: 0,
-            code_fence_char: 0,
-            code_fence_length: usize::MAX,
-            last_block_is_paragraph: false,
-        };
-        let mut raw: Vec<Tok> = Vec::new();
-        while let Some(t) = lexer.next() {
-            raw.push(t);
-        }
-        let mut out: Vec<Tok> = Vec::with_capacity(raw.len());
-        let mut i = 0;
-        while i < raw.len() {
-            let mut t = raw[i];
-            i += 1;
-            let is_fence = |t: &Tok| {
-                let text = &s[t.start..t.end];
-                text.len() >= 3 && (text.iter().all(|&b| b == b'`') || text.iter().all(|&b| b == b'~'))
-            };
-            if t.ty == Ty::CodeBlockText && i < raw.len() && raw[i].ty == Ty::Text && is_fence(&raw[i]) {
-                // Code block text right before the closing fence (the fence's indentation) is not
-                // code: the two make one text token, and nothing more is merged into it.
-                t.ty = Ty::Text;
-                t.end = raw[i].end;
-                i += 1;
-            } else if matches!(t.ty, Ty::CodeBlockText | Ty::CodeSpanText | Ty::Text | Ty::WhiteSpace) {
-                while i < raw.len() && raw[i].ty == t.ty {
-                    t.end = raw[i].end;
-                    i += 1;
-                }
-            }
-            out.push(t);
-        }
-        out
+        use crate::kotlin::kdoc::Kind as K;
+        crate::kotlin::kdoc::tokens(text.as_bytes(), 0, text.len() as u32, |toks| {
+            toks.iter()
+                .map(|t| Tok {
+                    ty: match t.kind {
+                        K::Start => Ty::Start,
+                        K::End => Ty::End,
+                        K::LeadingAsterisk => Ty::LeadingAsterisk,
+                        K::Text => Ty::Text,
+                        K::CodeBlockText => Ty::CodeBlockText,
+                        K::CodeSpanText => Ty::CodeSpanText,
+                        K::TagName => Ty::TagName,
+                        K::Link => Ty::MarkdownLink,
+                        K::EscapedChar => Ty::MarkdownEscapedChar,
+                        K::LPar => Ty::LPar,
+                        K::RPar => Ty::RPar,
+                        K::WhiteSpace => Ty::WhiteSpace,
+                        K::Bad => Ty::BadCharacter,
+                    },
+                    start: t.start as usize,
+                    end: t.end as usize,
+                })
+                .collect()
+        })
     }
 
     /// `KDocTag.getContent()` over a tag's or a section's child tokens.
@@ -1203,7 +664,7 @@ mod tests {
 
     #[test]
     fn patterns() {
-        let m = |p: &str, t: &str| Matcher::new(p).matches(t);
+        let m = |p: &str, t: &str| Matcher::new(p).unwrap().matches(t);
         assert!(m("TODO:", "a TODO: b"));
         assert!(m("^(?i)REVIEW\\b", "review foo") && !m("^(?i)REVIEW\\b", "a preview"));
         assert!(m("^baz", "foo bar\nbaz qux") && !m("(?-m)^baz", "foo bar\nbaz qux"));

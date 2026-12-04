@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Include `dd` is also excluded"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;file&quot; path=&quot;dd&quot; />"
+        errorLine2="                                 ~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="6"
+            column="34"/>
+        <location
+            file="res/xml/backup_rules.xml"
+            line="3"
+            column="28"
+            message="Unnecessary/conflicting &lt;include>"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="`other.txt` is not in an included path"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;file&quot; path=&quot;other.txt&quot; />"
+        errorLine2="                                 ~~~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="7"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="`keep` is not in an included path"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;file&quot; path=&quot;keep&quot; />"
+        errorLine2="                                 ~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="8"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="`db.db` is not in an included path"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;database&quot; path=&quot;db.db&quot; />"
+        errorLine2="                                     ~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="10"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Subdirectories are not allowed for domain `sharedpref`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include domain=&quot;sharedpref&quot; path=&quot;a/b.xml&quot; />"
+        errorLine2="                                       ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="11"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Paths are not allowed to contain `//`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include domain=&quot;database&quot; path=&quot;x//y&quot; />"
+        errorLine2="                                     ~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="12"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Paths are not allowed to contain `..`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include domain=&quot;file&quot; path=&quot;../x&quot; />"
+        errorLine2="                                 ~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="13"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Paths are not allowed to contain `//`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include domain=&quot;file&quot; path=&quot;x//../y&quot; />"
+        errorLine2="                                 ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="14"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Missing domain attribute, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include path=&quot;nodomain&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Missing domain attribute, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include"
+        errorLine2="     ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="17"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Missing domain attribute, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include path=&quot;nodomain3&quot;>&lt;/include>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Missing domain attribute, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include path=&quot;nodomain4&quot;>"
+        errorLine2="     ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="20"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Unexpected domain `bogus`, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;include domain=&quot;bogus&quot; path=&quot;x&quot; />"
+        errorLine2="                     ~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="22"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Include `x` is also excluded"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;bogus&quot; path=&quot;x&quot; />"
+        errorLine2="                                  ~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="23"
+            column="35"/>
+        <location
+            file="res/xml/backup_rules.xml"
+            line="22"
+            column="29"
+            message="Unnecessary/conflicting &lt;include>"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Unexpected domain `bogus`, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;bogus&quot; path=&quot;x&quot; />"
+        errorLine2="                     ~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="23"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Unexpected domain `bogus`, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;bogus&quot; path=&quot;y&quot; />"
+        errorLine2="                     ~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="24"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="`y` is not in an included path"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;bogus&quot; path=&quot;y&quot; />"
+        errorLine2="                                  ~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="24"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Missing domain attribute, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude path=&quot;x&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Unexpected domain `FILE`, expected one of file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;FILE&quot; path=&quot;dd/x&quot; />"
+        errorLine2="                     ~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="28"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="`dd/x` is not in an included path"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;FILE&quot; path=&quot;dd/x&quot; />"
+        errorLine2="                                 ~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="28"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Unexpected element `&lt;something>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;something />"
+        errorLine2="     ~~~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="29"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Include `.` is also excluded"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;device_root&quot; path=&quot;.&quot; />"
+        errorLine2="                                        ~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="32"
+            column="41"/>
+        <location
+            file="res/xml/backup_rules.xml"
+            line="30"
+            column="35"
+            message="Unnecessary/conflicting &lt;include>"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Unexpected element `&lt;platform-specific-params>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;platform-specific-params />"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="35"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Include `a/b.xml` is also excluded"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;sharedpref&quot; path=&quot;a/b.xml&quot; />"
+        errorLine2="                                       ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="42"
+            column="40"/>
+        <location
+            file="res/xml/backup_rules.xml"
+            line="11"
+            column="34"
+            message="Unnecessary/conflicting &lt;include>"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Subdirectories are not allowed for domain `sharedpref`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;sharedpref&quot; path=&quot;a/b.xml&quot; />"
+        errorLine2="                                       ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="42"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="Paths are not allowed to contain `//`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;database&quot; path=&quot;x/..//y&quot; />"
+        errorLine2="                                     ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="43"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="FullBackupContent"
+        severity="Fatal"
+        message="`x/..//y` is not in an included path"
+        category="Correctness"
+        priority="5"
+        summary="Valid Full Backup Content File"
+        explanation="Ensures that `&lt;data-extraction-rules`> and `&lt;full-backup-content>` files, which configure backup options, are valid."
+        url="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        urls="https://android-developers.googleblog.com/2015/07/auto-backup-for-apps-made-simple.html"
+        errorLine1="    &lt;exclude domain=&quot;database&quot; path=&quot;x/..//y&quot; />"
+        errorLine2="                                     ~~~~~~~">
+        <location
+            file="res/xml/backup_rules.xml"
+            line="43"
+            column="38"/>
+    </issue>
+
+</issues>

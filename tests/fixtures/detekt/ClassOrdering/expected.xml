@@ -1746,6 +1746,44 @@
 	<error line="1639" column="9" severity="error" message="f7 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 	<error line="1639" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
 </file>
+<file name="Adversarial2.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="2" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="4" column="7" severity="error" message="CompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="9" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="5" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="13" severity="error" message="g is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="13" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="9" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="8" column="13" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="5" severity="error" message="property `y` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="10" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="7" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="13" column="7" severity="error" message="Anonymous is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="5" severity="error" message="The function &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="5" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="15" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="7" severity="error" message="AnonymousExtension is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="5" severity="error" message="The function &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="20" column="5" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="20" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="7" severity="error" message="WithContract is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="24" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="61" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="25" column="5" severity="error" message="property `y` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="25" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="7" severity="error" message="Destructured is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="29" column="9" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="29" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="5" severity="error" message="property `c` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="31" column="9" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
 	<error line="4" column="7" severity="error" message="InOrder is missing required documentation." source="detekt.UndocumentedPublicClass" />
@@ -2042,5 +2080,18 @@
 	<error line="196" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="197" column="5" severity="error" message="property `p4` should be declared before secondary constructors." source="detekt.ClassOrdering" />
 	<error line="197" column="9" severity="error" message="The property p4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="7" severity="error" message="InScript is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="2" column="9" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="2" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="5" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="4" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="22" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="6" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="8" column="5" severity="error" message="top is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="8" column="5" severity="error" message="The function top is missing documentation." source="detekt.UndocumentedPublicFunction" />
 </file>
 </checkstyle>

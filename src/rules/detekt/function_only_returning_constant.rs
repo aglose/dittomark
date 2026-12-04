@@ -45,7 +45,7 @@ impl Glob {
         if !pattern.contains(|c| matches!(c, '\\' | '^' | '$' | '|' | '+' | '(' | ')' | '[' | ']' | '{' | '}')) {
             return Some(Glob::Simple(pattern.to_string()));
         }
-        // A pattern the matcher cannot compile matches nothing.
+        // `None`: a pattern `java.util.regex` does not compile.
         Regex::new(&pattern.replace('.', "\\.").replace('*', ".*").replace('?', ".")).ok().map(Glob::Regex)
     }
 
@@ -104,7 +104,18 @@ impl KtRule for Rule {
     fn configure(&mut self, cfg: &RuleConfig) {
         self.ignore_overridable_function = cfg.bool("ignoreOverridableFunction", true);
         self.ignore_actual_function = cfg.bool("ignoreActualFunction", true);
-        self.excluded_functions = cfg.list("excludedFunctions", &[]).iter().filter_map(|p| Glob::new(p)).collect();
+        // A pattern that does not compile after glob translation fails detekt's run.
+        self.excluded_functions = cfg
+            .list("excludedFunctions", &[])
+            .iter()
+            .filter_map(|p| {
+                let g = Glob::new(p);
+                if g.is_none() {
+                    cfg.invalid("excludedFunctions", format!("`{p}` is not a valid pattern"));
+                }
+                g
+            })
+            .collect();
     }
 
     fn kinds(&self) -> &'static [K] {

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function f appears to be too complex based on Cyclomatic Complexity (complexity: 18). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="4" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="5" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="5" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="6" column="18" severity="error" message="Parentheses in (n - 1) are unnecessary and can be replaced with: n - 1" source="detekt.UnnecessaryParentheses" />
+	<error line="6" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="7" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="7" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="8" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="9" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="10" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="11" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="12" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="13" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="14" column="22" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="15" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="15" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="16" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="17" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="18" column="16" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="19" column="16" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="21" column="16" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="22" column="14" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="24" column="16" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="26" column="17" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="29" column="25" severity="error" message="Parentheses in (n - 1) are unnecessary and can be replaced with: n - 1" source="detekt.UnnecessaryParentheses" />
+	<error line="30" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="31" column="17" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="32" column="18" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="33" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="36" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="41" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="43" column="12" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="44" column="13" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="48" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="49" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="49" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="50" column="15" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="51" column="18" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="52" column="17" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="55" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="11" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="56" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="13" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="56" column="27" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="56" column="30" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="58" column="5" severity="error" message="The property supp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Script.kts">
+	<error line="4" column="11" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="6" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="9" severity="error" message="inObj can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="7" column="9" severity="error" message="The property inObj is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="15" severity="error" message="The property K is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="9" severity="error" message="usesK can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="9" severity="error" message="The property usesK is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="18" severity="error" message="Nested is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="14" column="7" severity="error" message="Second is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="15" column="19" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="17" column="1" severity="error" message="The abstract keyword on this declaration is unnecessary." source="detekt.OptionalAbstractKeyword" />
+	<error line="17" column="20" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="5" severity="error" message="The abstract keyword on this declaration is unnecessary." source="detekt.OptionalAbstractKeyword" />
+	<error line="18" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="18" column="18" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="1" severity="error" message="Modifier order should be: public data" source="detekt.ModifierOrder" />
+	<error line="20" column="19" severity="error" message="D is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="20" column="19" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="25" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="9" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="22" column="12" severity="error" message="`rangeTo` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="23" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="25" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="26" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="27" column="11" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="30" column="11" severity="error" message="`..` call can be replaced with `..&lt;`" source="detekt.RangeUntilInsteadOfRangeTo" />
+	<error line="30" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="30" column="24" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+</file>
+</checkstyle>

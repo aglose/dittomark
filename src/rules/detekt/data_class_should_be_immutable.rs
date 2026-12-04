@@ -25,19 +25,6 @@ fn report(f: &KtFile, out: &mut Sink, class: u32, decl: u32, start: u32) {
     out.at(decl, start, msg);
 }
 
-/// Where the compiler's tree starts a constructor parameter (`Entity.from`): at its doc comment,
-/// if it has one. Unlike a member, a parameter does not take in the plain comments above it:
-/// the Kotlin parser binds only doc comments to parameters.
-fn parameter_start(f: &KtFile, param: u32) -> u32 {
-    let first = f.span(param).0;
-    let t = f.tree.tok_start[param as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
-    // The nearest doc comment between the previous token and the parameter.
-    let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    comments[..hi].iter().rev().take_while(|c| c.start >= prev_end).find(|c| c.kind == CommentKind::KDoc).map_or(first, |c| c.start)
-}
-
 /// A name as Kotlin's string template prints it: `null` when there is none.
 fn text(name: Option<&[u8]>) -> std::borrow::Cow<'_, str> {
     name.map_or("null".into(), String::from_utf8_lossy)
@@ -60,7 +47,8 @@ impl KtRule for Rule {
         // `var` parameters of the primary constructor, then `var` properties of the body.
         if let Some(ctor) = tree.child(n, K::PrimaryConstructor) {
             for param in value_params(f, ctor).filter(|&p| f.own_token(p, T::Var).is_some()) {
-                report(f, out, n, param, parameter_start(f, param));
+                // A parameter starts at its doc comment, not at plain comments above it.
+                report(f, out, n, param, psi_start(f, param));
             }
         }
         for prop in members(f, n).filter(|&m| tree.k(m) == K::Property && f.own_token(m, T::Var).is_some()) {

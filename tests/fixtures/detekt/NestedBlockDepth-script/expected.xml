@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Script.kts">
+	<error line="1" column="5" severity="error" message="Function top is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="8" column="9" severity="error" message="Function inStatement is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="19" column="12" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="26" column="9" severity="error" message="Function member is nested too deeply." source="detekt.NestedBlockDepth" />
+</file>
+</checkstyle>

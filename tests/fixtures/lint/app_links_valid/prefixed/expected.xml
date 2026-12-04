@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of AndroidManifest.xml (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: Unhandled tag x:intent-filter&#xA;&#xA;The crash seems to involve the detector `com.android.tools.lint.checks.AppLinksValidDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;AppLinkWarning&quot;, &quot;AppLinkSplitToWebAndCustom&quot;, &quot;IntentFilterUniqueDataAttributes&quot;, &quot;TestAppLink&quot;, &quot;AppLinkUriRelativeFilterGroupError&quot;, &quot;AppLinkUrlError&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `IllegalStateException:AppLinksValidDetector.visitElement(AppLinksValidDetector.kt:117)←ResourceVisitor.visitElement(ResourceVisitor.kt:163)←ResourceVisitor.visitElement(ResourceVisitor.kt:204)←ResourceVisitor.visitElement(ResourceVisitor.kt:204)←ResourceVisitor.visitElement(ResourceVisitor.kt:204)←ResourceVisitor.visitFile(ResourceVisitor.kt:113)←LintDriver$runFileDetectors$1$1.run(LintDriver.kt:1185)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.runFileDetectors(LintDriver.kt:1180)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="AndroidManifest.xml"/>
+    </issue>
+
+    <issue
+        id="IntentFilterUniqueDataAttributes"
+        severity="Warning"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        category="Correctness"
+        priority="5"
+        summary="Data tags should only declare unique attributes"
+        explanation="`&lt;intent-filter>` `&lt;data>` tags should only declare a single unique attribute (i.e. scheme OR host, but not both). This better matches the runtime behavior of intent filters, as they combine all of the declared data attributes into a single matcher which is allowed to handle any combination across attribute types.&#xA;&#xA;For example, the following two `&lt;intent-filter>` declarations are the same:&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />&#xA;    &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot;/>&#xA;    &lt;data android:scheme=&quot;https&quot;/>&#xA;    &lt;data android:host=&quot;example.com&quot; />&#xA;    &lt;data android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;They both handle all of the following:&#xA;* http://example.com&#xA;* https://example.com&#xA;* http://example.org&#xA;* https://example.org&#xA;&#xA;The second one better communicates the combining behavior and is clearer to an external reader that one should not rely on the scheme/host being self contained. It is not obvious in the first that http://example.org is also matched, which can lead to confusion (or incorrect behavior) with a more complex set of schemes/hosts.&#xA;&#xA;Note that this does not apply to host + port, as those must be declared in the same `&lt;data>` tag and are only associated with each other."
+        url="https://developer.android.com/guide/components/intents-filters"
+        urls="https://developer.android.com/guide/components/intents-filters"
+        errorLine1="                &lt;data android:scheme=&quot;a&quot; android:host=&quot;b&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="17"/>
+    </issue>
+
+</issues>

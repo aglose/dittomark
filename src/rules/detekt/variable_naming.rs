@@ -39,8 +39,8 @@ fn default_exclude_class(name: &[u8]) -> bool {
     name.is_empty()
 }
 
-/// A pattern option. detekt's default is matched by hand over the name's bytes, which allocates
-/// nothing; any other pattern goes through the regex matcher.
+/// A pattern option. detekt's default is matched by hand over the name's bytes; any other
+/// pattern goes through the regex matcher.
 struct Pattern {
     text: String,
     fast: Option<fn(&[u8]) -> bool>,
@@ -52,23 +52,17 @@ impl Pattern {
         Pattern { text: String::new(), fast: None, regex: None }
     }
 
-    fn new(rule: &str, key: &str, text: String, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+    /// The option `key`. detekt's default is matched by hand; any other pattern is compiled,
+    /// and one that does not compile is an invalid option, on which detekt fails the run.
+    fn new(cfg: &RuleConfig, key: &str, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+        let text = cfg.str(key, default);
         if text == default {
             return Pattern { text, fast: Some(fast), regex: None };
         }
-        let regex = match Regex::new(&text) {
-            Ok(r) => Some(r),
-            Err(e) => {
-                // detekt would either use the pattern or fail on it; lintel can do neither, so
-                // it says so and reports nothing where this pattern would decide.
-                eprintln!("lintel: {rule}: {key}: {e}; nothing is reported where this pattern would decide");
-                None
-            }
-        };
-        Pattern { text, fast: None, regex }
+        Pattern { regex: cfg.regex(key, default), text, fast: None }
     }
 
-    /// `name.matches(pattern)`: the whole name. True when the pattern could not be compiled.
+    /// `name.matches(pattern)`: the whole name. True when the pattern is invalid (the run fails).
     fn matches(&self, name: &[u8]) -> bool {
         if let Some(fast) = self.fast {
             return fast(name);
@@ -100,7 +94,7 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        let pattern = |key: &str, default: &str, fast: fn(&[u8]) -> bool| Pattern::new(META.id, key, cfg.str(key, default), default, fast);
+        let pattern = |key: &str, default: &str, fast: fn(&[u8]) -> bool| Pattern::new(cfg, key, default, fast);
         self.variable_pattern = pattern("variablePattern", DEFAULT_VARIABLE_PATTERN, default_variable);
         self.private_variable_pattern = pattern("privateVariablePattern", DEFAULT_PRIVATE_VARIABLE_PATTERN, default_private_variable);
         self.exclude_class_pattern = pattern("excludeClassPattern", DEFAULT_EXCLUDE_CLASS_PATTERN, default_exclude_class);
@@ -113,10 +107,9 @@ impl KtRule for Rule {
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
         let Some(parent) = tree.parent_of(n) else { return };
-        // `isTopLevel`: its parent is the file. In a script (`.kts`) the compiler puts the
-        // statements in a block inside a `KtScript`, so a script's own properties are not
-        // top-level and are checked; lintel's tree has them directly in the file.
-        if tree.k(parent) == K::File && !f.path.ends_with(".kts") {
+        // `isTopLevel`. A script's own properties sit in its block, so they are not top-level
+        // and are checked.
+        if is_top_level(f, n) {
             return;
         }
         // `nameAsSafeName.isSpecial`: no name.
@@ -137,9 +130,14 @@ impl KtRule for Rule {
             return;
         }
         // `containingClassOrObject?.name?.matches(excludeClassPattern)`: the class (or enum
-        // entry) the property is a member of; a local variable has none.
+        // entry) the property is a member of, also through a `companion { }` block in its body;
+        // a local variable has none.
         if tree.k(parent) == K::ClassBody {
-            let excluded = tree.parent_of(parent).and_then(|owner| f.name(owner)).map_or(false, |class| self.exclude_class_pattern.matches(class));
+            let mut owner = tree.parent_of(parent);
+            while let Some(block) = owner.filter(|&o| tree.k(o) == K::CompanionBlock) {
+                owner = tree.parent_of(block).filter(|&b| tree.k(b) == K::ClassBody).and_then(|b| tree.parent_of(b));
+            }
+            let excluded = owner.and_then(|owner| f.name(owner)).map_or(false, |class| self.exclude_class_pattern.matches(class));
             if excluded {
                 return;
             }

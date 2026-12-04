@@ -34,8 +34,8 @@ enum Matcher {
     /// `[first][rest]*`: one bit per ASCII character.
     Sets { first: u128, rest: u128 },
     Regex(Regex),
-    /// A pattern the prelude's `Regex` cannot compile. A rule with such a pattern reports nothing
-    /// rather than guess.
+    /// A pattern that does not compile: detekt fails the run, and so does lintel (the option is
+    /// reported invalid); the rule reports nothing.
     Unsupported,
 }
 
@@ -46,12 +46,18 @@ impl Default for NamePattern {
 }
 
 impl NamePattern {
-    pub(super) fn new(text: String) -> NamePattern {
+    /// The option `key` (`String.toRegex()` of its text): a pattern that does not compile is an
+    /// invalid option.
+    pub(super) fn option(cfg: &RuleConfig, key: &str, default: &str) -> NamePattern {
+        let text = cfg.str(key, default);
         let matcher = match two_sets(text.as_bytes()) {
             Some((first, rest)) => Matcher::Sets { first, rest },
             None => match Regex::new(&text) {
                 Ok(re) => Matcher::Regex(re),
-                Err(_) => Matcher::Unsupported,
+                Err(e) => {
+                    cfg.invalid(key, e);
+                    Matcher::Unsupported
+                }
             },
         };
         NamePattern { text, matcher }
@@ -81,13 +87,13 @@ impl NamePattern {
     }
 }
 
-/// An `excludeClassPattern` option. detekt's default, `$^`, can only match the empty string,
+/// The `excludeClassPattern` option. detekt's default, `$^`, can only match the empty string,
 /// which no class is named, so it is `None` and costs nothing.
-pub(super) fn exclude_pattern(text: String) -> Option<NamePattern> {
-    if text == "$^" {
+pub(super) fn exclude_pattern(cfg: &RuleConfig) -> Option<NamePattern> {
+    if cfg.str("excludeClassPattern", "$^") == "$^" {
         None
     } else {
-        Some(NamePattern::new(text))
+        Some(NamePattern::option(cfg, "excludeClassPattern", "$^"))
     }
 }
 
@@ -147,23 +153,6 @@ pub(super) fn class_or_object_name<'a>(f: &KtFile<'a>, c: u32) -> Option<&'a [u8
     }
 }
 
-/// Where the compiler's tree says a value parameter starts, which is where `Entity.from(parameter)`
-/// reports: at the nearest doc comment before it, if there is one. Unlike other declarations a
-/// parameter is not given the plain comments above it (the parser closes it with
-/// `closeDeclarationWithCommentBinders(parameter, VALUE_PARAMETER, false)`), so `psi_start`, which
-/// binds those too, does not apply.
-pub(super) fn parameter_start(f: &KtFile, param: u32) -> u32 {
-    let first = f.span(param).0;
-    let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    if hi == 0 {
-        return first;
-    }
-    let t = f.tree.tok_start[param as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
-    comments[..hi].iter().rev().take_while(|c| c.start >= prev_end).find(|c| c.kind == CommentKind::KDoc).map_or(first, |c| c.start)
-}
-
 /// The kinds that are a `KtClassOrObject` (an enum entry is a `KtClass`).
 pub(super) const CLASS_OR_OBJECT: &[K] = &[K::Class, K::ObjectDeclaration, K::EnumEntry];
 
@@ -185,7 +174,7 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.class_pattern = NamePattern::new(cfg.str("classPattern", "[A-Z][a-zA-Z0-9]*"));
+        self.class_pattern = NamePattern::option(cfg, "classPattern", "[A-Z][a-zA-Z0-9]*");
     }
 
     fn kinds(&self) -> &'static [K] {

@@ -1,0 +1,5 @@
+naming:
+  FunctionNaming:
+    active: true
+    aliases: ['FunctionName']
+    excludeClassPattern: 'Companion|lower_object'

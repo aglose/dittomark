@@ -37,7 +37,7 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.enum_entry_pattern = NamePattern::new(cfg.str("enumEntryPattern", "[A-Z][_a-zA-Z0-9]*"));
+        self.enum_entry_pattern = NamePattern::option(cfg, "enumEntryPattern", "[A-Z][_a-zA-Z0-9]*");
     }
 
     fn kinds(&self) -> &'static [K] {

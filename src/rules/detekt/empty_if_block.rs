@@ -47,10 +47,6 @@ pub(super) fn lone_semicolon_follows(f: &KtFile, n: u32) -> bool {
     if semi.kind != T::Semi {
         return false;
     }
-    // Kotlin's lexer reads `;;` as one token, which is not a semicolon (and not valid here).
-    if f.src.get(semi.end as usize) == Some(&b';') {
-        return false;
-    }
     let Some(parent) = tree.parent_of(n) else { return false };
     let sibling = match tree.k(parent) {
         K::Block | K::Fun | K::PropertyAccessor => true,

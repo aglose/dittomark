@@ -40,14 +40,6 @@ fn is_file_declaration(k: K) -> bool {
     matches!(k, K::Class | K::ObjectDeclaration | K::Fun | K::Property | K::TypeAlias)
 }
 
-/// Something else at the top level of a `.kt` file: not valid Kotlin. The compiler skips such
-/// tokens one by one, but reads a `{` among them as the body of a function without a header, so
-/// the block becomes a (nameless) function declaration: `init { }` or a stray `{ }` above a
-/// class is a declaration before it. lintel's parser reads the top level as statements instead.
-fn has_stray_block(f: &KtFile, n: u32) -> bool {
-    f.tok_range(n).any(|t| f.tok(t).kind == T::LBrace)
-}
-
 impl Rule {
     /// `fileNameWithoutSuffix`.
     fn file_name_without_suffix<'a>(&self, path: &'a str) -> &'a str {
@@ -75,15 +67,15 @@ impl KtRule for Rule {
     }
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
-        // A script's only declaration is its `KtScript`, which holds everything else: no class
-        // is ever a declaration of the file itself.
-        if f.path.ends_with(".kts") {
-            return;
-        }
+        // (A script's only declaration is its `KtScript`, which holds everything else: no class
+        // is ever a declaration of the file itself.)
         let tree = f.tree;
         let file = 0;
 
-        // The file's classes and objects that are not `private`; there must be exactly one.
+        // `file.declarations`, and the classes and objects among them that are not `private`:
+        // there must be exactly one. (A statement at the top level is not Kotlin; the compiler,
+        // and lintel's parser, read it token by token, so an `object`, a `fun` or a `{` in it
+        // starts a top-level declaration: `init { }` above the class is a headerless function.)
         let mut first_declaration = None;
         let mut only = None;
         for c in tree.children(file) {
@@ -102,17 +94,8 @@ impl KtRule for Rule {
             }
         }
         let Some(declaration) = only else { return };
-        if self.must_be_first {
-            if first_declaration != Some(declaration) {
-                return;
-            }
-            // Only looked at for a file with something that is not a declaration above its class.
-            let stray = tree.children(file).take_while(|&c| c != declaration).any(|c| {
-                !matches!(tree.k(c), K::FileAnnotationList | K::PackageDirective | K::ImportList) && has_stray_block(f, c)
-            });
-            if stray {
-                return;
-            }
+        if self.must_be_first && first_declaration != Some(declaration) {
+            return;
         }
 
         let filename = self.file_name_without_suffix(f.path);

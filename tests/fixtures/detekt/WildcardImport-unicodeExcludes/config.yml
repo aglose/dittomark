@@ -1,0 +1,8 @@
+style:
+  WildcardImport:
+    active: true
+    excludeImports:
+      - 'java.İo'
+      - 'ᾼ'
+      - 'Ǆ'
+      - 'K'

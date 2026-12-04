@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;&#xA;The crash seems to involve the detector `com.android.tools.lint.checks.AppLinksValidDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;AppLinkWarning&quot;, &quot;AppLinkSplitToWebAndCustom&quot;, &quot;IntentFilterUniqueDataAttributes&quot;, &quot;TestAppLink&quot;, &quot;AppLinkUriRelativeFilterGroupError&quot;, &quot;AppLinkUrlError&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `NullPointerException:Preconditions.checkNotNull(Preconditions.java:904)←XmlNode$NamespaceAwareName.&lt;init>(XmlNode.java:216)←XmlNode.fromNSName(XmlNode.java:140)←XmlAttribute.createXmlAttribute(XmlAttribute.java:76)←XmlElement.buildXmlAttributes(XmlElement.java:278)←XmlElement.&lt;init>(XmlElement.java:90)←XmlElement.lambda$initMergeableChildren$2(XmlElement.java:1325)←Optional.orElseGet(Optional.java:364)←XmlElement.initMergeableChildren(XmlElement.java:1325)←XmlElement.&lt;init>(XmlElement.java:91)←XmlElement.lambda$initMergeableChildren$2(XmlElement.java:1325)←Optional.orElseGet(Optional.java:364)←XmlElement.initMergeableChildren(XmlElement.java:1325)←XmlElement.&lt;init>(XmlElement.java:91)←XmlElement.lambda$initMergeableChildren$2(XmlElement.java:1325)←Optional.orElseGet(Optional.java:364)←XmlElement.initMergeableChildren(XmlElement.java:1325)←XmlElement.&lt;init>(XmlElement.java:91)←XmlDocument.getRootNode(XmlDocument.java:299)←XmlDocument.getPackage(XmlDocument.java:332)←ManifestMerger2.load(ManifestMerger2.java:1137)←ManifestMerger2.merge(ManifestMerger2.java:188)←ManifestMerger2$Invoker.merge(ManifestMerger2.java:2192)←LintCliClient.getMergedManifest(LintCliClient.kt:1555)←Main$MainLintClient.getMergedManifest(Main.java:776)←Project.getMergedManifest(Project.java:355)←AppLinksValidDetector.checkPartialResults(AppLinksValidDetector.kt:955)←AppLinksValidDetector.checkMergedProject(AppLinksValidDetector.kt:1008)←LintDriver$checkProject$1.run(LintDriver.kt:1053)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.checkProject(LintDriver.kt:1045)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Activity supporting ACTION_VIEW is not exported"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="        &lt;activity android:name=&quot;.Prefixes&quot; a:exported=&quot;false&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`http(s)` scheme is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter a:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Scheme matching is case sensitive and should only use lower-case characters"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data a:scheme=&quot;HTTPS&quot; />"
+        errorLine2="                                ~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Host matching is case sensitive and should only use lower-case characters"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data a:host=&quot;Example.com&quot; a:port=&quot;0&quot; />"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="not a valid port number"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data a:host=&quot;Example.com&quot; a:port=&quot;0&quot; />"
+        errorLine2="                                                   ~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`a:path` attribute should start with `/`, but it is `nope`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data a:path=&quot;nope&quot; />"
+        errorLine2="                              ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="18"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="VIEW actions require a URI"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                &lt;data other:scheme=&quot;X&quot; other:host=&quot;Y&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="Scheme matching is case sensitive and should only use lower-case characters"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                    &quot;HTTP&quot; />"
+        errorLine2="                     ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`android:pathPrefix` attribute should start with `/`, but it is `nope`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="                        &quot;nope&quot; />"
+        errorLine2="                         ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="39"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match scheme HTTPS or did not match scheme "
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;t:validation testUrl=&quot;https://example.com/nope&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match scheme HTTPS or did not match scheme "
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;validation xmlns=&quot;http://schemas.android.com/tools&quot; testUrl=&quot;https://example.com/also&quot; />"
+        errorLine2="                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Validation nodes should be in the `tools:` namespace to ensure they are removed from the manifest at build time"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;other:validation testUrl=&quot;https://example.com/x&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Validation nodes should be in the `tools:` namespace to ensure they are removed from the manifest at build time"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;validation testUrl=&quot;https://example.com/y&quot; />"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match scheme HTTP"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="                &quot;https://other.com/&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="42"
+            column="18"/>
+    </issue>
+
+</issues>

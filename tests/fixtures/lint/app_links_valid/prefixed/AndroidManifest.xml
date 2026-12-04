@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="http://example.com/x"
+    package="com.example.app">
+
+    <application>
+        <service android:name=".S">
+            <intent-filter>
+                <data android:scheme="a" android:host="b" />
+                <data android:scheme="c" />
+            </intent-filter>
+            <x:intent-filter>
+                <data android:scheme="a" android:host="b" />
+                <data android:scheme="c" />
+            </x:intent-filter>
+        </service>
+        <activity android:name=".A" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="After" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

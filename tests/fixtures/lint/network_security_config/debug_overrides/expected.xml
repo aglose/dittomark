@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MissingBackupPin"
+        severity="Warning"
+        message="A backup `&lt;pin>` declaration is highly recommended"
+        category="Correctness"
+        priority="6"
+        summary="Missing Backup Pin"
+        explanation="It is highly recommended to declare a backup `&lt;pin>` element. Not having a second pin defined can cause connection failures when the particular site certificate is rotated and the app has not yet been updated."
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2018-01-01&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="8"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="PinSetExpiry"
+        severity="Warning"
+        message="`pin-set` has already expired"
+        category="Correctness"
+        priority="6"
+        summary="Validate `&lt;pin-set>` expiration attribute"
+        explanation="Ensures that the `expiration` attribute of the `&lt;pin-set>` element is valid and has not already expired or is expiring soon"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2018-01-01&quot;>"
+        errorLine2="                             ~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="8"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Expecting at most 1 `&lt;debug-overrides>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;debug-overrides>"
+        errorLine2="     ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml-v24/a_other_folder.xml"
+            line="3"
+            column="6"/>
+        <location
+            file="res/xml/b_first.xml"
+            line="3"
+            column="5"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `cleartextTrafficPermited`: Did you mean `cleartextTrafficPermitted`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;debug-overrides cleartextTrafficPermited=&quot;true&quot;>"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="3"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`domain` element not allowed in `debug-overrides`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>example.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="4"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Nested `&lt;domain-config>` elements are not allowed in `debug-overrides`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain-config>"
+        errorLine2="         ~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="5"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`pin-set` element not allowed in `debug-overrides`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot;2018-01-01&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="8"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;bogus&quot; />"
+        errorLine2="                               ~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="12"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@foo/bar&quot; />"
+        errorLine2="                               ~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="14"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@raw&quot; />"
+        errorLine2="                               ~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="15"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@raw/&quot; />"
+        errorLine2="                               ~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="19"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@null&quot; />"
+        errorLine2="                               ~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="20"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="21"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;System&quot; />"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="22"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@declare-styleable/x&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="23"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@styleable/x&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="24"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@public/x&quot; />"
+        errorLine2="                               ~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="26"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@aapt/x&quot; />"
+        errorLine2="                               ~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="27"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@:raw/x&quot; />"
+        errorLine2="                               ~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="30"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@string-array/x&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="33"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;?&quot; />"
+        errorLine2="                               ~">
+        <location
+            file="res/xml/b_first.xml"
+            line="35"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;@&quot; />"
+        errorLine2="                               ~">
+        <location
+            file="res/xml/b_first.xml"
+            line="36"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot;?foo/x&quot; />"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="37"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates src=&quot; @raw/x&quot; />"
+        errorLine2="                               ~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="40"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Multiple `&lt;trust-anchors>` elements are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;trust-anchors />"
+        errorLine2="         ~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="42"
+            column="10"/>
+        <location
+            file="res/xml/b_first.xml"
+            line="11"
+            column="10"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;trust-anchor>`: Did you mean `trust-anchors`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;trust-anchor />"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="43"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Expecting at most 1 `&lt;debug-overrides>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;debug-overrides>"
+        errorLine2="     ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/b_first.xml"
+            line="45"
+            column="6"/>
+        <location
+            file="res/xml/b_first.xml"
+            line="3"
+            column="5"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Expecting at most 1 `&lt;debug-overrides>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;debug-overrides>"
+        errorLine2="     ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/c_second.xml"
+            line="4"
+            column="6"/>
+        <location
+            file="res/xml/b_first.xml"
+            line="3"
+            column="5"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="InsecureBaseConfiguration"
+        severity="Warning"
+        message="Insecure Base Configuration"
+        category="Security"
+        priority="5"
+        summary="Insecure Base Configuration"
+        explanation="Permitting cleartext traffic could allow eavesdroppers to intercept data sent by your app, which impacts the privacy of your users. Consider only allowing encrypted traffic by setting the `cleartextTrafficPermitted` tag to `false`."
+        url="https://goo.gle/InsecureBaseConfiguration"
+        urls="https://goo.gle/InsecureBaseConfiguration,https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;base-config cleartextTrafficPermitted=&quot;true&quot; />"
+        errorLine2="                                            ~~~~">
+        <location
+            file="res/xml/c_second.xml"
+            line="3"
+            column="45"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,19 @@
+exceptions:
+  TooGenericExceptionThrown:
+    active: true
+    exceptionNames:
+      - 'this'
+      - 'super'
+      - 'Exception()'
+      - '[Exception]'
+      - 'a[0]'
+      - 'Exception<Int>'
+      - '::Exception'
+      - 'Exception::class'
+      - 'Exception::foo'
+      - 'Exception!!'
+      - '"Exception"'
+      - 'x.Exception'
+      - '(Exception)'
+      - 'Exception::class()'
+      - 'Exception.Companion'

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Simple" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:host="example.com" />
+                <data android:pathPrefix="/gizmos" />
+            </intent-filter>
+            <tools:validation testUrl="http://example.com/gizmos" />
+            <tools:validation testUrl="http://example.com/gizmos/more?x=y#frag" />
+            <tools:validation testUrl="https://example.com/gizmos" />
+            <tools:validation testUrl="http://example.org/gizmos" />
+            <tools:validation testUrl="http://example.com/other" />
+            <tools:validation testUrl="http://example.com/Gizmos" />
+            <tools:validation testUrl="http://example.com" />
+            <tools:validation testUrl="http://example.com:8080/gizmos" />
+            <tools:validation testUrl="HTTP://example.com/gizmos" />
+            <tools:validation testUrl="http://EXAMPLE.com/gizmos" />
+            <tools:validation testUrl="  http://example.com/gizmos  " />
+            <tools:validation testUrl="url:http://example.com/gizmos" />
+            <tools:validation testUrl="http://user@example.com/gizmos" />
+            <tools:validation testUrl="http://example.com/x/../gizmos" />
+            <tools:validation testUrl="http://example.com/./gizmos" />
+            <tools:validation testUrl="http://example.com/gizmos/.." />
+            <!-- not URLs. -->
+            <tools:validation testUrl="no-protocol" />
+            <tools:validation testUrl="" />
+            <tools:validation testUrl="myapp://example.com/gizmos" />
+            <tools:validation testUrl="/relative/path" />
+            <tools:validation testUrl="1http://example.com" />
+            <tools:validation testUrl="http://example.com:abc/gizmos" />
+            <tools:validation testUrl="http://example.com:-5/gizmos" />
+            <tools:validation testUrl="http://example.com:99999999999/gizmos" />
+            <tools:validation testUrl="http://example.com:+/gizmos" />
+            <tools:validation testUrl="http://[::1/gizmos" />
+            <tools:validation testUrl="http://[zz::1]/gizmos" />
+            <tools:validation testUrl="http://[::1]x/gizmos" />
+            <tools:validation testUrl="#fragment" />
+            <tools:validation testUrl="content://example.com/gizmos" />
+            <tools:validation testUrl="ftp://example.com/gizmos" />
+            <tools:validation testUrl="file:///gizmos" />
+            <!-- the attribute must be plain `testUrl`, the element in tools:. -->
+            <tools:validation />
+            <tools:validation tools:testUrl="http://example.com/gizmos" />
+            <tools:validation android:testUrl="http://example.com/gizmos" />
+            <validation testUrl="http://example.com/gizmos" />
+            <android:validation testUrl="http://example.com/other" />
+        </activity>
+
+        <activity android:name=".Several" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="example.com" />
+                <data android:host="example.org" android:port="8080" />
+                <data android:host="*.example.net" />
+                <data android:host="*" android:port="81" />
+                <data android:path="/literal" />
+                <data android:pathPattern="/glob/.*" />
+                <data android:pathAdvancedPattern="/adv/[a-c]+" />
+                <data android:pathSuffix="suffix" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="https" android:host="second.example.com" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="https" android:host="second.example.com" />
+            </intent-filter>
+            <tools:validation testUrl="https://example.com/literal" />
+            <tools:validation testUrl="http://example.org:8080/glob/x/y" />
+            <tools:validation testUrl="http://a.example.net/adv/abc" />
+            <tools:validation testUrl="http://anything:81/x/suffix" />
+            <tools:validation testUrl="https://second.example.com/whatever" />
+            <tools:validation testUrl="http://example.org/literal" />
+            <tools:validation testUrl="http://example.net/literal" />
+            <tools:validation testUrl="http://example.com/adv/abd" />
+            <tools:validation testUrl="http://example.com/Literal" />
+            <tools:validation testUrl="ftp://example.com/literal" />
+            <tools:validation testUrl="http://second.example.com/literal" />
+        </activity>
+
+        <activity android:name=".Placeholders" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="${scheme}" />
+                <data android:host="${host}" android:port="${port}" />
+                <data android:path="${path}" />
+            </intent-filter>
+            <tools:validation testUrl="http://anything.example.com:1/x" />
+        </activity>
+        <activity android:name=".PartlyPlaceholders" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="https" />
+                <data android:host="${host}" android:port="80" />
+                <data android:path="/Upper" />
+                <data android:path="${Path}x" />
+            </intent-filter>
+            <tools:validation testUrl="https://anything.example.com:80/y" />
+            <tools:validation testUrl="https://anything.example.com:81/y" />
+            <tools:validation testUrl="https://anything.example.com/y" />
+            <tools:validation testUrl="https://anything.example.com:80/upper" />
+        </activity>
+
+        <!-- a type and no scheme: file: and content: are meant. -->
+        <activity android:name=".Implicit" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <tools:validation testUrl="file:///tmp/x.txt" />
+            <tools:validation testUrl="http://example.com/x.txt" />
+        </activity>
+
+        <!-- no filters, or none with data: every URL passes. -->
+        <activity android:name=".NoFilters" android:exported="true">
+            <tools:validation testUrl="http://example.com/x" />
+            <tools:validation testUrl="nonsense" />
+        </activity>
+        <activity android:name=".NoData" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+            <tools:validation testUrl="http://example.com/x" />
+        </activity>
+
+        <!-- validation elements elsewhere are not looked at. -->
+        <service android:name=".S" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="http" />
+            </intent-filter>
+            <tools:validation testUrl="https://example.com/x" />
+            <validation testUrl="https://example.com/x" />
+        </service>
+    </application>
+</manifest>

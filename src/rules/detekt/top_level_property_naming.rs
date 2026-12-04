@@ -42,8 +42,8 @@ fn default_private_property(name: &[u8]) -> bool {
     default_property(name) || (name.first() == Some(&b'_') && default_property(&name[1..]))
 }
 
-/// A pattern option. detekt's default is matched by hand over the name's bytes, which allocates
-/// nothing; any other pattern goes through the regex matcher.
+/// A pattern option. detekt's default is matched by hand over the name's bytes; any other
+/// pattern goes through the regex matcher.
 struct Pattern {
     text: String,
     fast: Option<fn(&[u8]) -> bool>,
@@ -55,23 +55,17 @@ impl Pattern {
         Pattern { text: String::new(), fast: None, regex: None }
     }
 
-    fn new(rule: &str, key: &str, text: String, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+    /// The option `key`. detekt's default is matched by hand; any other pattern is compiled,
+    /// and one that does not compile is an invalid option, on which detekt fails the run.
+    fn new(cfg: &RuleConfig, key: &str, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+        let text = cfg.str(key, default);
         if text == default {
             return Pattern { text, fast: Some(fast), regex: None };
         }
-        let regex = match Regex::new(&text) {
-            Ok(r) => Some(r),
-            Err(e) => {
-                // detekt would either use the pattern or fail on it; lintel can do neither, so
-                // it says so and reports nothing where this pattern would decide.
-                eprintln!("lintel: {rule}: {key}: {e}; nothing is reported where this pattern would decide");
-                None
-            }
-        };
-        Pattern { text, fast: None, regex }
+        Pattern { regex: cfg.regex(key, default), text, fast: None }
     }
 
-    /// `name.matches(pattern)`: the whole name. True when the pattern could not be compiled.
+    /// `name.matches(pattern)`: the whole name. True when the pattern is invalid (the run fails).
     fn matches(&self, name: &[u8]) -> bool {
         if let Some(fast) = self.fast {
             return fast(name);
@@ -103,7 +97,7 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        let pattern = |key: &str, default: &str, fast: fn(&[u8]) -> bool| Pattern::new(META.id, key, cfg.str(key, default), default, fast);
+        let pattern = |key: &str, default: &str, fast: fn(&[u8]) -> bool| Pattern::new(cfg, key, default, fast);
         self.constant_pattern = pattern("constantPattern", DEFAULT_CONSTANT_PATTERN, default_constant);
         self.property_pattern = pattern("propertyPattern", DEFAULT_PROPERTY_PATTERN, default_property);
         self.private_property_pattern = pattern("privatePropertyPattern", DEFAULT_PRIVATE_PROPERTY_PATTERN, default_private_property);
@@ -114,10 +108,9 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        // `property.isTopLevel`: its parent is the file. In a script (`.kts`) the compiler puts
-        // the statements in a block inside a `KtScript`, so nothing there is top-level; lintel's
-        // tree has them directly in the file.
-        if !is_top_level(f, n) || f.path.ends_with(".kts") {
+        // `property.isTopLevel`: its parent is the file. A script's statements sit in its block,
+        // so nothing in a script is top-level.
+        if !is_top_level(f, n) {
             return;
         }
 

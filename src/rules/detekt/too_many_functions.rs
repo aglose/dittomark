@@ -176,13 +176,11 @@ impl KtRule for Rule {
     }
 }
 
-/// `Entity.atName` of a class or an object: its name; without one, the declaration itself, which
-/// for a companion object starts at the comments the compiler binds to it. The object of an
-/// object literal is not parsed as a declaration and has no comments bound.
+/// `Entity.atName` of a class or an object: its name; without one, the declaration itself, from
+/// the comments its parser binds to it (none for the object of an object literal).
 fn at_name(f: &KtFile, n: u32) -> u32 {
     match f.name_node(n) {
         Some(name) => f.span(name).0,
-        None if f.tree.parent_of(n).map(|p| f.tree.k(p)) == Some(K::ObjectLiteral) => f.span(n).0,
         None => psi_start(f, n),
     }
 }

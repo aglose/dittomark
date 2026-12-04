@@ -1,0 +1,4 @@
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    allowedExceptionNameRegex: '(?<!x)e'

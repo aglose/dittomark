@@ -1,0 +1,1 @@
+foo(object {}.also { object {} })

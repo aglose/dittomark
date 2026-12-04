@@ -1,0 +1,4 @@
+complexity:
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 18

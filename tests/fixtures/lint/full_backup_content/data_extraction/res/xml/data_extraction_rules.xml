@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="file" path="a" />
+        <exclude domain="file" path="b" />
+        <exclude domain="file" path="a/b" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="device_file" path="x" />
+        <oops />
+        <platform-specific-params />
+    </device-transfer>
+    <cross-platform-transfer>
+        <platform-specific-params bundleId="x" teamId="y" contentVersion="1" />
+        <include domain="file" path="a" />
+        <exclude domain="file" path="a" />
+    </cross-platform-transfer>
+    <cross-platform-transfer platform="ios">
+        <platform-specific-params />
+        <other />
+    </cross-platform-transfer>
+    <cross-platform-transfer platform="" />
+    <cross-platform-transfer
+        android:platform="ios"
+        xmlns:android="http://schemas.android.com/apk/res/android" />
+    <weird>
+        <include path="p" />
+    </weird>
+    <include domain="file" path="top//level" />
+</data-extraction-rules>

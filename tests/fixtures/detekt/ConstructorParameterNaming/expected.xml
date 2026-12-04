@@ -203,6 +203,174 @@
 	<error line="94" column="73" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
 	<error line="94" column="77" severity="error" message="The property Get is missing documentation." source="detekt.UndocumentedPublicProperty" />
 </file>
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="1" column="1" severity="error" message="File &apos;Adversarial2.kt&apos; with &apos;22&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="5" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="7" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="10" column="5" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="10" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="12" column="5" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="12" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="16" column="17" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="16" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="17" column="5" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="17" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="18" column="3" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="32" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="19" column="43" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="20" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="5" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="16" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="20" column="19" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="21" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="5" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="8" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="22" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="23" column="12" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="12" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="15" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="23" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="24" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="24" column="5" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="8" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="24" column="11" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="25" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="26" column="11" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="26" column="11" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="14" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="26" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="27" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="5" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="8" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="27" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="28" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="28" column="5" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="8" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="28" column="33" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="28" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="29" column="5" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="9" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="29" column="24" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="29" column="37" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="29" column="37" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="29" column="51" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="30" column="5" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="9" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="30" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="31" column="5" severity="error" message="The function f13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="17" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="31" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="32" column="7" severity="error" message="The file contains 12 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="32" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="16" severity="error" message="The function f14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="20" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="33" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="34" column="19" severity="error" message="S is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="27" severity="error" message="The function run is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="31" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="35" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="35" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="35" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="36" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="38" column="5" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="27" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="39" column="5" severity="error" message="The function f15 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="17" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="39" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="25" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="40" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="53" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="40" column="65" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="41" column="18" severity="error" message="invoke is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="41" column="18" severity="error" message="The function invoke is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="25" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="42" column="13" severity="error" message="The function f16 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="17" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="42" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="43" column="42" severity="error" message="The function f17 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="43" column="58" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="5" severity="error" message="The function f18 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="58" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="44" column="70" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="45" column="26" severity="error" message="The function f19 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="30" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="45" column="42" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="5" severity="error" message="The function f20 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="9" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="46" column="16" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="46" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="47" column="7" severity="error" message="Prim is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="49" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="49" column="9" severity="error" message="The property Prim1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="50" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="51" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="53" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="53" column="31" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="55" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="55" column="44" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="55" column="47" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="55" column="50" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="57" column="12" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="58" column="12" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="31" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="58" column="40" severity="error" message="The property D1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="7" severity="error" message="Gen is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="14" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="59" column="18" severity="error" message="The property G1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="15" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="60" column="19" severity="error" message="The property E1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="30" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="41" severity="error" message="The function inEntry is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="49" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="60" column="62" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="61" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="20" severity="error" message="InObj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="26" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="61" column="30" severity="error" message="The property O1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="45" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="61" column="45" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="47" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="61" column="56" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="62" column="5" severity="error" message="The property lit is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="38" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="62" column="57" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="62" column="59" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="62" column="68" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="63" column="5" severity="error" message="The function withLocal is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="63" column="29" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="63" column="70" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="64" column="18" severity="error" message="AnnWith is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="64" column="26" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="64" column="30" severity="error" message="The property A1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="24" severity="error" message="Val is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="28" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="65" column="32" severity="error" message="The property V1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="14" severity="error" message="Exp is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="18" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="67" column="7" severity="error" message="InDefault is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="76" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="67" column="92" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="68" column="5" severity="error" message="The function inDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="88" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="68" column="96" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="69" column="5" severity="error" message="The property lam is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="35" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="69" column="58" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="69" column="60" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="69" column="73" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="7" severity="error" message="C1 is missing required documentation." source="detekt.UndocumentedPublicClass" />

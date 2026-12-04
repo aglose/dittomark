@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <!-- VIEW in a filter, activity not exported: reported at the activity. -->
+        <activity android:name=".NotExported" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity>
+
+        <!-- exported: nothing. -->
+        <activity android:name=".Exported" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity>
+
+        <!-- no exported attribute, and a blank one: both count as exported. -->
+        <activity android:name=".NoAttribute">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Blank" android:exported=" ">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity>
+
+        <!-- any value but "true" is not exported, a placeholder too. -->
+        <activity android:name=".Placeholder" android:exported="${exported}">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Upper" android:exported="TRUE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity>
+
+        <!-- not exported, but no VIEW action: nothing. -->
+        <activity android:name=".NoView" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- an alias is checked like an activity. -->
+        <activity-alias android:name=".Alias" android:exported="false" android:targetActivity=".Exported">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="myapp" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- BROWSABLE without any data element. -->
+        <activity android:name=".MissingData" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+            <!-- not BROWSABLE: nothing. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- autoVerify: reported as an incomplete App Link instead. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+            <intent-filter android:autoVerify="false">
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+        </activity>
+
+        <!-- a service's filters are not activities' filters. -->
+        <service android:name=".S" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

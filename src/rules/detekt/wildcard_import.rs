@@ -30,17 +30,46 @@ impl Default for Rule {
     }
 }
 
-/// Java's `Character.toUpperCase` / `toLowerCase` on one char: a mapping that is not one-to-one
-/// leaves the char as it is.
-fn upper(c: char) -> char {
-    let mut it = c.to_uppercase();
-    match (it.next(), it.next()) {
-        (Some(u), None) => u,
-        _ => c,
-    }
+/// The code points whose case mappings Unicode 16 added: Rust maps them, the JDK the oracles run
+/// on (21, Unicode 15) does not. Checked against `Character.toUpperCase` / `toLowerCase` of
+/// JDK 21 for every char of the Basic Multilingual Plane.
+fn newer_case_pair(u: u32) -> bool {
+    matches!(u, 0x19B | 0x264 | 0x1C89 | 0x1C8A | 0xA7CB..=0xA7CF | 0xA7D2..=0xA7D5 | 0xA7DA..=0xA7DC)
 }
 
+/// Java's `Character.toUpperCase(char)`: Unicode's simple case mapping, on one UTF-16 unit (so
+/// nothing beyond the Basic Multilingual Plane changes). Rust's `to_uppercase` is the full
+/// mapping; where that is one char it is the simple one too, and where it is several the simple
+/// one is the char itself, except for the Greek letters with a iota subscript, whose simple
+/// upper case is their title-case form (`ᾳ` → `ᾼ`).
+fn upper(c: char) -> char {
+    let u = c as u32;
+    if u > 0xFFFF || newer_case_pair(u) {
+        return c;
+    }
+    let simple = match u {
+        0x1F80..=0x1F87 | 0x1F90..=0x1F97 | 0x1FA0..=0x1FA7 => u + 8,
+        0x1FB3 | 0x1FC3 | 0x1FF3 => u + 9,
+        _ => {
+            let mut it = c.to_uppercase();
+            return match (it.next(), it.next()) {
+                (Some(x), None) => x,
+                _ => c,
+            };
+        }
+    };
+    char::from_u32(simple).unwrap_or(c)
+}
+
+/// Java's `Character.toLowerCase(char)`, likewise: the only char whose full lower case is
+/// several chars is `İ`, whose simple lower case is `i`.
 fn lower(c: char) -> char {
+    if c as u32 > 0xFFFF || newer_case_pair(c as u32) {
+        return c;
+    }
+    if c == '\u{130}' {
+        return 'i';
+    }
     let mut it = c.to_lowercase();
     match (it.next(), it.next()) {
         (Some(l), None) => l,
@@ -80,15 +109,54 @@ fn contains_ignore_case(hay: &str, needle: &str) -> bool {
 /// neither `_` nor a letter or digit (Java's `Character.isLetterOrDigit` on each UTF-16 unit,
 /// so no character beyond the BMP is one), or a name that does not start as a Java identifier.
 fn should_be_escaped(name: &str) -> bool {
-    use super::unnecessary_backticks::{java_is_digit, java_is_letter};
     if name.is_empty() || crate::kotlin::token::hard_keyword(name.as_bytes()) != T::Ident {
         return true;
     }
-    if name.chars().any(|c| c != '_' && !((c as u32) <= 0xFFFF && (java_is_letter(c) || java_is_digit(c)))) {
+    if name.chars().any(|c| c != '_' && !((c as u32) <= 0xFFFF && (java::is_letter_or_digit(c)))) {
         return true;
     }
     // `Character.isJavaIdentifierStart`: of the characters that got this far, not a digit.
-    name.chars().next().map_or(true, java_is_digit)
+    name.chars().next().map_or(true, java::is_digit)
+}
+
+/// `NameRenderingUtils.renderFqName(FqNameUnsafe(fq).pathSegments())`: the segments are found
+/// from the end, each at the last dot that is not between backticks nor right before a
+/// backslash (`indexOfLastDotWithBackticksSupport`), and each is rendered by `Name.render`.
+fn render_fq_name(fq: &str, out: &mut String) {
+    let b = fq.as_bytes();
+    let mut i = b.len() as isize - 1;
+    let mut in_backticks = false;
+    let mut last_dot = None;
+    while i >= 0 {
+        match b[i as usize] {
+            b'.' if !in_backticks => {
+                last_dot = Some(i as usize);
+                break;
+            }
+            b'`' => in_backticks = !in_backticks,
+            b'\\' => i -= 1,
+            _ => {}
+        }
+        i -= 1;
+    }
+    let short = match last_dot {
+        // An empty parent is the root, which has no segments.
+        Some(d) => {
+            if d > 0 {
+                render_fq_name(&fq[..d], out);
+                out.push('.');
+            }
+            &fq[d + 1..]
+        }
+        None => fq,
+    };
+    if should_be_escaped(short) {
+        out.push('`');
+        out.push_str(short);
+        out.push('`');
+    } else {
+        out.push_str(short);
+    }
 }
 
 impl KtRule for Rule {
@@ -129,15 +197,24 @@ impl KtRule for Rule {
         if !star {
             return;
         }
-        // `ImportPath.pathStr`: the names without their backticks joined by dots, then `.*`.
-        let mut path = String::new();
+        // `ImportPath.pathStr`: the imported `FqName` rendered, then `.*`. The `FqName` is the
+        // names without their backticks joined by dots, and rendering splits that string again
+        // at its dots (`FqNameUnsafe.compute`), so a name in backticks with a dot in it becomes
+        // several segments (`a.`b.c`` is rendered `a.b.c`); each segment then gets backticks
+        // back if it needs them (`Name.render`).
+        let mut joined = String::new();
         let mut all_under = false;
         let mut seen_import = false;
+        let mut any = false;
         for t in toks {
             let tok = f.tok(t);
             match tok.kind {
                 T::As => break,
-                T::Mul => all_under = true,
+                // Nothing after the `*` is part of the path.
+                T::Mul => {
+                    all_under = true;
+                    break;
+                }
                 T::Ident => {
                     // The `import` keyword itself is a soft keyword: an identifier token.
                     if !seen_import && tok.soft() == Soft::Import {
@@ -146,25 +223,20 @@ impl KtRule for Rule {
                     }
                     let text = f.tok_text(t);
                     let name = if text.len() >= 2 && text[0] == b'`' { &text[1..text.len() - 1] } else { text };
-                    let name = std::str::from_utf8(name).unwrap_or("");
-                    if !path.is_empty() {
-                        path.push('.');
+                    if any {
+                        joined.push('.');
                     }
-                    // `Name.render()` puts back the backticks a name cannot do without.
-                    if should_be_escaped(name) {
-                        path.push('`');
-                        path.push_str(name);
-                        path.push('`');
-                    } else {
-                        path.push_str(name);
-                    }
+                    any = true;
+                    joined.push_str(std::str::from_utf8(name).unwrap_or(""));
                 }
                 _ => {}
             }
         }
-        if path.is_empty() {
+        if !any {
             return;
         }
+        let mut path = String::new();
+        render_fq_name(&joined, &mut path);
         if all_under {
             path.push_str(".*");
         }

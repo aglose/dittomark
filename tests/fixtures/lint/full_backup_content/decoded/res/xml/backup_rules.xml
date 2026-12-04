@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="fil&#101;" path="d&#100;" />
+    <exclude domain="file" path="dd" />
+    <exclude domain="file"
+        path=
+            "elsewhere" />
+    <include domain="sharedpref" path="a&#47;b.xml" />
+    <include domain="file" path="x&#47;&#47;y" />
+    <include domain="file" path="x&#46;./y" />
+    <include domain="b&amp;d" path="z" />
+    <include
+        path="multi"></include>
+    <exclude domain="file" path="dd&#10;x" />
+</full-backup-content>

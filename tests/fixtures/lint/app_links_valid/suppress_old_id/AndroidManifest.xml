@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:t="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".A" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="A1" tools:ignore="GoogleAppIndexingUrlError" />
+                <data android:scheme="A2" tools:ignore="googleappindexingurlerror" />
+                <data android:scheme="A3" tools:ignore="AndroidLintGoogleAppIndexingUrlError" />
+                <data android:scheme="A4" tools:ignore="Usability" />
+                <data android:scheme="A5" tools:ignore="Correctness" />
+                <data android:scheme="A6" tools:ignore="Usability:Typography" />
+                <data android:scheme="A7" tools:ignore="Other, GoogleAppIndexingUrlError" />
+                <data android:scheme="A8" tools:ignore=" GoogleAppIndexingUrlError" />
+                <data android:scheme="A9" t:ignore="GoogleAppIndexingUrlError" />
+                <data android:scheme="B1" tools:ignore="GoogleAppIndexing" />
+                <data android:scheme="B2" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".B" android:exported="false" tools:ignore="GoogleAppIndexingUrlError">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="C1" />
+            </intent-filter>
+            <tools:validation />
+            <tools:validation testUrl="nope://x" />
+        </activity>
+        <!--suppress GoogleAppIndexingUrlError -->
+        <activity android:name=".C" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="D1" />
+            </intent-filter>
+        </activity>
+        <!--suppress Usability -->
+        <activity android:name=".D" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="E1" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".E" android:exported="false">
+            <intent-filter android:autoVerify="true" tools:ignore="Usability">
+                <data android:scheme="https" android:host="x.com" android:mimeType="a/b" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

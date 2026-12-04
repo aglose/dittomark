@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.sec">
+
+    <permission android:name="com.example.sec.P" />
+
+    <application>
+        <service android:name=".S1" android:exported="true" />
+        <service android:name=".S2" android:exported="false" />
+        <service android:name=".S3" />
+        <service android:name=".S4">
+            <intent-filter>
+                <action android:name="com.example.sec.ACTION" />
+            </intent-filter>
+        </service>
+        <service android:name=".S5" android:exported="true" android:permission="com.example.sec.P" />
+        <service android:name=".S6" android:exported="true" android:permission="TODO" />
+        <service android:name=".S7" android:exported="TRUE" />
+        <service android:name=".S8" android:exported="yes" />
+        <service android:name=".S9" android:exported="true">
+            <intent-filter>
+                <action android:name="com.example.sec.OTHER" />
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+            </intent-filter>
+        </service>
+        <service android:name=".S10" android:exported="true">
+            <intent-filter>
+                <category android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+            </intent-filter>
+        </service>
+        <service android:name=".S11" android:exported="@bool/exported">
+            <intent-filter>
+                <action android:name="com.example.sec.ACTION" />
+            </intent-filter>
+        </service>
+        <service android:name=".S12" android:exported="">
+            <intent-filter>
+                <action android:name="com.example.sec.ACTION" />
+            </intent-filter>
+        </service>
+        <service exported="true" android:name=".S13" />
+        <service
+            android:name=".S14"
+            android:exported="true"
+            android:permission="" />
+        <service android:name=".S15" tools:ignore="ExportedService" android:exported="true" />
+        <service android:name=".S16">
+            <meta-data android:name="x" android:value="y" />
+            <intent-filter />
+        </service>
+        <service android:name=".S17">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+            </intent-filter>
+        </service>
+
+        <receiver android:name=".R1" android:exported="true" />
+        <receiver android:name=".R2" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R3" android:exported="true">
+            <intent-filter>
+                <action android:name="com.example.sec.CUSTOM" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R4">
+            <intent-filter>
+                <action android:name="com.example.sec.CUSTOM" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.google.android.gms.tagmanager.InstallReferrerReceiver" android:exported="true" />
+        <receiver android:name=".R5" android:exported="true">
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R6" android:exported="true" android:permission="com.example.sec.P" />
+        <receiver android:name=".R7" android:exported="true">
+            <intent-filter>
+                <action android:name="com.example.sec.CUSTOM" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R8">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R9" android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.sec.CUSTOM" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R10" android:exported="true" android:permission="TODO" />
+        <receiver android:name=".R11" android:exported="true">
+            <intent-filter>
+                <action />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <provider android:name=".P1" android:authorities="com.example.sec.p1" />
+        <provider android:name=".P2" android:authorities="com.example.sec.p2" android:exported="false" />
+        <provider android:name=".P3" android:authorities="com.example.sec.p3" android:exported="true" android:readPermission="com.example.sec.P" />
+        <provider android:name=".P4" android:authorities="com.example.sec.p4" android:writePermission="com.example.sec.P" />
+        <provider android:name=".P5" android:authorities="com.example.sec.p5" android:permission="com.example.sec.P" />
+        <provider android:name=".P6" android:authorities="com.example.sec.p6" android:permission="TODO" />
+        <provider android:name=".P7" android:authorities="com.example.sec.p7">
+            <path-permission android:path="/x" android:permission="com.example.sec.P" />
+        </provider>
+        <provider android:name=".P8" android:authorities="com.example.sec.p8">
+            <intent-filter>
+                <action android:name="com.example.sec.ACTION" />
+                <category android:name="android.app.slice.category.SLICE" />
+            </intent-filter>
+        </provider>
+        <provider android:name=".P9" android:authorities="com.example.sec.p9" tools:node="remove" />
+        <provider android:name=".P10" android:authorities="com.example.sec.p10" android:exported="true">
+            <grant-uri-permission android:path="/" />
+            <grant-uri-permission android:pathPrefix="/" />
+            <grant-uri-permission android:pathPattern="/" />
+            <grant-uri-permission android:path="/x" android:pathPattern=".*" />
+            <grant-uri-permission path="/" />
+            <grant-uri-permission
+                android:path="/"
+                android:pathPattern="/"
+                android:pathPrefix="/" />
+        </provider>
+        <provider android:name=".P11" android:authorities="com.example.sec.p11" android:exported="TRUE" />
+        <provider android:name=".P12" android:authorities="com.example.sec.p12" android:exported="yes" />
+        <provider android:name=".P13" android:authorities="com.example.sec.p13">
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.app.slice.category.SLICE" />
+            </intent-filter>
+        </provider>
+        <provider android:name=".P14" android:authorities="com.example.sec.p14" tools:node="merge" />
+        <provider
+            android:name=".P15"
+            android:authorities="com.example.sec.p15" />
+
+        <activity android:name=".A1" android:exported="true" />
+        <activity android:name=".A2">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+    </application>
+
+    <queries>
+        <provider android:authorities="com.example.other" />
+        <service android:name=".Q1" android:exported="true" />
+        <receiver android:name=".Q2" android:exported="true" />
+        <grant-uri-permission android:path="/" />
+    </queries>
+
+</manifest>

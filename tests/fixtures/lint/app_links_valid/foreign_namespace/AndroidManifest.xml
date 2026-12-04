@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <!-- Attributes that are not android: ones are not the detector's scheme, host and path;
+             but where it lists "the attributes" of a data element, it goes by local name. -->
+        <activity android:name=".A" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:host="example.com" tools:scheme="x" />
+                <data android:scheme="myapp" tools:host="Example.com" tools:path="x" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="example.com" />
+                <uri-relative-filter-group>
+                    <data tools:scheme="https" android:path="/x" />
+                    <data tools:query="" android:path="/y" />
+                    <data scheme="https" />
+                </uri-relative-filter-group>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

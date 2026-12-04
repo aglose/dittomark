@@ -1,0 +1,3 @@
+foo("${object {}}")
+
+class Other

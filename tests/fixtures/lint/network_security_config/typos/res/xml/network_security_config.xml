@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <base-confg />
+    <domain-confg>
+        <domain>ignored.example.com</domain>
+    </domain-confg>
+    <debug-override />
+    <bain-config />
+    <something-else />
+    <base-config cleartextTrafficPermited="true" cleartextTraffic="x" other="y">
+        <trust-anchor />
+        <trust-anchors>
+            <certificate src="system" />
+            <certs />
+            <certificates scr="system" />
+            <certificates />
+            <certificates source="x" a="b" />
+            <certificates android:src="system" />
+        </trust-anchors>
+        <domian />
+        <pinset />
+        <unknown-element />
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true" cleartextTrafficPermited="true">
+        <domain includeSubdomain="true">a.example.com</domain>
+        <domain includesubdomains="true" includeSubDomains="false">b.example.com</domain>
+        <domain>c.example.com</domain>
+        <domain-confi>
+        </domain-confi>
+        <pin-set expiraton="2999-01-01">
+            <pin digst="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin>fwza0LRMXouZHRC8Ei+4PyuldPDcf3UKgO/04cDM1oE=</pin>
+            <pim />
+        </pin-set>
+    </domain-config>
+</network-security-config>

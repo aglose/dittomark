@@ -1,5 +1,107 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function blocks appears to be too complex based on Cognitive Complexity (complexity: 68). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="3" column="5" severity="error" message="The function blocks appears to be too complex based on Cyclomatic Complexity (complexity: 50). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="3" column="5" severity="error" message="The function blocks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="4" column="19" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="4" column="19" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="4" column="33" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="5" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="5" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="7" column="56" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="7" column="56" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="8" column="22" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="8" column="22" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="8" column="36" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="9" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="9" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="10" column="30" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="10" column="30" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="10" column="44" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="10" column="56" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="11" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="13" column="21" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="15" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="16" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="19" column="8" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="20" column="8" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="23" column="5" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="23" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="24" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="25" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="26" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="27" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="28" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="30" column="13" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="31" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="31" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="32" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="32" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="32" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="32" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="35" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="35" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="36" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="36" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="36" column="20" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="36" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="36" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="36" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="37" column="12" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="37" column="22" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="38" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="38" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="39" column="12" severity="error" message="Parentheses in ({}) are unnecessary and can be replaced with: {}" source="detekt.UnnecessaryParentheses" />
+	<error line="39" column="22" severity="error" message="Parentheses in ({}) are unnecessary and can be replaced with: {}" source="detekt.UnnecessaryParentheses" />
+	<error line="40" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="40" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="40" column="23" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="40" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="41" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="41" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="41" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="41" column="22" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="42" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="43" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="47" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="47" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="49" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="51" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="53" column="5" severity="error" message="Parentheses in (if (a) x) are unnecessary and can be replaced with: if (a) x" source="detekt.UnnecessaryParentheses" />
+	<error line="57" column="5" severity="error" message="The function exprBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="28" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="58" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="5" severity="error" message="The property top2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="12" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="60" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="15" severity="error" message="The property m is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="19" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="60" column="32" severity="error" message="method `f()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="60" column="36" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="60" column="36" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="42" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="60" column="59" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="69" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="61" column="12" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="61" column="22" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="64" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="64" column="7" severity="error" message="Inits is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="67" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="70" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="71" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="76" column="5" severity="error" message="property `p` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="76" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="76" column="46" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="77" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="77" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="77" column="52" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="The function tries is missing documentation." source="detekt.UndocumentedPublicFunction" />
@@ -64,5 +166,40 @@
 	<error line="56" column="7" severity="error" message="EmptyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
 	<error line="56" column="17" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
 	<error line="56" column="20" severity="error" message="The class or object EmptyClass is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="Script.kts">
+	<error line="4" column="1" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="4" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="4" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="4" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="6" column="9" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="7" column="5" severity="error" message="The function top is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="8" column="5" severity="error" message="The function withIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="16" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="9" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="9" column="15" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="9" column="15" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="9" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="9" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="10" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="11" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="12" column="4" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="13" column="1" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="14" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="16" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="18" column="7" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="9" severity="error" message="The class or object D is empty." source="detekt.EmptyClassBlock" />
+	<error line="19" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="10" severity="error" message="The class or object O is empty." source="detekt.EmptyClassBlock" />
+	<error line="20" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="19" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="19" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="5" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="24" column="7" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
 </file>
 </checkstyle>

@@ -36,7 +36,7 @@ impl Default for Rule {
     }
 }
 
-const DEFAULT_NEGATIVE_FUNCTIONS: &[(&str, &str)] = &[("takeUnless", "Use `takeIf` instead."), ("none", "Use `all` instead.")];
+const DEFAULT_NEGATIVE_FUNCTIONS: &[(&str, Option<&str>)] = &[("takeUnless", Some("Use `takeIf` instead.")), ("none", Some("Use `all` instead."))];
 
 impl Rule {
     /// detekt's test of a call inside the lambda: its text is `not()`, or one of the pieces its
@@ -88,21 +88,11 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        // A function's recommendation is the `reason` of its entry in the configuration, which
-        // `RuleConfig` cannot give: `list` returns the entries' values alone. Until it can, a
-        // configured function takes the recommendation detekt's default configuration has for
-        // that name, and none otherwise ("Rewrite in the positive."). That is right for a
-        // configuration that leaves the option out or repeats the defaults, and for added
-        // entries without a reason. It is wrong, in the message's last sentence only, where the
-        // configuration gives a reason of its own, or lists `takeUnless` or `none` without one.
-        let default_names: Vec<&str> = DEFAULT_NEGATIVE_FUNCTIONS.iter().map(|d| d.0).collect();
+        // Each entry's value and its `reason`, which becomes the message's last sentence.
         self.negative_functions = cfg
-            .list("negativeFunctions", &default_names)
+            .values_with_reason("negativeFunctions", DEFAULT_NEGATIVE_FUNCTIONS)
             .into_iter()
-            .map(|name| {
-                let recommendation = DEFAULT_NEGATIVE_FUNCTIONS.iter().find(|d| d.0 == name).map(|d| d.1.to_string());
-                NegativeFunction { name, recommendation }
-            })
+            .map(|(name, recommendation)| NegativeFunction { name, recommendation })
             .collect();
         self.negative_function_name_parts = cfg.list("negativeFunctionNameParts", &["not", "non"]);
     }

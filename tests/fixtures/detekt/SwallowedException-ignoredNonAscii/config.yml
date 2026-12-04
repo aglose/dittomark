@@ -1,0 +1,7 @@
+exceptions:
+  SwallowedException:
+    active: true
+    ignoredExceptionTypes:
+      - '𐐨Ex'
+      - 'ǅFoo'
+      - 'ΣBar'

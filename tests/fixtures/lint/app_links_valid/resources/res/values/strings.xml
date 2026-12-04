@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="host">example.com</string>
+    <string name="upper_host">Example.com</string>
+    <string name="bare_host">localhost</string>
+    <string name="scheme">MyApp</string>
+    <string name="web_scheme">https</string>
+    <string name="path">nope</string>
+    <string name="view">android.intent.action.VIEW</string>
+    <string name="spaced"> spaced.com </string>
+    <string name="same">same.com</string>
+    <string name="true_value">true</string>
+    <integer name="port">99999</integer>
+    <integer name="good_port">8080</integer>
+    <bool name="verify">true</bool>
+</resources>

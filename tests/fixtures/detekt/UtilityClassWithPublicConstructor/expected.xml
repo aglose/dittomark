@@ -1,5 +1,137 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="The class PubInternal only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="3" column="7" severity="error" message="PubInternal is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="19" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="4" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="5" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="1" severity="error" message="The class InternalPub only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="9" column="7" severity="error" message="The file contains 18 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="7" severity="error" message="InternalPub is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="19" severity="error" message="Modifier order should be: public internal" source="detekt.ModifierOrder" />
+	<error line="9" column="19" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="10" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="11" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="1" severity="error" message="The class OpenPubProt only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="15" column="12" severity="error" message="OpenPubProt is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="24" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="16" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="17" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="1" severity="error" message="The utility class OpenPrivPub should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="21" column="12" severity="error" message="OpenPrivPub is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="24" severity="error" message="Modifier order should be: public private" source="detekt.ModifierOrder" />
+	<error line="22" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="23" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="1" severity="error" message="The class SecPubInternal only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="27" column="7" severity="error" message="SecPubInternal is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="30" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="30" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="37" column="17" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="37" column="17" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="5" severity="error" message="The class B only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="41" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="42" column="17" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="42" column="17" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="1" severity="error" message="The class WithCompanionBlock only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="47" column="7" severity="error" message="WithCompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="49" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="49" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="49" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="52" column="13" severity="error" message="g is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="52" column="13" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="1" severity="error" message="The class EmptyCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="56" column="7" severity="error" message="EmptyCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="1" severity="error" message="The class WithInit only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="60" column="7" severity="error" message="WithInit is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="62" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="62" column="22" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="65" column="7" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="5" severity="error" message="The class Inner only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="66" column="11" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="32" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="67" column="32" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="67" column="32" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="69" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="69" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="69" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="69" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="72" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="5" severity="error" message="The class Local only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="74" column="32" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="77" column="9" severity="error" message="The class InObj only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="78" column="36" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="83" column="1" severity="error" message="The class Back tick only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="83" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="83" column="7" severity="error" message="Back tick is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="84" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="84" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="87" column="1" severity="error" message="The class Documented only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="87" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="90" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="91" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="91" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="1" severity="error" message="The utility class OpenSecondaries should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="94" column="12" severity="error" message="OpenSecondaries is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="97" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="97" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="1" severity="error" message="The utility class OpenNoParamsSecondaryProtected should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="100" column="12" severity="error" message="OpenNoParamsSecondaryProtected is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="102" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="102" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="105" column="1" severity="error" message="The class WithErr only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="105" column="7" severity="error" message="WithErr is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="106" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="106" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="106" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="106" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="110" column="7" severity="error" message="OnlyErrAndBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="110" column="23" severity="error" message="The class or object OnlyErrAndBlock is empty." source="detekt.EmptyClassBlock" />
+	<error line="111" column="21" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="111" column="21" severity="error" message="g is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="111" column="21" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="114" column="7" severity="error" message="PrivPub is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="114" column="15" severity="error" message="Modifier order should be: public private" source="detekt.ModifierOrder" />
+	<error line="115" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="115" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="115" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="118" column="1" severity="error" message="The utility class ProtPriv should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="118" column="12" severity="error" message="ProtPriv is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="119" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="119" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="119" column="28" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="119" column="28" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="1" severity="error" message="The class UtilityClassWithDefaultConstructor only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
@@ -234,5 +366,32 @@
 	<error line="402" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
 	<error line="402" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="403" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="1" severity="error" message="java.io.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="2" column="10" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="4" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="5" column="11" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="6" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="6" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="11" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="8" column="7" severity="error" message="Inh is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="7" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="9" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="8" severity="error" message="Unnecessary inheritance of &apos;Object&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="10" column="1" severity="error" message="The class Util only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="10" column="7" severity="error" message="Util is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="28" severity="error" message="g is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="11" column="28" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="18" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="24" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="43" severity="error" message="Array literals [...] should be preferred as they are more readable than `arrayOf(...)` expressions." source="detekt.UseArrayLiteralsInAnnotations" />
+	<error line="14" column="4" severity="error" message="Array literals [...] should be preferred as they are more readable than `arrayOf(...)` expressions." source="detekt.UseArrayLiteralsInAnnotations" />
+	<error line="15" column="7" severity="error" message="Annotated is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="1" severity="error" message="Private class UnusedInScript is unused." source="detekt.UnusedPrivateClass" />
+	<error line="17" column="1" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
 </file>
 </checkstyle>

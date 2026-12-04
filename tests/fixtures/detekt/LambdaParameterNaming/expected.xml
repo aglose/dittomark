@@ -136,6 +136,84 @@
 	<error line="153" column="5" severity="error" message="The function annotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="153" column="26" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
 </file>
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="The file name &apos;Adversarial2&apos; does not match the name of the single top-level declaration &apos;Ann&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="17" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="6" column="5" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="6" column="20" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="7" column="5" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="20" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="8" column="5" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="8" column="23" severity="error" message="The property e is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="29" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="8" column="37" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="9" column="5" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="14" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="10" column="5" severity="error" message="The property h is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="10" column="11" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="10" column="16" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="10" column="16" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="11" column="5" severity="error" message="The property l is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="11" column="19" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="12" column="5" severity="error" message="The property m is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="13" column="5" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="13" column="20" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="14" column="5" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="11" severity="error" message="Parentheses in ((A are unnecessary and can be replaced with: A" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="12" severity="error" message="Parentheses in (A are unnecessary and can be replaced with: A" source="detekt.UnnecessaryParentheses" />
+	<error line="15" column="5" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="15" column="35" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="16" column="5" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="5" severity="error" message="The property r is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="18" column="23" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="18" column="36" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="19" column="5" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="19" column="14" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="20" column="5" severity="error" message="The property u is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="21" column="5" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="24" column="5" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="27" column="5" severity="error" message="The property w is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="27" column="26" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="28" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="29" column="5" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="30" column="5" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="11" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="31" column="5" severity="error" message="The property aa is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="31" column="31" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="32" column="5" severity="error" message="The property ab is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="13" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="33" column="5" severity="error" message="The property ac is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="13" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="34" column="5" severity="error" message="The property ad is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="35" column="5" severity="error" message="The property ae is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="35" column="33" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="36" column="5" severity="error" message="The property af is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="37" column="5" severity="error" message="The property ag is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="12" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="37" column="35" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="The property a1 is missing documentation." source="detekt.UndocumentedPublicProperty" />

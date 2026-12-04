@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkSplitToWebAndCustom"
+        severity="Error"
+        message="Split your `http(s)` and custom schemes into separate intent filters"
+        category="Correctness"
+        priority="5"
+        summary="Android App links should only use http(s) schemes"
+        explanation="In order for Android App Links to open in your app, Android must perform domain verification. However, Android only sends domain verification requests for `&lt;intent-filter>`s that only contain http(s) schemes.&#xA;&#xA;To ensure correct behavior, please split your http(s) schemes and other schemes into two different `&lt;intent-filter>`s."
+        url="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        urls="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkSplitToWebAndCustom"
+        severity="Error"
+        message="Split your `http(s)` and custom schemes into separate intent filters"
+        category="Correctness"
+        priority="5"
+        summary="Android App links should only use http(s) schemes"
+        explanation="In order for Android App Links to open in your app, Android must perform domain verification. However, Android only sends domain verification requests for `&lt;intent-filter>`s that only contain http(s) schemes.&#xA;&#xA;To ensure correct behavior, please split your http(s) schemes and other schemes into two different `&lt;intent-filter>`s."
+        url="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        urls="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkSplitToWebAndCustom"
+        severity="Error"
+        message="Split your `http(s)` and custom schemes into separate intent filters"
+        category="Correctness"
+        priority="5"
+        summary="Android App links should only use http(s) schemes"
+        explanation="In order for Android App Links to open in your app, Android must perform domain verification. However, Android only sends domain verification requests for `&lt;intent-filter>`s that only contain http(s) schemes.&#xA;&#xA;To ensure correct behavior, please split your http(s) schemes and other schemes into two different `&lt;intent-filter>`s."
+        url="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        urls="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="88"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkSplitToWebAndCustom"
+        severity="Error"
+        message="Split your `http(s)` and custom schemes into separate intent filters"
+        category="Correctness"
+        priority="5"
+        summary="Android App links should only use http(s) schemes"
+        explanation="In order for Android App Links to open in your app, Android must perform domain verification. However, Android only sends domain verification requests for `&lt;intent-filter>`s that only contain http(s) schemes.&#xA;&#xA;To ensure correct behavior, please split your http(s) schemes and other schemes into two different `&lt;intent-filter>`s."
+        url="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        urls="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="107"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkSplitToWebAndCustom"
+        severity="Error"
+        message="Split your `http(s)` and custom schemes into separate intent filters"
+        category="Correctness"
+        priority="5"
+        summary="Android App links should only use http(s) schemes"
+        explanation="In order for Android App Links to open in your app, Android must perform domain verification. However, Android only sends domain verification requests for `&lt;intent-filter>`s that only contain http(s) schemes.&#xA;&#xA;To ensure correct behavior, please split your http(s) schemes and other schemes into two different `&lt;intent-filter>`s."
+        url="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        urls="https://developer.android.com/training/app-links/verify-android-applinks#add-intent-filters"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="116"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="MIME types prevent Android App Links from matching"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                &lt;data android:mimeType=&quot;text/plain&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="95"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`host` attribute is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="55"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`http(s)` scheme is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="62"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="DEFAULT category is missing, but is required for Android App Links"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter android:autoVerify=&quot;true&quot;>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="107"
+            column="14"/>
+    </issue>
+
+</issues>

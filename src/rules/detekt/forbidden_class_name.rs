@@ -93,7 +93,7 @@ fn glob_matches(glob: &[u8], name: &[u8]) -> bool {
 
 pub struct Rule {
     forbidden: Vec<Forbidden>,
-    /// An entry lintel's regex matcher cannot compile: report nothing rather than guess.
+    /// An entry that does not compile (an invalid option): report nothing.
     unsupported: bool,
 }
 
@@ -120,7 +120,14 @@ impl KtRule for Rule {
                 let matcher = if plain {
                     Matcher::Glob(glob.as_bytes().to_vec())
                 } else {
-                    Regex::new(&regex_text).map_or(Matcher::Unsupported, Matcher::Regex)
+                    match Regex::new(&regex_text) {
+                        Ok(re) => Matcher::Regex(re),
+                        Err(e) => {
+                            // detekt fails the run on a pattern that does not compile.
+                            cfg.invalid("forbiddenName", e);
+                            Matcher::Unsupported
+                        }
+                    }
                 };
                 Forbidden { regex_text, matcher }
             })

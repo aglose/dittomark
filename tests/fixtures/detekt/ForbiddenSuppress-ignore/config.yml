@@ -1,0 +1,6 @@
+style:
+  ForbiddenSuppress:
+    active: true
+    rules: ['ARule']
+    ignoreAnnotated: ['Ignored']
+    ignoreFunction: ['skipped']

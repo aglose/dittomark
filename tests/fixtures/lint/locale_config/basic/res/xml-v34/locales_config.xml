@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<locale-config xmlns:a="http://schemas.android.com/apk/res/android">
+    <locale a:name="es-419" />
+    <locale a:name="sr-Latn" />
+    <locale a:name="" />
+    <other a:name="de" />
+</locale-config>

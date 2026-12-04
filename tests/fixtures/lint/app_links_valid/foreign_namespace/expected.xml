@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data tools:scheme=&quot;https&quot; android:path=&quot;/x&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AppLinkUriRelativeFilterGroupError"
+        severity="Error"
+        message="Attributes not starting with `path`, `query`, or `fragment` in `uri-relative-filter-group` are ignored"
+        category="Correctness"
+        priority="5"
+        summary="URI relative filter group invalid"
+        explanation="Ensure that your URI relative filter group is correctly configured."
+        url="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        urls="https://developer.android.com/guide/topics/manifest/uri-relative-filter-group-element?utm_source=lint"
+        errorLine1="                    &lt;data scheme=&quot;https&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="21"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,4 @@
+exceptions:
+  SwallowedException:
+    active: true
+    allowedExceptionNameRegex: 'e++|\p{Lower}{3,}'

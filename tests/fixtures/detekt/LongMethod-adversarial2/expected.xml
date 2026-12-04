@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="BadCharacters.kt">
+	<error line="1" column="5" severity="error" message="The function hash is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="7" column="5" severity="error" message="The function backslash is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="13" column="5" severity="error" message="The function tick is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="19" column="5" severity="error" message="The function shebangLike is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+<file name="KDocShapes.kt">
+	<error line="5" column="5" severity="error" message="The function kdocSections is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="17" column="5" severity="error" message="The function kdocCodeFence is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="28" column="5" severity="error" message="The function kdocLinks is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="37" column="5" severity="error" message="The function kdocTagFirst is too long (11). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="51" column="5" severity="error" message="The function kdocTextOnLastLine is too long (8). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="62" column="5" severity="error" message="The function kdocAsterisks is too long (9). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+<file name="Lexer.kt">
+	<error line="5" column="5" severity="error" message="The function nbspLine is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="11" column="5" severity="error" message="The function formFeedLine is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="17" column="5" severity="error" message="The function lineSeparatorInBody is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="22" column="5" severity="error" message="The function lineSeparatorInString is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="27" column="5" severity="error" message="The function kdocInTemplate is too long (9). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="37" column="5" severity="error" message="The function emptyKdoc is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="44" column="5" severity="error" message="The function kdocOnOneLineEach is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="51" column="5" severity="error" message="The function nestedFunctionDocs is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="55" column="9" severity="error" message="The function local is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="59" column="9" severity="error" message="The function local2 is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="61" column="9" severity="error" message="The function local3 is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="65" column="5" severity="error" message="The function nestedAnonymousWithDoc is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="66" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="70" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="74" column="20" severity="error" message="The function &lt;no name provided&gt; is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="78" column="5" severity="error" message="The function exprBodyAnonymous is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="78" column="27" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="83" column="5" severity="error" message="The function exprBodyAnnotatedAnonymous is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="83" column="36" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="87" column="5" severity="error" message="The function exprBodyLabeledAnonymous is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="87" column="37" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="91" column="5" severity="error" message="The function exprBodyParenAnonymous is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="91" column="33" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="95" column="5" severity="error" message="The function withLocalClassFunctions is too long (7). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="98" column="13" severity="error" message="The function a is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="103" column="22" severity="error" message="The function toString is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="110" column="5" severity="error" message="The function defaultArgumentFunction is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="110" column="45" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="116" column="5" severity="error" message="The function receiverAnonymous is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="117" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="122" column="5" severity="error" message="The function backtickedAnonymousCall is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="126" column="5" severity="error" message="The function fun is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="128" column="5" severity="error" message="The function name with spaces is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+<file name="LoneCr.kt">
+	<error line="1" column="5" severity="error" message="The function crOnly is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="7" column="5" severity="error" message="The function crRaw is too long (5). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+<file name="NestedKdocToEnd.kt">
+	<error line="3" column="5" severity="error" message="The function before is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="8" column="5" severity="error" message="The function kdocNestedUnterminated is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+</checkstyle>

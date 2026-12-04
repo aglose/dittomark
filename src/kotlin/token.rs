@@ -215,6 +215,8 @@ pub enum CommentKind {
     Line,
     Block,
     KDoc,
+    /// `#!…`, the first line of a script (the compiler's `SHEBANG_COMMENT`).
+    Shebang,
 }
 
 #[derive(Clone, Copy, Debug)]

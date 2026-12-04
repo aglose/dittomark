@@ -1,0 +1,4 @@
+naming:
+  ForbiddenClassName:
+    active: true
+    forbiddenName: ['Companion', '*_*', 'lower*']

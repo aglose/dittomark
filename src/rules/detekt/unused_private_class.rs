@@ -58,7 +58,7 @@ fn looks_like_a_class_name(text: &[u8]) -> bool {
     match text.first() {
         None => false,
         Some(b) if b.is_ascii() => b.is_ascii_uppercase(),
-        Some(_) => std::str::from_utf8(text).ok().and_then(|s| s.chars().next()).map_or(false, |c| (c as u32) <= 0xFFFF && c.is_uppercase()),
+        Some(_) => std::str::from_utf8(text).ok().and_then(|s| s.chars().next()).map_or(false, |c| (c as u32) <= 0xFFFF && java::is_upper_case(c)),
     }
 }
 
@@ -109,18 +109,20 @@ fn register_arguments(f: &KtFile, element: u32, names: &mut Names) {
             }
         }
         K::FunctionType => {
-            // Context receivers, receiver, parameters, return type. In PSI the context list is
-            // inside the function type; here it is the function type's sibling.
-            let siblings = tree.parent_of(element).map(|p| tree.children(p)).into_iter().flatten().take_while(|&c| c < element);
-            for list in siblings.chain(tree.children(element)).filter(|&c| tree.k(c) == K::ContextReceiverList) {
-                for t in tree.children(list).filter(|&c| tree.k(c) == K::TypeReference) {
-                    register_argument(f, t, names);
-                }
-            }
+            // Context receivers, receiver, parameters, return type.
             for c in tree.children(element) {
                 match tree.k(c) {
-                    // PSI has a type reference inside the receiver; here the receiver is it.
-                    K::FunctionTypeReceiver | K::TypeReference => register_argument(f, c, names),
+                    K::ContextReceiverList => {
+                        for t in tree.children(c).filter(|&t| tree.k(t) == K::TypeReference) {
+                            register_argument(f, t, names);
+                        }
+                    }
+                    K::FunctionTypeReceiver => {
+                        if let Some(t) = tree.child(c, K::TypeReference) {
+                            register_argument(f, t, names);
+                        }
+                    }
+                    K::TypeReference => register_argument(f, c, names),
                     K::ValueParameterList => {
                         for p in tree.children(c) {
                             if let Some(t) = tree.child(p, K::TypeReference) {
@@ -182,17 +184,59 @@ fn path_names<'a>(f: &'a KtFile<'a>, directive: u32) -> impl Iterator<Item = &'a
     })
 }
 
-/// `NameUtils.getScriptNameForFile`: the name of the class a script compiles to.
+/// `FqName(joined).pathSegments()`: an `FqName` keeps its names joined by dots and finds its
+/// segments again from that string (`FqNameUnsafe.compute`), each at the last dot that is not
+/// between backticks nor right before a backslash. So a name in backticks with a dot in it
+/// (`import `a.b`.C`, `package `a.b``) is several segments. Pushed outermost first.
+fn push_segments<'a>(joined: &'a [u8], out: &mut Vec<&'a [u8]>) {
+    let mut i = joined.len() as isize - 1;
+    let mut in_backticks = false;
+    while i >= 0 {
+        match joined[i as usize] {
+            b'.' if !in_backticks => {
+                let d = i as usize;
+                // An empty parent is the root, which has no segments.
+                if d > 0 {
+                    push_segments(&joined[..d], out);
+                }
+                out.push(&joined[d + 1..]);
+                return;
+            }
+            b'`' => in_backticks = !in_backticks,
+            b'\\' => i -= 1,
+            _ => {}
+        }
+        i -= 1;
+    }
+    out.push(joined);
+}
+
+/// The names joined by dots.
+fn join(names: impl Iterator<Item = impl AsRef<[u8]>>) -> Vec<u8> {
+    let mut joined = Vec::new();
+    for (i, n) in names.enumerate() {
+        if i > 0 {
+            joined.push(b'.');
+        }
+        joined.extend_from_slice(n.as_ref());
+    }
+    joined
+}
+
+/// `NameUtils.getScriptNameForFile`: the name of the class a script compiles to. The file name
+/// up to its last `.`, every character that is neither a letter (`\p{L}`) nor an ASCII digit
+/// made `_`, then the first character upper-cased if it can start a Java identifier (the first
+/// UTF-16 unit is asked), or else `_` put in front; `_` for an empty name.
 fn script_name(path: &str) -> String {
     let file = path.rsplit('/').next().unwrap_or(path);
     let stem = file.rsplit_once('.').map_or(file, |(s, _)| s);
     if stem.is_empty() {
         return "_".to_string();
     }
-    let sanitized: String = stem.chars().map(|c| if c == '_' || c == '$' || c.is_alphanumeric() { c } else { '_' }).collect();
+    let sanitized: String = stem.chars().map(|c| if java::is_letter(c) || c.is_ascii_digit() { c } else { '_' }).collect();
     let mut chars = sanitized.chars();
     let first = chars.next().unwrap();
-    if first.is_alphabetic() || first == '_' || first == '$' {
+    if (first as u32) <= 0xFFFF && java::is_java_identifier_start(first) {
         first.to_uppercase().chain(chars).collect()
     } else {
         format!("_{sanitized}")
@@ -219,12 +263,14 @@ fn fq_name(f: &KtFile, class: u32) -> Option<Vec<Vec<u8>>> {
         if tree.k(parent) == K::ClassBody {
             parent = tree.parent_of(parent)?;
         }
+        // A script's declarations (`KtScript > KtBlockExpression`) belong to the script's class,
+        // which is in the file's package.
+        if tree.k(parent) == K::Block && tree.parent_of(parent).map_or(false, |s| tree.k(s) == K::Script) {
+            names.push(script_name(f.path).into_bytes());
+            parent = 0;
+        }
         match tree.k(parent) {
             K::File => {
-                // A script's declarations belong to the script's class.
-                if f.path.ends_with(".kts") {
-                    names.push(script_name(f.path).into_bytes());
-                }
                 if let Some(package) = tree.child(parent, K::PackageDirective) {
                     let at = names.len();
                     names.extend(path_names(f, package).map(|n| n.to_vec()));
@@ -283,13 +329,9 @@ impl KtRule for Rule {
                     }
                 }
                 // An annotation's type, as written: `@Foo`, but neither `@a.Foo` nor `@Foo<Int>`.
-                // (The parser puts an annotation's type arguments beside its type reference;
-                // in PSI they are inside it, so with them the text is never a plain name.)
                 K::AnnotationEntry => {
                     if let Some(t) = tree.child(m, K::TypeReference) {
-                        if tree.child(m, K::TypeArgumentList).is_none() {
-                            names.add(f.text(t));
-                        }
+                        names.add(f.text(t));
                     }
                 }
                 // The type of a parameter (of a function, constructor, lambda, catch, setter,
@@ -385,9 +427,18 @@ impl KtRule for Rule {
             }
             let mut imported = false;
             if let (Some(list), Some(fq)) = (imports, fq_name(f, class.node)) {
+                let fq = join(fq.iter().rev());
+                let mut fq_segments = Vec::new();
+                push_segments(&fq, &mut fq_segments);
                 imported = tree.children(list).any(|import| {
-                    let mut segments = path_names(f, import).peekable();
-                    segments.peek().is_some() && segments.zip(fq.iter().rev()).all(|(a, b)| a == b.as_slice())
+                    let mut path = path_names(f, import).peekable();
+                    if path.peek().is_none() {
+                        return false;
+                    }
+                    let joined = join(path);
+                    let mut import_segments = Vec::new();
+                    push_segments(&joined, &mut import_segments);
+                    import_segments.iter().zip(fq_segments.iter()).all(|(a, b)| a == b)
                 });
             }
             if !imported {

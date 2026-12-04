@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Deep.kt">
+	<error line="9" column="5" severity="error" message="Function depth19 is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="18" column="5" severity="error" message="Function popThenDeeper is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="22" column="5" severity="error" message="Function popThenTooDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="26" column="5" severity="error" message="Function elseIfChain is nested too deeply." source="detekt.NestedBlockDepth" />
+</file>
+</checkstyle>

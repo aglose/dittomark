@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="6" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called back ticked" source="detekt.DataClassContainsFunctions" />
+	<error line="7" column="16" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called ext" source="detekt.DataClassContainsFunctions" />
+	<error line="9" column="13" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called generic" source="detekt.DataClassContainsFunctions" />
+	<error line="10" column="20" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called withDoc" source="detekt.DataClassContainsFunctions" />
+	<error line="12" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called withComment" source="detekt.DataClassContainsFunctions" />
+	<error line="17" column="15" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called and" source="detekt.DataClassContainsFunctions" />
+	<error line="18" column="16" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called inl" source="detekt.DataClassContainsFunctions" />
+	<error line="19" column="17" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called sus" source="detekt.DataClassContainsFunctions" />
+	<error line="20" column="17" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called priv" source="detekt.DataClassContainsFunctions" />
+	<error line="21" column="17" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called tail" source="detekt.DataClassContainsFunctions" />
+	<error line="23" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called To" source="detekt.DataClassContainsFunctions" />
+	<error line="25" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called ato" source="detekt.DataClassContainsFunctions" />
+	<error line="32" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called withLocal" source="detekt.DataClassContainsFunctions" />
+	<error line="35" column="44" severity="error" message="The data class Back Ticked contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="37" column="36" severity="error" message="The data class DataInterface contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="38" column="56" severity="error" message="The data class DataEnum contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="39" column="46" severity="error" message="The data class Private contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="40" column="39" severity="error" message="The data class Generic contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="41" column="50" severity="error" message="The data class Inner contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="42" column="50" severity="error" message="The data class Local contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="43" column="63" severity="error" message="The data class InLiteral contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="47" column="70" severity="error" message="The data class Deeper contains functions which are not registered conversion functions. The offending method is called g" source="detekt.DataClassContainsFunctions" />
+	<error line="47" column="84" severity="error" message="The data class Nested2 contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+</file>
 <file name="Cases.kt">
 	<error line="5" column="9" severity="error" message="The data class C contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
 </file>

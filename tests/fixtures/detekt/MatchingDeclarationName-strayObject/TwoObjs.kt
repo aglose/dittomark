@@ -1,0 +1,1 @@
+a + object {} + private object {}

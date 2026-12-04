@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Groups" android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="example.com" />
+                <uri-relative-filter-group>
+                    <data android:path="/ok" />
+                    <data android:query="a=b" />
+                    <data android:fragment="frag" />
+                    <data android:pathPrefix="/p" android:queryPrefix="q" android:fragmentSuffix="s" tools:ignore="Whatever" />
+                    <!-- only path, query and fragment attributes belong here. -->
+                    <data android:scheme="https" />
+                    <data android:host="example.com" android:path="/x" />
+                    <data android:port="80" android:mimeType="a/b" />
+                    <data android:label="x" />
+                    <!-- empty ones. -->
+                    <data android:query="" />
+                    <data android:queryPrefix=" " />
+                    <data android:queryPattern="" android:queryAdvancedPattern="" android:querySuffix="" />
+                    <data android:fragment="" />
+                    <data android:fragmentPrefix="" android:fragmentPattern=" " android:fragmentAdvancedPattern="" android:fragmentSuffix="" />
+                    <data android:path="" />
+                    <data android:query="${query}" />
+                    <!-- paths are checked as elsewhere. -->
+                    <data android:path="no-slash" />
+                    <data android:pathPattern="/a?b" />
+                    <data android:path="/a?b=c" />
+                    <data android:path="/a#frag" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false">
+                    <data android:pathAdvancedPattern="/a?" />
+                </uri-relative-filter-group>
+            </intent-filter>
+            <!-- not an App Link: queries and fragments in a group's paths are not remarked on. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="myapp" />
+                <data android:host="example.com" />
+                <uri-relative-filter-group>
+                    <data android:path="/a?b=c" />
+                    <data android:query="" />
+                    <data android:host="x" />
+                </uri-relative-filter-group>
+            </intent-filter>
+        </activity>
+        <!-- a group in a service's filter is not looked at. -->
+        <service android:name=".S" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <uri-relative-filter-group>
+                    <data android:query="" />
+                    <data android:host="x" />
+                </uri-relative-filter-group>
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

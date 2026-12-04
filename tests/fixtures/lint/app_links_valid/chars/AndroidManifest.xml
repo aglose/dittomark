@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Chars" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme=" " />
+                <data android:scheme=" " />
+                <data android:scheme="​" />
+                <data android:host="𝐀xample.com" />
+                <data android:host="Éxample.com" />
+                <data android:host="ĳ.com" />
+                <data android:host="a.com" android:port="٨٠" />
+                <data android:host="b.com" android:port="８０" />
+                <data android:host="c.com" android:port="+80" />
+                <data android:host="d.com" android:port="0x50" />
+                <data android:host="e.com" android:port="65536" />
+                <data android:host="f.com" android:port=" " />
+                <data android:host="g.com" android:port="&#32;" />
+                <data android:path="/a&#9;b" />
+                <data android:mimeType="Text/É" />
+                <data android:mimeType="text/𝐀" />
+            </intent-filter>
+            <tools:validation testUrl="http://example.com/𝐀" />
+            <tools:validation testUrl="http://example.com/É" />
+        </activity>
+        <activity android:name=".Exported1" android:exported=" ">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><data android:scheme="a" /></intent-filter>
+        </activity>
+        <activity android:name=".Exported2" android:exported="TRUE">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><data android:scheme="a" /></intent-filter>
+        </activity>
+        <activity android:name=".Exported3" android:exported="&#116;rue">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><data android:scheme="a" /></intent-filter>
+        </activity>
+        <activity android:name=".Exported4" android:exported="">
+            <intent-filter><action android:name="android.intent.action.VIEW" /><data android:scheme="a" /></intent-filter>
+        </activity>
+        <activity android:name=".Glob" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="example.com" />
+                <data android:pathPattern="/😀." />
+                <data android:pathAdvancedPattern="/x[😀]" />
+            </intent-filter>
+            <tools:validation testUrl="https://example.com/😀z" />
+            <tools:validation testUrl="https://example.com/😀" />
+            <tools:validation testUrl="https://example.com/x😀" />
+        </activity>
+    </application>
+</manifest>

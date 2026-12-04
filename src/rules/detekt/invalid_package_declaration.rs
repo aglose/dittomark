@@ -3,14 +3,11 @@
 //! detekt source: detekt-rules-naming/src/main/kotlin/dev/detekt/rules/naming/InvalidPackageDeclaration.kt
 //! Default options: {"aliases": ["PackageDirectoryMismatch"], "rootPackage": "", "requireRootInDeclaration": false}
 //!
-//! Not finished: detekt compares the package with the file's *absolute* directory, and a rule
-//! sees only the path from the project root (`KtFile::path`). Most files are decided by that
-//! alone, and for those this is exact (fixtures `InvalidPackageDeclaration`, `-root`, `-require`,
-//! `-require-empty`). A file whose directory under the root is shorter than its package path and
-//! agrees with the end of it (any file directly in the root, for one) is decided by the
-//! directories above the root, which lintel does not hand to rules: `Fit::NeedsRoot`, fixture
-//! `InvalidPackageDeclaration-absolute`. `IMPLEMENTED` stays false until a rule can ask for the
-//! root's absolute path; `fits` already takes it, so that is then the one argument to change.
+//! detekt compares the package with the file's *absolute* directory (`virtualFilePath`), so the
+//! directories above the project root take part: a file directly in the root fits `package foo`
+//! when the root is `…/foo` (fixture `InvalidPackageDeclaration-absolute`). The root is
+//! `KtFile::root`, which the engine canonicalizes; detekt takes the path as given, so the two
+//! differ only when a symbolic link above the root spells part of the package.
 
 use crate::rules::prelude::*;
 
@@ -45,8 +42,8 @@ impl Default for Rule {
 enum Fit {
     Yes,
     No,
-    /// The directory under the project root is the end of the expected path, but not all of it:
-    /// the directories above the root decide, and a rule cannot see them.
+    /// The directory under the project root is the end of the expected path, but not all of it,
+    /// and the root is not known: the directories above it would decide.
     NeedsRoot,
 }
 
@@ -56,8 +53,13 @@ enum Fit {
 /// one string, and the segments are that string split at its dots again. So a dot inside
 /// backticks separates segments like any other: ``package `a.b` `` is the package `a.b`, expected
 /// in the directory `a/b` and not in one called `a.b`.
+///
+/// The name is what follows the `package` keyword: the directive's own modifier list before it
+/// (`private @Ann package a.b`, which the compiler parses into the directive) is no part of it.
 fn segments<'a, 'f>(f: &'f KtFile<'a>, directive: u32) -> impl DoubleEndedIterator<Item = &'a [u8]> + Clone + 'f {
-    f.tok_range(directive).filter(move |&t| f.tok(t).kind == T::Ident).flat_map(move |t| {
+    let range = f.tok_range(directive);
+    let name_start = range.clone().find(|&t| f.tok(t).kind == T::Package).map_or(range.end, |t| t + 1);
+    (name_start..range.end).filter(move |&t| f.tok(t).kind == T::Ident).flat_map(move |t| {
         let s = f.tok_text(t);
         let s = if s.len() >= 2 && s[0] == b'`' { &s[1..s.len() - 1] } else { s };
         s.split(|&b| b == b'.')
@@ -143,11 +145,12 @@ impl KtRule for Rule {
             return;
         }
         let dir = f.path.rfind('/').map_or("", |i| &f.path[..i]);
-        // `None`: the root's absolute path, once a rule can know it.
-        match fits(None, dir, package.rev().take(count - drop)) {
+        // Without the root (a file handed over on its own) `NeedsRoot` can only be guessed:
+        // this is what detekt says unless the directories above the root happen to spell the
+        // rest of the package.
+        let root = if f.root.is_empty() { None } else { Some(f.root) };
+        match fits(root, dir, package.rev().take(count - drop)) {
             Fit::Yes => {}
-            // Without the root's own path, `NeedsRoot` can only be guessed: this is what detekt
-            // says unless the directories above the root happen to spell the rest of the package.
             Fit::No | Fit::NeedsRoot => out.node(f, n, "The package declaration does not match the actual file location."),
         }
     }

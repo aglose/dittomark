@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Script.kts">
+	<error line="25" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+</file>
+</checkstyle>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="AfterImport.kt">
+	<error line="3" column="5" severity="error" message="The file name &apos;AfterImport&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="AnnArgObj.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;AnnArgObj&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="AnnLambda.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;AnnLambda&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="AnnList.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;AnnList&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="AnnObj.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;AnnObj&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="BlankLine.kt">
+	<error line="4" column="1" severity="error" message="The file name &apos;BlankLine&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="ByDelegate.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;ByDelegate&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="CompanionObj.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;CompanionObj&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="DataObj.kt">
+	<error line="1" column="17" severity="error" message="The file name &apos;DataObj&apos; does not match the name of the single top-level declaration &apos;D&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="EnumClass.kt">
+	<error line="1" column="16" severity="error" message="The file name &apos;EnumClass&apos; does not match the name of the single top-level declaration &apos;E&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="FunInterface.kt">
+	<error line="1" column="19" severity="error" message="The file name &apos;FunInterface&apos; does not match the name of the single top-level declaration &apos;I&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="KDocMid.kt">
+	<error line="1" column="14" severity="error" message="The file name &apos;KDocMid&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="LineComments.kt">
+	<error line="2" column="5" severity="error" message="The file name &apos;LineComments&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="Lines.kt">
+	<error line="2" column="1" severity="error" message="The file name &apos;Lines&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="ModComment.kt">
+	<error line="1" column="13" severity="error" message="The file name &apos;ModComment&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="ModsNamed.kt">
+	<error line="1" column="26" severity="error" message="The file name &apos;ModsNamed&apos; does not match the name of the single top-level declaration &apos;X&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="NamedObj.kt">
+	<error line="1" column="12" severity="error" message="The file name &apos;NamedObj&apos; does not match the name of the single top-level declaration &apos;Named&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="NestedLambda.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;NestedLambda&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="OnlyObj.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;OnlyObj&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="OnlyObjAnn.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;OnlyObjAnn&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="OnlyObjComment.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;OnlyObjComment&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="OnlyObjKDoc.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;OnlyObjKDoc&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="OnlyObjPlus.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;OnlyObjPlus&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="SemiObj.kt">
+	<error line="1" column="6" severity="error" message="The file name &apos;SemiObj&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="TemplateThenObj.kt">
+	<error line="1" column="13" severity="error" message="The file name &apos;TemplateThenObj&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="Ticked.kt">
+	<error line="1" column="12" severity="error" message="The file name &apos;Ticked&apos; does not match the name of the single top-level declaration &apos;Ti cked&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="Trailing.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;Trailing&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="TwoObjs.kt">
+	<error line="1" column="5" severity="error" message="The file name &apos;TwoObjs&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+</checkstyle>

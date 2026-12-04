@@ -34,8 +34,8 @@ fn default_private_property(name: &[u8]) -> bool {
     default_property(name) || (name.first() == Some(&b'_') && default_property(&name[1..]))
 }
 
-/// A pattern option. detekt's default is matched by hand over the name's bytes, which allocates
-/// nothing; any other pattern goes through the regex matcher.
+/// A pattern option. detekt's default is matched by hand over the name's bytes; any other
+/// pattern goes through the regex matcher.
 struct Pattern {
     text: String,
     fast: Option<fn(&[u8]) -> bool>,
@@ -47,23 +47,17 @@ impl Pattern {
         Pattern { text: String::new(), fast: None, regex: None }
     }
 
-    fn new(rule: &str, key: &str, text: String, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+    /// The option `key`. detekt's default is matched by hand; any other pattern is compiled,
+    /// and one that does not compile is an invalid option, on which detekt fails the run.
+    fn new(cfg: &RuleConfig, key: &str, default: &str, fast: fn(&[u8]) -> bool) -> Pattern {
+        let text = cfg.str(key, default);
         if text == default {
             return Pattern { text, fast: Some(fast), regex: None };
         }
-        let regex = match Regex::new(&text) {
-            Ok(r) => Some(r),
-            Err(e) => {
-                // detekt would either use the pattern or fail on it; lintel can do neither, so
-                // it says so and reports nothing where this pattern would decide.
-                eprintln!("lintel: {rule}: {key}: {e}; nothing is reported where this pattern would decide");
-                None
-            }
-        };
-        Pattern { text, fast: None, regex }
+        Pattern { regex: cfg.regex(key, default), text, fast: None }
     }
 
-    /// `name.matches(pattern)`: the whole name. True when the pattern could not be compiled.
+    /// `name.matches(pattern)`: the whole name. True when the pattern is invalid (the run fails).
     fn matches(&self, name: &[u8]) -> bool {
         if let Some(fast) = self.fast {
             return fast(name);
@@ -95,7 +89,7 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        let pattern = |key: &str, default: &str, fast: fn(&[u8]) -> bool| Pattern::new(META.id, key, cfg.str(key, default), default, fast);
+        let pattern = |key: &str, default: &str, fast: fn(&[u8]) -> bool| Pattern::new(cfg, key, default, fast);
         self.constant_pattern = pattern("constantPattern", DEFAULT_CONSTANT_PATTERN, default_property);
         self.property_pattern = pattern("propertyPattern", DEFAULT_PROPERTY_PATTERN, default_property);
         self.private_property_pattern = pattern("privatePropertyPattern", DEFAULT_PRIVATE_PROPERTY_PATTERN, default_private_property);
@@ -109,12 +103,13 @@ impl KtRule for Rule {
         let tree = f.tree;
         // `isMember && getNonStrictParentOfType<KtClassOrObject>() is KtObjectDeclaration`: a
         // property directly in the body of an object, a companion object or an object literal
-        // (and not of an enum entry or a class nested in one).
+        // (and not of an enum entry or a class nested in one), also in a `companion { }` block of
+        // an object's body, which is no class or object of its own.
         let Some(body) = tree.parent_of(n) else { return };
         if tree.k(body) != K::ClassBody {
             return;
         }
-        let Some(owner) = tree.parent_of(body) else { return };
+        let Some(owner) = tree.ancestor(body, &[K::Class, K::ObjectDeclaration, K::EnumEntry]) else { return };
         if tree.k(owner) != K::ObjectDeclaration {
             return;
         }

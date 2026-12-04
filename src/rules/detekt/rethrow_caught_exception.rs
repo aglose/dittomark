@@ -40,10 +40,8 @@ fn violating_throw(f: &KtFile, catch: u32) -> Option<u32> {
     // Quirk: `catchBody.children.firstOrNull()` is the first element that is not a leaf, and a
     // doc comment is one (plain comments are leaves): after `{ /** … */`, the `throw` is not the
     // first child and nothing is reported.
-    let (from, to) = (f.span(body).0, f.span(throw).0);
-    let comments = &f.lexed.comments;
-    let first = comments.partition_point(|c| c.start < from);
-    if comments[first..].iter().take_while(|c| c.start < to).any(|c| c.kind == CommentKind::KDoc) {
+    let throw_start = f.span(throw).0;
+    if free_kdocs(f, body).next().map_or(false, |c| f.lexed.comments[c].start < throw_start) {
         return None;
     }
     // The parameter's name is compared without backticks, the thrown expression as written.

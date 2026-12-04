@@ -45,19 +45,24 @@ fn has_jvm_static(f: &KtFile, decl: u32) -> bool {
 
 /// `KtPsiUtil.isLocal` for a member function of a class or object: whether, on the way up to
 /// the file, the compiler's `getEnclosingElementForLocalDeclaration` finds something that makes
-/// the declaration local. That is a block (unless it is a lambda's body), an initializer, a
-/// property or function (unless it is itself a member of an object literal), a parameter, or a
-/// supertype entry; a value argument does not count for a member. So a member of an object
-/// literal is local almost wherever the literal is written; the exception is a literal in the
-/// arguments of an annotation on a class, where nothing on the way up counts.
+/// the declaration local. That is a block (unless it is a lambda's body), an initializer (a
+/// class's `init`, or a script's top-level statement), a property or function (unless it is
+/// itself a member of an object literal; and one at a script's top level is local too), a
+/// parameter, or a supertype entry; a value argument does not count for a member. The walk
+/// stops, not local, at the file or at a script's block. So a member of an object literal is
+/// local almost wherever the literal is written; the exception is a literal in the arguments of
+/// an annotation on a class, where nothing on the way up counts.
 fn is_local_member(f: &KtFile, fun: u32) -> bool {
     let tree = f.tree;
     let mut cur = tree.parent_of(fun);
     while let Some(c) = cur {
         let parent = tree.parent_of(c);
         let pk = parent.map(|p| tree.k(p));
+        if pk == Some(K::Script) {
+            return false;
+        }
         match tree.k(c) {
-            K::ClassInitializer | K::ValueParameter => return true,
+            K::ClassInitializer | K::ScriptInitializer | K::ValueParameter => return true,
             K::Property | K::Fun | K::FunctionLiteral | K::PrimaryConstructor | K::SecondaryConstructor => {
                 if pk == Some(K::File) {
                     return true;
@@ -68,6 +73,9 @@ fn is_local_member(f: &KtFile, fun: u32) -> bool {
                     if !in_object_literal {
                         return true;
                     }
+                }
+                if pk == Some(K::Block) && parent.and_then(|p| tree.parent_of(p)).map(|g| tree.k(g)) == Some(K::Script) {
+                    return true;
                 }
             }
             K::Block if pk != Some(K::FunctionLiteral) => return true,
@@ -115,10 +123,10 @@ fn is_main(f: &KtFile, fun: u32) -> bool {
         }
         _ => return false,
     }
-    // Top level (in a script the parent is the script's block, not the file), or a `@JvmStatic`
+    // Top level (a script's functions are in its block, so never top level), or a `@JvmStatic`
     // member of an object.
     match tree.parent_of(fun) {
-        Some(p) if tree.k(p) == K::File => !f.path.ends_with(".kts"),
+        Some(p) if tree.k(p) == K::File => true,
         Some(p) if tree.k(p) == K::ClassBody => {
             tree.parent_of(p).map_or(false, |o| tree.k(o) == K::ObjectDeclaration)
                 && has_jvm_static(f, fun)

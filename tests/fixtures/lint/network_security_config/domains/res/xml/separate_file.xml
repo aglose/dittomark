@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">example.com</domain>
+    </domain-config>
+    <base-config>
+        <domain includeSubdomains="true">example.com</domain>
+        <domain includeSubdomains="true">example.com</domain>
+    </base-config>
+</network-security-config>

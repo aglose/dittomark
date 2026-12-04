@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Bom.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="10" severity="error" message="The file Bom.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="DocOnly.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="4" severity="error" message="The file DocOnly.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Emoji.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="s can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="23" severity="error" message="The file Emoji.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="FormFeed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="11" severity="error" message="The file FormFeed.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="LineSep.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="2" severity="error" message="The file LineSep.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="LoneCr.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="5" severity="error" message="y can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="2" column="5" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="LoneCrNoEnd.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="5" severity="error" message="y can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="2" column="5" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="10" severity="error" message="The file LoneCrNoEnd.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="NoEnd.kts">
+	<error line="1" column="10" severity="error" message="The file NoEnd.kts is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="OnlyBom.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file OnlyBom.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="TrailingBlank.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="4" severity="error" message="The file TrailingBlank.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Unterminated.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="2" column="4" severity="error" message="The file Unterminated.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="build.gradle.kts">
+	<error line="1" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="10" severity="error" message="The file build.gradle.kts is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+</checkstyle>

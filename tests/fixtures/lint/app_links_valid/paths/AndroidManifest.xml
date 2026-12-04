@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <activity android:name=".Paths" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="myapp" />
+                <data android:host="example.com" />
+                <data android:path="/ok" />
+                <data android:path="no-slash" />
+                <data android:path="" />
+                <data android:path=" " />
+                <data android:path="${path}" />
+                <data android:path="x${path}" />
+                <data android:pathPrefix="/ok" />
+                <data android:pathPrefix="prefix" />
+                <data android:pathPrefix="" />
+                <data android:pathPattern="/ok/.*" />
+                <data android:pathPattern=".*/ok" />
+                <data android:pathPattern="pattern" />
+                <data android:pathPattern="*" />
+                <data android:pathPattern="" />
+                <data android:pathPattern="/a?b" />
+                <data android:pathPattern="a?b" />
+                <data android:pathAdvancedPattern="/ok[a-z]+" />
+                <data android:pathAdvancedPattern="anything" />
+                <data android:pathAdvancedPattern="/a?b" />
+                <data android:pathAdvancedPattern="" />
+                <data android:pathSuffix="suffix" />
+                <data android:pathSuffix="/a?b" />
+                <data android:pathSuffix="" />
+                <!-- not an App Link: a query or fragment in a path is not remarked on. -->
+                <data android:path="/a?b=c" />
+                <data android:pathPrefix="/a#frag" />
+                <data android:path="a&amp;b" />
+                <data android:path="it's" />
+                <data android:path='say "hi"' />
+                <data android:path="a&lt;b&gt;c]&gt;d" />
+                <data android:path="a&amp;amp;b" />
+                <data android:path="&#47;slash" />
+                <data android:path="tab	in" />
+                <data android:path="A&#10;B" />
+                <data android:path="é/è" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".AppLinkPaths" android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="example.com" />
+                <data android:path="/plain" />
+                <data android:path="/a?b=c" />
+                <data android:path="/a?b=c&amp;d=e" />
+                <data android:path="/a#frag" />
+                <data android:path="/a?b=c#frag" />
+                <data android:path="/a#frag?b=c" />
+                <!-- nothing after the ? or the #: no parameter, no fragment. -->
+                <data android:path="/a?" />
+                <data android:path="/a#" />
+                <data android:path="/a?&amp;" />
+                <data android:path="/a? " />
+                <data android:path="/a?#" />
+                <!-- two of them: lint finds neither. -->
+                <data android:path="/a?b=c?d=e" />
+                <data android:path="/a#x#y" />
+                <data android:path="/a?b#x#y" />
+                <data android:path="/a?b?c#x" />
+                <data android:pathPrefix="/p?q=1" />
+                <data android:pathPattern="/p?q=1" />
+                <data android:pathAdvancedPattern="/p?q=1" />
+                <data android:pathSuffix="s?q=1" />
+                <data android:path="no-slash?q=1" />
+                <data android:path="${path}?q=1" />
+                <data android:host="other.example.com" android:path="/a?b=c" android:scheme="https" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

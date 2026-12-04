@@ -38,38 +38,6 @@ fn is_used_for_nesting(f: &KtFile, call: u32) -> bool {
     }
 }
 
-/// Where the compiler's element for the anonymous function `n` starts, which is where
-/// `Entity.atName` reports a function without a name.
-///
-/// - In an expression, `@Ann fun() {}` is a function declaration whose modifier list holds the
-///   annotation (the compiler tries a local declaration before an annotated expression), so the
-///   function starts at the `@`; lintel's tree has `Annotated > Fun` there. With a label in
-///   between (`@Ann l@ fun() {}`) it is an annotated expression in both.
-/// - The comments above it are part of it, but only out of the gap the function is the first
-///   thing after. When an enclosing element begins at the function's own first token (a value
-///   argument without a name, the left side of a binary, qualified, call or `as` expression, an
-///   unbraced branch or loop body, a loop range, a `when` condition), that element owns the gap
-///   and the function cannot reach back over it: `foo(/** doc */ fun() {})` leaves the comment
-///   in the argument list. The body of a lambda is the exception: it takes the comments in, so
-///   its first statement can still bind them.
-fn fun_start(f: &KtFile, n: u32) -> u32 {
-    let tree = f.tree;
-    let mut top = n;
-    while let Some(p) = tree.parent_of(top) {
-        if tree.k(p) != K::Annotated || tree.last_child(p) != Some(top) {
-            break;
-        }
-        top = p;
-    }
-    if let Some(p) = tree.parent_of(top) {
-        let lambda_body = tree.k(p) == K::Block && tree.parent_of(p).map(|g| tree.k(g)) == Some(K::FunctionLiteral);
-        if tree.tok_start[p as usize] == tree.tok_start[top as usize] && tree.k(p) != K::File && !lambda_body {
-            return f.span(top).0;
-        }
-    }
-    psi_start(f, top)
-}
-
 /// The open nesting constructs while scanning a function: where each one ends. Depths beyond
 /// the allowed one are never pushed (the scan stops there), so the common case fits inline.
 struct Open {
@@ -152,9 +120,11 @@ impl KtRule for Rule {
                     // `function.name` is null for an anonymous function.
                     let name = f.name(n).map_or(std::borrow::Cow::Borrowed("null"), String::from_utf8_lossy);
                     let msg = format!("Function {} is nested too deeply.", name);
+                    // `Entity.atName`: the name, or the whole function, from its annotations or
+                    // the comments its parser binds to it.
                     match f.name_node(n) {
                         Some(name_node) => out.at(n, f.span(name_node).0, msg),
-                        None => out.at(n, fun_start(f, n), msg),
+                        None => out.at(n, psi_start(f, n), msg),
                     }
                     return;
                 }

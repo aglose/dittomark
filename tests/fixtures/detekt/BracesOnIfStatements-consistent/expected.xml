@@ -124,6 +124,18 @@
 	<error line="249" column="36" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
 	<error line="259" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
 </file>
+<file name="Adversarial2.kt">
+	<error line="12" column="14" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="21" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="22" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="23" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="27" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="32" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="33" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="34" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="36" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="37" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+</file>
 <file name="Cases.kt">
 	<error line="52" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
 	<error line="56" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
@@ -193,5 +205,12 @@
 	<error line="90" column="17" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
 	<error line="102" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
 	<error line="103" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+</file>
+<file name="Script.kts">
+	<error line="3" column="1" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="4" column="1" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="5" column="9" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="6" column="1" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
+	<error line="9" column="11" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnIfStatements" />
 </file>
 </checkstyle>

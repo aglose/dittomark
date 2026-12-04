@@ -118,12 +118,8 @@ impl KtRule for Rule {
         // top-level or directly in an object (companion or not). That also rules out locals.
         let Some(parent) = tree.parent_of(n) else { return };
         match tree.k(parent) {
-            // In a script nothing is top-level: the declarations are inside the `KtScript`.
-            K::File => {
-                if f.path.ends_with(".kts") {
-                    return;
-                }
-            }
+            // (In a script nothing is top-level: its declarations are in the `KtScript`'s block.)
+            K::File => {}
             K::ClassBody => {
                 let Some(owner) = tree.parent_of(parent) else { return };
                 if tree.k(owner) != K::ObjectDeclaration {
@@ -180,14 +176,6 @@ impl KtRule for Rule {
             }
         }
         let Some(initializer) = initializer else { return };
-        // A bare `get` on the line after the initializer is the property's getter (`getter !=
-        // null`), but lintel's parser leaves it outside the property, as a name on its own.
-        // Among declarations a lone name can be nothing else, so reading it as the getter is
-        // exact.
-        let after = tree.end[n as usize];
-        if after < tree.end[parent as usize] && tree.k(after) == K::NameRef && f.text(after) == b"get" {
-            return;
-        }
         if self.is_constant_expression(f, n, initializer) {
             // `nameAsSafeName`: the name without backticks.
             let name = f.name(n).map_or("<no name provided>", |b| std::str::from_utf8(b).unwrap_or(""));

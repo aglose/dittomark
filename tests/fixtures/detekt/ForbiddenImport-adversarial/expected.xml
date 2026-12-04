@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="5" column="1" severity="error" message="The import `u.`&#x1d49c;`.A` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="6" column="1" severity="error" message="The import `u.`b&#x1d49c;c`.B` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="10" column="1" severity="error" message="The import `u.`&#x915;&#x93f;`.C` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="11" column="1" severity="error" message="The import `u.`&#x24b6;`.D` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="12" column="1" severity="error" message="The import `u.`x&#xb2;`.E` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="13" column="1" severity="error" message="The import `u.`&#x216b;`.F` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="14" column="1" severity="error" message="The import `u.`$a`.G` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="15" column="1" severity="error" message="The import `u.`a$`.H` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="16" column="1" severity="error" message="The import `u.`&#x20ac;`.I` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="17" column="1" severity="error" message="The import `u._.J` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="18" column="1" severity="error" message="The import `u.__.K` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="19" column="1" severity="error" message="The import `u.ab.cd.L` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="20" column="1" severity="error" message="The import `u.&#x2b0;.M` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="21" column="1" severity="error" message="The import `u.&#x1c5;.N` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="22" column="1" severity="error" message="The import `u.`&#x663;a`.O` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="23" column="1" severity="error" message="The import `u.a&#x663;.P` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="26" column="1" severity="error" message="The import `u.`typeof`.S` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="27" column="1" severity="error" message="The import `u.out.T` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="28" column="1" severity="error" message="The import `u.&#x961;.U` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="29" column="1" severity="error" message="The import `u.&#xe4;.V` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="30" column="1" severity="error" message="The import `u.`a&#xb7;b`.W` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="31" column="1" severity="error" message="The import `u.`&#x2170;`.X` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="32" column="1" severity="error" message="The import `u.&#x1401;.Y` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="33" column="1" severity="error" message="The import `u.`a&#x203f;b`.Z` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="34" column="1" severity="error" message="The import `u.`&#x203f;a`.ZA` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="35" column="1" severity="error" message="The import `u.aA.ZB` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="36" column="1" severity="error" message="The import `e.`-`` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="37" column="1" severity="error" message="The import `e.`1`` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="38" column="1" severity="error" message="The import `e.Ab.*` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="39" column="1" severity="error" message="The import `e.b.c` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="40" column="1" severity="error" message="The import `e.b.c` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+</file>
+</checkstyle>

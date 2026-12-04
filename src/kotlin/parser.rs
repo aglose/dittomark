@@ -368,6 +368,8 @@ impl<'a> Parser<'a> {
                     }
                 }
                 T::Fun if self.kind_at(i + 1) == T::Interface => i += 1,
+                // `in` is one of the compiler's modifier keywords too.
+                T::In if self.kind_at(i + 1) != T::Eof => i += 1,
                 _ => return i,
             }
         }
@@ -684,6 +686,43 @@ impl<'a> Parser<'a> {
         )
     }
 
+    /// What `parseTopLevelDeclaration` / `parseMemberDeclaration` make of what is no declaration:
+    /// the modifiers (a modifier list), then a block read as a function (`{ … }` and the
+    /// modifiers before it), a second import list (at the top level), or an error of one token
+    /// ("Expecting a top level declaration" / "Expecting member declaration"). So `if (a) {}` at
+    /// the top level of a file is four errors and a nameless function.
+    fn not_a_declaration(&mut self, top_level: bool) {
+        let m = self.mark();
+        if self.skip_modifiers(self.pos) > self.pos {
+            self.modifiers();
+        }
+        if self.at(T::LBrace) {
+            self.error_here();
+            self.block();
+            self.done(m, K::Fun);
+            return;
+        }
+        if top_level && self.at_soft(Soft::Import) {
+            // "Imports are only allowed in the beginning of file": a second import list.
+            self.error_here();
+            let im = self.mark();
+            while self.at_soft(Soft::Import) {
+                self.import_directive();
+            }
+            self.done(im, K::ImportList);
+            return;
+        }
+        if top_level {
+            if self.at(T::Eof) {
+                self.error_here();
+            } else {
+                self.error_bump();
+            }
+        } else {
+            self.error_recover(&[], false);
+        }
+    }
+
     /// `parseStatement`: a declaration, or else an expression (a script's in a
     /// `ScriptInitializer`).
     fn statement(&mut self, ctx: Ctx) {
@@ -692,40 +731,7 @@ impl<'a> Parser<'a> {
             return;
         }
         if ctx == Ctx::TopLevel {
-            // "Expecting a top level declaration". The compiler makes an error of each token;
-            // here the statement is read (for a build script read as a file, whose statements
-            // the Gradle checks look into) but inside an `Error`, so that, as in PSI, nothing at
-            // the top level of a file is an expression.
-            let m = self.mark();
-            if self.at_soft(Soft::Import) {
-                // "Imports are only allowed in the beginning of file": a second import list.
-                self.error_here();
-                let im = self.mark();
-                while self.at_soft(Soft::Import) {
-                    self.import_directive();
-                }
-                self.done(im, K::ImportList);
-                return;
-            }
-            if self.at(T::LBrace) {
-                // A block at the top level is read as a function, as the compiler does.
-                self.error_here();
-                self.block();
-                self.done(m, K::Fun);
-                return;
-            }
-            if self.skip_modifiers(self.pos) > self.pos {
-                // Modifiers of no declaration: a modifier list, and an error at what follows.
-                self.modifiers();
-                if !self.at_expr_first() {
-                    self.error_recover(&[], false);
-                    return;
-                }
-            }
-            let m = self.mark();
-            self.block_level_expression();
-            self.done(m, K::Error);
-            self.errors += 1;
+            self.not_a_declaration(true);
             return;
         }
         if !self.at_expr_first() {
@@ -807,6 +813,7 @@ impl<'a> Parser<'a> {
                     }
                 }
                 T::Fun if self.nth(1) == T::Interface => self.bump(),
+                T::In if self.nth(1) != T::Eof && !name_before.contains(&self.nth(1)) => self.bump(),
                 _ => break,
             }
             any = true;
@@ -926,7 +933,11 @@ impl<'a> Parser<'a> {
         let mods = self.modifiers();
         match self.kind() {
             T::Class | T::Interface => self.class(m, mods),
-            T::Object => self.object(m, true),
+            T::Object => {
+                // A declaration's object needs a name, unless it is a companion.
+                let companion = mods & (1u64 << (Soft::Companion as u8)) != 0;
+                self.object(m, true, !companion)
+            }
             T::Fun => self.function(m),
             T::Val | T::Var | T::LPar | T::LBracket => self.property(m, ctx),
             T::TypeAlias => self.type_alias(m),
@@ -961,8 +972,9 @@ impl<'a> Parser<'a> {
         self.class_rest(m, mods, K::Class, true);
     }
 
-    /// An object declaration (`named`) or the object of an object literal.
-    fn object(&mut self, m: Mark, named: bool) {
+    /// An object declaration (`named`; `name_required` unless a companion) or the object of an
+    /// object literal.
+    fn object(&mut self, m: Mark, named: bool, name_required: bool) {
         self.bump(); // object
         if self.at(T::Ident) {
             if named {
@@ -971,6 +983,10 @@ impl<'a> Parser<'a> {
                 // "An object expression cannot bind a name".
                 self.error_bump();
             }
+        } else if name_required {
+            // "Name expected".
+            const STOP: &[T] = &[T::Lt, T::LPar, T::Colon, T::LBrace, T::TypeAlias, T::Interface, T::Class, T::Object, T::Fun, T::Val, T::Var, T::Package];
+            self.error_recover(STOP, false);
         }
         self.class_rest(m, 0, K::ObjectDeclaration, named);
     }
@@ -997,7 +1013,8 @@ impl<'a> Parser<'a> {
                 self.bump();
             }
             if self.at(T::LPar) {
-                self.value_params(false);
+                // (`LBRACE_RBRACE_SET`.)
+                self.value_params(false, &[T::LBrace, T::RBrace], false);
             } else {
                 self.error_here();
             }
@@ -1070,14 +1087,8 @@ impl<'a> Parser<'a> {
                 self.done(cm, K::CompanionBlock);
             } else if self.at_declaration(Ctx::Member) {
                 self.declaration(Ctx::Member);
-            } else if self.at(T::LBrace) {
-                // "Expecting member declaration": the compiler reads the block as a function.
-                let fm = self.mark();
-                self.error_here();
-                self.block();
-                self.done(fm, K::Fun);
             } else {
-                self.error_bump();
+                self.not_a_declaration(false);
             }
             if self.pos == before {
                 self.error_bump();
@@ -1204,11 +1215,14 @@ impl<'a> Parser<'a> {
     }
 
     /// `( param, … )` of a function or constructor (`valueParameterLoop`).
-    fn value_params(&mut self, type_optional: bool) {
+    ///
+    /// A missing `)` is an error that takes the token there with it, unless it is one of
+    /// `follow` (the declaration's recovery set; `eol`: or the end of the line).
+    fn value_params(&mut self, type_optional: bool, follow: &[T], eol: bool) {
         let m = self.mark();
         self.bump(); // (
         let saved = self.enter(false);
-        if !self.at(T::RPar) {
+        if !self.at(T::RPar) && !follow.contains(&self.kind()) {
             loop {
                 let before = self.pos;
                 if self.at(T::RPar) || self.at(T::Eof) {
@@ -1226,14 +1240,16 @@ impl<'a> Parser<'a> {
                     self.error_here();
                 }
                 let k = self.kind();
-                let first = matches!(k, T::Ident | T::LBracket | T::Val | T::Var);
+                let first = matches!(k, T::Ident | T::LBracket | T::Val | T::Var | T::In);
                 if !first || self.pos == before {
                     break;
                 }
             }
         }
+        if !self.eat(T::RPar) {
+            self.error_recover(follow, eol);
+        }
         self.leave(saved);
-        self.expect(T::RPar);
         self.done(m, K::ValueParameterList);
     }
 
@@ -1318,7 +1334,8 @@ impl<'a> Parser<'a> {
             type_params = true;
         }
         if self.at(T::LPar) {
-            self.value_params(true);
+            // (`VALUE_PARAMETERS_FOLLOW_SET`.)
+            self.value_params(true, &[T::Eq, T::LBrace, T::RBrace, T::Semi, T::RPar], false);
         } else {
             self.error_here();
         }
@@ -1606,7 +1623,8 @@ impl<'a> Parser<'a> {
     fn secondary_constructor(&mut self, m: Mark) {
         self.bump(); // constructor
         if self.at(T::LPar) {
-            self.value_params(false);
+            // (`VALUE_ARGS_RECOVERY_SET`.)
+            self.value_params(false, &[T::LBrace, T::Semi, T::RPar, T::RBrace], true);
         } else {
             self.error_here();
         }
@@ -2261,7 +2279,7 @@ impl<'a> Parser<'a> {
             T::Do => self.do_while(),
             T::Object => {
                 let om = self.mark();
-                self.object(om, false);
+                self.object(om, false, false);
                 self.done(m, K::ObjectLiteral);
             }
             T::Fun | T::Val | T::Var | T::Class | T::Interface | T::TypeAlias => {
@@ -2400,6 +2418,8 @@ impl<'a> Parser<'a> {
                     self.bump();
                     break;
                 }
+                // A stray backslash ("Unexpected token in a string template").
+                T::Unknown => self.error_bump(),
                 _ => {
                     self.error_here();
                     break;

@@ -121,6 +121,28 @@
 	<error line="279" column="80" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
 	<error line="280" column="30" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
 </file>
+<file name="Adversarial2.kt">
+	<error line="8" column="27" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="8" column="51" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="9" column="27" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="9" column="76" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="10" column="27" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="11" column="27" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="12" column="27" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="13" column="48" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="15" column="11" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="18" column="14" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="23" column="51" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="24" column="51" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="30" column="14" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="32" column="41" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="34" column="18" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="39" column="41" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="40" column="38" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="41" column="48" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="43" column="39" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="44" column="52" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+</file>
 <file name="Cases.kt">
 	<error line="16" column="11" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
 	<error line="18" column="11" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
@@ -217,5 +239,11 @@
 	<error line="190" column="19" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
 	<error line="197" column="14" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
 	<error line="200" column="21" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="36" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="3" column="33" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="6" column="10" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
+	<error line="8" column="38" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnWhenStatements" />
 </file>
 </checkstyle>

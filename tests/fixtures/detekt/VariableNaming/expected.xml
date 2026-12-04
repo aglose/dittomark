@@ -448,6 +448,51 @@
 	<error line="11" column="23" severity="error" message="The property After_Ticked_Accent is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="11" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
 </file>
+<file name="CompanionBlock.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="11" severity="error" message="The class or object Foo is empty." source="detekt.EmptyClassBlock" />
+	<error line="5" column="13" severity="error" message="The property Bad_Companion_Block is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="7" column="19" severity="error" message="The property lower_const is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="8" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="12" column="8" severity="error" message="The file contains 6 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="12" column="8" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="15" severity="error" message="The class or object Holder is empty." source="detekt.EmptyClassBlock" />
+	<error line="14" column="13" severity="error" message="Bad_In_Object_Block can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="14" column="13" severity="error" message="The property Bad_In_Object_Block is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="7" severity="error" message="Bar is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="13" severity="error" message="The property Bad_In_Bar_Block is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="22" column="9" severity="error" message="The property Bad_In_Bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="25" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="12" severity="error" message="The class or object Obj is empty." source="detekt.EmptyClassBlock" />
+	<error line="27" column="13" severity="error" message="_objBlock can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="27" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="27" column="13" severity="error" message="The property _objBlock is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="21" severity="error" message="__privBlock can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="28" column="21" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="29" column="19" severity="error" message="The property lower_block is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="1" severity="error" message="The class Plain only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="33" column="7" severity="error" message="Plain is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="13" severity="error" message="The property _classBlock is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="37" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="22" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="39" column="17" severity="error" message="_nestedBlock can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="39" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="39" column="17" severity="error" message="The property _nestedBlock is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="7" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="47" column="17" severity="error" message="The property _entryBlock is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+</file>
 <file name="Crlf.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="7" severity="error" message="Crlf is missing required documentation." source="detekt.UndocumentedPublicClass" />

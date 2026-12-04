@@ -94,8 +94,11 @@ impl KtRule for Rule {
             if is_interface(f, n) {
                 return;
             }
-            // `companionObject()`: the first companion in the body.
-            match members(f, n).find(|&m| f.tree.k(m) == K::ObjectDeclaration && is_companion(f, m)) {
+            // `companionObject()` is `companionObjects.singleOrNull { … }`: with two companions in
+            // the body (a compile error, but it parses) detekt sees none and reports the class.
+            let mut companions = members(f, n).filter(|&m| f.tree.k(m) == K::ObjectDeclaration && is_companion(f, m));
+            let companion = companions.next().filter(|_| companions.next().is_none());
+            match companion {
                 Some(companion) => self.check(f, companion, n, out),
                 None => self.missing(f, n, out),
             }

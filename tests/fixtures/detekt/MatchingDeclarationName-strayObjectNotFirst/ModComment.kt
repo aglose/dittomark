@@ -1,0 +1,1 @@
+a + /* c */ internal object {}

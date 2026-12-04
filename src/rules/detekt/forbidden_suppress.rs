@@ -89,9 +89,9 @@ impl KtRule for Rule {
             msg.push('"');
         }
         msg.push_str(" due to the current configuration.");
-        // detekt never lets this rule be suppressed, by its own id, its rule set's or `all`
-        // (`isSuppressedBy` returns false for it). The engine knows no such exception, so the
-        // finding is reported without a node: nothing around it is then searched for `@Suppress`.
-        out.at(u32::MAX, f.span(n).0, msg);
+        // `Entity.from(annotationEntry)`. detekt never lets `@Suppress` silence this rule (by its
+        // id, its rule set or `all`); the engine knows, and still applies `ignoreAnnotated` and
+        // `ignoreFunction` to the entry.
+        out.node(f, n, msg);
     }
 }

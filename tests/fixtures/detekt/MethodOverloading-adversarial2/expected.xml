@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Names.kt">
+	<error line="1" column="1" severity="error" message="The method &apos;(suspend () -&gt; Unit).sus&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int.around&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;List&lt;/* c */Int&gt;.com&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;List&lt;T&gt;.gen&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Map&lt;
+    String,
+    Int
+    &gt;.multi&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;String.ext&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;T.gen&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;ctx&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;plain&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="49" column="12" severity="error" message="The method &apos;g&apos; is overloaded 3 times." source="detekt.MethodOverloading" />
+	<error line="66" column="11" severity="error" message="The method &apos;i&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="71" column="7" severity="error" message="The method &apos;x&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="74" column="17" severity="error" message="The method &apos;x&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="79" column="15" severity="error" message="The method &apos;y&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="87" column="11" severity="error" message="The method &apos;z&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+</checkstyle>

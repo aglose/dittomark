@@ -1,5 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="13" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="9" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="18" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="7" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="12" column="7" severity="error" message="Ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="13" severity="error" message="inSecondaryConstructor is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="15" column="13" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="18" column="5" severity="error" message="property `withSetter` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="18" column="9" severity="error" message="The property withSetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="17" severity="error" message="inSetter is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="21" column="17" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="24" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="13" severity="error" message="inCompanion is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="25" column="13" severity="error" message="The function inCompanion is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="13" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="30" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="9" severity="error" message="The function inInterface is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="9" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="35" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="9" severity="error" message="inObject is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="36" column="9" severity="error" message="The function inObject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="9" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="40" column="5" severity="error" message="docBetween is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="40" column="21" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="41" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="43" column="5" severity="error" message="docBetweenAfterBreak is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="44" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="44" column="16" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="46" column="5" severity="error" message="docMultiline is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="46" column="23" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="49" column="5" severity="error" message="twoComments is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="49" column="5" severity="error" message="The function twoComments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="52" column="9" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="53" column="7" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="56" column="5" severity="error" message="The function withContext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="59" column="12" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="62" column="5" severity="error" message="The property lambdaHolder is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="9" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="67" column="5" severity="error" message="The property objectHolder is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="17" severity="error" message="inGetterOfObject is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="71" column="17" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="76" column="7" severity="error" message="WithAnonymousDefault is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="32" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="47" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="77" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="79" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="81" column="10" severity="error" message="annotated is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="81" column="10" severity="error" message="The function annotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="82" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="84" column="42" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="85" column="9" severity="error" message="member is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="85" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="89" column="5" severity="error" message="onOneLine is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="89" column="5" severity="error" message="The function onOneLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="89" column="26" severity="error" message="onTheNext is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="89" column="26" severity="error" message="The function onTheNext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;30&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
@@ -110,5 +176,29 @@
 	<error line="180" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="182" column="17" severity="error" message="inGetter is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 	<error line="183" column="17" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="4" column="1" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="7" column="5" severity="error" message="scriptFun is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="5" severity="error" message="The function scriptFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="10" column="5" severity="error" message="constant is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="10" column="5" severity="error" message="The function constant is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="The function withReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="18" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="22" column="5" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="24" column="1" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="34" column="8" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="35" column="15" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaMultipleParameters" />
+	<error line="38" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="7" severity="error" message="InScript is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="9" severity="error" message="member is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="41" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="9" severity="error" message="Equals signs for expression style functions should be on the same line as the signature." source="detekt.EqualsOnSignatureLine" />
+	<error line="46" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="46" column="2" severity="error" message="Forbidden TODO todo marker in comment, please do the changes." source="detekt.ForbiddenComment" />
+	<error line="48" column="5" severity="error" message="documented is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 </file>
 </checkstyle>

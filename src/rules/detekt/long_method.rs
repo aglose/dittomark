@@ -15,9 +15,8 @@
 //! "Lines of code" (`detekt-metrics`, `linesOfCode`) is the number of distinct lines on which a
 //! token of the element starts, comments and whitespace left out.
 //!
-//! "Whole" is the compiler's element for the function, which is not always what starts at `fun`
-//! (see `fun_start`): annotations before an anonymous function are part of it, and so are the
-//! comments above it, unless an enclosing element begins at the same token.
+//! "Whole" is the compiler's element for the function, which is not always what starts at `fun`:
+//! its annotations are part of it, and so are the comments its parser binds to it (`psi_start`).
 
 use crate::rules::prelude::*;
 
@@ -106,51 +105,10 @@ impl Lines<'_> {
     }
 }
 
-/// The outermost node of the compiler's element for the function `n`: the function itself, or
-/// the annotated expression lintel's parser wraps it in.
-///
-/// In an expression, `@Ann fun() {}` is a function declaration whose modifier list holds the
-/// annotation (the compiler tries a local declaration before an annotated expression); lintel's
-/// tree has `Annotated > Fun` there. With a label in between (`@Ann l@ fun() {}`) it is an
-/// annotated expression in both.
-fn fun_element(f: &KtFile, n: u32) -> u32 {
-    let tree = f.tree;
-    let mut top = n;
-    while let Some(p) = tree.parent_of(top) {
-        if tree.k(p) != K::Annotated || tree.last_child(p) != Some(top) {
-            break;
-        }
-        top = p;
-    }
-    top
-}
-
-/// Where the compiler's element for the function `n` starts: at its annotations (see
-/// `fun_element`), or at the comments bound to it.
-///
-/// Comments are bound to a declaration only out of the gap the declaration is the first thing
-/// after. When an enclosing element begins at the function's own first token (a value argument
-/// without a name, the left side of a binary, qualified, call or `as` expression, an unbraced
-/// branch or loop body, a loop range, a `when` condition), that element owns the gap, starts
-/// after it as every element does by default, and the function cannot reach back over it:
-/// `foo(/** doc */ fun() {})` leaves the comment in the argument list. The body of a lambda is
-/// the exception: it takes the comments in, so its first statement can still bind them.
-fn fun_start(f: &KtFile, n: u32) -> u32 {
-    let tree = f.tree;
-    let top = fun_element(f, n);
-    if let Some(p) = tree.parent_of(top) {
-        let lambda_body = tree.k(p) == K::Block && tree.parent_of(p).map(|g| tree.k(g)) == Some(K::FunctionLiteral);
-        if tree.tok_start[p as usize] == tree.tok_start[top as usize] && tree.k(p) != K::File && !lambda_body {
-            return f.span(top).0;
-        }
-    }
-    psi_start(f, top)
-}
-
-/// `linesOfCode` of the compiler's element for the function `n`, whole.
+/// `linesOfCode` of the compiler's element for the function `n`, whole: from the comments its
+/// parser binds to it (`psi_start`; a doc comment's ends count) to its end.
 fn whole_lines(f: &KtFile, n: u32) -> i64 {
-    let top = fun_element(f, n);
-    lines_of_code(f, f.tok_range(top), fun_start(f, n), f.span(top).1)
+    lines_of_code(f, f.tok_range(n), psi_start(f, n), f.span(n).1)
 }
 
 impl Rule {
@@ -160,15 +118,8 @@ impl Rule {
         let tree = f.tree;
         match body {
             Some(b) => {
-                let mut inner = b;
-                while tree.k(inner) == K::Annotated {
-                    match tree.last_child(inner) {
-                        Some(c) => inner = c,
-                        None => break,
-                    }
-                }
-                if tree.k(inner) == K::Fun && fun_element(f, inner) == b {
-                    return whole_lines(f, inner);
+                if tree.k(b) == K::Fun {
+                    return whole_lines(f, b);
                 }
                 let (from, to) = f.span(b);
                 lines_of_code(f, f.tok_range(b), from, to)
@@ -228,7 +179,7 @@ impl KtRule for Rule {
         // comments) without one.
         match f.name_node(n) {
             Some(name_node) => out.at(n, f.span(name_node).0, msg),
-            None => out.at(n, fun_start(f, n), msg),
+            None => out.at(n, psi_start(f, n), msg),
         }
     }
 }

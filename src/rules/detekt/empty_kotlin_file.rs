@@ -53,129 +53,6 @@ fn is_blank(bytes: &[u8]) -> bool {
     true
 }
 
-/// Whether a newline lies in the whitespace between two offsets with only whitespace and comments
-/// between them: Kotlin's `newlineBeforeCurrentToken()`, for which a newline inside a block
-/// comment does not count.
-fn newline_between(f: &KtFile, from: usize, to: usize) -> bool {
-    let comments = &f.lexed.comments;
-    let mut c = comments.partition_point(|c| (c.start as usize) < from);
-    let mut i = from;
-    while i < to {
-        if c < comments.len() && comments[c].start as usize == i {
-            i = comments[c].end as usize;
-            c += 1;
-            continue;
-        }
-        if f.src[i] == b'\n' || f.src[i] == b'\r' {
-            return true;
-        }
-        i += 1;
-    }
-    false
-}
-
-/// How many of an identifier token's bytes Kotlin's lexer reads as an identifier. lintel's lexer
-/// starts and continues an identifier with any byte >= 0x80; Kotlin's wants letters and digits,
-/// and makes every other character (a no-break space, say) a token of its own.
-fn identifier_len(text: &[u8]) -> usize {
-    if text.first() == Some(&b'`') {
-        return text.len();
-    }
-    let Ok(s) = std::str::from_utf8(text) else { return 0 };
-    let mut len = 0;
-    for c in s.chars() {
-        let ok = if c.is_ascii() { c.is_ascii_alphanumeric() || c == '_' } else if len == 0 { c.is_alphabetic() } else { c.is_alphanumeric() };
-        if !ok {
-            break;
-        }
-        len += c.len_utf8();
-    }
-    len
-}
-
-/// The length of a string's first character, in bytes.
-fn first_char_len(text: &[u8]) -> usize {
-    1 + text[1..].iter().take_while(|&&b| (b & 0xC0) == 0x80).count()
-}
-
-/// The byte range of the package directive as Kotlin's parser delimits it (`parsePreamble` and
-/// `parsePackageName` of `KotlinParsing`), or `None` if the file does not start with one. That is
-/// not the name the directive declares, and what it swallows decides whether the rest is blank:
-///
-/// - modifiers written before `package` are part of it (`public package a`);
-/// - the name stops at a newline (`package a.` / `b`: the `b` is outside);
-/// - a `.` with no name after it is inside (`package a.`);
-/// - one token that cannot be part of a name is swallowed as an error, if it is on the same line
-///   and is not `;`, `{` or `}` (`package 1`, `package a.class`), and the name goes on after it
-///   if a `.` follows;
-/// - a `;` after all that is inside too, across newlines and comments, but `;;` is another token.
-///
-/// Comments between those tokens are inside as well. Read from the tokens rather than from the
-/// tree's `PackageDirective`, which follows the name.
-fn psi_package_directive(f: &KtFile) -> Option<(usize, usize)> {
-    let toks = f.toks();
-    let kind = |i: usize| toks.get(i).map_or(T::Eof, |t| t.kind);
-    // Kotlin's lexer reads `;;` as one token, pairing from the left.
-    let double_semi = |i: usize| kind(i) == T::Semi && kind(i + 1) == T::Semi && toks[i].end == toks[i + 1].start;
-    let mut i = 0;
-    // `parseModifierList`: modifier keywords, each with a token after it. An annotation among
-    // them would be part of the directive too; that is not followed here (see the rule's notes).
-    while (toks[i].soft().is_modifier() || kind(i) == T::In) && kind(i + 1) != T::Eof {
-        i += 1;
-    }
-    if kind(i) != T::Package {
-        return None;
-    }
-    let start = toks[0].start as usize;
-    let mut end = toks[i].end as usize;
-    i += 1;
-    loop {
-        // `newlineBeforeCurrentToken()` is true at the end of the file as well.
-        if kind(i) == T::Eof || newline_between(f, end, toks[i].start as usize) {
-            break;
-        }
-        if kind(i) == T::Dot {
-            end = toks[i].end as usize;
-            i += 1;
-            continue;
-        }
-        if kind(i) == T::Ident {
-            let text = f.tok_text(i as u32);
-            let len = identifier_len(text);
-            if len < text.len() {
-                // A character Kotlin's lexer does not take into an identifier: the name ends
-                // before it, or, if it comes first, with it (swallowed as an error). What follows
-                // it within this token is neither a `.` nor a `;`.
-                let len = if len == 0 { first_char_len(text) } else { len };
-                end = toks[i].start as usize + len;
-                if len < text.len() {
-                    return Some((start, end));
-                }
-            } else {
-                end = toks[i].end as usize;
-            }
-            i += 1;
-        } else if double_semi(i) {
-            end = toks[i + 1].end as usize;
-            i += 2;
-        } else if !matches!(kind(i), T::Semi | T::LBrace | T::RBrace) {
-            // `errorAndAdvance`: any other token is swallowed.
-            end = toks[i].end as usize;
-            i += 1;
-        }
-        if kind(i) == T::Dot {
-            end = toks[i].end as usize;
-            i += 1;
-        } else {
-            break;
-        }
-    }
-    if kind(i) == T::Semi && !double_semi(i) {
-        end = toks[i].end as usize;
-    }
-    Some((start, end))
-}
-
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
@@ -183,15 +60,18 @@ impl KtRule for Rule {
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
         let tree = f.tree;
-        if tree.len() == 0 || f.toks().is_empty() {
+        if tree.len() == 0 {
             return;
         }
         // `file.text` without the range of the package directive is blank. The text PSI sees has
-        // no byte-order mark. A file with code leaves at its first character that is not
-        // whitespace, before or right after the directive.
+        // no byte-order mark. The directive's range is the compiler's, modifiers and annotations
+        // written before `package`, a swallowed bad token and the `;` after it included.
         let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
-        let package = psi_package_directive(f);
-        let (start, end) = package.unwrap_or((bom, bom));
+        let package = tree.child(0, K::PackageDirective);
+        let (start, end) = package.map_or((bom, bom), |p| {
+            let (s, e) = f.span(p);
+            (s as usize, e as usize)
+        });
         if start < bom || !is_blank(&f.src[bom..start]) || !is_blank(&f.src[end..]) {
             return;
         }
@@ -199,9 +79,8 @@ impl KtRule for Rule {
         // is written it is an empty element at the very start of the file, before any whitespace.
         let name = f.path.rsplit('/').next().unwrap_or(f.path);
         let msg = format!("The empty Kotlin file {name} can be removed.");
-        let node = tree.first_child(0).filter(|&c| tree.k(c) == K::PackageDirective).unwrap_or(0);
+        // `@Suppress` among the directive's own modifiers applies, as detekt finds it there.
         // (The engine's columns do not count a byte-order mark, as detekt's do not.)
-        let off = if package.is_some() { start } else { 0 };
-        out.at(node, off as u32, msg);
+        out.at(package.unwrap_or(0), start as u32, msg);
     }
 }

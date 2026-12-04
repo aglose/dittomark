@@ -1,0 +1,4 @@
+naming:
+  FunctionNameMinLength:
+    active: true
+    aliases: ['FunctionMinNameLength']

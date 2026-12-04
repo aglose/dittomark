@@ -1,5 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="ModifierOnly is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="20" severity="error" message="The class or object ModifierOnly is empty." source="detekt.EmptyClassBlock" />
+	<error line="9" column="7" severity="error" message="The file contains 36 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="7" severity="error" message="AnnotationOnly is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="22" severity="error" message="The class or object AnnotationOnly is empty." source="detekt.EmptyClassBlock" />
+	<error line="13" column="7" severity="error" message="StraySemis is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="18" severity="error" message="The class or object StraySemis is empty." source="detekt.EmptyClassBlock" />
+	<error line="15" column="7" severity="error" message="StrayComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="7" severity="error" message="ErrorToken is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="18" severity="error" message="The class or object ErrorToken is empty." source="detekt.EmptyClassBlock" />
+	<error line="19" column="7" severity="error" message="ErrorWithComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="12" severity="error" message="EnumOnlyComma is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="26" severity="error" message="The class or object EnumOnlyComma is empty." source="detekt.EmptyClassBlock" />
+	<error line="23" column="12" severity="error" message="EnumSemiComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="12" severity="error" message="EnumEntryComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="27" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="7" severity="error" message="The class or object B is empty." source="detekt.EmptyClassBlock" />
+	<error line="30" column="5" severity="error" message="Enum entry names should match the pattern: [A-Z][_a-zA-Z0-9]*" source="detekt.EnumNaming" />
+	<error line="30" column="5" severity="error" message="The property C D is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="11" severity="error" message="The class or object C D is empty." source="detekt.EmptyClassBlock" />
+	<error line="33" column="11" severity="error" message="WithCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="22" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="37" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="37" column="7" severity="error" message="named with space is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="26" severity="error" message="The class or object named with space is empty." source="detekt.EmptyClassBlock" />
+	<error line="39" column="1" severity="error" message="The class Outer2 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="39" column="7" severity="error" message="Outer2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="22" severity="error" message="Back is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="22" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="40" column="28" severity="error" message="The class or object Back is empty." source="detekt.EmptyClassBlock" />
+	<error line="41" column="30" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="44" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="52" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="13" severity="error" message="The class or object L is empty." source="detekt.EmptyClassBlock" />
+	<error line="47" column="18" severity="error" message="The class or object Named is empty." source="detekt.EmptyClassBlock" />
+	<error line="48" column="30" severity="error" message="The class or object D is empty." source="detekt.EmptyClassBlock" />
+	<error line="49" column="21" severity="error" message="The class or object F is empty." source="detekt.EmptyClassBlock" />
+	<error line="52" column="7" severity="error" message="Gen is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="14" severity="error" message="The class or object Gen is empty." source="detekt.EmptyClassBlock" />
+	<error line="53" column="7" severity="error" message="WithWhere is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="34" severity="error" message="The class or object WithWhere is empty." source="detekt.EmptyClassBlock" />
+	<error line="54" column="18" severity="error" message="Ann2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="23" severity="error" message="The class or object Ann2 is empty." source="detekt.EmptyClassBlock" />
+	<error line="55" column="13" severity="error" message="V is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="27" severity="error" message="The class or object V is empty." source="detekt.EmptyClassBlock" />
+	<error line="58" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="7" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+	<error line="59" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="8" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+	<error line="60" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="18" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+	<error line="61" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="11" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+	<error line="62" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="62" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="39" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="65" column="20" severity="error" message="The class A only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="65" column="41" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="67" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="15" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="32" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="68" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="69" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="70" column="5" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="72" column="5" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="5" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+	<error line="75" column="7" severity="error" message="Gt is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="1" severity="error" message="The class or object Gt is empty." source="detekt.EmptyClassBlock" />
+	<error line="77" column="7" severity="error" message="Ws is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="10" severity="error" message="The class or object Ws is empty." source="detekt.EmptyClassBlock" />
+	<error line="80" column="7" severity="error" message="Sem is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="80" column="11" severity="error" message="The class or object Sem is empty." source="detekt.EmptyClassBlock" />
+	<error line="81" column="7" severity="error" message="Kd is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="86" column="7" severity="error" message="AfterComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="7" severity="error" message="Anno is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="50" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="88" column="36" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="7" severity="error" message="Ctx is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="90" column="25" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="90" column="25" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="92" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="92" column="17" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="12" severity="error" message="En2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="18" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="1" severity="error" message="The class En3 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="94" column="12" severity="error" message="En3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="94" column="20" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="94" column="37" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="95" column="13" severity="error" message="DO is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="95" column="16" severity="error" message="The class or object DO is empty." source="detekt.EmptyClassBlock" />
+	<error line="96" column="18" severity="error" message="SI is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="21" severity="error" message="The class or object SI is empty." source="detekt.EmptyClassBlock" />
+	<error line="97" column="14" severity="error" message="Ex is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="17" severity="error" message="The class or object Ex is empty." source="detekt.EmptyClassBlock" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="7" severity="error" message="SomeClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
@@ -115,5 +216,40 @@
 	<error line="56" column="7" severity="error" message="EmptyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
 	<error line="56" column="17" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
 	<error line="56" column="20" severity="error" message="The class or object EmptyClass is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="Script.kts">
+	<error line="4" column="1" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="4" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="4" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="4" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="6" column="9" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="7" column="5" severity="error" message="The function top is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="8" column="5" severity="error" message="The function withIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="16" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="9" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="9" column="15" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="9" column="15" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="9" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="9" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="10" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="11" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="12" column="4" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="13" column="1" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="14" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="16" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="18" column="7" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="9" severity="error" message="The class or object D is empty." source="detekt.EmptyClassBlock" />
+	<error line="19" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="10" severity="error" message="The class or object O is empty." source="detekt.EmptyClassBlock" />
+	<error line="20" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="19" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="19" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="5" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="24" column="7" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
 </file>
 </checkstyle>

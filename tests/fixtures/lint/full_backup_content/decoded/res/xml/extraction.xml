@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cross-platform-transfer platform="&#32;" />
+    <cross-platform-transfer
+        >
+    </cross-platform-transfer>
+</data-extraction-rules>

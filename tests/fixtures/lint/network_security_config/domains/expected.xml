@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="No `&lt;domain>` elements in `&lt;domain-config>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;domain-config>"
+        errorLine2="     ~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="3"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="No `&lt;domain>` elements in `&lt;domain-config>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain-config>"
+        errorLine2="         ~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="7"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>  Example.COM"
+        errorLine2="                                           ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="10"
+            column="44"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;domain includeSubdomains=&quot;true&quot;>other.com&lt;/domain>"
+        errorLine2="                                             ~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="14"
+            column="46"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="12"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>example.com&lt;/domain>"
+        errorLine2="                                         ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="21"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain>missing.attr.example.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="22"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;!-- c -->example.com&lt;/domain>"
+        errorLine2="                                         ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="23"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>exa&lt;!-- c -->mple.com&lt;/domain>"
+        errorLine2="                                         ~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="24"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>ex&amp;#97;mple.com&lt;/domain>"
+        errorLine2="                                         ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="25"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;![CDATA[example.com]]&gt;&lt;/domain>"
+        errorLine2="                                                  ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="26"
+            column="51"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            example.com&lt;/domain>"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="28"
+            column="13"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`domain` element not allowed in `base-config`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>example.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/separate_file.xml"
+            line="7"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`domain` element not allowed in `base-config`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>example.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/separate_file.xml"
+            line="8"
+            column="10"/>
+    </issue>
+
+</issues>

@@ -58,7 +58,11 @@ impl KtRule for Rule {
             // inside a `${…}` (code and comments included), however deeply nested. At the very
             // end of the file there is no element, so the line is always reported.
             if end < src.len() {
-                while t < toks.len() && (toks[t].start as usize) < end {
+                // Up to and including the `\n`: the lexer ends an unterminated one-line string
+                // with an empty closing quote at the line break (at its `\r` or `\n`), and then the
+                // line break is outside the string, as in PSI.
+                let nl = starts[index + 1] as usize - 1;
+                while t < toks.len() && (toks[t].start as usize) <= nl {
                     match toks[t].kind {
                         T::OpenQuote => open_strings += 1,
                         T::CloseQuote => open_strings -= 1,

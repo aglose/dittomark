@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <debug-overrides cleartextTrafficPermited="true">
+        <domain includeSubdomains="true">example.com</domain>
+        <domain-config>
+            <domain includeSubdomains="true">nested.example.com</domain>
+        </domain-config>
+        <pin-set expiration="2018-01-01">
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="bogus" />
+            <certificates src="user" />
+            <certificates src="@foo/bar" />
+            <certificates src="@raw" />
+            <certificates src="?attr/x" />
+            <certificates src="@android:raw/x" />
+            <certificates src="@+id/x" />
+            <certificates src="@raw/" />
+            <certificates src="@null" />
+            <certificates src="" />
+            <certificates src="System" />
+            <certificates src="@declare-styleable/x" />
+            <certificates src="@styleable/x" />
+            <certificates src="@sample/x" />
+            <certificates src="@public/x" />
+            <certificates src="@aapt/x" />
+            <certificates src="@macro/x" />
+            <certificates src="?x" />
+            <certificates src="@:raw/x" />
+            <certificates src="@*android:raw/x" />
+            <certificates src="@overlayable/x" />
+            <certificates src="@string-array/x" />
+            <certificates src="@array/x" />
+            <certificates src="?" />
+            <certificates src="@" />
+            <certificates src="?foo/x" />
+            <certificates src="?android:x" />
+            <certificates src="@id/x/y" />
+            <certificates src=" @raw/x" />
+        </trust-anchors>
+        <trust-anchors />
+        <trust-anchor />
+    </debug-overrides>
+    <debug-overrides>
+        <domain includeSubdomains="true">example.com</domain>
+    </debug-overrides>
+</network-security-config>
