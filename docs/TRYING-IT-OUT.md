@@ -141,10 +141,14 @@ Do not start until all of these hold on dittomark's `main`:
 - [ ] Keep the real detekt (with type resolution) and lint running where time matters less: on
       `main`, nightly, or in a merge queue. Upload their XML reports as artifacts.
 - [ ] Feed those reports to dittomark (`[import]` in `dittomark.toml`), so findings of checks that need
-      types meet the same baseline and gate.
+      types meet the same baseline and gate. Do it on the checkout the tools ran on: a report of an
+      older commit does not line up (see `docs/CUSTOM-RULES.md`, "One baseline, one gate").
 
 ## 9. Custom rules
 
+- [ ] Rules in jars (`detektPlugins`, `lintChecks`) that are not ported yet: run only them in the deep
+      tier and import their reports
+      ([CUSTOM-RULES.md, section 4](CUSTOM-RULES.md#4-rules-you-already-have-as-jars)).
 - [ ] Port the repository's own detekt rules and lint checks: as a YAML rule pack where patterns
       can express them, otherwise as a Rust rule crate or plugin.
 - [ ] Each one is exact against the original on a fixture (`dittomark parity` with the original's
