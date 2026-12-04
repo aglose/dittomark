@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="class Foo(@get:JvmName(&quot;Foo&quot;) val x: Int, @param:JvmName(&quot;Foo&quot;) val y: Int, @get:JvmName(&quot;Foo&quot;) z: Int) {"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @PublishedApi internal fun Foo(a: Int) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @JvmName(&quot;Foo&quot;) internal fun a(a: Long) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    fun Foo(x: UInt) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @JvmName(name = &quot;Foo&quot;) fun b() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @JvmName(&quot;F&quot; + &quot;oo&quot;) fun c() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @kotlin.jvm.JvmName(&quot;Foo&quot;) fun d() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @get:JvmName(&quot;Foo&quot;) val bar: Int get() = 1"
+        errorLine2="                                     ~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="13"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @get:JvmName(&quot;Foo&quot;) val bar2: Int = 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @get:JvmName(&quot;Foo&quot;) @set:JvmName(&quot;Foo&quot;) var r: Int = 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @get:JvmName(&quot;Foo&quot;) @set:JvmName(&quot;Foo&quot;) var r: Int = 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    internal val q: Int @JvmName(&quot;Foo&quot;) get() = 1"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="16"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="        @JvmName(&quot;Foo&quot;) get() = 1"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="        /** doc */ @JvmName(&quot;Foo&quot;) get"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @set:JvmName(&quot;Foo&quot;) var qux: Int = 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    @JvmSynthetic fun Foo(c: CharSequence) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    inline fun &lt;reified T> Foo(t: T) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    private fun Foo(a: Short) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    protected fun Foo(a: Byte) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method Foo looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="    fun Foo(r: Result&lt;Int>) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NotConstructor"
+        severity="Warning"
+        message="Method I looks like a constructor but is a normal method"
+        category="Correctness"
+        priority="4"
+        summary="Not a Constructor"
+        explanation="This check catches methods that look like they were intended to be constructors, but aren&apos;t."
+        errorLine1="interface I { fun I() {} }"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="src/p/Names.kt"
+            line="30"
+            column="15"/>
+    </issue>
+
+</issues>

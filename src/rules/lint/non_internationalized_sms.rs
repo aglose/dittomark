@@ -3,10 +3,18 @@
 //! Source: lint-checks `com/android/tools/lint/checks/NonInternationalizedSmsDetector.java`.
 //! Issues:
 //! - UnlocalizedSms: SMS phone number missing country code (kotlin-syntactic)
+//!
+//! Ported for Kotlin (lintel does not parse Java), where lint never reports it. The detector
+//! looks at `sendTextMessage` / `sendMultipartTextMessage` calls with a receiver and five
+//! arguments, and reports only when the first argument is a `ULiteralExpression` whose value is
+//! a `String`. Kotlin UAST makes every string template, a plain `"123"`, `""` and `"""123"""`
+//! included, a `KotlinStringTemplateUPolyadicExpression` (a `UInjectionHost`), never a
+//! `ULiteralExpression`, and no other Kotlin literal has a `String` value. Measured with lint 9.6
+//! (fixture `kotlin_literals`): no Kotlin call is reported. So this check has no hooks.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static UNLOCALIZED_SMS: RuleMeta = RuleMeta {
     id: "UnlocalizedSms",

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="object DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="       ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/t/Cases.kt"
+            line="5"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="class DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/v/Cases.kt"
+            line="5"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="class DividerItemDecoration : Base() {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/r/Cases.kt"
+            line="7"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="    class DividerItemDecoration : android.support.v7.widget.RecyclerView.ItemDecoration {"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/v/Cases.kt"
+            line="12"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="    class DividerItemDecoration : android.support.v7.widget.RecyclerView.ItemDecoration() {"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/r/Cases.kt"
+            line="15"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="    class DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/t/Cases.kt"
+            line="17"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="    class DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/r/Cases.kt"
+            line="23"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="    class DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/t/Cases.kt"
+            line="38"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="class DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/DividerItemDecoration.kt"
+            line="5"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="class DividerItemDecoration(val HORIZONTAL_LIST: Int) : ItemDecoration() {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/q/DividerItemDecoration.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="DuplicateDivider"
+        severity="Warning"
+        message="Replace with `android.support.v7.widget.DividerItemDecoration`?"
+        category="Performance"
+        priority="4"
+        summary="Unnecessary Divider Copy"
+        explanation="Older versions of the RecyclerView library did not include a divider decorator, but one was provided as a sample in the support demos. This divider class has been widely copy/pasted into various projects.&#xA;&#xA;In recent versions of the support library, the divider decorator is now included, so you can replace custom copies with the &quot;built-in&quot; version, `android.support.v7.widget.DividerItemDecoration`."
+        errorLine1="        class DividerItemDecoration : RecyclerView.ItemDecoration() {"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/u/DividerItemDecoration.kt"
+            line="9"
+            column="15"/>
+    </issue>
+
+</issues>
