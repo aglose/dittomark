@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Bar.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Bar.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Foo.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="Baz.android.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Baz.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Qux.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="Colors.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Colors.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Color.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="Factory.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Factory.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Model.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="Handlers.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Handlers.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Handler.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="ModelExt.kt">
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+    <file name="PrivateHelpers.kt">
+        <error line="1" column="1" severity="error" message="File &apos;PrivateHelpers.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Model.kt&apos;" source="standard:filename" />
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+    <file name="Weirdo.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Weirdo.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Weird.kt&apos;" source="standard:filename" />
+        <error line="1" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="aliases.kt">
+        <error line="1" column="1" severity="error" message="File &apos;aliases.kt&apos; contains a single top level declaration and should be named &apos;MyAlias.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="empty_file.kt">
+        <error line="1" column="1" severity="error" message="File name &apos;empty_file.kt&apos; should conform PascalCase" source="standard:filename" />
+        <error line="1" column="1" severity="error" message="File &apos;empty_file.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="ext_mismatch.kt">
+        <error line="1" column="1" severity="error" message="File name &apos;ext_mismatch.kt&apos; should conform PascalCase" source="standard:filename" />
+    </file>
+    <file name="lower.kts">
+        <error line="1" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="mypackage.kt">
+        <error line="1" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="obj.kt">
+        <error line="1" column="1" severity="error" message="File &apos;obj.kt&apos; contains a single top level declaration and should be named &apos;Obj.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="package.kt">
+        <error line="1" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="private_only.kt">
+        <error line="1" column="1" severity="error" message="File name &apos;private_only.kt&apos; should conform PascalCase" source="standard:filename" />
+    </file>
+    <file name="repo.kt">
+        <error line="1" column="1" severity="error" message="File &apos;repo.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Repo.kt&apos;" source="standard:filename" />
+    </file>
+    <file name="two_classes.kt">
+        <error line="1" column="1" severity="error" message="File name &apos;two_classes.kt&apos; should conform PascalCase" source="standard:filename" />
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+    <file name="two_objects.kt">
+        <error line="1" column="1" severity="error" message="File name &apos;two_objects.kt&apos; should conform PascalCase" source="standard:filename" />
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+    <file name="utils.kt">
+        <error line="1" column="1" severity="error" message="File name &apos;utils.kt&apos; should conform PascalCase" source="standard:filename" />
+    </file>
+    <file name="éclair_pie.kt">
+        <error line="1" column="1" severity="error" message="File &apos;éclair_pie.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Pie.kt&apos;" source="standard:filename" />
+    </file>
+</checkstyle>

@@ -36,8 +36,12 @@ macro_rules! ported {
 
 ported! {
     no_semi,
+    backing_property_naming,
     class_naming,
     enum_entry_name_case,
+    filename,
+    function_naming,
+    property_naming,
 }
 
 /// The meta of a ktlint rule, by id.
