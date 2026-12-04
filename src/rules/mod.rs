@@ -13,6 +13,7 @@ use crate::xml::{Attr, XmlFile};
 
 pub mod android;
 pub mod detekt;
+pub mod inventory;
 pub mod lint;
 pub mod prelude;
 pub mod psi;
@@ -475,6 +476,16 @@ impl Default for Sink {
     }
 }
 
+type Extension = Box<dyn Fn(&mut Registry) + Send + Sync>;
+
+static EXTENSION: std::sync::OnceLock<Extension> = std::sync::OnceLock::new();
+
+/// Add rules of your own to every registry lintel builds (`lintel::cli::run_with` calls this).
+/// Only the first call counts.
+pub fn extend_registry(extend: impl Fn(&mut Registry) + Send + Sync + 'static) {
+    let _ = EXTENSION.set(Box::new(extend));
+}
+
 pub struct Registry {
     pub kt: Vec<Box<dyn KtRule>>,
     pub checks: Vec<Box<dyn LintCheck>>,
@@ -485,6 +496,9 @@ impl Registry {
         let mut r = Registry { kt: Vec::new(), checks: Vec::new() };
         detekt::register(&mut r);
         lint::register(&mut r);
+        if let Some(extend) = EXTENSION.get() {
+            extend(&mut r);
+        }
         r
     }
 

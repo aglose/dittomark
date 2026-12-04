@@ -6,6 +6,7 @@
 //! `report` decide what is new and say so.
 
 pub mod baseline;
+pub mod cli;
 pub mod config;
 pub mod custom;
 pub mod engine;
