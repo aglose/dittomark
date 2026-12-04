@@ -518,6 +518,127 @@ fn project_dir_remaps(settings: &str) -> Vec<(String, String)> {
     out
 }
 
+/// The directories (relative to the root, `""` for the root) of the projects a settings script
+/// includes: each `include(…)` path, the parents it implies (`:a:b` makes `:a` a project too),
+/// with literal `projectDir` remaps applied. `None` when the script says it in a way dittomark
+/// cannot evaluate: an `include` of anything but string literals (or called on a receiver), a
+/// `projectDir` line that is not a literal remap, a remapped project with an included child (its
+/// directory depends on the order of the two), or no included path at all (a settings plugin may
+/// include the projects).
+pub(crate) fn settings_project_dirs(settings: &str) -> Option<Vec<String>> {
+    let b = settings.as_bytes();
+    let mut paths: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        match b[i] {
+            b'"' | b'\'' => i = skip_string(b, i).1,
+            b'/' if b.get(i + 1) == Some(&b'/') => i = b[i..].iter().position(|&c| c == b'\n').map_or(b.len(), |n| i + n),
+            b'/' if b.get(i + 1) == Some(&b'*') => i = find(b, i + 2, b"*/").map_or(b.len(), |n| n + 2),
+            c if c.is_ascii_alphabetic() || c == b'_' => {
+                let start = i;
+                while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+                    i += 1;
+                }
+                if &b[start..i] == b"include" {
+                    if start > 0 && b[start - 1] == b'.' {
+                        return None;
+                    }
+                    i = include_args(b, i, &mut paths)?;
+                }
+            }
+            _ => i += 1,
+        }
+    }
+    let colon = |p: &str| if p.starts_with(':') { p.to_string() } else { format!(":{p}") };
+    let remaps: Vec<(String, String)> = project_dir_remaps(settings).into_iter().map(|(p, d)| (colon(&p), d)).collect();
+    if paths.is_empty() || settings.lines().filter(|l| l.contains("projectDir")).count() != remaps.len() {
+        return None;
+    }
+    let mut projects: Vec<String> = Vec::new();
+    for p in paths {
+        let p = colon(&p);
+        let mut end = p.len();
+        while end > 1 {
+            projects.push(p[..end].to_string());
+            end = p[..end].rfind(':').unwrap_or(0);
+        }
+    }
+    projects.sort();
+    projects.dedup();
+    let remapped = |p: &str| remaps.iter().find(|(r, _)| r == p).map(|(_, d)| d.clone());
+    for (r, _) in &remaps {
+        let child = format!("{r}:");
+        if projects.iter().any(|p| p.starts_with(&child) && remapped(p).is_none()) {
+            return None;
+        }
+    }
+    let mut dirs: Vec<String> = projects.iter().map(|p| remapped(p).unwrap_or_else(|| p.trim_start_matches(':').replace(':', "/"))).collect();
+    dirs.push(String::new());
+    dirs.sort();
+    dirs.dedup();
+    Some(dirs)
+}
+
+/// The string literals an `include` passes (`include(":a", ":b")`, Groovy's `include ':a', ':b'`),
+/// from just after the word; where the call ends, or `None` if an argument is not a literal.
+fn include_args(b: &[u8], mut i: usize, out: &mut Vec<String>) -> Option<usize> {
+    let skip_ws = |mut i: usize, newlines: bool| {
+        while i < b.len() && (b[i] == b' ' || b[i] == b'\t' || b[i] == b'\r' || (newlines && b[i] == b'\n')) {
+            i += 1;
+        }
+        i
+    };
+    i = skip_ws(i, false);
+    let paren = b.get(i) == Some(&b'(');
+    if paren {
+        i += 1;
+    }
+    loop {
+        i = skip_ws(i, true);
+        if paren && b.get(i) == Some(&b')') {
+            return Some(i + 1);
+        }
+        if !matches!(b.get(i), Some(b'"' | b'\'')) {
+            return None;
+        }
+        let (s, end) = skip_string(b, i);
+        let s = std::str::from_utf8(s).ok()?;
+        if s.contains('$') || s.is_empty() {
+            return None;
+        }
+        out.push(s.to_string());
+        i = skip_ws(end, paren);
+        match b.get(i) {
+            Some(b',') => i += 1,
+            Some(b')') if paren => return Some(i + 1),
+            // Groovy's call without parentheses ends with the line (or a `;`, a comment, a
+            // closing brace); anything else (`':a' + suffix`) is an expression.
+            None | Some(b'\n' | b';' | b'/' | b'}') if !paren => return Some(i),
+            _ => return None,
+        }
+    }
+}
+
+/// The text of the string literal that starts at `i` (its quote, or three for a raw or Groovy
+/// multi-line string), and where it ends.
+fn skip_string(b: &[u8], i: usize) -> (&[u8], usize) {
+    let q = b[i];
+    if b.get(i..i + 3) == Some(&[q, q, q][..]) {
+        let close = find(b, i + 3, &[q, q, q]).unwrap_or(b.len());
+        return (&b[i + 3..close], (close + 3).min(b.len()));
+    }
+    let mut j = i + 1;
+    while j < b.len() && b[j] != q && b[j] != b'\n' {
+        j += if b[j] == b'\\' { 2 } else { 1 };
+    }
+    let j = j.min(b.len());
+    (&b[i + 1..j], (j + 1).min(b.len()))
+}
+
+fn find(b: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
+    b.get(from..)?.windows(needle.len()).position(|w| w == needle).map(|n| from + n)
+}
+
 impl Project<'_> {
     /// The module a Gradle project path (`:core:ui`) names: a literal `projectDir` remap in
     /// `settings.gradle.kts`, else the directory `core/ui`, else the one module directory named
@@ -654,5 +775,26 @@ mod tests {
         assert_eq!(catalog_plugin(c, "android.application").as_deref(), Some("com.android.application"));
         assert_eq!(catalog_plugin(c, "kotlin.jvm").as_deref(), Some("org.jetbrains.kotlin.jvm"));
         assert_eq!(catalog_entry(c, "[versions]", "android.minSdk"), Some("\"24\""));
+    }
+
+    #[test]
+    fn settings_includes() {
+        let dirs = |s: &str| settings_project_dirs(s).map(|d| d.join(","));
+        let kts = "pluginManagement { repositories { google() } }\n// include(\":old\")\n/* include(\":gone\") */\nrootProject.name = \"x\"\ninclude(\":app\")\ninclude(\n    \":core:ui\",\n    \":feature\",\n)\nproject(\":feature\").projectDir = file(\"libs/feature\")\nincludeBuild(\"build-logic\")\n";
+        assert_eq!(dirs(kts).as_deref(), Some(",app,core,core/ui,libs/feature"));
+        assert_eq!(dirs("include ':app', 'lib'\ninclude ':a:b'\n").as_deref(), Some(",a,a/b,app,lib"));
+        // What dittomark cannot evaluate: every directory with a build script counts.
+        assert_eq!(dirs("rootProject.name = \"x\"\n"), None);
+        assert_eq!(dirs("listOf(\"a\", \"b\").forEach { include(\":$it\") }\n"), None);
+        assert_eq!(dirs("include(*modules.toTypedArray())\n"), None);
+        assert_eq!(dirs("include(\":a\")\nproject(\":a\").projectDir = file(\"$root/a\")\n"), None);
+        assert_eq!(dirs("include ':a'\nproject(':a').projectDir = new File('x/a')\n"), None);
+        assert_eq!(dirs("include(\"feature\")\nproject(\"feature\").projectDir = file(\"libs/feature\")\n").as_deref(), Some(",libs/feature"));
+        assert_eq!(dirs("val note = \"\"\"\ninclude(\":old\")\n\"\"\"\ninclude(\":app\")\n").as_deref(), Some(",app"));
+        assert_eq!(dirs("include(\":app\")\nsettings.include(\":feature\")\n"), None);
+        assert_eq!(dirs("include ':feature' + flavorSuffix\n"), None);
+        assert_eq!(dirs("include()\n"), None);
+        // A child's directory follows its parent's remap only if the remap comes first.
+        assert_eq!(dirs("include(\":a\")\nproject(\":a\").projectDir = file(\"libs/a\")\ninclude(\":a:b\")\n"), None);
     }
 }
