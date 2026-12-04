@@ -20,6 +20,7 @@ use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
 pub mod inventory;
+mod naming_util;
 pub mod util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
@@ -35,6 +36,8 @@ macro_rules! ported {
 
 ported! {
     no_semi,
+    class_naming,
+    enum_entry_name_case,
 }
 
 /// The meta of a ktlint rule, by id.

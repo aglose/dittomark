@@ -1,0 +1,4 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_enum_entry_name_casing = CAMEL_CASES
