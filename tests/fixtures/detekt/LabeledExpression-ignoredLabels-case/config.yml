@@ -1,0 +1,4 @@
+complexity:
+  LabeledExpression:
+    active: true
+    ignoredLabels: ['ix', '*ǅ*', 'ß', 'ᾈ', '𐐨', 'ΐ', 'ﬆ', 'ᾼ']

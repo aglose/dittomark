@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/altprefix.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/drawable/altprefix.xml"
+            line="3"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; app:custom=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/custom_state_both.xml"
+            line="5"
+            column="5"/>
+        <location
+            file="res/drawable/custom_state_both.xml"
+            line="4"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #3) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:drawable=&quot;@drawable/a&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/default_xmlns_on_item.xml"
+            line="6"
+            column="5"/>
+        <location
+            file="res/drawable/default_xmlns_on_item.xml"
+            line="5"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/ent.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/drawable/ent.xml"
+            line="3"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/plain_no_namespace.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/drawable/plain_no_namespace.xml"
+            line="3"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; android:state_focused=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/state_any_namespace.xml"
+            line="5"
+            column="5"/>
+        <location
+            file="res/drawable/state_any_namespace.xml"
+            line="4"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/state_no_namespace.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/drawable/state_no_namespace.xml"
+            line="3"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item tools:targetApi=&quot;21&quot; android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/tools_attr_current.xml"
+            line="5"
+            column="5"/>
+        <location
+            file="res/drawable/tools_attr_current.xml"
+            line="4"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #1) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_focused=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/unpref.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/drawable/unpref.xml"
+            line="3"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+    <issue
+        id="StateListReachable"
+        severity="Warning"
+        message="This item is unreachable because a previous item (item #2) is a more general match than this one"
+        category="Correctness"
+        priority="5"
+        summary="Unreachable state in a `&lt;selector>`"
+        explanation="In a selector, only the last child in the state list should omit a state qualifier. If not, all subsequent items in the list will be ignored since the given item will match all."
+        errorLine1="    &lt;item android:state_focused=&quot;true&quot; android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/xmlns_on_item.xml"
+            line="6"
+            column="5"/>
+        <location
+            file="res/drawable/xmlns_on_item.xml"
+            line="4"
+            column="5"
+            message="Earlier item which masks item"/>
+    </issue>
+
+</issues>

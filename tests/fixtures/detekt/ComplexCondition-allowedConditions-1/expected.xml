@@ -1,5 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="7" column="17" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="10" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="12" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="13" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="14" column="12" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="15" column="18" severity="error" message="This condition is too complex (3). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="16" column="15" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="17" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="18" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="19" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="20" column="9" severity="error" message="This condition is too complex (3). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="20" column="13" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="21" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="23" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="24" column="9" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="26" column="30" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="27" column="19" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+	<error line="28" column="23" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="79" column="28" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+</file>
 <file name="Cases.kt">
 	<error line="7" column="13" severity="error" message="This condition is too complex (4). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
 	<error line="10" column="12" severity="error" message="This condition is too complex (5). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
@@ -29,5 +52,8 @@
 	<error line="66" column="9" severity="error" message="This condition is too complex (4). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
 	<error line="78" column="17" severity="error" message="This condition is too complex (4). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
 	<error line="88" column="13" severity="error" message="This condition is too complex (4). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
+</file>
+<file name="Unicode.kt">
+	<error line="4" column="61" severity="error" message="This condition is too complex (2). The defined maximum number of allowed conditions is set to &apos;1&apos;" source="detekt.ComplexCondition" />
 </file>
 </checkstyle>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application android:label="app" android:theme="@style/AppTheme">
+        <activity android:name=".MainActivity" />
+        <activity android:name=".BlankActivity" android:theme="@style/BlankTheme" />
+        <activity android:name=".DottedActivity" android:theme="@style/Theme.Blank.Dotted" />
+        <activity android:name=".TranslucentActivity" android:theme="@android:style/Theme.Translucent" />
+        <activity android:name="com.example.FullNameActivity" android:theme="@style/TransparentTheme" />
+        <activity android:name="BareNameActivity" android:theme="@style/BlankTheme" />
+        <activity android:name=".Outer$InnerActivity" android:theme="@style/BlankTheme" />
+        <activity android:name=".CodeActivity" android:theme="@style/BlankTheme" />
+        <activity android:name=".SetThemeActivity" />
+        <activity android:name=".ChildOfBlankActivity" android:theme="@style/ChildOfBlank" />
+        <activity android:name=".ChildNoPrefixActivity" android:theme="@style/ChildNoPrefix" />
+        <activity android:name=".ImplicitChildActivity" android:theme="@style/BlankTheme.Implicit" />
+        <activity android:name=".FromTranslucentActivity" android:theme="@style/FromTranslucent" />
+        <activity android:name=".FromTranslucentShortActivity" android:theme="@style/FromTranslucentShort" />
+        <activity android:name=".ChildOverridesActivity" android:theme="@style/ChildOverrides" />
+        <activity android:name=".DrawableBgActivity" android:theme="@style/DrawableBgTheme" />
+        <activity android:name=".TiledBgActivity" android:theme="@style/TiledBgTheme" />
+        <activity android:name=".PngBgActivity" android:theme="@style/PngBgTheme" />
+        <activity android:name=".ColorBgActivity" android:theme="@style/ColorBgTheme" />
+        <activity android:name=".EarlyChildActivity" android:theme="@style/EarlyChild" />
+        <activity android:name=".NightActivity" android:theme="@style/NightBlank" />
+        <activity android:name=".CommentedActivity" android:theme="@style/CommentedTheme" />
+    </application>
+</manifest>

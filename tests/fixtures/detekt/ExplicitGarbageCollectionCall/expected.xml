@@ -1,5 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="13" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="29" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="4" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="5" column="9" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="32" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="7" column="19" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="8" column="33" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="9" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="36" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="10" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="9" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="17" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="12" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="13" column="31" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="14" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="15" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="16" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="17" column="16" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="18" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="19" column="9" severity="error" message="Parentheses in (System.gc()) are unnecessary and can be replaced with: System.gc()" source="detekt.UnnecessaryParentheses" />
+	<error line="19" column="17" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="20" column="18" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="21" column="9" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="21" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="21" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="22" column="26" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="23" column="43" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="26" column="22" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="30" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="32" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="34" column="17" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="36" column="14" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="37" column="25" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="41" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="42" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="42" column="7" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="23" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="44" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="18" severity="error" message="The property u is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="5" severity="error" message="The property X is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="14" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="46" column="5" severity="error" message="The property Y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="49" column="5" severity="error" message="The function h is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="24" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="49" column="43" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="51" column="5" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="21" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="53" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="53" column="5" severity="error" message="The function r is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="54" column="5" severity="error" message="The function s is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
@@ -110,5 +169,32 @@
 	<error line="53" column="5" severity="error" message="The function g7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="53" column="25" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
 	<error line="53" column="40" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="4" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="4" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="7" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="10" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="10" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="12" column="18" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="14" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="14" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="17" column="5" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="17" column="5" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="22" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="24" column="9" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="28" column="5" severity="error" message="The result of the postfix expression: j++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="29" column="1" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="29" column="11" severity="error" message="This loop will never be executed due to its expression." source="detekt.InvalidRange" />
+	<error line="30" column="1" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="8" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
 </file>
 </checkstyle>

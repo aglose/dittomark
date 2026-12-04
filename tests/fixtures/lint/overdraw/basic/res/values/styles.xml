@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="EarlyChild" parent="@style/BlankTheme" />
+    <style name="AppTheme" parent="android:Theme.Holo.Light" />
+    <style name="BlankTheme" parent="android:Theme.Holo.Light">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@null</item>
+    </style>
+    <style name="TransparentTheme">
+        <item name="android:windowBackground">
+            @android:color/transparent
+        </item>
+    </style>
+    <style name="Theme.Blank.Dotted">
+        <item name="android:windowBackground">@null</item>
+    </style>
+    <style name="ChildOfBlank" parent="@style/BlankTheme" />
+    <style name="ChildNoPrefix" parent="BlankTheme" />
+    <style name="BlankTheme.Implicit" />
+    <style name="FromTranslucent" parent="@android:style/Theme.Translucent.NoTitleBar" />
+    <style name="FromTranslucentShort" parent="android:Theme.Translucent.NoTitleBar" />
+    <style name="ChildOverrides" parent="@style/BlankTheme">
+        <item name="android:windowBackground">#ffffff</item>
+    </style>
+    <style name="DrawableBgTheme">
+        <item name="android:windowBackground">@drawable/shape_bg</item>
+    </style>
+    <style name="TiledBgTheme">
+        <item name="android:windowBackground">@drawable/tiled</item>
+    </style>
+    <style name="PngBgTheme">
+        <item name="android:windowBackground">@drawable/photo</item>
+    </style>
+    <style name="ColorBgTheme">
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+    <style name="CommentedTheme">
+        <item name="android:windowBackground"><!-- no background -->@null</item>
+    </style>
+    <color name="white">#ffffff</color>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application android:label="app">
+        <activity android:name=".Main" />
+        <activity android:name="com.example.Main" />
+        <activity android:name="Main" />
+        <activity android:name=".Other" />
+        <activity android:name="com.other.Main" />
+        <activity android:name="" />
+        <activity android:name="" />
+        <activity />
+        <activity-alias android:name=".Main" android:targetActivity=".Main" />
+        <service android:name=".Main" />
+    </application>
+</manifest>

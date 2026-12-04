@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;uses-permision>`: Did you mean `&lt;uses-permission>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;uses-permision android:name=&quot;android.permission.INTERNET&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;uses-sdks>`: Did you mean `&lt;uses-sdk>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;uses-sdks android:minSdkVersion=&quot;24&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;act>`: Did you mean `&lt;data> or &lt;action>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;act />"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;usesdk-library>`: Did you mean `&lt;sdk-library>, &lt;uses-library>, &lt;uses-sdk-library>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;usesdk-library android:name=&quot;x&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;ses-library>`: Did you mean `&lt;uses-library> or &lt;sdk-library>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;ses-library android:name=&quot;x&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;aplication>`: Did you mean `&lt;application>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;aplication android:label=&quot;app&quot;>"
+        errorLine2="    ^">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;activit>`: Did you mean `&lt;activity> or &lt;action>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;activit android:name=&quot;.Main&quot;>"
+        errorLine2="        ^">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;intent-filtr>`: Did you mean `&lt;intent-filter>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="            &lt;intent-filtr>"
+        errorLine2="            ^">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;acton>`: Did you mean `&lt;action>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="                &lt;acton android:name=&quot;android.intent.action.MAIN&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;categorie>`: Did you mean `&lt;category>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="                &lt;categorie android:name=&quot;android.intent.category.LAUNCHER&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="13"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;metadata>`: Did you mean `&lt;meta-data>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="            &lt;metadata android:name=&quot;a&quot; android:value=&quot;b&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;Activity>`: Did you mean `&lt;activity>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;Activity android:name=&quot;.Upper&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;activityalias>`: Did you mean `&lt;activity-alias>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;activityalias android:name=&quot;.Alias&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;servic>`: Did you mean `&lt;service>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;servic android:name=&quot;.S&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;reciever>`: Did you mean `&lt;receiver>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;reciever android:name=&quot;.R&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;provder>`: Did you mean `&lt;provider>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;provder android:name=&quot;.P&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;uses-lib>`: Did you mean `&lt;uses-sdk>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;uses-lib android:name=&quot;x&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;dat>`: Did you mean `&lt;data>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;dat />"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;permission-groups>`: Did you mean `&lt;permission-group>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;permission-groups />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;grant-uri-permisions>`: Did you mean `&lt;grant-uri-permission>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;grant-uri-permisions />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;supports-gl-textures>`: Did you mean `&lt;supports-gl-texture>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;supports-gl-textures />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;protected-broadcasts>`: Did you mean `&lt;protected-broadcast>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;protected-broadcasts />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;pses-permission>`: Did you mean `&lt;path-permission> or &lt;uses-permission>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;pses-permission />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;supports-screen>`: Did you mean `&lt;supports-screens>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;supports-screen />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;instrumentatio>`: Did you mean `&lt;instrumentation>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;instrumentatio />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;uses-configurations>`: Did you mean `&lt;uses-configuration>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;uses-configurations />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;eat-coment>`: Did you mean `&lt;eat-comment>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;eat-coment />"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;original-packages>`: Did you mean `&lt;original-package>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;original-packages />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;adopt-permission>`: Did you mean `&lt;adopt-permissions>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;adopt-permission />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="9"/>
+    </issue>
+
+</issues>

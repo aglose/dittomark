@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="http://example.com/x"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application android:label="app">
+        <x:activity android:name=".Main" />
+        <x:uses-feature android:name="f" />
+        <x:uses-feature android:name="f" />
+    </application>
+    <x:uses-sdk android:minSdkVersion="@integer/min" />
+    <x:uses-sdk android:minSdkVersion="@integer/min" />
+    <x:application />
+    <x:uses-permission android:name="android.permission.CAMERA" />
+</manifest>

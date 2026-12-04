@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="http://example.com/x"
+    package="com.example">
+    <x:service />
+    <x:activty />
+    <a:act xmlns:a="http://example.com/a" />
+    <actïvity />
+    <supports-gl-texture-and-a-lot-more />
+    <usesxsdk />
+    <ata />
+    <application android:label="app" />
+</manifest>

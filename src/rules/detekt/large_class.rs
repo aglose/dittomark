@@ -59,8 +59,8 @@ impl Lines<'_> {
 /// lines with code on them":
 ///
 /// - The compiler's lexer ends a string part at every line break of a raw string and makes the
-///   line break a part of its own, so every line a raw string runs over has a leaf, blank ones
-///   included. lintel's `StrPart` runs over the line breaks; it counts for each line it touches.
+///   line break a part of its own (as lintel's does), so every line a raw string runs over has a
+///   leaf, blank ones included.
 /// - detekt means to skip doc comments, but lists the classes to skip by exact class and
 ///   `KDocImpl` is not among them (`KDocSection`, its content, is). So the `/**` and the `*/` of
 ///   every doc comment inside the class are leaves like any other: a one-line doc comment makes
@@ -86,29 +86,16 @@ fn lines_of_code(f: &KtFile, n: u32) -> i64 {
             }
             c += 1;
         }
-        let last = if tok.kind == T::StrPart && tok.end > tok.start { tok.end - 1 } else { tok.start };
-        lines.add(tok.start, last);
+        lines.add(tok.start, tok.start);
     }
     lines.count
 }
 
-/// Where the PSI element of a class, object or enum entry starts: at its doc comment, if it
-/// has one. The object of an object literal is an expression, and no comment belongs to it.
-fn psi_class_start(f: &KtFile, n: u32) -> u32 {
-    let literal = f.tree.parent_of(n).map_or(false, |p| f.tree.k(p) == K::ObjectLiteral);
-    if literal {
-        f.span(n).0
-    } else {
-        psi_start(f, n)
-    }
-}
-
-/// What the PSI element of a class, object or enum entry covers: the offset it starts at and
-/// its tokens.
+/// What the PSI element of a class, object or enum entry covers: the offset it starts at (its
+/// doc comment, if it has one; none belongs to the object of an object literal) and its tokens
+/// (an enum entry's run to the `,` after it and the `;` that ends the entries, as in PSI).
 fn psi_range(f: &KtFile, n: u32) -> (u32, std::ops::Range<u32>) {
-    // (An enum entry's tokens include the `,` after it and the `;` that ends the entries, as in
-    // PSI.)
-    (psi_class_start(f, n), f.tok_range(n))
+    (psi_start(f, n), f.tok_range(n))
 }
 
 /// `KtClassOrObject`: a class or interface, an object (the one inside an object literal too),
@@ -170,7 +157,7 @@ impl KtRule for Rule {
             // `Entity.atName`: the name, or without one the start of the declaration.
             match f.name_node(n) {
                 Some(_) => out.name(f, n, msg),
-                None => out.at(n, psi_class_start(f, n), msg),
+                None => out.at(n, psi_start(f, n), msg),
             }
         }
     }

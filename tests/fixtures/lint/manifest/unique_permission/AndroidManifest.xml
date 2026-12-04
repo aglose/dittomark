@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <permission android:name="com.example.permission.ONE" />
+    <permission android:name="com.other.permission.ONE" />
+    <permission android:name="com.other.permission.ONE" />
+    <permission android:name="com.third.ONE" />
+    <permission android:name="com.example.permission.TWO" />
+    <permission android:name="com.example.permission.TWO" />
+    <permission android:name="${applicationId}.permission.THREE" />
+    <permission android:name="com.example.permission.THREE" />
+    <permission
+        android:label="three"
+        android:name="com.example.other.THREE" />
+    <permission android:name="com.removed.ONE" tools:node="remove" />
+    <permission android:name="com.replaced.ONE" tools:node="replace" />
+    <permission android:name="com.merged.ONE" tools:node="merge" />
+    <permission android:name="FOUR" />
+    <permission android:name="com.example.FOUR" />
+    <permission-group android:name="com.example.group.G" />
+    <permission-group android:name="com.other.group.G" />
+    <permission-group android:name="com.example.group.ONE" />
+    <permission-tree android:name="com.example.tree.ONE" />
+    <application android:label="app">
+        <permission android:name="com.nested.TWO" />
+    </application>
+</manifest>

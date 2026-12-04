@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application android:label="app">
+        <activity android:name=".Outer" android:theme="@style/Blank" />
+        <activity android:name=".Outer$Inner" />
+        <activity android:name=".Aliased" android:theme="@style/Blank" />
+        <activity android:name=".FromOther" android:theme="@style/Blank" />
+        <activity android:name=".Secondary" android:theme="@style/Blank" />
+        <activity android:name=".WithInterface" android:theme="@style/Blank" />
+        <activity android:name=".Qualified" android:theme="@style/Blank" />
+        <activity android:name=".ViaObject" android:theme="@style/Blank" />
+    </application>
+</manifest>

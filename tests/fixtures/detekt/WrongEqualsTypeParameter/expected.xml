@@ -1,5 +1,279 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="3" column="7" severity="error" message="A1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="4" column="18" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="7" column="7" severity="error" message="The file contains 43 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="7" severity="error" message="A2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="8" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="8" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="8" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="11" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="11" column="7" severity="error" message="A3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="12" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="16" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="16" column="7" severity="error" message="A3b is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="18" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="21" column="7" severity="error" message="A4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="9" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="17" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="30" column="7" severity="error" message="A5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="15" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="33" column="26" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="34" column="17" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="34" column="17" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="36" column="17" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="42" column="7" severity="error" message="A6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="19" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="46" column="30" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="47" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="49" column="21" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="49" column="21" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="55" column="7" severity="error" message="A7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="15" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="58" column="26" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="59" column="17" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="65" column="15" severity="error" message="I1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="9" severity="error" message="The function run is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="11" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="68" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="72" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="5" severity="error" message="The property X is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="75" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="13" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="77" column="5" severity="error" message="The property Y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="79" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="79" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="82" column="1" severity="error" message="The class A8 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="82" column="7" severity="error" message="A8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="83" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="84" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="84" column="13" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="89" column="12" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="18" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="11" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="95" column="7" severity="error" message="A9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="96" column="9" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="98" column="8" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="101" column="7" severity="error" message="A10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="108" column="7" severity="error" message="A11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="112" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="118" column="7" severity="error" message="A12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="119" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="126" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="126" column="7" severity="error" message="A13 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="127" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="128" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="128" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="132" column="7" severity="error" message="A14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="136" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="136" column="7" severity="error" message="A15 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="137" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="140" column="8" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="140" column="8" severity="error" message="O1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="141" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="144" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="144" column="7" severity="error" message="A16 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="145" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="146" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="146" column="13" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="151" column="7" severity="error" message="A17 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="152" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="156" column="7" severity="error" message="A18 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="157" column="18" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="160" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="160" column="7" severity="error" message="A19 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="161" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="164" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="164" column="7" severity="error" message="A20 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="165" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="168" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="168" column="7" severity="error" message="A21 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="169" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="172" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="172" column="7" severity="error" message="A22 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="173" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="176" column="7" severity="error" message="A23 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="177" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="179" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="184" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="184" column="7" severity="error" message="A24 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="185" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="191" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="191" column="7" severity="error" message="A25 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="192" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="198" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="198" column="7" severity="error" message="A26 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="200" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="204" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="204" column="7" severity="error" message="A27 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="205" column="49" severity="error" message="Parentheses in (true) are unnecessary and can be replaced with: true" source="detekt.UnnecessaryParentheses" />
+	<error line="208" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="208" column="7" severity="error" message="A28 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="213" column="11" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="213" column="11" severity="error" message="I2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="215" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="218" column="7" severity="error" message="A29 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="219" column="17" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="220" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="220" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="221" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="221" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="222" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="222" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="222" column="13" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="226" column="7" severity="error" message="A30 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="227" column="9" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="229" column="17" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="234" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="234" column="11" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="235" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="235" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="236" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="239" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="239" column="7" severity="error" message="A31 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="240" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="241" column="13" severity="error" message="g is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="242" column="13" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="248" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="248" column="7" severity="error" message="A32 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="250" column="17" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="250" column="34" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="255" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="255" column="7" severity="error" message="A33 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="257" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="261" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="261" column="7" severity="error" message="A34 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="265" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="265" column="7" severity="error" message="A35 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="269" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="269" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="269" column="7" severity="error" message="A 36 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="270" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="273" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="273" column="7" severity="error" message="A37 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="274" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="3" column="7" severity="error" message="C1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="8" column="7" severity="error" message="The file contains 23 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="8" column="7" severity="error" message="C2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="10" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="13" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="13" column="7" severity="error" message="C3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="18" column="7" severity="error" message="C4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="23" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="23" column="7" severity="error" message="C5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="27" column="7" severity="error" message="C6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="18" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="31" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="31" column="7" severity="error" message="C7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="35" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="35" column="7" severity="error" message="C8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="40" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="40" column="7" severity="error" message="C9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="46" column="7" severity="error" message="C10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="47" column="18" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="50" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="50" column="7" severity="error" message="C11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="54" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="54" column="7" severity="error" message="C12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="58" column="7" severity="error" message="C13 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="49" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="62" column="9" severity="error" message="hashCode is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="62" column="9" severity="error" message="The function hashCode is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="65" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="65" column="7" severity="error" message="C14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="24" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="69" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="69" column="7" severity="error" message="C15 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="71" column="9" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="74" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="74" column="7" severity="error" message="C16 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="80" column="7" severity="error" message="C17 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="84" column="7" severity="error" message="C18 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="88" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="88" column="7" severity="error" message="C19 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="92" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="92" column="7" severity="error" message="C20 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="99" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="99" column="7" severity="error" message="C21 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="106" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="106" column="7" severity="error" message="C22 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="107" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="108" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="113" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="113" column="7" severity="error" message="C23 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="9" severity="error" message="Parentheses in (return true) are unnecessary and can be replaced with: return true" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Adversarial3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="3" column="7" severity="error" message="D1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="26" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="13" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="5" column="13" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="13" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="7" column="9" severity="error" message="property `z` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="7" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="7" column="22" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="9" severity="error" message="property `q` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="8" column="13" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="17" severity="error" message="This loop will never be executed due to its expression." source="detekt.InvalidRange" />
+	<error line="14" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="14" column="7" severity="error" message="The file contains 6 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="14" column="7" severity="error" message="D2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="10" severity="error" message="The class or object D2 is empty." source="detekt.EmptyClassBlock" />
+	<error line="16" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="20" column="1" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="20" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="24" column="1" severity="error" message="The class D3 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="24" column="7" severity="error" message="D3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="25" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="28" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="32" column="1" severity="error" message="The class D4 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="32" column="7" severity="error" message="D4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="33" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="1" severity="error" message="The class D5 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="38" column="7" severity="error" message="D5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
@@ -259,5 +533,32 @@
 	<error line="37" column="58" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="37" column="92" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
 	<error line="37" column="92" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="4" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="4" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="7" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="10" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="10" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="12" column="18" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="14" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="14" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="17" column="5" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="17" column="5" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="22" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="24" column="9" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="28" column="5" severity="error" message="The result of the postfix expression: j++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="29" column="1" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="29" column="11" severity="error" message="This loop will never be executed due to its expression." source="detekt.InvalidRange" />
+	<error line="30" column="1" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="8" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
 </file>
 </checkstyle>

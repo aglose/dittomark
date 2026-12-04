@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <application android:label="@string/s_es" android:icon="@string/s_es" android:theme="@string/s_es" android:description="@string/s_es" android:logo="@string/s_es" android:banner="@string/s_es" android:roundIcon="@string/s_es">
+        <activity android:name=".A_s_es" android:taskAffinity="@string/s_es" />
+        <activity android:name=".A_s_en_rGB" android:taskAffinity="@string/s_en_rGB" />
+        <activity android:name=".A_s_b_sr_Latn" android:taskAffinity="@string/s_b_sr_Latn" />
+        <activity android:name=".A_s_b_es" android:taskAffinity="@string/s_b_es" />
+        <activity android:name=".A_s_b_en_US" android:taskAffinity="@string/s_b_en_US" />
+        <activity android:name=".A_s_v21" android:taskAffinity="@string/s_v21" />
+        <activity android:name=".A_s_night" android:taskAffinity="@string/s_night" />
+        <activity android:name=".A_s_land_v21" android:taskAffinity="@string/s_land_v21" />
+        <activity android:name=".A_s_hdpi" android:taskAffinity="@string/s_hdpi" />
+        <activity android:name=".A_s_hdpi_v21" android:taskAffinity="@string/s_hdpi_v21" />
+        <activity android:name=".A_s_sw600dp" android:taskAffinity="@string/s_sw600dp" />
+        <activity android:name=".A_s_nodpi" android:taskAffinity="@string/s_nodpi" />
+        <activity android:name=".A_s_anydpi_v26" android:taskAffinity="@string/s_anydpi_v26" />
+        <activity android:name=".A_s_280dpi" android:taskAffinity="@string/s_280dpi" />
+        <activity android:name=".A_s_xxhdpi" android:taskAffinity="@string/s_xxhdpi" />
+        <activity android:name=".A_s_es_land" android:taskAffinity="@string/s_es_land" />
+        <activity android:name=".A_s_mcc310" android:taskAffinity="@string/s_mcc310" />
+        <activity android:name=".A_s_mcc310_mnc004_en_rUS" android:taskAffinity="@string/s_mcc310_mnc004_en_rUS" />
+        <activity android:name=".A_s_ldrtl" android:taskAffinity="@string/s_ldrtl" />
+        <activity android:name=".A_s_car" android:taskAffinity="@string/s_car" />
+        <activity android:name=".A_s_watch_v30" android:taskAffinity="@string/s_watch_v30" />
+        <activity android:name=".A_s_anydpi" android:taskAffinity="@string/s_anydpi" />
+        <activity android:name=".A_s_tvdpi" android:taskAffinity="@string/s_tvdpi" />
+        <activity android:name=".A_s_v4" android:taskAffinity="@string/s_v4" />
+        <activity android:name=".A_s_port" android:taskAffinity="@string/s_port" />
+        <activity android:name=".A_s_notnight_v8" android:taskAffinity="@string/s_notnight_v8" />
+        <activity android:name=".OnlyDefault" android:taskAffinity="@string/only_default" />
+        <activity android:name=".Multi" android:taskAffinity="@string/multi" />
+        <activity android:name=".NoDefault" android:taskAffinity="@string/no_default" />
+        <activity android:name=".SingleFr" android:taskAffinity="@string/single_fr" />
+        <activity android:name=".Missing" android:taskAffinity="@string/missing" />
+        <activity android:name=".Framework" android:taskAffinity="@android:string/ok" />
+        <activity android:name=".Literal" android:taskAffinity="plain" />
+        <activity android:name=".Unprefixed" label="@string/s_es" theme="@string/s_night" />
+        <activity android:name=".Meta">
+            <meta-data android:name="m" android:value="@string/s_es" android:resource="@string/s_es" />
+            <intent-filter android:label="@string/s_es">
+                <data android:host="@string/s_es" android:scheme="https" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

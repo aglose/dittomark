@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Avoid scientific notation (`1e2`) in vector paths because it can lead to crashes on some devices. Use `100` instead."
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="            L.5,1e2"
+        errorLine2="               ~~~">
+        <location
+            file="res/drawable/crlf.xml"
+            line="7"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="            L.5,1e2"
+        errorLine2="            ~~">
+        <location
+            file="res/drawable/crlf.xml"
+            line="7"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.5 instead of -.5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="            3,.25 -.5,4"
+        errorLine2="                ~~~">
+        <location
+            file="res/drawable/crlf.xml"
+            line="8"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.25 instead of .25 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="            3,.25 -.5,4"
+        errorLine2="            ~~~">
+        <location
+            file="res/drawable/crlf.xml"
+            line="8"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Avoid scientific notation (`1e2`) in vector paths because it can lead to crashes on some devices. Use `100` instead."
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1&amp;#32;.5 L1e2&amp;#x20;-.5 &amp;#10;.75&amp;#9;.125&amp;amp;.5&quot; />"
+        errorLine2="                                   ~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="5"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.5 instead of -.5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1&amp;#32;.5 L1e2&amp;#x20;-.5 &amp;#10;.75&amp;#9;.125&amp;amp;.5&quot; />"
+        errorLine2="                                       ~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="5"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.125&amp; instead of .125&amp; to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1&amp;#32;.5 L1e2&amp;#x20;-.5 &amp;#10;.75&amp;#9;.125&amp;amp;.5&quot; />"
+        errorLine2="                                                ~~~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="5"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1&amp;#32;.5 L1e2&amp;#x20;-.5 &amp;#10;.75&amp;#9;.125&amp;amp;.5&quot; />"
+        errorLine2="                               ~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="5"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1&amp;#32;.5 L1e2&amp;#x20;-.5 &amp;#10;.75&amp;#9;.125&amp;amp;.5&quot; />"
+        errorLine2="                                                     ~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="5"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.75 instead of .75 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1&amp;#32;.5 L1e2&amp;#x20;-.5 &amp;#10;.75&amp;#9;.125&amp;amp;.5&quot; />"
+        errorLine2="                                            ~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="5"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Avoid scientific notation (`1e3`) in vector paths because it can lead to crashes on some devices. Use `1000` instead."
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;Mé.5  .25 1e3 .5 .75 😀 2&quot; />"
+        errorLine2="                                      ~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="6"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5  instead of .5  to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;Mé.5  .25 1e3 .5 .75 😀 2&quot; />"
+        errorLine2="                                          ~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="6"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.75 instead of .75 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;Mé.5  .25 1e3 .5 .75 😀 2&quot; />"
+        errorLine2="                                             ~~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="6"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M1,2&amp;#13;&amp;#10;.5&quot; />"
+        errorLine2="                                  ~~">
+        <location
+            file="res/drawable/entities.xml"
+            line="7"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (3000 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="        android:pathData=&quot;M0,0 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1z&quot; />"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/long_crlf.xml"
+            line="16"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (3000 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="    &lt;path android:pathData=&quot;M0,0 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1zz &amp;#32;&amp;#32;&amp;#32;  &amp;#10; &amp;amp;&amp;amp;&amp;amp;&amp;amp;&amp;amp;&amp;amp;&amp;amp;&amp;amp;&quot; />"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/long_entities.xml"
+            line="6"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (3001 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="    &lt;path android:pathData=&quot;M0,0 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1zzzzé😀&quot; />"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/long_entities.xml"
+            line="7"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="VectorPath"
+        severity="Warning"
+        message="Very long vector path (3000 characters), which is bad for performance. Considering reducing precision, removing minor details or rasterizing vector."
+        category="Performance"
+        priority="5"
+        summary="Long vector paths"
+        explanation="Using long vector paths is bad for performance. There are several ways to make the `pathData` shorter:&#xA;* Using less precision&#xA;* Removing some minor details&#xA;* Using the Android Studio vector conversion tool&#xA;* Rasterizing the image (converting to PNG)"
+        errorLine1="    &lt;path android:pathData=&quot;M0,0 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1 L1,1zzzé😀&quot; />"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/long_entities.xml"
+            line="8"
+            column="29"/>
+    </issue>
+
+</issues>

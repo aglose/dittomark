@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="script.kts">
+	<error line="1" column="5" severity="error" message="The function f appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="6" column="19" severity="error" message="The function local appears to be too complex based on Cyclomatic Complexity (complexity: 2). The maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="8" column="9" severity="error" message="The function m appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="10" column="19" severity="error" message="The function a appears to be too complex based on Cyclomatic Complexity (complexity: 1). The maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CyclomaticComplexMethod" />
+</file>
+<file name="settings.gradle.kts">
+	<error line="7" column="5" severity="error" message="The function helper appears to be too complex based on Cyclomatic Complexity (complexity: 2). The maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CyclomaticComplexMethod" />
+</file>
+</checkstyle>

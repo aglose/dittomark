@@ -1,0 +1,4 @@
+potential-bugs:
+  LateinitUsage:
+    active: true
+    ignoreOnClassesPattern: '['

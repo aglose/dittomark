@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:feature:ui/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@drawable/main_icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="feature/ui/src/debug/res/layout/in_debug.xml"
+            line="6"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:feature:ui/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@drawable/debug_icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="feature/ui/src/debug/res/layout/in_debug.xml"
+            line="7"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:feature:ui/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@drawable/main_icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="feature/ui/src/main/res/layout/in_main.xml"
+            line="6"
+            column="89"/>
+    </issue>
+
+</issues>

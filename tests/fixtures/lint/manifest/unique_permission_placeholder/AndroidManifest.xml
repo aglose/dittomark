@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <permission android:name="${unknown}.permission.TWO" />
+    <permission android:name="com.example.permission.TWO" />
+    <permission android:name="com.example.other.TWO" />
+    <application android:label="app" />
+</manifest>

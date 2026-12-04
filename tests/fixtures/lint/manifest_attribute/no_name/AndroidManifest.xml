@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <application android:label="app">
+        <activity android:name=".Main" />
+        <activity-alias
+            android:targetActivity=".Main"
+            android:launchMode="singleTask" />
+        <activity-alias
+            android:name=""
+            android:targetActivity=".Main"
+            android:theme="@style/AppTheme" />
+        <activity-alias
+            name=".Unprefixed"
+            android:targetActivity=".Main"
+            android:theme="@style/AppTheme" />
+        <activity-alias
+            android:name=".Clean"
+            android:targetActivity=".Main"
+            android:exported="false" />
+        <activity-alias android:name=".Two" android:targetActivity=".Main" android:noHistory="true" android:process=":x" />
+    </application>
+</manifest>

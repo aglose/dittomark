@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application android:label="@string/app_name">
+        <activity android:name=".Same" android:label="@string/app_name" />
+        <activity android:name=".Different" android:label="@string/other" />
+        <activity android:name=".None" />
+        <activity android:name=".Empty" android:label="" />
+        <activity-alias android:name=".Alias" android:targetActivity=".Same" android:label="@string/app_name" />
+        <service android:name=".S" android:label="@string/app_name" />
+    </application>
+</manifest>

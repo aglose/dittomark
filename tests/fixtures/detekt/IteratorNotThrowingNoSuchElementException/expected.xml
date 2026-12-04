@@ -1,5 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="39" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="7" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="10" column="7" severity="error" message="The file contains 20 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="16" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="16" column="7" severity="error" message="B2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="21" column="7" severity="error" message="B3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="38" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="26" column="7" severity="error" message="B4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="7" severity="error" message="B5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="7" severity="error" message="B6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="44" column="7" severity="error" message="B7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="49" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="49" column="7" severity="error" message="B8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="52" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="55" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="55" column="7" severity="error" message="B9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="5" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="61" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="67" column="5" severity="error" message="method `local()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="67" column="9" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="17" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="75" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="80" column="5" severity="error" message="The property Y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="86" column="12" severity="error" message="Iterator is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="86" column="25" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="5" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="87" column="5" severity="error" message="The property P is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="88" column="13" severity="error" message="next is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="88" column="13" severity="error" message="The function next is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="5" severity="error" message="The property Q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="91" column="5" severity="error" message="The property R is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="13" severity="error" message="next is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="92" column="13" severity="error" message="The function next is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="96" column="8" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="96" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="99" column="7" severity="error" message="Sup1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="104" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="104" column="7" severity="error" message="Sup2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="110" column="7" severity="error" message="B10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="5" severity="error" message="&#xe9; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="115" column="5" severity="error" message="Top level property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="115" column="5" severity="error" message="The property &#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="115" column="21" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="115" column="21" severity="error" message="Uni is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="12" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="20" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="118" column="5" severity="error" message="The property Iterator is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="119" column="13" severity="error" message="next is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="119" column="13" severity="error" message="The function next is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="123" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="123" column="7" severity="error" message="Paren is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="9" column="7" severity="error" message="Calling hasNext() on an Iterator should have no side-effects. Calling next() is a side effect." source="detekt.IteratorHasNextCallsNextMethod" />
@@ -172,5 +232,10 @@
 	<error line="73" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
 	<error line="73" column="7" severity="error" message="NextIsAbstract is missing required documentation." source="detekt.UndocumentedPublicClass" />
 	<error line="80" column="7" severity="error" message="ViaAlias is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="7" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
+	<error line="1" column="7" severity="error" message="S is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="9" severity="error" message="This implementation of Iterator does not correctly implement the next() method as it doesn&apos;t throw a NoSuchElementException when no elements remain in the Iterator." source="detekt.IteratorNotThrowingNoSuchElementException" />
 </file>
 </checkstyle>

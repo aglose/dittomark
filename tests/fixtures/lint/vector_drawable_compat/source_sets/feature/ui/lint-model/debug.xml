@@ -1,0 +1,24 @@
+<variant
+    name="debug"
+    package="com.example.app"
+    minSdkVersion="19"
+    targetSdkVersion="35"
+    debuggable="true"
+    useSupportLibraryVectorDrawables="false">
+  <buildFeatures/>
+  <sourceProviders>
+    <sourceProvider
+        manifests="feature/ui/src/main/AndroidManifest.xml"
+        javaDirectories="feature/ui/src/main/java:feature/ui/src/main/kotlin"
+        resDirectories="feature/ui/src/main/res:feature/ui/src/debug/res"/>
+  </sourceProviders>
+  <testSourceProviders>
+  </testSourceProviders>
+  <testFixturesSourceProviders>
+  </testFixturesSourceProviders>
+  <artifact
+      classOutputs="build/classes"
+      type="MAIN"
+      applicationId="com.example.app">
+  </artifact>
+</variant>

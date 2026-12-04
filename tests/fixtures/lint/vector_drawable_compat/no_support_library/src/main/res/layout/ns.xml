@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:compat="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://example.com/not-res-auto"
+    a:layout_width="match_parent" a:layout_height="match_parent">
+    <ImageView a:layout_width="wrap_content" a:layout_height="wrap_content" a:src="@drawable/ic&#111;n" />
+    <ImageView a:layout_width="wrap_content" a:layout_height="wrap_content" compat:srcCompat="@drawable/ic&#111;n" />
+    <ImageView a:layout_width="wrap_content" a:layout_height="wrap_content" app:srcCompat="@drawable/icon" />
+    <ImageView a:layout_width="wrap_content" a:layout_height="wrap_content" src="@drawable/icon" srcCompat="@drawable/icon" />
+</LinearLayout>

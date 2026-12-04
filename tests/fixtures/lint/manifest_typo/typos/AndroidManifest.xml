@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <uses-permision android:name="android.permission.INTERNET" />
+    <uses-sdks android:minSdkVersion="24" />
+    <act />
+    <usesdk-library android:name="x" />
+    <ses-library android:name="x" />
+    <aplication android:label="app">
+        <activit android:name=".Main">
+            <intent-filtr>
+                <acton android:name="android.intent.action.MAIN" />
+                <categorie android:name="android.intent.category.LAUNCHER" />
+            </intent-filtr>
+            <metadata android:name="a" android:value="b" />
+        </activit>
+        <Activity android:name=".Upper" />
+        <ACTIVITY android:name=".Shout" />
+        <activityalias android:name=".Alias" />
+        <servic android:name=".S" />
+        <reciever android:name=".R" />
+        <provder android:name=".P" />
+        <uses-lib android:name="x" />
+        <dat />
+        <permission-groups />
+        <grant-uri-permisions />
+        <supports-gl-textures />
+        <protected-broadcasts />
+        <pses-permission />
+        <supports-screen />
+        <instrumentatio />
+        <uses-configurations />
+        <eat-coment />
+        <original-packages />
+        <adopt-permission />
+    </aplication>
+</manifest>

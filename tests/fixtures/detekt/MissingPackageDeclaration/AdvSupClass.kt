@@ -1,0 +1,2 @@
+@Suppress("MissingPackageDeclaration")
+class A

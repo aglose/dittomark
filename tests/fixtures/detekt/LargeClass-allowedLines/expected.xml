@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="7" severity="error" message="Class EmptyKDoc is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
+	<error line="22" column="7" severity="error" message="Class WithInits is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
+	<error line="51" column="11" severity="error" message="Class Annotated is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
+	<error line="71" column="7" severity="error" message="Class TypeParams is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="52" column="5" severity="error" message="Class B is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
+</file>
 <file name="Cases.kt">
 	<error line="13" column="15" severity="error" message="Class NestedInnerClass is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
 	<error line="38" column="7" severity="error" message="Class SixLines is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
@@ -37,5 +46,8 @@
 	<error line="365" column="5" severity="error" message="Class B is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
 	<error line="398" column="5" severity="error" message="Class A is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
 	<error line="415" column="11" severity="error" message="Class Quoted Name is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
+</file>
+<file name="Cr.kt">
+	<error line="1" column="7" severity="error" message="Class Cr is too large. Consider splitting it into smaller pieces." source="detekt.LargeClass" />
 </file>
 </checkstyle>

@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="23" column="5" severity="error" message="The function annotatedBranch appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="66" column="5" severity="error" message="The function labels appears to be too complex based on Cyclomatic Complexity (complexity: 8). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="76" column="5" severity="error" message="The function bins appears to be too complex based on Cyclomatic Complexity (complexity: 15). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="87" column="5" severity="error" message="The function elseAnnotatedIf appears to be too complex based on Cyclomatic Complexity (complexity: 4). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="93" column="5" severity="error" message="The function tryCatch appears to be too complex based on Cyclomatic Complexity (complexity: 7). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="105" column="20" severity="error" message="The function &lt;no name provided&gt; appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="107" column="13" severity="error" message="The function &lt;no name provided&gt; appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="109" column="5" severity="error" message="The function localFuns appears to be too complex based on Cyclomatic Complexity (complexity: 6). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="121" column="5" severity="error" message="The function doWhile appears to be too complex based on Cyclomatic Complexity (complexity: 5). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+</file>
+<file name="Adversarial2.kt">
+	<error line="31" column="5" severity="error" message="The function tryExpr appears to be too complex based on Cyclomatic Complexity (complexity: 5). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="33" column="5" severity="error" message="The function lambdaJumps appears to be too complex based on Cyclomatic Complexity (complexity: 6). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="40" column="5" severity="error" message="The function destructFor appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="42" column="5" severity="error" message="The function nestedLambdas appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="52" column="5" severity="error" message="The function defaults appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="56" column="5" severity="error" message="The function annotated appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="58" column="5" severity="error" message="The function ifChain appears to be too complex based on Cyclomatic Complexity (complexity: 6). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="86" column="5" severity="error" message="The function elvisChain appears to be too complex based on Cyclomatic Complexity (complexity: 4). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="88" column="5" severity="error" message="The function neg appears to be too complex based on Cyclomatic Complexity (complexity: 5). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
+</file>
 <file name="Cases.kt">
 	<error line="7" column="5" severity="error" message="The function loops appears to be too complex based on Cyclomatic Complexity (complexity: 4). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />
 	<error line="14" column="5" severity="error" message="The function catches appears to be too complex based on Cyclomatic Complexity (complexity: 3). The maximum allowed complexity for methods is set to &apos;2&apos;" source="detekt.CyclomaticComplexMethod" />

@@ -43,12 +43,9 @@ impl KtRule for Rule {
         // does not (the space is the first sibling, the dot the second). Quirk: so do
         // `Integer(1);toString()` and a `toString()` statement on the line after `Integer(1)`,
         // where the skipped sibling is the semicolon or the line break.
+        // (A script's statements are each wrapped in a `ScriptInitializer`, so there a call that
+        // is a statement has no siblings, as in the compiler's tree.)
         let Some(parent) = tree.parent_of(n) else { return };
-        // The statements of a script are each wrapped in an initializer in the compiler's tree,
-        // so there a call has no siblings; here they are the file's children.
-        if tree.k(parent) == K::File {
-            return;
-        }
         let parent_end = tree.end[parent as usize];
         let next = tree.end[n as usize];
         if next >= parent_end {

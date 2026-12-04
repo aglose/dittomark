@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="http://example.com/x"
+    package="com.example">
+    <uses-sdk android:minSdkVersion="24" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission-sdk-23 android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-configuration android:reqTouchScreen="finger" />
+    <supports-screens android:smallScreens="true" />
+    <compatible-screens />
+    <supports-gl-texture android:name="GL_OES_compressed_ETC1_RGB8_texture" />
+    <permission android:name="com.example.permission.ONE" />
+    <permission-group android:name="com.example.group.G" />
+    <permission-tree android:name="com.example.tree" />
+    <instrumentation android:name=".I" android:targetPackage="com.example" />
+    <queries>
+        <package android:name="com.other" />
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+        </intent>
+        <provider android:authorities="com.other" />
+    </queries>
+    <application android:label="app">
+        <profileable android:shell="true" />
+        <property android:name="p" android:value="v" />
+        <uses-library android:name="org.apache.http.legacy" />
+        <uses-native-library android:name="libfoo.so" />
+        <activity android:name=".Main">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <meta-data android:name="a" android:value="b" />
+            <layout android:defaultWidth="600dp" />
+        </activity>
+        <activity-alias android:name=".Alias" android:targetActivity=".Main" />
+        <service android:name=".S" />
+        <receiver android:name=".R" />
+        <provider android:name=".P" android:authorities="com.example.p">
+            <grant-uri-permission android:path="/x" />
+            <path-permission android:path="/y" />
+        </provider>
+        <x:activity android:name=".Prefixed" />
+        <completely-unknown-element />
+        <a />
+        <supports-gl-texture-and-then-some-more-text />
+    </application>
+</manifest>

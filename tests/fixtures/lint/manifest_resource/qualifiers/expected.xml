@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in es"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_es&quot; android:taskAffinity=&quot;@string/s_es&quot; />"
+        errorLine2="                                                               ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="64"/>
+        <location
+            file="res/values-es/strings.xml"
+            line="3"
+            column="25"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in en-rGB"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_en_rGB&quot; android:taskAffinity=&quot;@string/s_en_rGB&quot; />"
+        errorLine2="                                                                   ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="68"/>
+        <location
+            file="res/values-en-rGB/strings.xml"
+            line="3"
+            column="29"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_b_sr_Latn&quot; android:taskAffinity=&quot;@string/s_b_sr_Latn&quot; />"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="71"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="3"
+            column="32"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in es"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_b_es&quot; android:taskAffinity=&quot;@string/s_b_es&quot; />"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="66"/>
+        <location
+            file="res/values-b+es/strings.xml"
+            line="3"
+            column="27"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in en-rUS"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_b_en_US&quot; android:taskAffinity=&quot;@string/s_b_en_US&quot; />"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="69"/>
+        <location
+            file="res/values-b+en+US/strings.xml"
+            line="3"
+            column="30"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_night&quot; android:taskAffinity=&quot;@string/s_night&quot; />"
+        errorLine2="                                                                  ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="67"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="3"
+            column="28"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in land-v21"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_land_v21&quot; android:taskAffinity=&quot;@string/s_land_v21&quot; />"
+        errorLine2="                                                                     ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="70"/>
+        <location
+            file="res/values-land-v21/strings.xml"
+            line="3"
+            column="31"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in sw600dp-v13"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_sw600dp&quot; android:taskAffinity=&quot;@string/s_sw600dp&quot; />"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="69"/>
+        <location
+            file="res/values-sw600dp/strings.xml"
+            line="3"
+            column="30"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in es-land"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_es_land&quot; android:taskAffinity=&quot;@string/s_es_land&quot; />"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="69"/>
+        <location
+            file="res/values-es-land/strings.xml"
+            line="3"
+            column="30"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in mcc310"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_mcc310&quot; android:taskAffinity=&quot;@string/s_mcc310&quot; />"
+        errorLine2="                                                                   ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="68"/>
+        <location
+            file="res/values-mcc310/strings.xml"
+            line="3"
+            column="29"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in mcc310-mnc004-en-rUS"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_mcc310_mnc004_en_rUS&quot; android:taskAffinity=&quot;@string/s_mcc310_mnc004_en_rUS&quot; />"
+        errorLine2="                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="82"/>
+        <location
+            file="res/values-mcc310-mnc004-en-rUS/strings.xml"
+            line="3"
+            column="43"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in ldrtl-v17"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_ldrtl&quot; android:taskAffinity=&quot;@string/s_ldrtl&quot; />"
+        errorLine2="                                                                  ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="67"/>
+        <location
+            file="res/values-ldrtl/strings.xml"
+            line="3"
+            column="28"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in car-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_car&quot; android:taskAffinity=&quot;@string/s_car&quot; />"
+        errorLine2="                                                                ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="65"/>
+        <location
+            file="res/values-car/strings.xml"
+            line="3"
+            column="26"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in watch-v30"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_watch_v30&quot; android:taskAffinity=&quot;@string/s_watch_v30&quot; />"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="71"/>
+        <location
+            file="res/values-watch-v30/strings.xml"
+            line="3"
+            column="32"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in port"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_port&quot; android:taskAffinity=&quot;@string/s_port&quot; />"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="66"/>
+        <location
+            file="res/values-port/strings.xml"
+            line="3"
+            column="27"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in notnight-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A_s_notnight_v8&quot; android:taskAffinity=&quot;@string/s_notnight_v8&quot; />"
+        errorLine2="                                                                        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="73"/>
+        <location
+            file="res/values-notnight-v8/strings.xml"
+            line="3"
+            column="34"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in de-rAT, fr"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.Multi&quot; android:taskAffinity=&quot;@string/multi&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="32"
+            column="63"/>
+        <location
+            file="res/values-de-rAT/multi.xml"
+            line="3"
+            column="26"
+            message="This value will not be used"/>
+        <location
+            file="res/values-fr/multi.xml"
+            line="3"
+            column="26"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in es, fr"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.NoDefault&quot; android:taskAffinity=&quot;@string/no_default&quot; />"
+        errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="67"/>
+        <location
+            file="res/values-es/nodef.xml"
+            line="3"
+            column="31"
+            message="This value will not be used"/>
+        <location
+            file="res/values-fr/nodef.xml"
+            line="3"
+            column="31"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in es"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.Unprefixed&quot; label=&quot;@string/s_es&quot; theme=&quot;@string/s_night&quot; />"
+        errorLine2="                                                    ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="38"
+            column="53"/>
+        <location
+            file="res/values-es/strings.xml"
+            line="3"
+            column="25"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.Unprefixed&quot; label=&quot;@string/s_es&quot; theme=&quot;@string/s_night&quot; />"
+        errorLine2="                                                                         ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="38"
+            column="74"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="3"
+            column="28"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in es"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="                &lt;data android:host=&quot;@string/s_es&quot; android:scheme=&quot;https&quot; />"
+        errorLine2="                                    ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="42"
+            column="37"/>
+        <location
+            file="res/values-es/strings.xml"
+            line="3"
+            column="25"
+            message="This value will not be used"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `noHistory` on `&lt;activity-alias>` `.Two` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="        &lt;activity-alias android:name=&quot;.Two&quot; android:targetActivity=&quot;.Main&quot; android:noHistory=&quot;true&quot; android:process=&quot;:x&quot; />"
+        errorLine2="                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `process` on `&lt;activity-alias>` `.Two` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="        &lt;activity-alias android:name=&quot;.Two&quot; android:targetActivity=&quot;.Main&quot; android:noHistory=&quot;true&quot; android:process=&quot;:x&quot; />"
+        errorLine2="                                                                                                    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="101"/>
+    </issue>
+
+</issues>

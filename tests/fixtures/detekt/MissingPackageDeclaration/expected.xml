@@ -1,5 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="AdvBacktick.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file AdvBacktick.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+</file>
+<file name="AdvBom.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;AdvBom&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvCrlf.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;AdvCrlf&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvFileAnnPkg.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="AdvImportFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="AdvKdoc.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="AdvLeadingBlank.kt">
+	<error line="1" column="1" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="8" severity="error" message="The file name &apos;AdvLeadingBlank&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="8" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvPkgComment.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file AdvPkgComment.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="AdvPkgOnly.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file AdvPkgOnly.kt can be removed." source="detekt.EmptyKotlinFile" />
+</file>
+<file name="AdvScript.kts">
+	<error line="1" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvSemi.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file AdvSemi.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="AdvShebang.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="AdvShebangNo.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;AdvShebangNo&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvSupClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;AdvSupClass&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvSupPrefixed.kt">
+	<error line="2" column="7" severity="error" message="The file name &apos;AdvSupPrefixed&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvSupPrefixed2.kt">
+	<error line="2" column="7" severity="error" message="The file name &apos;AdvSupPrefixed2&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="AdvSupSet.kt">
+	<error line="2" column="7" severity="error" message="The file name &apos;AdvSupSet&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
 <file name="AnnotationThenPackage.kt">
 	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="5" column="7" severity="error" message="The file name &apos;AnnotationThenPackage&apos; does not match the name of the single top-level declaration &apos;G&apos;." source="detekt.MatchingDeclarationName" />

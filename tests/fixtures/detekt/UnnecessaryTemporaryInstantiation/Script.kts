@@ -1,0 +1,6 @@
+Integer(1).toString()
+val a = Integer(1).toString()
+Integer(1)
+toString()
+Integer(1);toString()
+fun f() = Long(1).toString()

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:android="http://example.com/not-android"
+    package="com.example" a:versionCode="@integer/c">
+    <uses-sdk a:minSdkVersion="31" a:targetSdkVersion="@integer/t" />
+    <uses-feature a:name="android.hardware.camera" />
+    <uses-feature a:name="android.hardware.camer&#97;" />
+    <uses-feature android:name="x" />
+    <uses-feature android:name="x" />
+    <application a:label="app">
+        <activity a:name=".Main" a:label="app" />
+        <activity a:name="com.example.Main" android:label="app" />
+        <activity android:name=".Main" />
+        <receiver a:name=".R">
+            <meta-data a:name="android.app.device_admin" />
+        </receiver>
+        <receiver a:name=".R2">
+            <meta-data android:name="android.app.device_admin" />
+        </receiver>
+    </application>
+</manifest>

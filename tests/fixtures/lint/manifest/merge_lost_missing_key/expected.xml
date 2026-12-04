@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="UniquePermission"
+        severity="Fatal"
+        message="Permission group name `G` is not unique (appears in both `a.G` and `b.G`)"
+        category="Correctness"
+        priority="6"
+        summary="Permission names are not unique"
+        explanation="The unqualified names or your permissions must be unique. The reason for this is that at build time, the `aapt` tool will generate a class named `Manifest` which contains a field for each of your permissions. These fields are named using your permission unqualified names (i.e. the name portion after the last dot).&#xA;&#xA;If more than one permission maps to the same field name, that field will arbitrarily name just one of them.">
+        <location
+            file="AndroidManifest.xml"/>
+        <location
+            file="AndroidManifest.xml"
+            message="Previous permission group here"/>
+    </issue>
+
+    <issue
+        id="DataExtractionRules"
+        severity="Warning"
+        message="The attribute `android:dataExtractionRules` only applies for Android 12 and higher; since `minSdkVersion` is API 24 you should also set `android:fullBackupContent`"
+        category="Security"
+        priority="3"
+        summary="Missing data extraction rules"
+        explanation="Before Android 12, the attributes `android:allowBackup` and `android:fullBackupContent` were used to configure all forms of backup, including cloud backups, device-to-device transfers and adb backup.&#xA;&#xA;In Android 12 and higher, these attributes have been deprecated and will only apply to cloud backups. You should instead use the attribute `android:dataExtractionRules`, specifying an `@xml` resource that configures which files to back up, for cloud backups and for device-to-device transfers, separately. If your `minSdkVersion` supports older versions, you&apos;ll still want to specify an `android:fullBackupContent` resource if the default behavior is not right for your app."
+        url="https://developer.android.com/about/versions/12/backup-restore#xml-changes"
+        urls="https://developer.android.com/about/versions/12/backup-restore#xml-changes,https://goo.gle/DataExtractionRules"
+        errorLine1="    &lt;application android:icon=&quot;@mipmap/i&quot; android:dataExtractionRules=&quot;@xml/r&quot; tools:ignore=&quot;UnusedAttribute&quot;>"
+        errorLine2="    ^">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+</issues>

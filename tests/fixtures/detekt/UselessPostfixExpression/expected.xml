@@ -1,5 +1,121 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property gp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="7" severity="error" message="Class &apos;K&apos; with &apos;17&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="5" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="13" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="13" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="10" column="13" severity="error" message="Parentheses in (i++) are unnecessary and can be replaced with: i++" source="detekt.UnnecessaryParentheses" />
+	<error line="10" column="14" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="11" column="13" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="12" column="13" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="13" column="14" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="14" column="13" severity="error" message="The result of the postfix expression: i-- will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="16" column="14" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="17" column="13" severity="error" message="The result of the postfix expression: a++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="18" column="18" severity="error" message="The result of the postfix expression: this.a++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="19" column="21" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="20" column="13" severity="error" message="Parentheses in (i) are unnecessary and can be replaced with: i" source="detekt.UnnecessaryParentheses" />
+	<error line="21" column="13" severity="error" message="The result of the postfix expression: i ++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="22" column="23" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="23" column="23" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="25" column="16" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="27" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="9" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="28" column="9" severity="error" message="The function h is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="20" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="29" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="29" column="9" severity="error" message="The function h2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="30" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="30" column="9" severity="error" message="The function h3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="31" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="31" column="9" severity="error" message="The function h4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="32" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="32" column="9" severity="error" message="The function h5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="40" severity="error" message="The result of the postfix expression: gp++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="33" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="33" column="9" severity="error" message="The function h6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="34" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="34" column="9" severity="error" message="The function h7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="34" column="28" severity="error" message="Parentheses in (gp++) are unnecessary and can be replaced with: gp++" source="detekt.UnnecessaryParentheses" />
+	<error line="35" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="35" column="9" severity="error" message="The function h8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="36" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="36" column="9" severity="error" message="The function h9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="37" column="9" severity="error" message="The function h10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="38" column="9" severity="error" message="The function h11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="38" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="39" column="9" severity="error" message="The function h12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="39" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="40" column="9" severity="error" message="The function h13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="41" column="9" severity="error" message="The function h14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="42" column="9" severity="error" message="The function h15 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="53" severity="error" message="The result of the postfix expression: gp++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="43" column="5" severity="error" message="property `p` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="43" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="24" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="44" column="5" severity="error" message="property `q` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="44" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="24" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="44" column="31" severity="error" message="The result of the postfix expression: c++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="45" column="5" severity="error" message="property `r` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="45" column="9" severity="error" message="The property r is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="26" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="46" column="5" severity="error" message="property `s` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="46" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="51" column="12" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="51" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="19" severity="error" message="The property e is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="13" severity="error" message="The property w is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="13" severity="error" message="The property acc is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="30" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="55" column="13" severity="error" message="The property acc2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="31" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="55" column="38" severity="error" message="The result of the postfix expression: gp++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="57" column="9" severity="error" message="The property acc3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="27" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="57" column="34" severity="error" message="The result of the postfix expression: e++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="60" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="9" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="9" severity="error" message="The property acc is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="26" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="62" column="33" severity="error" message="The result of the postfix expression: z++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="65" column="5" severity="error" message="The property after is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="24" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="65" column="31" severity="error" message="The result of the postfix expression: gp++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="67" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="67" column="5" severity="error" message="The function t is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="25" severity="error" message="Line 67 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="68" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="68" column="5" severity="error" message="The function u is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="26" severity="error" message="The result of the postfix expression: y++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="68" column="36" severity="error" message="The result of the postfix expression: y++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="68" column="50" severity="error" message="Parentheses in (y) are unnecessary and can be replaced with: y" source="detekt.UnnecessaryParentheses" />
+	<error line="69" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="69" column="5" severity="error" message="The function v is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="69" column="31" severity="error" message="The result of the postfix expression: a[0]++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
@@ -44,6 +160,27 @@
 	<error line="72" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
 	<error line="75" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
 	<error line="75" column="5" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Crlf.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="9" severity="error" message="Parentheses in (i
+    ) are unnecessary and can be replaced with: i" source="detekt.UnnecessaryParentheses" />
+	<error line="7" column="9" severity="error" message="The result of the postfix expression: i/* a
+    b */++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="10" column="12" severity="error" message="Parentheses in (j
+    ) are unnecessary and can be replaced with: j" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="5" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="11" severity="error" message="Parentheses in (Runtime
+    .getRuntime()) are unnecessary and can be replaced with: Runtime
+    .getRuntime()" source="detekt.UnnecessaryParentheses" />
+	<error line="15" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="5" severity="error" message="The function h is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="19" severity="error" message="Chained call `gc()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="17" column="5" severity="error" message="The property r is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="9" severity="error" message="This loop will never be executed due to its expression." source="detekt.InvalidRange" />
 </file>
 <file name="More.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
@@ -403,5 +540,32 @@
 	<error line="284" column="13" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
 	<error line="284" column="20" severity="error" message="The result of the postfix expression: `tick prop`++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
 	<error line="289" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="4" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="4" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="7" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="10" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="10" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="12" column="18" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="14" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="14" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="17" column="5" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="17" column="5" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="22" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="24" column="9" severity="error" message="The result of the postfix expression: i++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="28" column="5" severity="error" message="The result of the postfix expression: j++ will not be used and is therefore useless." source="detekt.UselessPostfixExpression" />
+	<error line="29" column="1" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="29" column="11" severity="error" message="This loop will never be executed due to its expression." source="detekt.InvalidRange" />
+	<error line="30" column="1" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="8" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
 </file>
 </checkstyle>

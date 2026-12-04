@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="InconsistentLayout"
+        severity="Warning"
+        message="The id &quot;c&quot; in layout &quot;sup&quot; is missing from the following layout configurations: layout-v21 (present in layout, layout-land)"
+        category="Correctness"
+        priority="6"
+        summary="Inconsistent Layouts"
+        explanation="This check ensures that a layout resource which is defined in multiple resource folders, specifies the same set of widgets.&#xA;&#xA;This finds cases where you have accidentally forgotten to add a widget to all variations of the layout, which could result in a runtime crash for some resource configurations when a `findViewById()` fails.&#xA;&#xA;There **are** cases where this is intentional. For example, you may have a dedicated large tablet layout which adds some extra widgets that are not present in the phone version of the layout. As long as the code accessing the layout resource is careful to handle this properly, it is valid. In that case, you can suppress this lint check for the given extra or missing views, or the whole layout"
+        errorLine1="    &lt;TextView android:id=&quot;@+id/c&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/sup.xml"
+            line="6"
+            column="15"
+            message="Occurrence in layout-land"/>
+    </issue>
+
+    <issue
+        id="InconsistentLayout"
+        severity="Warning"
+        message="The id &quot;h&quot; in layout &quot;sup&quot; is missing from the following layout configurations: layout, layout-v21 (present in layout-land)"
+        category="Correctness"
+        priority="6"
+        summary="Inconsistent Layouts"
+        explanation="This check ensures that a layout resource which is defined in multiple resource folders, specifies the same set of widgets.&#xA;&#xA;This finds cases where you have accidentally forgotten to add a widget to all variations of the layout, which could result in a runtime crash for some resource configurations when a `findViewById()` fails.&#xA;&#xA;There **are** cases where this is intentional. For example, you may have a dedicated large tablet layout which adds some extra widgets that are not present in the phone version of the layout. As long as the code accessing the layout resource is careful to handle this properly, it is valid. In that case, you can suppress this lint check for the given extra or missing views, or the whole layout"
+        errorLine1="    &lt;TextView android:id=&quot;@+id/h&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; tools:ignore=&quot;HardcodedText&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/sup.xml"
+            line="11"
+            column="15"
+            message="Occurrence in layout-land"/>
+    </issue>
+
+    <issue
+        id="InconsistentLayout"
+        severity="Warning"
+        message="The id &quot;g&quot; in layout &quot;sup&quot; is missing from the following layout configurations: layout-land (present in layout, layout-v21)"
+        category="Correctness"
+        priority="6"
+        summary="Inconsistent Layouts"
+        explanation="This check ensures that a layout resource which is defined in multiple resource folders, specifies the same set of widgets.&#xA;&#xA;This finds cases where you have accidentally forgotten to add a widget to all variations of the layout, which could result in a runtime crash for some resource configurations when a `findViewById()` fails.&#xA;&#xA;There **are** cases where this is intentional. For example, you may have a dedicated large tablet layout which adds some extra widgets that are not present in the phone version of the layout. As long as the code accessing the layout resource is careful to handle this properly, it is valid. In that case, you can suppress this lint check for the given extra or missing views, or the whole layout"
+        errorLine1="    &lt;TextView android:id=&quot;@+id/g&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/sup.xml"
+            line="14"
+            column="15"
+            message="Occurrence in layout"/>
+        <location
+            file="res/layout-v21/sup.xml"
+            line="7"
+            column="15"
+            message="Occurrence in layout-v21"/>
+    </issue>
+
+    <issue
+        id="InconsistentLayout"
+        severity="Warning"
+        message="The id &quot;b&quot; in layout &quot;whole&quot; is missing from the following layout configurations: layout (present in layout-land, layout-v21)"
+        category="Correctness"
+        priority="6"
+        summary="Inconsistent Layouts"
+        explanation="This check ensures that a layout resource which is defined in multiple resource folders, specifies the same set of widgets.&#xA;&#xA;This finds cases where you have accidentally forgotten to add a widget to all variations of the layout, which could result in a runtime crash for some resource configurations when a `findViewById()` fails.&#xA;&#xA;There **are** cases where this is intentional. For example, you may have a dedicated large tablet layout which adds some extra widgets that are not present in the phone version of the layout. As long as the code accessing the layout resource is careful to handle this properly, it is valid. In that case, you can suppress this lint check for the given extra or missing views, or the whole layout"
+        errorLine1="    &lt;TextView android:id=&quot;@+id/b&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/whole.xml"
+            line="6"
+            column="15"
+            message="Occurrence in layout-land"/>
+        <location
+            file="res/layout-v21/whole.xml"
+            line="6"
+            column="15"
+            message="Occurrence in layout-v21"/>
+    </issue>
+
+    <issue
+        id="InconsistentLayout"
+        severity="Warning"
+        message="The id &quot;m&quot; in layout &quot;whole&quot; is missing from the following layout configurations: layout, layout-v21 (present in layout-land)"
+        category="Correctness"
+        priority="6"
+        summary="Inconsistent Layouts"
+        explanation="This check ensures that a layout resource which is defined in multiple resource folders, specifies the same set of widgets.&#xA;&#xA;This finds cases where you have accidentally forgotten to add a widget to all variations of the layout, which could result in a runtime crash for some resource configurations when a `findViewById()` fails.&#xA;&#xA;There **are** cases where this is intentional. For example, you may have a dedicated large tablet layout which adds some extra widgets that are not present in the phone version of the layout. As long as the code accessing the layout resource is careful to handle this properly, it is valid. In that case, you can suppress this lint check for the given extra or missing views, or the whole layout"
+        errorLine1="    &lt;TextView android:id=&quot;@+id/m&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/whole.xml"
+            line="7"
+            column="15"
+            message="Occurrence in layout-land"/>
+    </issue>
+
+</issues>

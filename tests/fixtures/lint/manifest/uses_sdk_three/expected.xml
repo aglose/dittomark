@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="IllegalResourceRef"
+        severity="Warning"
+        message="The `android:minSdkVersion` cannot be a resource url, it must be a literal integer (or string if a preview codename)"
+        category="Correctness"
+        priority="8"
+        summary="Name and version must be integer or string, not resource"
+        explanation="For the `versionCode` attribute, you have to specify an actual integer literal; you cannot use an indirection with a `@dimen/name` resource. Similarly, the `versionName` attribute should be an actual string, not a string resource url."
+        errorLine1="    &lt;uses-sdk android:targetSdkVersion=&quot;@integer/target&quot; android:minSdkVersion=&quot;@integer/min&quot; />"
+        errorLine2="                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="IllegalResourceRef"
+        severity="Warning"
+        message="The `android:targetSdkVersion` cannot be a resource url, it must be a literal integer (or string if a preview codename)"
+        category="Correctness"
+        priority="8"
+        summary="Name and version must be integer or string, not resource"
+        explanation="For the `versionCode` attribute, you have to specify an actual integer literal; you cannot use an indirection with a `@dimen/name` resource. Similarly, the `versionName` attribute should be an actual string, not a string resource url."
+        errorLine1="    &lt;uses-sdk android:targetSdkVersion=&quot;@integer/target&quot; android:minSdkVersion=&quot;@integer/min&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="MultipleUsesSdk"
+        severity="Fatal"
+        message="There should only be a single `&lt;uses-sdk>` element in the manifest: merge these together"
+        category="Correctness"
+        priority="6"
+        summary="Multiple `&lt;uses-sdk>` elements in the manifest"
+        explanation="The `&lt;uses-sdk>` element should appear just once; the tools will **not** merge the contents of all the elements so if you split up the attributes across multiple elements, only one of them will take effect. To fix this, just merge all the attributes from the various elements into a single &lt;uses-sdk> element."
+        url="https://developer.android.com/guide/topics/manifest/uses-sdk-element.html"
+        urls="https://developer.android.com/guide/topics/manifest/uses-sdk-element.html"
+        errorLine1="    &lt;uses-sdk android:targetSdkVersion=&quot;@integer/target&quot; android:minSdkVersion=&quot;@integer/min&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="6"/>
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="6"
+            message="Also appears here"/>
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="6"
+            message="Also appears here"/>
+    </issue>
+
+    <issue
+        id="MissingApplicationIcon"
+        severity="Warning"
+        message="Should explicitly set `android:icon`, there is no default"
+        category="Usability:Icons"
+        priority="5"
+        summary="Missing application icon"
+        explanation="You should set an icon for the application as whole because there is no default. This attribute must be set as a reference to a drawable resource containing the image (for example `@drawable/icon`)."
+        url="https://developer.android.com/studio/publish/preparing#publishing-configure"
+        urls="https://developer.android.com/studio/publish/preparing#publishing-configure"
+        errorLine1="    &lt;application android:label=&quot;app&quot; />"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="6"/>
+    </issue>
+
+</issues>

@@ -29,10 +29,43 @@ impl Default for Rule {
     }
 }
 
-/// Kotlin's `Char.equals(other, ignoreCase = true)`: equal as they are, in upper case or in
-/// lower case.
+/// `Character.toUpperCase(codePoint)`: the simple (one-character) mapping. Rust gives the full
+/// mapping, which is longer for a few characters; of those, only the Greek letters with a
+/// ypogegrammeni have a simple mapping (to their title-case form), the rest map to themselves.
+fn java_upper(c: char) -> char {
+    let mut up = c.to_uppercase();
+    match (up.next(), up.next()) {
+        (Some(u), None) => u,
+        _ => match c as u32 {
+            0x1F80..=0x1F87 | 0x1F90..=0x1F97 | 0x1FA0..=0x1FA7 => char::from_u32(c as u32 + 8).unwrap_or(c),
+            0x1FB3 | 0x1FC3 | 0x1FF3 => char::from_u32(c as u32 + 9).unwrap_or(c),
+            _ => c,
+        },
+    }
+}
+
+/// `Character.toLowerCase(codePoint)`: the simple mapping. Only `İ` has a longer full one.
+fn java_lower(c: char) -> char {
+    if c == '\u{130}' {
+        return 'i';
+    }
+    let mut low = c.to_lowercase();
+    match (low.next(), low.next()) {
+        (Some(l), None) => l,
+        _ => c,
+    }
+}
+
+/// How `java.lang.String.regionMatches(ignoreCase = true, …)` (which Kotlin's
+/// `contains(other, ignoreCase = true)` uses on the JVM) compares two code points: equal as
+/// they are, or in upper case, or as the lower case of their upper case, each by the simple
+/// one-character mappings (`İ` matches `i`; `ß` does not match `ss`).
 fn char_eq_ignore_case(a: char, b: char) -> bool {
-    a == b || a.to_uppercase().eq(b.to_uppercase()) || a.to_lowercase().eq(b.to_lowercase())
+    if a == b {
+        return true;
+    }
+    let (ua, ub) = (java_upper(a), java_upper(b));
+    ua == ub || java_lower(ua) == java_lower(ub)
 }
 
 /// Kotlin's `String.contains(other, ignoreCase = true)`.

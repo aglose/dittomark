@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- any child element is an item to lint -->
+    <item android:state_pressed="true"><shape android:shape="oval" /></item>
+    <group android:state_pressed="true" android:state_focused="true">
+        <item android:drawable="@drawable/a" />
+        <item android:drawable="@drawable/b" />
+    </group>
+</selector>

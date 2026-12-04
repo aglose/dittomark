@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <uses-library android:name="org.apache.http.legacy" />
+    <activity android:name=".A" />
+    <service android:name=".S" />
+    <receiver android:name=".R" />
+    <provider android:name=".P" android:authorities="com.example.p" />
+    <queries>
+        <provider android:authorities="com.other" />
+        <activity android:name=".InQueries" />
+    </queries>
+    <application android:label="app">
+        <uses-library android:name="org.apache.http.legacy" />
+        <activity android:name=".B">
+            <service android:name=".Nested" />
+            <provider android:name=".NestedP" android:authorities="com.example.np" />
+            <uses-feature android:name="android.hardware.camera" />
+        </activity>
+        <service android:name=".S2" />
+        <receiver android:name=".R2" />
+        <provider android:name=".P3" android:authorities="com.example.p3" />
+        <application android:label="inner" />
+        <permission android:name="com.example.permission.X" />
+        <permission-tree android:name="com.example.tree" />
+        <permission-group android:name="com.example.group" />
+        <uses-configuration android:reqTouchScreen="finger" />
+        <supports-screens android:smallScreens="true" />
+        <compatible-screens />
+        <supports-gl-texture android:name="GL_OES_compressed_ETC1_RGB8_texture" />
+        <uses-permission android:name="android.permission.CAMERA" />
+        <uses-sdk android:minSdkVersion="24" />
+    </application>
+</manifest>

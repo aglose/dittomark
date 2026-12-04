@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:sharedUserId="com.example.shared"
+    android:sharedUserLabel="@string/varied">
+    <application
+        android:name="@string/varied"
+        android:label="@string/varied"
+        android:icon="@mipmap/ic"
+        android:roundIcon="@mipmap/ic"
+        android:logo="@drawable/shape"
+        android:banner="@drawable/shape"
+        android:description="@string/varied"
+        android:theme="@style/Theme.App"
+        android:networkSecurityConfig="@xml/net"
+        android:dataExtractionRules="@xml/rules"
+        android:fullBackupContent="@xml/paths"
+        android:supportsRtl="@bool/flag"
+        android:appCategory="@integer/count"
+        tools:replace="@string/varied"
+        app:icon="@mipmap/ic">
+        <activity
+            android:name=".Main"
+            android:label="@string/varied"
+            android:exported="@bool/flag"
+            android:maxRecents="@integer/count"
+            android:process="@string/app"
+            android:taskAffinity="@style/Theme.App"
+            android:parentActivityName="@array/list"
+            android:documentLaunchMode="@dimen/size"
+            android:screenOrientation="@id/marker"
+            android:configChanges="@+id/created"
+            android:launchMode="@null"
+            android:uiOptions="@*android:string/varied"
+            android:windowSoftInputMode="@android:string/ok"
+            android:colorMode="@com.other:string/varied"
+            android:resizeableActivity="@string/"
+            android:allowEmbedded="@string"
+            android:noHistory="@unknown/varied"
+            android:lockTaskMode="?attr/varied"
+            android:immersive="@drawable/pic"
+            android:persistableMode="@drawable/nine"
+            android:rotationAnimation="@drawable/shape">
+            <meta-data android:name="x" android:resource="@xml/paths" android:value="@string/varied" />
+            <layout android:defaultWidth="@dimen/size" />
+        </activity>
+        <provider
+            android:name=".P"
+            android:authorities="@string/varied"
+            android:icon="@drawable/shape"
+            icon="@drawable/shape">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths" />
+        </provider>
+    </application>
+</manifest>

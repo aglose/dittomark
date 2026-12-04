@@ -1,5 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function adv is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="5" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="9" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="10" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="11" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="12" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="13" column="27" severity="error" message="Parentheses in (0) are unnecessary and can be replaced with: 0" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="15" column="20" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="16" column="13" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="16" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="17" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="18" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="19" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="20" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="21" column="33" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="23" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="24" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="25" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="26" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="27" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="28" column="21" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="29" column="27" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="31" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="32" column="14" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="32" column="42" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="33" column="14" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="34" column="14" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="40" column="14" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="43" column="7" severity="error" message="InClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="19" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="13" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="45" column="12" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="46" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="46" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="25" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="46" column="49" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="47" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="13" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="34" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="52" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="57" column="27" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="The property d01 is missing documentation." source="detekt.UndocumentedPublicProperty" />
@@ -195,5 +243,12 @@
 	<error line="3" column="5" severity="error" message="The property nul is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="3" column="11" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
 	<error line="4" column="5" severity="error" message="The property notNul is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="1" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="2" column="9" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="11" severity="error" message="Unnecessary lambda builder returning default value. Use constructor without lambda." source="detekt.UnnecessaryInitOnArray" />
 </file>
 </checkstyle>

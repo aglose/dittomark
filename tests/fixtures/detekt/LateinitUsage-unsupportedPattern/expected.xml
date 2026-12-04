@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="7" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="10" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="15" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="22" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+</file>
+</checkstyle>

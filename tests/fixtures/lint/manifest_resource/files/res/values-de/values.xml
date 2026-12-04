@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="varied">v</string>
+    <string name="app">app</string>
+    <style name="Theme.App" />
+    <string-array name="list"><item>a</item></string-array>
+</resources>

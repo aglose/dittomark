@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="33" />
+    <permission-group android:name="a.G" />
+    <permission-group android:name="b.G" />
+    <application android:icon="@mipmap/i" android:dataExtractionRules="@xml/r" tools:ignore="UnusedAttribute">
+        <meta-data android:value="x" />
+    </application>
+</manifest>

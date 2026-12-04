@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <application android:label="@string/unused_es">
+        <activity
+            android:name=".Main"
+            android:process="@string/app"
+            android:exported="@bool/flag"
+            android:taskAffinity="@string/only_es" />
+    </application>
+</manifest>

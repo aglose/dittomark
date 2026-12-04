@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `theme` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="        &lt;activity-alias a:name=&quot;.A&amp;#108;ias&quot; a:targetActivity=&quot;.Main&quot; a:theme=&quot;@style/T&quot; android:noHistory=&quot;true&quot; />"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `launchMode` on `&lt;activity-alias>` `.Prefixed` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="        &lt;x:activity-alias a:name=&quot;.Prefixed&quot; a:targetActivity=&quot;.Main&quot; a:launchMode=&quot;singleTop&quot; />"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `immersive` on `&lt;activity-alias>` ` ` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="        &lt;activity-alias a:name=&quot;&amp;#32;&quot; a:targetActivity=&quot;.Main&quot; a:immersive=&quot;true&quot; />"
+        errorLine2="                                                                ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="65"/>
+    </issue>
+
+</issues>

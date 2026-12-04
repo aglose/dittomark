@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_es">default</string>
+    <string name="s_en_rGB">default</string>
+    <string name="s_b_sr_Latn">default</string>
+    <string name="s_b_es">default</string>
+    <string name="s_b_en_US">default</string>
+    <string name="s_v21">default</string>
+    <string name="s_night">default</string>
+    <string name="s_land_v21">default</string>
+    <string name="s_hdpi">default</string>
+    <string name="s_hdpi_v21">default</string>
+    <string name="s_sw600dp">default</string>
+    <string name="s_nodpi">default</string>
+    <string name="s_anydpi_v26">default</string>
+    <string name="s_280dpi">default</string>
+    <string name="s_xxhdpi">default</string>
+    <string name="s_es_land">default</string>
+    <string name="s_mcc310">default</string>
+    <string name="s_mcc310_mnc004_en_rUS">default</string>
+    <string name="s_ldrtl">default</string>
+    <string name="s_car">default</string>
+    <string name="s_watch_v30">default</string>
+    <string name="s_anydpi">default</string>
+    <string name="s_tvdpi">default</string>
+    <string name="s_v4">default</string>
+    <string name="s_port">default</string>
+    <string name="s_notnight_v8">default</string>
+    <string name="only_default">x</string>
+    <string name="multi">x</string>
+</resources>

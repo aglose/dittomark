@@ -29,35 +29,6 @@ impl Default for Rule {
     }
 }
 
-/// Whether a `Lambda` node is a `KtLambdaExpression` in PSI.
-///
-/// As the body of an `if`, `else`, loop or `when` branch, braces without parameters or `->` are
-/// a block, and the compiler's parser reads them so also behind annotations and a label
-/// (`annotation* label? {`): `x -> @Composable { … }` is an annotated block. lintel's parser
-/// makes that a lambda (a plain `{ … }` body it gets right). A block does not nest.
-fn is_psi_lambda(f: &KtFile, lambda: u32) -> bool {
-    let tree = f.tree;
-    let Some(mut p) = tree.parent_of(lambda) else { return true };
-    let mut top = lambda;
-    if tree.k(p) == K::Labeled {
-        top = p;
-        let Some(pp) = tree.parent_of(p) else { return true };
-        p = pp;
-    }
-    if tree.k(p) == K::Annotated {
-        top = p;
-        let Some(pp) = tree.parent_of(p) else { return true };
-        p = pp;
-    }
-    // A condition of a `when` entry is inside a `WhenCondition…`, its guard inside a
-    // `WhenGuard`: a direct child that is an expression is the body.
-    if top == lambda || !matches!(tree.k(p), K::Then | K::Else | K::Body | K::WhenEntry) {
-        return true;
-    }
-    // `{ -> … }` and `{ a -> … }` are lambdas there too.
-    tree.first_child(lambda).map_or(true, |literal| tree.child(literal, K::ValueParameterList).is_some())
-}
-
 /// The nesting level detekt's visitor is at when it reaches `n` inside `fun`: one for each
 /// enclosing `when`, loop, `catch`, `if` branch, lambda and function below `fun`. An `else`
 /// branch that is just another `if` (`else if`) does not nest.
@@ -70,8 +41,7 @@ fn nesting(f: &KtFile, fun: u32, n: u32) -> i64 {
             break;
         }
         match tree.k(a) {
-            K::When | K::For | K::While | K::DoWhile | K::Catch | K::Then | K::Fun => level += 1,
-            K::Lambda if is_psi_lambda(f, a) => level += 1,
+            K::When | K::For | K::While | K::DoWhile | K::Catch | K::Then | K::Fun | K::Lambda => level += 1,
             K::Else if tree.first_child(a).map_or(true, |e| tree.k(e) != K::If) => level += 1,
             _ => {}
         }
@@ -178,12 +148,7 @@ fn cognitive_complexity(f: &KtFile, fun: u32) -> i64 {
             }
             // An `else` counts 1, unless it is an `else if`, which its `if` accounts for.
             K::Else => {
-                // In a `when` branch, `x -> if (a) b` followed by the `else ->` branch: the
-                // compiler's parser does not give an `else` that is followed by `->` to the
-                // `if`. lintel's does, leaving an empty `Else` that starts at the arrow. No real
-                // `else` branch starts with `->`, so that one is not counted.
-                let when_else = f.tok(tree.tok_start[i as usize]).kind == T::Arrow;
-                if !when_else && tree.first_child(i).map_or(true, |e| tree.k(e) != K::If) {
+                if tree.first_child(i).map_or(true, |e| tree.k(e) != K::If) {
                     complexity += 1;
                 }
             }

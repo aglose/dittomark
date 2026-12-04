@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application android:label="app">
+        <receiver android:name=".NoFilter">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+        </receiver>
+        <receiver android:name=".Good">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".WithData">
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <data android:scheme="content" />
+            </intent-filter>
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+        </receiver>
+        <receiver android:name=".OtherAction">
+            <meta-data android:name="other" android:value="1" />
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin2" />
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".SecondFilterGood">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <data android:scheme="content" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".NotAdmin">
+            <meta-data android:name="other" android:value="1" />
+        </receiver>
+        <receiver android:name=".NestedOnly">
+            <intent-filter>
+                <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

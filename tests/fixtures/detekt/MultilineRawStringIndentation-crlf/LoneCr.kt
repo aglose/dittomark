@@ -1,0 +1,1 @@
+package casesval a = """  little""".trimIndent()val b = """        over""".trimIndent()

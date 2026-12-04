@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:android="http://example.com/other"
+    xmlns:x="http://example.com/x"
+    package="com.example">
+    <application a:label="app">
+        <activity a:name=".Main" />
+        <activity-alias a:name=".A&#108;ias" a:targetActivity=".Main" a:theme="@style/T" android:noHistory="true" />
+        <activity-alias android:name=".Other" a:targetActivity=".Main" a:process=":p" />
+        <x:activity-alias a:name=".Prefixed" a:targetActivity=".Main" a:launchMode="singleTop" />
+        <activity-alias a:name="&#32;" a:targetActivity=".Main" a:immersive="true" />
+    </application>
+</manifest>

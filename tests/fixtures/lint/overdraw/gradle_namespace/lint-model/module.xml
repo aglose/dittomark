@@ -1,0 +1,13 @@
+<lint-module
+    format="1"
+    dir=".."
+    name=":"
+    type="APP"
+    maven="fixture:app:unspecified"
+    agpVersion="9.4.0"
+    buildFolder="build"
+    javaSourceLevel="11"
+    compileTarget="android-35">
+  <lintOptions/>
+  <variant name="debug"/>
+</lint-module>

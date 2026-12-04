@@ -18,4 +18,11 @@
 	<error line="24" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
 	<error line="25" column="5" severity="error" message="Avoid temporary objects when converting primitive types to `String`." source="detekt.UnnecessaryTemporaryInstantiation" />
 </file>
+<file name="LoneCr.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="3" severity="error" message="The indentation should be 4 but it is 2." source="detekt.MultilineRawStringIndentation" />
+	<error line="7" column="5" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="5" severity="error" message="The indentation should be 4 but it is 0." source="detekt.MultilineRawStringIndentation" />
+</file>
 </checkstyle>

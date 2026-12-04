@@ -59,6 +59,10 @@ pub(super) fn has_super_name(f: &KtFile, class: u32, name: &[u8]) -> bool {
 }
 
 /// `addSuperName`: the name itself, or what the first import with that alias imports.
+///
+/// Quirk: `findImportByAlias` compares with the alias as written (`KtImportAlias.getName()` is
+/// its identifier's text), backticks included, while the referenced name has none: an alias in
+/// backticks (``import a.Iterator as `It` ``) never matches.
 fn super_name_is(f: &KtFile, referenced: &[u8], name: &[u8]) -> bool {
     if referenced == name {
         return true;
@@ -67,7 +71,7 @@ fn super_name_is(f: &KtFile, referenced: &[u8], name: &[u8]) -> bool {
     let Some(imports) = tree.child(0, K::ImportList) else { return false };
     for directive in tree.children(imports) {
         // An import's only child is its alias.
-        if tree.first_child(directive).is_none() || f.name(directive) != Some(referenced) {
+        if f.name_node(directive).map(|a| f.text(a)) != Some(referenced) {
             continue;
         }
         // The last name of the imported path: the identifier before `as`.
@@ -91,12 +95,10 @@ pub(super) fn find_function_by_name(f: &KtFile, class: u32, name: &[u8]) -> Opti
 }
 
 /// `Entity.atName(classOrObject)`: the name, or for an object without one (an object literal, a
-/// nameless companion) the start of the declaration.
+/// nameless companion) the start of the declaration, the comments bound to it included.
 pub(super) fn report_at_name(f: &KtFile, class: u32, out: &mut Sink, msg: &str) {
     if f.name_node(class).is_some() {
         out.name(f, class, msg);
-    } else if f.tree.parent_of(class).map_or(false, |p| f.tree.k(p) == K::ObjectLiteral) {
-        out.node(f, class, msg);
     } else {
         out.at(class, psi_start(f, class), msg);
     }

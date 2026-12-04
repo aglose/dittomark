@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.4 instead of -.4 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M.5,1 L-.5 0.5 l1.2.3-.4z&quot; />"
+        errorLine2="                                                                          ~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="6"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.5 instead of -.5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M.5,1 L-.5 0.5 l1.2.3-.4z&quot; />"
+        errorLine2="                                                            ~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="6"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.3 instead of .3 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M.5,1 L-.5 0.5 l1.2.3-.4z&quot; />"
+        errorLine2="                                                                        ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="6"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M.5,1 L-.5 0.5 l1.2.3-.4z&quot; />"
+        errorLine2="                                                      ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="6"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.5 instead of -.5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M 0.5 . 5 L1-.5.5.5 H.e2 V-.5e-1&quot; />"
+        errorLine2="                                                                 ~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="7"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.5e-1 instead of -.5e-1 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M 0.5 . 5 L1-.5.5.5 H.e2 V-.5e-1&quot; />"
+        errorLine2="                                                                               ~~~~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="7"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0. instead of . to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M 0.5 . 5 L1-.5.5.5 H.e2 V-.5e-1&quot; />"
+        errorLine2="                                                           ~">
+        <location
+            file="res/drawable/dots.xml"
+            line="7"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M 0.5 . 5 L1-.5.5.5 H.e2 V-.5e-1&quot; />"
+        errorLine2="                                                                    ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="7"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M 0.5 . 5 L1-.5.5.5 H.e2 V-.5e-1&quot; />"
+        errorLine2="                                                                      ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="7"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.e2 instead of .e2 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:fillColor=&quot;#000&quot; android:pathData=&quot;M 0.5 . 5 L1-.5.5.5 H.e2 V-.5e-1&quot; />"
+        errorLine2="                                                                          ~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="7"
+            column="75"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.25 instead of .25 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="        &lt;clip-path android:pathData=&quot;M.25,0h24v24h-24z&quot; />"
+        errorLine2="                                      ~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="10"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.75 instead of .75 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="        &lt;path pathData=&quot;M.75,0&quot; />"
+        errorLine2="                         ~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="11"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0.125 instead of -.125 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="        &lt;path app:pathData=&quot;M-.125,0&quot; />"
+        errorLine2="                             ~~~~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="12"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot; M .5 1"
+        errorLine2="                               ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="14"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="        L .5"
+        errorLine2="          ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="15"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0. instead of . to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M.&quot; />"
+        errorLine2="                             ~">
+        <location
+            file="res/drawable/dots.xml"
+            line="20"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use -0. instead of -. to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M-.&quot; />"
+        errorLine2="                             ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="21"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;z.5 Z.5 M.5z&quot; />"
+        errorLine2="                                     ~~">
+        <location
+            file="res/drawable/dots.xml"
+            line="23"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M.5,1&quot; tools:ignore=&quot;VectorPath&quot; />"
+        errorLine2="                             ~~">
+        <location
+            file="res/drawable/suppressed.xml"
+            line="8"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="InvalidVectorPath"
+        severity="Error"
+        message="Use 0.5 instead of .5 to avoid crashes on some devices"
+        category="Correctness"
+        priority="5"
+        summary="Invalid vector paths"
+        explanation="This check ensures that vector paths are valid. For example, it makes sure that the numbers are not using scientific notation (such as 1.0e3) which can lead to runtime crashes on older devices. As another example, it flags numbers like `.5` which should be written as `0.5` instead to avoid crashes on some pre-Marshmallow devices."
+        url="https://issuetracker.google.com/37008268"
+        urls="https://issuetracker.google.com/37008268"
+        errorLine1="    &lt;path android:pathData=&quot;M.5,1e2&quot; />"
+        errorLine2="                             ~~">
+        <location
+            file="res/xml/vector_elsewhere.xml"
+            line="3"
+            column="30"/>
+    </issue>
+
+</issues>

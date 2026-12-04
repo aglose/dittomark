@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:android="http://example.com/other"
+    xmlns:x="http://example.com/x"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example">
+    <application a:label="@string/v" android:label="@string/v" a:theme="@string/v">
+        <activity a:name=".A" a:taskAffinity="&#64;string/v" />
+        <activity a:name=".B" a:process=
+            "@string/v" />
+        <activity a:name=".C" a:process="@string/v" tools:ignore="ManifestResource" />
+        <x:meta-data a:name="m" a:value="@string/v" />
+        <meta-data a:name="m" a:value="@string/v" />
+    </application>
+</manifest>

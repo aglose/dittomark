@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    app:srcCompat=&quot;@drawable/animated&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout-land/main.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@drawable/icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="9"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="        app:srcCompat=&quot;@drawable/animated&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@drawable/layered&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="19"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@drawable/icon_v21&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="21"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@mipmap/icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="31"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;@android:drawable/icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="33"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; app:srcCompat=&quot;?icon&quot; />"
+        errorLine2="                                                                                        ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="35"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageButton android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:src=&quot;@drawable/icon&quot; app:srcCompat=&quot;@drawable/icon&quot; />"
+        errorLine2="                                                                                                                       ~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/main.xml"
+            line="51"
+            column="120"/>
+    </issue>
+
+    <issue
+        id="VectorDrawableCompat"
+        severity="Error"
+        message="To use VectorDrawableCompat, you need to set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in `:/build.gradle`"
+        category="Correctness"
+        priority="5"
+        summary="Using VectorDrawableCompat"
+        explanation="To use VectorDrawableCompat, you need to make two modifications to your project. First, set `android.defaultConfig.vectorDrawables.useSupportLibrary = true` in your `build.gradle` file, and second, use `app:srcCompat` instead of `android:src` to refer to vector drawables."
+        url="https://developer.android.com/guide/topics/graphics/vector-drawable-resources"
+        urls="https://developer.android.com/guide/topics/graphics/vector-drawable-resources,https://medium.com/androiddevelopers/using-vector-assets-in-android-apps-4318fd662eb9"
+        errorLine1="    &lt;ImageView a:layout_width=&quot;wrap_content&quot; a:layout_height=&quot;wrap_content&quot; compat:srcCompat=&quot;@drawable/ic&amp;#111;n&quot; />"
+        errorLine2="                                                                            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/ns.xml"
+            line="7"
+            column="77"/>
+    </issue>
+
+</issues>

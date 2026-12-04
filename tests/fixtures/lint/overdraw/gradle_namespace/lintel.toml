@@ -1,0 +1,3 @@
+[lint]
+min-sdk = 24
+target-sdk = 35

@@ -88,11 +88,10 @@ impl KtRule for Rule {
             cur = tree.parent_of(a);
         }
         // `Entity.atName`: the name, or for a declaration without one (a companion object, an
-        // object literal) where it starts. A companion's start includes its comments; the object
-        // of an object literal is not parsed as a declaration and has none bound to it.
+        // object literal) where it starts, with the comments bound to it (none, for an object
+        // literal's object).
         let off = match f.name_node(n) {
             Some(name) => f.span(name).0,
-            None if tree.parent_of(n).map_or(false, |p| tree.k(p) == K::ObjectLiteral) => f.span(n).0,
             None => psi_start(f, n),
         };
         out.at(n, off, "A class should always override hashCode when overriding equals and the other way around.");

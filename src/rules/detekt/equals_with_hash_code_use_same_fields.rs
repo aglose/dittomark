@@ -57,9 +57,8 @@ fn mark_referenced(f: &KtFile, fun: u32, props: &[&[u8]], used: &mut [u8], bit: 
     let Some(body) = body_expression(f, fun) else { return };
     for d in body..f.tree.end[body as usize] {
         let name: &[u8] = match f.tree.k(d) {
-            K::NameRef | K::ValueArgumentName => unquote(f.text(d)),
-            // `$name` in a string holds a name reference in PSI (or a `this`).
-            K::ShortTemplateEntry => unquote(&f.text(d)[1..]),
+            // Also the name in a `$name` template and a named argument's label.
+            K::NameRef => unquote(f.text(d)),
             // In PSI `this` and `super` hold a name reference whose name is the keyword, so a
             // property declared as `this` in backticks is "used" by every `this`.
             K::This => b"this",

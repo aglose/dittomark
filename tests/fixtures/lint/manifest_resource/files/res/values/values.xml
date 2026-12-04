@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">app</string>
+    <string name="varied">v</string>
+    <bool name="flag">true</bool>
+    <integer name="count">1</integer>
+    <string-array name="list"><item>a</item></string-array>
+    <style name="Theme.App" />
+    <dimen name="size">1dp</dimen>
+    <item type="id" name="marker" />
+</resources>

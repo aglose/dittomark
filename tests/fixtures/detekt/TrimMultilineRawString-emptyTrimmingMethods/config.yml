@@ -1,0 +1,7 @@
+standard-library:
+  TrimMultilineRawString:
+    active: true
+    trimmingMethods: []
+  MultilineRawStringIndentation:
+    active: true
+    trimmingMethods: []

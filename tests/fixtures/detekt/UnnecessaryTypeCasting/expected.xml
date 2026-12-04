@@ -1,5 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function adv is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="5" column="23" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="8" column="13" severity="error" message="Parentheses in (x as? String) are unnecessary and can be replaced with: x as? String" source="detekt.UnnecessaryParentheses" />
+	<error line="9" column="29" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="10" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="12" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="12" column="39" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="13" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="15" column="9" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="16" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="17" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="18" column="18" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="19" column="32" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="20" column="15" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="22" column="14" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="25" column="7" severity="error" message="InClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="21" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="27" column="18" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="28" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="28" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="26" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="29" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="13" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="36" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="34" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="51" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="38" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="38" column="29" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="3" column="5" severity="error" message="The function reports is missing documentation." source="detekt.UndocumentedPublicFunction" />
@@ -76,5 +110,12 @@
 	<error line="33" column="15" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
 	<error line="33" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
 	<error line="36" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+</file>
+<file name="Script.kts">
+	<error line="2" column="3" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="3" column="11" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="21" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
 </file>
 </checkstyle>

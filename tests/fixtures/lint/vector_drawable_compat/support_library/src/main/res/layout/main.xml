@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/icon" />
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/animated" />
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:srcCompat="@drawable/animated" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/layered" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/layered" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon_v21" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/icon_v21" />
+    <!-- not vectors -->
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/shape" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/shape" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/missing" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/missing" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/launcher" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/launcher" />
+    <!-- found by name alone -->
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@mipmap/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@mipmap/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@android:drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@android:drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="?attr/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="?icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@+id/icon" />
+    <!-- not references -->
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@null" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@nosuchtype/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@nosuchtype/icon" />
+    <!-- other namespaces -->
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" tools:src="@drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:src="@drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:srcCompat="@drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" tools:srcCompat="@drawable/icon" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" src="@drawable/icon" srcCompat="@drawable/icon" />
+    <!-- suppressed -->
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon" tools:ignore="VectorDrawableCompat" />
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/icon" tools:ignore="VectorDrawableCompat" />
+    <ImageButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/icon" app:srcCompat="@drawable/icon" />
+</LinearLayout>

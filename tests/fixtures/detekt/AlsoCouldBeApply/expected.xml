@@ -1,5 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Box is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="9" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="5" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="9" severity="error" message="The function b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="property `p` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="6" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="26" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="15" column="7" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="15" column="7" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="18" severity="error" message="The property box is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="13" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="20" column="9" severity="error" message="The property prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="21" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="23" column="9" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="27" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="26" column="25" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="28" column="23" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="32" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="33" column="13" severity="error" message="The function c is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="18" severity="error" message="The property box is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="13" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="39" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="32" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="43" column="14" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="43" column="14" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="5" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="39" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="46" column="56" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="48" column="5" severity="error" message="The function templates is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="48" column="34" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="50" column="5" severity="error" message="The function generic appears to be too complex based on Cyclomatic Complexity (complexity: 25). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="50" column="5" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="52" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="53" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="53" column="14" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="54" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="55" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="56" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="57" column="14" severity="error" message="Parentheses in ({ it.a() }) are unnecessary and can be replaced with: { it.a() }" source="detekt.UnnecessaryParentheses" />
+	<error line="58" column="16" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="61" column="16" severity="error" message="Parentheses in (it) are unnecessary and can be replaced with: it" source="detekt.UnnecessaryParentheses" />
+	<error line="62" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="65" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="65" column="25" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="66" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="75" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="77" column="10" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="79" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="79" column="14" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="80" column="17" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="83" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="85" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="89" column="9" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="90" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="90" column="23" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+</file>
 <file name="Cases.kt">
 	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
 	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;26&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
@@ -118,5 +182,16 @@
 	<error line="53" column="27" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
 	<error line="56" column="5" severity="error" message="The property topLevel is missing documentation." source="detekt.UndocumentedPublicProperty" />
 	<error line="56" column="22" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="7" severity="error" message="Box is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="2" column="9" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="2" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="6" column="5" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="7" column="13" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="15" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
 </file>
 </checkstyle>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application android:label="app">
+        <activity android:name=".Main" />
+        <provider android:name=".P" android:authorities="com.example.p" />
+    </application>
+    <activity android:name=".Outside" />
+    <provider android:name=".P2" android:authorities="com.example.p2" />
+    <uses-sdk android:minSdkVersion="24" />
+    <uses-sdk android:targetSdkVersion="35" />
+    <application android:label="second" />
+    <uses-sdk android:targetSdkVersion="35" />
+    <compatible-screens />
+    <uses-configuration android:reqTouchScreen="finger" />
+    <application android:label="third">
+        <permission-tree android:name="com.example.tree" />
+        <supports-gl-texture android:name="GL_OES_compressed_ETC1_RGB8_texture" />
+    </application>
+    <permission-group android:name="com.example.group" />
+</manifest>

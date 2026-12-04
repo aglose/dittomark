@@ -1,0 +1,852 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `launchMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:launchMode=&quot;singleTask&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `screenOrientation` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:screenOrientation=&quot;portrait&quot; android:theme=&quot;@style/AppTheme&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `theme` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:screenOrientation=&quot;portrait&quot; android:theme=&quot;@style/AppTheme&quot;"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `windowSoftInputMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:windowSoftInputMode=&quot;adjustResize&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `allowEmbedded` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:allowEmbedded=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `allowTaskReparenting` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:allowTaskReparenting=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `alwaysFocusable` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:alwaysFocusable=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `alwaysRetainTaskState` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:alwaysRetainTaskState=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `autoRemoveFromRecents` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:autoRemoveFromRecents=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `canDisplayOnRemoteDevices` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:canDisplayOnRemoteDevices=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `clearTaskOnLaunch` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:clearTaskOnLaunch=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="32"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `colorMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:colorMode=&quot;hdr&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `configChanges` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:configChanges=&quot;orientation&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `directBootAware` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:directBootAware=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `documentLaunchMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:documentLaunchMode=&quot;always&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="36"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `enableOnBackInvokedCallback` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:enableOnBackInvokedCallback=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `enableVrMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:enableVrMode=&quot;x&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `excludeFromRecents` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:excludeFromRecents=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="39"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `finishOnCloseSystemDialogs` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:finishOnCloseSystemDialogs=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `finishOnTaskLaunch` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:finishOnTaskLaunch=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="41"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `forceQueryable` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:forceQueryable=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `hardwareAccelerated` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:hardwareAccelerated=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `immersive` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:immersive=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="44"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `inheritShowWhenLocked` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:inheritShowWhenLocked=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="45"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `lockTaskMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:lockTaskMode=&quot;normal&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `maxAspectRatio` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:maxAspectRatio=&quot;2&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `maxRecents` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:maxRecents=&quot;2&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `minAspectRatio` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:minAspectRatio=&quot;1&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `multiprocess` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:multiprocess=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `noHistory` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:noHistory=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="51"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `persistableMode` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:persistableMode=&quot;persistNever&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `playHomeTransitionSound` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:playHomeTransitionSound=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `preferMinimalPostProcessing` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:preferMinimalPostProcessing=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `process` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:process=&quot;:p&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="55"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `recreateOnConfigChanges` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:recreateOnConfigChanges=&quot;mcc&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="56"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `relinquishTaskIdentity` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:relinquishTaskIdentity=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="57"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `requireContentUriPermissionFromCaller` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:requireContentUriPermissionFromCaller=&quot;none&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="58"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `requiredDisplayCategory` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:requiredDisplayCategory=&quot;x&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="59"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `resizeableActivity` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:resizeableActivity=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="60"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `resumeWhilePausing` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:resumeWhilePausing=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="61"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `rotationAnimation` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:rotationAnimation=&quot;rotate&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="62"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `showForAllUsers` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:showForAllUsers=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="63"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `showOnLockScreen` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:showOnLockScreen=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="64"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `showWhenLocked` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:showWhenLocked=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="65"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `singleUser` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:singleUser=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="66"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `splitName` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:splitName=&quot;s&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="67"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `stateNotNeeded` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:stateNotNeeded=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="68"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `supportsPictureInPicture` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:supportsPictureInPicture=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="69"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `systemUserOnly` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:systemUserOnly=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="70"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `taskAffinity` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:taskAffinity=&quot;a.b&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="71"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `turnScreenOn` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:turnScreenOn=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="72"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `uiOptions` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:uiOptions=&quot;none&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="73"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidManifestAttribute"
+        severity="Warning"
+        message="Attribute `visibleToInstantApps` on `&lt;activity-alias>` `.Alias` is invalid, and will be silently ignored. This attribute is always ignored on `&lt;activity-alias>`."
+        category="Correctness"
+        priority="5"
+        summary="Invalid manifest attribute"
+        explanation="Most manifest attributes can be added to any tag without triggering any build-time warnings or errors, but those attributes may be invalid, and will be silently ignored.&#xA;&#xA;For example, only a very specific subset of `&lt;activity>` attributes are valid on an `&lt;activity-alias>`; the rest are ignored, which can be confusing."
+        errorLine1="            android:visibleToInstantApps=&quot;true&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="74"
+            column="13"/>
+    </issue>
+
+</issues>

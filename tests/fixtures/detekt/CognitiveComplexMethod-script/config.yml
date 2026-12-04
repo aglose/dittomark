@@ -1,0 +1,4 @@
+complexity:
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 0
