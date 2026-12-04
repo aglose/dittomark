@@ -46,7 +46,7 @@ impl Default for Rule {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Use {
+pub(crate) enum Use {
     /// Certainly not this property.
     No,
     /// The constructor parameter, in a property initializer of the same class.
@@ -55,13 +55,19 @@ enum Use {
     Yes,
 }
 
-/// A candidate: a private property or constructor property.
-struct Cand {
-    node: u32,
-    /// The class, object or enum entry it is a member of; `None` for a top-level property.
-    owner: Option<u32>,
+/// A candidate: a private property or constructor property. (VarCouldBeVal asks the same of
+/// local variables and of the properties of object literals.)
+pub(crate) struct Cand {
+    pub node: u32,
+    /// The class, object or enum entry it is a member of; `None` for a top-level property or a
+    /// local variable.
+    pub owner: Option<u32>,
     /// An extension property: any qualified reference may mean it.
-    extension: bool,
+    pub extension: bool,
+    /// Private in `owner`: a name outside the owner is something else.
+    pub scoped: bool,
+    /// A local variable: only a plain name means it.
+    pub local: bool,
 }
 
 fn unquote(n: &[u8]) -> &[u8] {
@@ -77,7 +83,7 @@ fn is_class_like(k: K) -> bool {
 }
 
 /// The class whose body (or primary constructor) declares `decl` directly.
-fn owner_of(f: &KtFile, decl: u32) -> Option<u32> {
+pub(crate) fn owner_of(f: &KtFile, decl: u32) -> Option<u32> {
     let p = f.tree.parent_of(decl)?;
     match f.tree.k(p) {
         K::ClassBody => f.tree.parent_of(p).filter(|&c| is_class_like(f.tree.k(c))),
@@ -93,7 +99,7 @@ fn owner_of(f: &KtFile, decl: u32) -> Option<u32> {
     }
 }
 
-impl Rule {
+impl Cand {
     /// detekt's `isInPropertyInitializer`: the reference is not an explicit `x.name` or `::name`,
     /// and sits in the initializer of a member property of the parameter's own class.
     fn in_property_initializer(f: &KtFile, r: u32, class: u32) -> bool {
@@ -140,13 +146,15 @@ impl Rule {
         }
     }
 
-    fn classify(&self, cx: &mut Sem, c: &Cand, r: u32) -> Use {
+    /// What the name reference `r`, which has the candidate's name, has to do with it.
+    pub(crate) fn classify(&self, cx: &mut Sem, r: u32) -> Use {
+        let c = self;
         let f = cx.f;
         let name = f.text(r);
         let Some(p) = f.tree.parent_of(r) else { return Use::Yes };
         // A class's private member is seen inside the class only (a companion object's, inside
         // the class it is the companion of): a name outside is something else.
-        if let Some(owner) = c.owner {
+        if let (Some(owner), true) = (c.owner, c.scoped) {
             let mut scope = owner;
             while f.tree.k(scope) == K::ObjectDeclaration && crate::rules::psi::is_companion(f, scope) {
                 match f.tree.ancestor(scope, &[K::Class, K::ObjectDeclaration, K::EnumEntry]) {
@@ -169,6 +177,9 @@ impl Rule {
                 let Some(recv) = Self::explicit_receiver(cx, r, p) else { return Use::Yes };
                 if c.extension {
                     return Use::Yes;
+                }
+                if c.local {
+                    return Use::No;
                 }
                 let Some(class) = c.owner else {
                     // A top-level property: `pkg.name` only.
@@ -274,7 +285,7 @@ impl KtRule for Rule {
                         continue;
                     }
                     let extension = crate::sem::stub::receiver_and_type(f, n).0.is_some();
-                    cands.push(Cand { node: n, owner, extension });
+                    cands.push(Cand { node: n, owner, extension, scoped: true, local: false });
                 }
                 K::ValueParameter if f.has_modifier(n, Soft::Private) && (f.own_token(n, T::Val).is_some() || f.own_token(n, T::Var).is_some()) => {
                     let Some(class) = owner_of(f, n) else { continue };
@@ -290,7 +301,7 @@ impl KtRule for Rule {
                     if expect || f.has_modifier(class, Soft::Data) || f.has_modifier(class, Soft::Value) || f.has_modifier(class, Soft::Inline) {
                         continue;
                     }
-                    cands.push(Cand { node: n, owner: Some(class), extension: false });
+                    cands.push(Cand { node: n, owner: Some(class), extension: false, scoped: true, local: false });
                 }
                 _ => {}
             }
@@ -335,7 +346,7 @@ impl KtRule for Rule {
             let mut used = false;
             let mut init = false;
             for &r in &refs[name] {
-                match self.classify(cx, c, r) {
+                match c.classify(cx, r) {
                     Use::Yes => {
                         used = true;
                         break;

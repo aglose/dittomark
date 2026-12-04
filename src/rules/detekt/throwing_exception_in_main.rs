@@ -97,7 +97,7 @@ fn is_local_member(f: &KtFile, fun: u32) -> bool {
 }
 
 /// detekt's `isMainFunction()`, after the name has been checked.
-fn is_main(f: &KtFile, fun: u32) -> bool {
+pub(crate) fn is_main(f: &KtFile, fun: u32) -> bool {
     let tree = f.tree;
     // `isPublicNotOverridden()`: no `override`, and the visibility modifier, if there is one,
     // is `public`. Of several visibility modifiers the compiler takes the first in its own

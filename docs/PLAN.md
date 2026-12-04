@@ -236,6 +236,31 @@ unknown, which is safe and loses recall); an oracle for a multiplatform project 
 per target. Not built yet from the T0 scope: the model command (the classpath came from a
 Gradle init script kept outside the repository) and module visibility in the symbol table.
 
+**Ports so far (2026-12-04): five of the 102.** NoNameShadowing, UnusedPrivateProperty,
+ImplicitDefaultLocale, then, in #17's order, UnusedParameter and VarCouldBeVal. How a port is
+done, and what the oracle gets wrong, is in `docs/PORTING-TYPES.md`; the scripts are in
+`tools/types/`.
+
+| | detekt's test cases | Element X | HomeSafe |
+|---|---|---|---|
+| The five rules, of the real detekt's findings | 103 of 104 | 12 of 12 | 43 of 50 outside the files of one target |
+| Over-reports | 0 | 0 | 0 |
+
+With five rules on and the libraries kept, the type rules' share of a run is 23 ms on HomeSafe
+and 32 ms on Element X. The one test case and the seven HomeSafe findings left to the real tool
+need a type inferred from a call's arguments (`with(x) { … }`) or a lambda's result. HomeSafe's
+other 54 are in `*.ios.kt` and `*.desktop.kt`, where an oracle run over all targets at once
+cannot resolve the classes each target declares.
+
+The real detekt with all 102 rules on, each with its default options, reports 5,600 findings
+on Element X and 25,400 on HomeSafe (inflated by the per-target files), from 64 of the rules.
+By count the largest are rules that are off by default and need a resolved call or an
+expression's type: UnnamedParameterUse, NamedArguments, BooleanPropertyNaming, MissingUseCall,
+LongParameterList. Of the references-only ones still to port,
+UnusedPrivateFunction and UnusedImport fire most. The next ports in #17's order that the
+resolver can already decide: DoubleMutabilityForCollection, InjectDispatcher, ForbiddenVoid,
+ArrayPrimitive; UnnecessarySafeCall and the other nullability rules wait for layer 6.
+
 The layers, each usable by rules as soon as it lands:
 
 1. **Two-pass engine.** Pass one is today's, plus a stub per file (package, imports, classes

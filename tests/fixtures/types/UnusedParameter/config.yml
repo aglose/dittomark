@@ -1,0 +1,4 @@
+style:
+  UnusedParameter:
+    active: true
+    aliases: ['UNUSED_PARAMETER', 'unused']

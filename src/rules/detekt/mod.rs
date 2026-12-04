@@ -184,6 +184,8 @@ rules! {
     top_level_property_naming,
     trailing_whitespace,
     trim_multiline_raw_string,
+    unused_parameter,
+    var_could_be_val,
     unused_private_property,
     unconditional_jump_statement_in_loop,
     underscores_in_numeric_literals,
