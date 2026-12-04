@@ -37,6 +37,7 @@ macro_rules! ported {
 ported! {
     no_semi,
     no_unit_return,
+    modifier_order,
     no_wildcard_imports,
     package_name,
 }
