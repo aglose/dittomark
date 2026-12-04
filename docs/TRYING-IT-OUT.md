@@ -14,10 +14,14 @@ Do not start until all of these hold on lintel's `main`:
       every other lint issue is listed as not ported, with its reason (`lintel rules --unported`).
 - [ ] `scripts/verify.sh` is green: every fixture and every project oracle exact (missed 0, extra
       0, columns and messages equal).
-- [ ] Every port has been through the adversarial second pass.
+- [ ] Every port has been through the adversarial second pass, or the ones that have not are
+      accepted as they are (`docs/KNOWN-GAPS.md`, "Reviews not done"), and no over-report risk
+      listed there applies to this repository (a Java module, a non-Gradle layout, ...).
 - [ ] Custom rules work in all three forms (YAML packs, Rust rule crates, plugins); see
       `docs/CUSTOM-RULES.md`.
 - [ ] A release exists: a `v*` tag has built the binaries (`gh release list --repo aglose/lintel`).
+      (Not needed for a trial: a CI job can build lintel from a pinned commit and cache the
+      binary, as HomeSafe's `lintel` job does.)
 - [ ] HomeSafe runs lintel in CI as a pull-request gate, and it has been green for a week of
       pull requests.
 
@@ -112,7 +116,7 @@ Do not start until all of these hold on lintel's `main`:
     and store it in the repository as the secret `LINTEL_TOKEN`;
   - to use the action itself (`uses: aglose/lintel@vX.Y.Z`), allow it in `aglose/lintel` →
     Settings → Actions → General → Access: "Accessible from repositories owned by the user".
-- [ ] Add the job, not required at first:
+- [ ] Add the job, not required at first. Either from a release, with the action:
 
       lintel:
         runs-on: ubuntu-latest
@@ -123,6 +127,10 @@ Do not start until all of these hold on lintel's `main`:
             with:
               version: vX.Y.Z
               token: ${{ secrets.LINTEL_TOKEN }}
+
+      or built from a pinned commit and cached under it (no release needed; one cold build per
+      commit, a cache restore after that): copy the `lintel` job of HomeSafe's
+      `.github/workflows/ci.yml`. Keep the job out of the required checks while it shadows.
 
 - [ ] For a week or ~20 pull requests, compare each pull request's lintel annotations with its
       detekt and lint results. Any finding one reports and the other doesn't is a step-4 bug.
