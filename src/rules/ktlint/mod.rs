@@ -35,6 +35,10 @@ macro_rules! ported {
 
 ported! {
     no_semi,
+    dot_spacing,
+    square_brackets_spacing,
+    range_spacing,
+    unary_op_spacing,
 }
 
 /// The meta of a ktlint rule, by id.
