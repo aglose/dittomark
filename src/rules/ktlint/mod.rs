@@ -44,6 +44,7 @@ ported! {
     keyword_spacing,
     op_spacing,
     curly_spacing,
+    colon_spacing,
 }
 
 /// The meta of a ktlint rule, by id.
