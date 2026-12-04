@@ -21,6 +21,7 @@ use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
 pub mod inventory;
 pub mod util;
+mod spacing2_util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
 macro_rules! ported {
@@ -37,6 +38,8 @@ ported! {
     no_semi,
     // Spacing (2).
     fun_keyword_spacing,
+    function_return_type_spacing,
+    function_type_modifier_spacing,
     nullable_type_spacing,
     spacing_between_function_name_and_opening_parenthesis,
 }
