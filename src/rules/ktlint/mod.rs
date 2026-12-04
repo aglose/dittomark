@@ -44,6 +44,7 @@ ported! {
     function_type_reference_spacing,
     modifier_list_spacing,
     nullable_type_spacing,
+    parameter_list_spacing,
     paren_spacing,
     spacing_around_angle_brackets,
     type_argument_list_spacing,
