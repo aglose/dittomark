@@ -126,14 +126,8 @@ impl KtRule for Rule {
         let mut found: Vec<(u32, std::cmp::Reverse<u32>, &str)> = Vec::new();
         for d in tree.descendants(lambda) {
             match tree.k(d) {
+                // (`!in` as a `when` condition is an operation reference too; `!is` is not.)
                 K::OperationRef if is_negation(f.first_tok(d).kind) => found.push((tree.end[d as usize], std::cmp::Reverse(d), f.text_str(d))),
-                // `!in` as a `when` condition has an operation reference in the compiler's tree
-                // (`!is` as one has not); lintel's tree has no node for it. It would be the
-                // condition's first child.
-                K::WhenConditionInRange if f.first_tok(d).kind == T::NotIn => {
-                    let t = f.first_tok(d);
-                    found.push((d + 1, std::cmp::Reverse(d), std::str::from_utf8(t.text(f.src)).unwrap_or("")));
-                }
                 K::Call if self.is_negative_call(f.text(d)) => found.push((tree.end[d as usize], std::cmp::Reverse(d), f.text_str(d))),
                 _ => {}
             }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Accessors.kt">
+	<error line="1" column="1" severity="error" message="The method &apos;String?.ext&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+</checkstyle>

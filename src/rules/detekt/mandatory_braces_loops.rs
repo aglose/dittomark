@@ -33,8 +33,9 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
-        // `KtLoopExpression.body`: the expression inside the body container, if there is one.
-        let body = tree.child(n, K::Body).and_then(|b| tree.first_child(b));
+        // `KtLoopExpression.body`: the expression inside the body container, if there is one
+        // (an error where the expression is missing is none).
+        let body = tree.child(n, K::Body).and_then(|b| tree.first_child(b)).filter(|&b| tree.k(b) != K::Error);
         if body.map_or(false, |b| tree.k(b) == K::Block) {
             return;
         }
@@ -72,18 +73,9 @@ impl KtRule for Rule {
 }
 
 /// `KtForExpression.rightParenthesis` / `KtWhileExpression.rightParenthesis`: the `)` that closes
-/// the loop's header. lintel's `Condition` of a `while` includes the parentheses, so there it is
-/// the condition's last token.
+/// the loop's header, one of the loop's own tokens (a `Condition` is the expression alone).
 fn right_parenthesis(f: &KtFile, n: u32) -> Option<u32> {
-    if let Some(t) = f.own_token(n, T::RPar) {
-        return Some(t);
-    }
-    let toks = f.tok_range(f.tree.child(n, K::Condition)?);
-    if !toks.is_empty() && f.tok(toks.end - 1).kind == T::RPar {
-        Some(toks.end - 1)
-    } else {
-        None
-    }
+    f.own_token(n, T::RPar)
 }
 
 /// Whether any whitespace that is a sibling of `n` and comes after it has a line break: the
@@ -107,7 +99,7 @@ fn line_break_after_in_parent(f: &KtFile, n: u32) -> bool {
             if f.tok(t).nl_before() {
                 // The comments the parser binds to a declaration are inside it, and so is the
                 // white space between them and it.
-                let start = super::forbidden_comment::bound_start(f, child);
+                let start = psi_start(f, child);
                 if whitespace_has_newline(f, f.tok(t - 1).end, start) {
                     return true;
                 }

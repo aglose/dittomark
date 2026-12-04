@@ -195,7 +195,8 @@ fn is_plain_identifier(name: &[u8]) -> bool {
     true
 }
 
-/// `canPlaceAfterSimpleNameEntry(nextSibling)` for the `$`name`` template entry at token `t`:
+/// `canPlaceAfterSimpleNameEntry(nextSibling)` for the `$`name`` template entry whose name is
+/// token `t`:
 /// false when what follows in the string would run into the name without its backticks.
 ///
 /// The Kotlin function matches the next entry's whole text against
@@ -618,8 +619,7 @@ impl KtRule for Rule {
 
     /// detekt looks at every identifier leaf that is a child of a `KtElement`: every identifier
     /// token of the file, and the names in the links of doc comments (`[`name`]`), which are
-    /// PSI elements too. A string's `$`name`` is one token here, and an identifier leaf inside
-    /// a simple-name template entry in PSI.
+    /// PSI elements too. A string's `$`name`` is a `$` token and an identifier, as in PSI.
     fn file(&self, f: &KtFile, out: &mut Sink) {
         if !f.src.contains(&b'`') {
             return;
@@ -631,16 +631,12 @@ impl KtRule for Rule {
                 T::Ident => {
                     let text = tok.text(src);
                     if text.len() >= 2 && text[0] == b'`' && text[text.len() - 1] == b'`' && is_plain_identifier(&text[1..text.len() - 1]) {
-                        out.at(node_of_token(f, t), tok.start, MESSAGE);
-                    }
-                }
-                T::ShortTemplate => {
-                    let text = tok.text(src);
-                    // Past the `$` (or `$$…` of a multi-dollar string).
-                    let Some(tick) = text.iter().position(|&b| b != b'$') else { continue };
-                    let name = &text[tick..];
-                    if name.len() >= 2 && name[0] == b'`' && name[name.len() - 1] == b'`' && is_plain_identifier(&name[1..name.len() - 1]) && can_place_after_simple_name_entry(f, t) {
-                        out.at(node_of_token(f, t), tok.start + tick as u32, MESSAGE);
+                        // The name of a string's `$`name`` entry (the lexer makes the `$` a token
+                        // of its own) only if the text after it would not run into the name.
+                        let in_template = t > 0 && f.tok(t - 1).kind == T::ShortTemplate;
+                        if !in_template || can_place_after_simple_name_entry(f, t) {
+                            out.at(node_of_token(f, t), tok.start, MESSAGE);
+                        }
                     }
                 }
                 _ => {}

@@ -4,7 +4,6 @@
 //! Default options: {}
 
 use super::end_of_sentence_format::DECLARATIONS;
-use super::forbidden_comment::bound_start;
 use super::outdated_documentation::kdoc;
 use crate::rules::prelude::*;
 
@@ -42,7 +41,7 @@ impl KtRule for Rule {
         }
         // `Entity.from(dcl)`: where the declaration starts in the compiler's tree, at the comments
         // its parser binds to it (only a doc comment, for a parameter or a local variable).
-        let at = bound_start(f, n);
+        let at = psi_start(f, n);
         for _ in 0..tags {
             out.at(n, at, "@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead");
         }

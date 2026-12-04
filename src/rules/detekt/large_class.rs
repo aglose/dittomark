@@ -66,8 +66,8 @@ impl Lines<'_> {
 ///   every doc comment inside the class are leaves like any other: a one-line doc comment makes
 ///   its line a line of code, a longer one its first and last lines. That includes the class's
 ///   own doc comment, which in PSI is inside the class.
-/// - An enum entry's PSI element runs to the `,` after it, or for the last entry the `;`
-///   (see `psi_range`).
+/// - An enum entry's PSI element (as lintel's) runs to the `,` after it, or for the last entry
+///   the `;`.
 fn lines_of_code(f: &KtFile, n: u32) -> i64 {
     let (from, toks) = psi_range(f, n);
     let comments = &f.lexed.comments;
@@ -106,19 +106,9 @@ fn psi_class_start(f: &KtFile, n: u32) -> u32 {
 /// What the PSI element of a class, object or enum entry covers: the offset it starts at and
 /// its tokens.
 fn psi_range(f: &KtFile, n: u32) -> (u32, std::ops::Range<u32>) {
-    let mut toks = f.tok_range(n);
-    if f.tree.k(n) == K::EnumEntry {
-        // The compiler's parser takes the `,` after an entry into the entry, and then the `;`
-        // that ends the entries, with or without a comma before it (`B;` and `B, ;`). lintel's
-        // `EnumEntry` stops before both.
-        if f.tok(toks.end).kind == T::Comma {
-            toks.end += 1;
-        }
-        if f.tok(toks.end).kind == T::Semi {
-            toks.end += 1;
-        }
-    }
-    (psi_class_start(f, n), toks)
+    // (An enum entry's tokens include the `,` after it and the `;` that ends the entries, as in
+    // PSI.)
+    (psi_class_start(f, n), f.tok_range(n))
 }
 
 /// `KtClassOrObject`: a class or interface, an object (the one inside an object literal too),

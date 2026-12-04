@@ -1292,7 +1292,10 @@ fn main_dependency<'a>(f: &KtFile<'a>, call: u32) -> Option<&'a [u8]> {
     let is_main = |name: &[u8]| name == b"commonMain" || name == b"androidMain";
     let parent = tree.parent_of(n)?;
     match tree.k(parent) {
-        K::File => Some(path),
+        // A statement of the build script: in a script's `ScriptInitializer`, or (a script read
+        // as a plain file) in the `Error` that holds a statement at the top level of a file.
+        K::File | K::ScriptInitializer => Some(path),
+        K::Error if tree.parent_of(parent).map(|g| tree.k(g)) == Some(K::File) => Some(path),
         // commonMain.dependencies { … }
         K::DotQualified => {
             let receiver = tree.first_child(parent)?;

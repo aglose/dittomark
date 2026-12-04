@@ -275,7 +275,7 @@ pub(super) fn safe_name<'a>(f: &KtFile<'a>, decl: u32) -> std::borrow::Cow<'a, s
 pub(super) fn report_at_name(f: &KtFile, decl: u32, out: &mut Sink, msg: String) {
     match f.name_node(decl) {
         Some(n) => out.at(decl, f.span(n).0, msg),
-        None => out.at(decl, super::forbidden_comment::bound_start(f, decl), msg),
+        None => out.at(decl, psi_start(f, decl), msg),
     }
 }
 

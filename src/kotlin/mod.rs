@@ -1,9 +1,11 @@
 //! Kotlin: lexer, parser and syntax tree.
 
+pub mod kdoc;
 pub mod lexer;
 pub mod parser;
 pub mod syntax;
 pub mod token;
+mod unicode;
 
 pub use lexer::{lex, Lexed};
 pub use syntax::{KtFile, PNode, Tree, K};
@@ -27,7 +29,9 @@ impl KtWorkspace {
         self.parse_inner(src);
     }
 
-    /// Parse a Kotlin script (`.kts`): statements are allowed at the top level.
+    /// Parse a Kotlin script (`.kts`) as the compiler does: the file's child after its package
+    /// and imports is a `Script` holding a `Block` of the statements, the expression statements
+    /// each in a `ScriptInitializer`.
     pub fn parse_script(&mut self, src: &[u8]) {
         self.script = true;
         self.parse_inner(src);
@@ -35,7 +39,11 @@ impl KtWorkspace {
 
     fn parse_inner(&mut self, src: &[u8]) {
         lex(src, &mut self.lexed);
-        self.syntax_errors = parser::parse(&self.lexed.toks, &mut self.pnodes);
+        self.syntax_errors = if self.script {
+            parser::parse_script(&mut self.lexed.toks, &mut self.pnodes)
+        } else {
+            parser::parse_mut(&mut self.lexed.toks, &mut self.pnodes)
+        };
         self.tree.build(&self.pnodes);
     }
 }

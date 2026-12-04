@@ -6,6 +6,7 @@
 //! is inside.
 
 use super::token::*;
+use super::unicode::{in_ranges, IDENT_PART, IDENT_START};
 
 #[derive(Default)]
 pub struct Lexed {
@@ -29,11 +30,21 @@ impl Lexed {
         self.line_starts.partition_point(|&s| s <= off) as u32
     }
 
-    /// 1-based line and column of a byte offset. The column counts characters, not bytes.
+    /// 1-based line and column of a byte offset, as detekt and lint count them: the column is in
+    /// UTF-16 code units (a character outside the BMP is two), and a UTF-8 byte-order mark is not
+    /// part of the text (the compiler and lint drop it before they see the file).
     pub fn line_col(&self, src: &[u8], off: u32) -> (u32, u32) {
         let line = self.line_of(off);
-        let start = self.line_starts[(line - 1) as usize] as usize;
-        let col = src[start..off as usize].iter().filter(|&&b| (b & 0xC0) != 0x80).count() as u32 + 1;
+        let mut start = self.line_starts[(line - 1) as usize] as usize;
+        if start == 0 && src.starts_with(&[0xEF, 0xBB, 0xBF]) {
+            start = 3;
+        }
+        let end = (off as usize).max(start);
+        let mut col = 1u32;
+        for &b in &src[start..end] {
+            // One unit per character, two for a four-byte (astral) one.
+            col += ((b & 0xC0) != 0x80) as u32 + (b >= 0xF0) as u32;
+        }
         (line, col)
     }
 
@@ -48,14 +59,77 @@ enum Mode {
     Tpl { depth: u32 },
 }
 
-#[inline(always)]
-fn is_ident_start(b: u8) -> bool {
-    b.is_ascii_alphabetic() || b == b'_' || b >= 0x80
+/// The code point of the UTF-8 character at `i`, and its length in bytes (a malformed byte is a
+/// character of its own, U+FFFD).
+#[inline]
+fn decode(src: &[u8], i: usize) -> (u32, usize) {
+    let b = src[i] as u32;
+    let (len, init) = match b {
+        0xC0..=0xDF => (2, b & 0x1F),
+        0xE0..=0xEF => (3, b & 0x0F),
+        0xF0..=0xF7 => (4, b & 0x07),
+        _ => return (if b < 0x80 { b } else { 0xFFFD }, 1),
+    };
+    if i + len > src.len() {
+        return (0xFFFD, 1);
+    }
+    let mut c = init;
+    for k in 1..len {
+        let x = src[i + k];
+        if x & 0xC0 != 0x80 {
+            return (0xFFFD, 1);
+        }
+        c = (c << 6) | (x & 0x3F) as u32;
+    }
+    (c, len)
 }
 
+/// The length of the identifier character at `i` (0 if there is none): a letter or `_`, or, if
+/// not `start`, also a digit, as the compiler's lexer has them (see `unicode.rs`).
 #[inline(always)]
-fn is_ident_part(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b >= 0x80
+fn ident_char(src: &[u8], i: usize, start: bool) -> usize {
+    let b = src[i];
+    if b < 0x80 {
+        return (b.is_ascii_alphabetic() || b == b'_' || (!start && b.is_ascii_digit())) as usize;
+    }
+    let (c, len) = decode(src, i);
+    let table: &[(u32, u32)] = if start { &IDENT_START } else { &IDENT_PART };
+    if in_ranges(table, c) {
+        len
+    } else {
+        0
+    }
+}
+
+/// `aux` of a `T::Unknown` that is a lone backtick.
+pub(crate) const STRAY_BACKTICK: u8 = 1;
+
+/// The end of the escaped identifier (`` `any text` ``) starting at the backtick at `i`, or 0 if
+/// there is none: the compiler's lexer wants at least one character and the closing backtick on
+/// the same line.
+fn escaped_ident_end(src: &[u8], i: usize) -> usize {
+    let mut e = i + 1;
+    while e < src.len() && src[e] != b'`' && src[e] != b'\n' {
+        e += 1;
+    }
+    if e < src.len() && src[e] == b'`' && e > i + 1 {
+        e + 1
+    } else {
+        0
+    }
+}
+
+/// The end of an identifier whose first character ends at `i`.
+#[inline(always)]
+fn ident_rest(src: &[u8], mut i: usize) -> usize {
+    while i < src.len() {
+        let l = ident_char(src, i, false);
+        if l == 0 {
+            break;
+        }
+        i += l;
+    }
+    i
 }
 
 fn lex_number(src: &[u8], mut i: usize) -> (usize, T) {
@@ -68,7 +142,8 @@ fn lex_number(src: &[u8], mut i: usize) -> (usize, T) {
         }
     } else if src[i] == b'0' && i + 1 < n && (src[i + 1] | 0x20) == b'b' {
         i += 2;
-        while i < n && (src[i] == b'0' || src[i] == b'1' || src[i] == b'_') {
+        // (The compiler's lexer takes any digits here, and reports the bad ones later.)
+        while i < n && (src[i].is_ascii_digit() || src[i] == b'_') {
             i += 1;
         }
     } else {
@@ -83,16 +158,14 @@ fn lex_number(src: &[u8], mut i: usize) -> (usize, T) {
             }
         }
         if i < n && (src[i] | 0x20) == b'e' {
-            let mut j = i + 1;
-            if j < n && (src[j] == b'+' || src[j] == b'-') {
-                j += 1;
+            // An exponent, its digits optional as in the compiler's lexer (`1e` is a float).
+            kind = T::FloatLit;
+            i += 1;
+            if i < n && (src[i] == b'+' || src[i] == b'-') {
+                i += 1;
             }
-            if j < n && src[j].is_ascii_digit() {
-                kind = T::FloatLit;
-                i = j;
-                while i < n && (src[i].is_ascii_digit() || src[i] == b'_') {
-                    i += 1;
-                }
+            while i < n && (src[i].is_ascii_digit() || src[i] == b'_') {
+                i += 1;
             }
         }
         if i < n && (src[i] | 0x20) == b'f' {
@@ -103,7 +176,7 @@ fn lex_number(src: &[u8], mut i: usize) -> (usize, T) {
         if i < n && (src[i] | 0x20) == b'u' {
             i += 1;
         }
-        if i < n && src[i] == b'L' {
+        if i < n && (src[i] | 0x20) == b'l' {
             i += 1;
         }
     }
@@ -155,10 +228,12 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                         }
                         push!(T::CloseQuote, q - 3, q, 0);
                         modes.pop();
+                        i = q;
                     } else {
-                        push!(T::StrPart, i, q, 0);
+                        // A lone `"` (or two) is a part of its own, each, as in the compiler.
+                        push!(T::StrPart, i, i + 1, 0);
+                        i += 1;
                     }
-                    i = q;
                 } else {
                     push!(T::CloseQuote, i, i + 1, 0);
                     i += 1;
@@ -195,24 +270,25 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                         modes.push(Mode::Tpl { depth: 0 });
                         continue;
                     }
-                    if is_ident_start(c) || c == b'`' {
+                    let first = if c == b'`' { (escaped_ident_end(src, d) > 0) as usize } else { ident_char(src, d, true) };
+                    if first > 0 {
                         if d - i > need {
                             push!(T::StrPart, i, d - need, 0);
                         }
-                        let mut e = d + 1;
-                        if c == b'`' {
-                            while e < n && src[e] != b'`' && src[e] != b'\n' {
-                                e += 1;
-                            }
-                            if e < n && src[e] == b'`' {
-                                e += 1;
-                            }
-                        } else {
-                            while e < n && is_ident_part(src[e]) {
-                                e += 1;
+                        // As the compiler's lexer: the `$` is a token of its own, and the name
+                        // after it an identifier (`this` the keyword).
+                        push!(T::ShortTemplate, d - need, d, 0);
+                        let (mut kind, mut aux) = (T::Ident, 0u8);
+                        let e = if c == b'`' { escaped_ident_end(src, d) } else { ident_rest(src, d + first) };
+                        if c != b'`' {
+                            let text = &src[d..e];
+                            if text == b"this" {
+                                kind = T::This;
+                            } else if text.len() >= 2 && text.len() <= 11 && text[0].is_ascii_lowercase() {
+                                aux = soft_keyword(text) as u8;
                             }
                         }
-                        push!(T::ShortTemplate, d - need, e, 0);
+                        push!(kind, d, e, aux);
                         i = e;
                         continue;
                     }
@@ -223,14 +299,21 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
             }
             let s = i;
             if raw {
-                while i < n {
-                    let c = src[i];
-                    if c == b'"' || c == b'$' {
-                        break;
-                    }
+                // Each line break of a raw string is a part of its own, as in the compiler's lexer
+                // (so a multi-line raw string has an entry per line and per line break).
+                // (So is a backslash.)
+                if b == b'\n' {
                     i += 1;
-                    if c == b'\n' {
-                        out.line_starts.push(i as u32);
+                    out.line_starts.push(i as u32);
+                } else if b == b'\\' {
+                    i += 1;
+                } else {
+                    while i < n {
+                        let c = src[i];
+                        if c == b'"' || c == b'$' || c == b'\n' || c == b'\\' {
+                            break;
+                        }
+                        i += 1;
                     }
                 }
             } else {
@@ -293,7 +376,7 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
         }
 
         if i >= n {
-            push!(T::Eof, n, n, 0);
+            out.toks.push(Tok { start: n as u32, end: n as u32, kind: T::Eof, aux: nl });
             break;
         }
 
@@ -301,11 +384,13 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
         let b = src[i];
         let at = |k: usize| -> u8 { if s + k < n { src[s + k] } else { 0 } };
         match b {
+            0x80..=0xff if ident_char(src, i, true) == 0 => {
+                // Not a letter (a no-break space, an emoji): the compiler's `BAD_CHARACTER`.
+                i += decode(src, i).1;
+                push!(T::Unknown, s, i, 0);
+            }
             b'a'..=b'z' | b'A'..=b'Z' | b'_' | 0x80..=0xff => {
-                i += 1;
-                while i < n && is_ident_part(src[i]) {
-                    i += 1;
-                }
+                i = ident_rest(src, i + ident_char(src, i, true));
                 let text = &src[s..i];
                 let mut kind = T::Ident;
                 let mut aux = 0u8;
@@ -353,12 +438,15 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                         push!(T::OpenQuote, s, i, 0);
                         modes.push(Mode::Str { raw: false, dollars });
                     }
+                } else if d == s + 1 && d < n && ident_char(src, d, true) > 0 {
+                    // `$name` outside a string: the compiler's `FIELD_IDENTIFIER`, which nothing
+                    // in its parser accepts.
+                    i = ident_rest(src, d);
+                    push!(T::Unknown, s, i, 0);
                 } else {
-                    i = d;
-                    while i < n && is_ident_part(src[i]) {
-                        i += 1;
-                    }
-                    push!(T::Ident, s, i, 0);
+                    // A `$` that starts nothing: a `BAD_CHARACTER`.
+                    i = s + 1;
+                    push!(T::Unknown, s, i, 0);
                 }
             }
             b'\'' => {
@@ -380,14 +468,16 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                 push!(T::CharLit, s, i, 0);
             }
             b'`' => {
-                i += 1;
-                while i < n && src[i] != b'`' && src[i] != b'\n' {
+                let e = escaped_ident_end(src, i);
+                if e > 0 {
+                    i = e;
+                    push!(T::Ident, s, i, 0);
+                } else {
+                    // An empty or unclosed one: the backtick is a `BAD_CHARACTER` (marked, for
+                    // the parser's `package_name`).
                     i += 1;
+                    push!(T::Unknown, s, i, STRAY_BACKTICK);
                 }
-                if i < n && src[i] == b'`' {
-                    i += 1;
-                }
-                push!(T::Ident, s, i, 0);
             }
             b'{' => {
                 if let Some(Mode::Tpl { depth }) = modes.last_mut() {
@@ -431,8 +521,15 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                 push!(T::Comma, s, i, 0);
             }
             b';' => {
-                i += 1;
-                push!(T::Semi, s, i, 0);
+                if at(1) == b';' {
+                    // The compiler's lexer has a token for `;;`, which no rule of its parser
+                    // accepts as a separator.
+                    i += 2;
+                    push!(T::DoubleSemi, s, i, 0);
+                } else {
+                    i += 1;
+                    push!(T::Semi, s, i, 0);
+                }
             }
             b'@' => {
                 i += 1;
@@ -473,7 +570,8 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                 if at(1) == b'.' {
                     i += 2;
                     push!(T::SafeAccess, s, i, 0);
-                } else if at(1) == b':' {
+                } else if at(1) == b':' && at(2) != b':' {
+                    // (`?::` is a `?` and a `::`: `Type?::member`.)
                     i += 2;
                     push!(T::Elvis, s, i, 0);
                 } else {
@@ -493,7 +591,7 @@ pub fn lex(src: &[u8], out: &mut Lexed) {
                 } else if at(1) == b'!' {
                     i += 2;
                     push!(T::ExclExcl, s, i, 0);
-                } else if at(1) == b'i' && (at(2) == b's' || at(2) == b'n') && !is_ident_part(at(3)) {
+                } else if at(1) == b'i' && (at(2) == b's' || at(2) == b'n') && !(at(3).is_ascii_alphanumeric() || at(3) == b'_' || (at(3) >= 0x80 && ident_char(src, s + 3, false) > 0)) {
                     i += 3;
                     push!(if at(2) == b's' { T::NotIs } else { T::NotIn }, s, i, 0);
                 } else {

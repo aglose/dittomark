@@ -200,15 +200,8 @@ impl KtRule for Rule {
         let name = f.path.rsplit('/').next().unwrap_or(f.path);
         let msg = format!("The empty Kotlin file {name} can be removed.");
         let node = tree.first_child(0).filter(|&c| tree.k(c) == K::PackageDirective).unwrap_or(0);
-        let mut off = if package.is_some() { start } else { 0 };
-        // The engine counts a byte-order mark as a column of the first line and detekt does not:
-        // on that line, report one character earlier.
-        if bom > 0 && off > 0 && !f.src[..off].contains(&b'\n') {
-            off -= 1;
-            while off > 0 && (f.src[off] & 0xC0) == 0x80 {
-                off -= 1;
-            }
-        }
+        // (The engine's columns do not count a byte-order mark, as detekt's do not.)
+        let off = if package.is_some() { start } else { 0 };
         out.at(node, off as u32, msg);
     }
 }

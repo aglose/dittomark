@@ -92,7 +92,7 @@ fn is_line_wrapped(f: &KtFile, ret: u32) -> bool {
         }
         let lo = comments.partition_point(|c| c.start < prev_end);
         if lo < comments.len() && comments[lo].start < start {
-            let bound = super::forbidden_comment::bound_start(f, child);
+            let bound = psi_start(f, child);
             for c in comments[lo..].iter().take_while(|c| c.start < start) {
                 if (c.kind == CommentKind::KDoc || c.start >= bound) && f.src[c.start as usize..c.end as usize].contains(&b'\n') {
                     return true;

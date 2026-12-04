@@ -130,6 +130,17 @@ pub enum K {
     LabelQualifier,
     /// The `{ params -> body }` inside a `Lambda`.
     FunctionLiteral,
+    /// `KtScript`: the one child of a `.kts` file after its package and imports (`parse_script`),
+    /// holding a `Block` of the script's statements.
+    Script,
+    /// `KtScriptInitializer`: an expression statement at the top level of a script.
+    ScriptInitializer,
+    /// `companion { … }` in a class body (a Kotlin 2.3 preview): a modifier list and a `ClassBody`.
+    CompanionBlock,
+    /// `contract [ … ]` after a function's parameters (an experimental syntax).
+    ContractEffectList,
+    /// One effect in a `ContractEffectList`: an expression.
+    ContractEffect,
 }
 
 pub const NO_NODE: u32 = u32::MAX;
@@ -408,31 +419,34 @@ impl<'a> KtFile<'a> {
         false
     }
 
-    /// The annotation entries on a declaration (or on anything with a modifier list).
+    /// The annotation entries on a declaration (or on anything with a modifier list):
+    /// `KtModifierList.annotationEntries`, the list's own entries and those of its `@[…]`
+    /// annotations, in source order. (Not an annotation inside another's arguments or type
+    /// arguments.)
     pub fn annotations(&self, decl: u32) -> impl Iterator<Item = u32> + '_ {
-        let list = self.tree.child(decl, K::ModifierList);
-        let range = match list {
-            Some(l) => self.tree.descendants(l),
+        let tree = self.tree;
+        let range = match tree.child(decl, K::ModifierList) {
+            Some(l) => tree.descendants(l),
             None => 0..0,
         };
-        range.filter(move |&n| self.tree.k(n) == K::AnnotationEntry)
+        range.filter(move |&n| {
+            tree.k(n) == K::AnnotationEntry
+                && tree.parent_of(n).map_or(false, |p| {
+                    tree.k(p) == K::ModifierList || (tree.k(p) == K::Annotation && tree.parent_of(p).map_or(false, |l| tree.k(l) == K::ModifierList))
+                })
+        })
     }
 
-    /// The simple name an annotation entry names: `Composable` for `@androidx.compose.Composable(…)`.
+    /// The simple name an annotation entry names (`KtAnnotationEntry.shortName`): `Composable`
+    /// for `@androidx.compose.Composable(…)`, `Other` for `@Other<JvmStatic>`.
     pub fn annotation_name(&self, entry: u32) -> &'a [u8] {
-        // The callee is the first TypeReference; its last NameRef is the simple name.
-        if let Some(ty) = self.tree.child(entry, K::TypeReference) {
-            let mut last = None;
-            for n in self.tree.descendants(ty) {
-                if self.tree.k(n) == K::NameRef {
-                    last = Some(n);
-                }
-            }
-            if let Some(n) = last {
-                return self.text(n);
-            }
-        }
-        b""
+        // The callee's user type; its own name reference is the last segment's.
+        let tree = self.tree;
+        let name = tree
+            .child(entry, K::TypeReference)
+            .and_then(|ty| tree.child(ty, K::UserType))
+            .and_then(|ut| tree.child(ut, K::NameRef));
+        name.map_or(b"" as &[u8], |n| self.text(n))
     }
 
     pub fn has_annotation(&self, decl: u32, names: &[&[u8]]) -> bool {
@@ -478,5 +492,28 @@ impl<'a> KtFile<'a> {
     /// The operator's text: `+`, `in`, or the name of an infix function.
     pub fn op_text(&self, n: u32) -> &'a [u8] {
         self.op(n).map(|t| t.text(self.src)).unwrap_or(b"")
+    }
+}
+
+/// The tree as `lintel dump` prints it: a node per line, indented two spaces per level, with its
+/// kind, `line:column` and its first 60 characters (line breaks as spaces) in Rust's debug quotes.
+pub fn dump(f: &KtFile) -> String {
+    let mut out = String::new();
+    if f.tree.len() > 0 {
+        dump_node(f, 0, 0, &mut out);
+    }
+    out
+}
+
+fn dump_node(f: &KtFile, n: u32, depth: usize, out: &mut String) {
+    use std::fmt::Write;
+    for _ in 0..depth {
+        out.push_str("  ");
+    }
+    let short: String = f.text_str(n).chars().take(60).map(|c| if c == '\n' { ' ' } else { c }).collect();
+    let (line, col) = f.lexed.line_col(f.src, f.span(n).0);
+    let _ = writeln!(out, "{:?} {}:{} {:?}", f.tree.k(n), line, col, short);
+    for c in f.tree.children(n) {
+        dump_node(f, c, depth + 1, out);
     }
 }

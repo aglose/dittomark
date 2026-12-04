@@ -102,6 +102,8 @@ pub enum T {
     Var,
     When,
     While,
+    /// `;;`: one token in the compiler's lexer, and not a statement separator.
+    DoubleSemi,
 }
 
 /// Soft keywords and modifiers: identifiers that mean something in some positions.
@@ -160,6 +162,7 @@ pub enum Soft {
     Setparam,
     Where,
     All,
+    Contract,
 }
 
 impl Soft {
@@ -308,6 +311,7 @@ pub fn soft_keyword(s: &[u8]) -> Soft {
         b"setparam" => Soft::Setparam,
         b"where" => Soft::Where,
         b"all" => Soft::All,
+        b"contract" => Soft::Contract,
         _ => Soft::None,
     }
 }

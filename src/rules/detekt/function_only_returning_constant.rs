@@ -144,7 +144,7 @@ impl KtRule for Rule {
             Some(_) => out.name(f, n, msg),
             // `Entity.atName` falls back to the function itself, which in the compiler's tree
             // begins at the comments bound to it.
-            None => out.at(n, super::forbidden_comment::bound_start(f, n), msg),
+            None => out.at(n, psi_start(f, n), msg),
         }
     }
 }

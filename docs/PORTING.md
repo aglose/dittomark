@@ -55,16 +55,21 @@ reports, using the node passed to `out`: pass the node the original passes to `E
     f.op(n) / f.op_kind(n) / f.op_text(n)   the operator of a Binary/Prefix/Postfix/IsExpr/BinaryWithType
     f.lexed.comments            every comment: .start, .end, .kind (Line, Block, KDoc)
     f.lexed.line_starts         byte offset of each line; f.lexed.line_of(offset)
+    f.lexed.line_col(src, off)  1-based line and column as detekt and lint count them: the column
+                                in UTF-16 code units (an emoji is two), a byte-order mark not counted
 
 A subtree is a contiguous slice, so "count the `if`s in this function" is a loop over
 `f.tree.descendants(fun)` comparing one-byte kinds. Prefer that to recursion.
 
 `src/rules/psi.rs` (in the prelude) has the questions rules keep asking, named as PSI names them:
-`is_local`, `is_top_level`, `non_strict_parent`, `strict_parent`, `is_override`, `value_params`,
-`receiver_type`, `return_type`, `declared_type`, `body_block`, `body_expression`, `initializer`,
-`is_expression`, `is_interface`, `is_enum`, `is_companion`, `members`, `statements`, `callee_name`,
-`value_args`, `arg_expression`, `is_named_arg`, `qualified_parts`, `deparenthesize`, `psi_start`,
-`line_span`, `plain_string`, `psi_child_count`, `is_call_element`.
+`is_local`, `is_top_level`, `is_script_member`, `script_block`, `non_strict_parent`,
+`strict_parent`, `is_override`, `value_params`, `receiver_type`, `return_type`, `declared_type`,
+`body_block`, `body_expression`, `initializer`, `is_expression`, `is_interface`, `is_enum`,
+`is_companion`, `members`, `statements`, `callee_name`, `value_args`, `arg_expression`,
+`is_named_arg`, `qualified_parts`, `deparenthesize`, `line_span`, `plain_string`,
+`psi_child_count`, `is_call_element`; and for comments (see below) `psi_start`, `comment_binder`,
+`trailing_binder_at`, `trailing_end`, `innermost_at`, `psi_kdoc`, `doc_comment`, `kdoc_owner`,
+`free_kdocs`. `crate::kotlin::kdoc` reads inside a doc comment.
 
 ## How the tree maps to the Kotlin compiler's PSI
 
@@ -74,6 +79,8 @@ written against PSI ports line by line. `lintel dump File.kt` prints a file's tr
 | PSI | lintel |
 | --- | --- |
 | `KtFile` | `K::File` (children: `FileAnnotationList`?, `PackageDirective`?, `ImportList`?, declarations) |
+| `KtScript` > `KtBlockExpression` | `K::Script` > `K::Block`: a `.kts` parsed with `KtWorkspace::parse_script` (after its package and imports) |
+| `KtScriptInitializer` | `K::ScriptInitializer`: an expression statement at a script's top level |
 | `KtClass` (class or interface) | `K::Class`; `is_interface(f, n)`, `is_enum(f, n)`, `f.has_modifier(n, Soft::Data)` |
 | `KtObjectDeclaration` | `K::ObjectDeclaration` (also the node inside an `ObjectLiteral`, as in PSI) |
 | `KtNamedFunction` (named, or anonymous `fun (…)`) | `K::Fun` |
@@ -82,24 +89,26 @@ written against PSI ports line by line. `lintel dump File.kt` prints a file's tr
 | `KtTypeAlias` | `K::TypeAlias` |
 | `KtPrimaryConstructor` / `KtSecondaryConstructor` | `K::PrimaryConstructor` / `K::SecondaryConstructor` |
 | `KtClassInitializer` | `K::ClassInitializer` (child: `Block`) |
-| `KtEnumEntry` | `K::EnumEntry` (children: `ModifierList`?, `Name`, `ValueArgumentList`?, `ClassBody`?) |
+| `KtEnumEntry` | `K::EnumEntry` (children: `ModifierList`?, `Name`, `ValueArgumentList`?, `ClassBody`?); its tokens run to the `,` after it and the `;` that ends the entries, as in PSI |
 | `KtPropertyAccessor` | `K::PropertyAccessor`; getter or setter by `f.own_token`'s soft keyword (`Soft::Get`/`Soft::Set`) |
 | `KtPropertyDelegate` | `K::PropertyDelegate` |
-| `KtClassBody` | `K::ClassBody` |
+| `KtClassBody` | `K::ClassBody` (children: declarations, and `CompanionBlock`s, which are not declarations) |
+| `COMPANION_BLOCK` (`companion { … }`, a Kotlin 2.3 preview) | `K::CompanionBlock` (children: `ModifierList`, `ClassBody`) |
+| `KtContractEffectList` / `KtContractEffect` (`fun f() contract [ … ]`) | `K::ContractEffectList` / `K::ContractEffect` |
 | `KtModifierList` | `K::ModifierList` (children: annotation entries; the modifier keywords are its own tokens) |
-| `KtAnnotationEntry` / `KtAnnotation` (`@[…]`) | `K::AnnotationEntry` / `K::Annotation` |
+| `KtAnnotationEntry` / `KtAnnotation` (`@[…]`) | `K::AnnotationEntry` / `K::Annotation`; an entry's type arguments are inside its user type (`@Gen<Int>`: `TypeReference > UserType > [NameRef, TypeArgumentList]`). `f.annotations(decl)` is `annotationEntries` (the modifier list's own entries and those of its `@[…]`), `f.annotation_name(entry)` the `shortName` |
 | `KtParameterList` / `KtParameter` | `K::ValueParameterList` / `K::ValueParameter` (functions, constructors, lambdas, `catch`, `for`, setters, function types) |
 | `KtTypeParameterList` / `KtTypeParameter` | `K::TypeParameterList` / `K::TypeParameter` |
 | `KtTypeConstraintList` / `KtTypeConstraint` | `K::TypeConstraintList` / `K::TypeConstraint` |
 | `KtSuperTypeList`, `KtSuperTypeCallEntry`, `KtSuperTypeEntry`, `KtDelegatedSuperTypeEntry` | the same names |
-| `KtTypeReference`, `KtUserType`, `KtNullableType`, `KtFunctionType`, `KtDynamicType` | the same names |
+| `KtTypeReference`, `KtUserType`, `KtNullableType`, `KtFunctionType`, `KtDynamicType` | the same names. A function type holds its context receivers; its receiver is `FunctionTypeReceiver > TypeReference`; a nullable receiver keeps its `?` (`fun String?.f()`: `TypeReference "String?" > NullableType`) |
 | `KtTypeArgumentList` / `KtTypeProjection` | the same names |
 | `KtBlockExpression` | `K::Block` |
-| `KtIfExpression` | `K::If` (children: `Condition`, `Then`, `Else`?, each wrapping one expression, as PSI's container nodes do) |
+| `KtIfExpression` | `K::If` (children: `Condition`, `Then`, `Else`?, each wrapping one expression, as PSI's container nodes do; the `Condition` is the expression without the parentheses, which are the `if`'s own tokens; a `Then` takes a `;` before `else`) |
 | `KtWhenExpression` / `KtWhenEntry` | `K::When` (children: subject?, entries) / `K::WhenEntry` (children: conditions, `WhenGuard`?, body) |
-| `KtWhenConditionWithExpression` / `…InRange` / `…IsPattern` | `K::WhenConditionExpr` / `K::WhenConditionInRange` / `K::WhenConditionIsPattern`; an `else` entry has no condition child |
+| `KtWhenConditionWithExpression` / `…InRange` / `…IsPattern` | `K::WhenConditionExpr` / `K::WhenConditionInRange` (an `OperationRef` for `in`/`!in`, then the expression) / `K::WhenConditionIsPattern`; an `else` entry has no condition child; a `;` after an entry is not in it |
 | `KtForExpression` | `K::For` (children: `ValueParameter`, `LoopRange`, `Body`) |
-| `KtWhileExpression` / `KtDoWhileExpression` | `K::While` (`Condition`, `Body`) / `K::DoWhile` (`Body`, `Condition`) |
+| `KtWhileExpression` / `KtDoWhileExpression` | `K::While` (`Condition`, `Body`) / `K::DoWhile` (`Body`, `Condition`; no `Body` when `while` follows `do` directly) |
 | `KtTryExpression`, `KtCatchClause`, `KtFinallySection` | `K::Try` (children: `Block`, `Catch`…, `Finally`?), `K::Catch` (`ValueParameterList`, `Block`), `K::Finally` (`Block`) |
 | `KtReturnExpression`, `KtThrowExpression`, `KtBreakExpression`, `KtContinueExpression` | `K::Return`, `K::Throw`, `K::Break`, `K::Continue` (a label is a `LabelQualifier` child) |
 | `KtBinaryExpression` | `K::Binary` (children: left, `OperationRef`, right) |
@@ -110,11 +119,11 @@ written against PSI ports line by line. `lintel dump File.kt` prints a file's tr
 | `KtCallExpression` | `K::Call` (children: callee, `TypeArgumentList`?, `ValueArgumentList`?, `LambdaArgument`…) |
 | `KtDotQualifiedExpression` / `KtSafeQualifiedExpression` | `K::DotQualified` / `K::SafeQualified` (receiver, selector) |
 | `KtArrayAccessExpression` | `K::ArrayAccess` (array, `Indices`) |
-| `KtValueArgumentList` / `KtValueArgument` / `KtValueArgumentName` | the same names |
+| `KtValueArgumentList` / `KtValueArgument` / `KtValueArgumentName` | the same names; a `ValueArgumentName` holds a `NameRef` |
 | `KtLambdaArgument` | `K::LambdaArgument` (it is a `KtValueArgument` too: treat it as one where PSI would) |
-| `KtLambdaExpression` > `KtFunctionLiteral` | `K::Lambda` > `K::FunctionLiteral` (children: `ValueParameterList`?, `Block`) |
+| `KtLambdaExpression` > `KtFunctionLiteral` | `K::Lambda` > `K::FunctionLiteral` (children: `ValueParameterList`?, `Block`). As the body of a branch or loop, braces without parameters are a `Block`, even behind annotations and one label (`x -> @Composable { … }` is `Annotated > Block`); lambda parameters take no modifiers or annotations (a list with one is not a parameter list) |
 | `KtParenthesizedExpression` | `K::Parenthesized` |
-| `KtStringTemplateExpression` | `K::StringTemplate`; entries `LiteralStringEntry`, `EscapeStringEntry`, `ShortTemplateEntry` (`$x`), `LongTemplateEntry` (`${…}`) |
+| `KtStringTemplateExpression` | `K::StringTemplate`; entries `LiteralStringEntry`, `EscapeStringEntry`, `ShortTemplateEntry` (`$x`, holding a `NameRef`, or `This` for `$this`), `LongTemplateEntry` (`${…}`). As the compiler's lexer cuts them, a raw string has a literal entry per line and per line break, and a backslash or a lone `"` in it is an entry of its own (`plain_string` joins them) |
 | `KtConstantExpression` | `K::IntConst`, `K::FloatConst`, `K::BoolConst`, `K::CharConst`, `K::Null` |
 | `KtNameReferenceExpression` (`KtSimpleNameExpression`) | `K::NameRef` |
 | `KtThisExpression` / `KtSuperExpression` | `K::This` / `K::Super` |
@@ -124,30 +133,70 @@ written against PSI ports line by line. `lintel dump File.kt` prints a file's tr
 | `KtCollectionLiteralExpression` | `K::CollectionLiteral` |
 | `KtImportDirective`, `KtPackageDirective` | `K::ImportDirective`, `K::PackageDirective`: read their text; an alias is a `Name` child |
 
+The parser follows the compiler's (`KotlinParsing`, `KotlinExpressionParsing`) decision for
+decision, error recovery included: on HomeSafe, Element X (6,029 `.kt` and `.kts` files) and the
+1,525 fixture files, lintel's tree prints the same as the compiler's (with the differences below
+applied), apart from where the compiler's recovery from errors places empty error markers. The
+evidence is `tools/psidump` (the compiler's own parser, from detekt's jar, printing its tree in
+`lintel dump`'s format) and the corpus in `tests/parser/` (`cargo test --test parser`), one small
+file per case, each with the compiler's tree beside it.
+
 Where lintel's tree differs from PSI, and what to do about it:
 
 - **Names are nodes.** A declaration's name is a `K::Name` child; in PSI it is a leaf, not a
   child. When a rule counts PSI children (`element.children.size`), use `psi_child_count(f, n)`.
 - **Leaves are tokens, not nodes.** Keywords, punctuation and whitespace are not in the tree.
-  Find a keyword with `f.own_token(n, T::Val)`; walk tokens with `f.tok_range(n)`.
-- **Comments are not in the tree** but are bound to declarations in PSI: a declaration's text
-  starts at its KDoc, or at the plain comments directly above it. `Entity.from(declaration)`
-  therefore reports at the comment. Use `psi_start(f, decl)` for that offset
-  (`out.at(decl, psi_start(f, decl), msg)`); `Entity.atName(decl)` is `out.name(f, decl, msg)`.
-  For "the last child is a comment"-style checks, look in `f.lexed.comments` by offset.
+  Find a keyword with `f.own_token(n, T::Val)`; walk tokens with `f.tok_range(n)`. The tokens
+  are the compiler's lexer's, with these differences: `?.` is one token (`T::SafeAccess`) except
+  where a type ends in it (a nullable receiver, `A?.(B) -> C`), where the parser splits it into
+  `?` and `.` as the compiler reads it; `!!`, `?:`, `as?`, `!in` and `!is` are one token each (a
+  prefix `!!x` is split into two `!`). A `$name` template is a `T::ShortTemplate` (`$`) and the
+  name; `;;` is `T::DoubleSemi`; a character that is no token (a no-break space, a lone `$`, an
+  empty pair of backticks) and `$name` outside a string are `T::Unknown`.
+- **Comments are not in the tree** but are bound to declarations in PSI, by the parser's comment
+  binders: a declaration's text starts at the comments bound to it, and `Entity.from(declaration)`
+  therefore reports there. `psi_start(f, n)` is that offset (`out.at(n, psi_start(f, n), msg)`)
+  for any node: declarations at the top level, in a class body or a block, enum entries and
+  accessors take their doc comment, or else the plain comments directly above; a parameter
+  (of a function, constructor, `catch` or function type), a local variable, a script's top-level
+  property and a `when` subject take only a doc comment; a lambda's, `for`'s or setter's
+  parameter, a primary constructor, a type parameter and an object literal's object take none;
+  and nothing is bound when an enclosing node starts at the same token, or an empty one (an empty
+  branch, an error) sits there (`comment_binder`, `trailing_binder_at` for the plain comments
+  after a declaration on its line). `Entity.atName(decl)` is `out.name(f, decl, msg)`. For "the
+  last child is a comment"-style checks, look in `f.lexed.comments` by offset.
+- **A doc comment is an element in PSI** (a `KDoc`, which `children` and descendant walks see),
+  a plain comment a leaf. A bound one is the first child of its declaration (`psi_kdoc`; the
+  declaration's `docComment` is `doc_comment`, which also finds one written inside its header),
+  any other is a child of the node around it (`free_kdocs`); `psi_child_count` counts it.
+  detekt's visitor descends into it too: a link's name (`[foo]`) is a `KDocName`, a
+  `KtElement`. `crate::kotlin::kdoc` reads a doc comment as the compiler's KDoc lexer and parser
+  do: tokens, tags (name, subject), sections, links.
 - `KtSecondaryConstructor` always has a `KtConstructorDelegationCall` in PSI, empty when the
   source has none; here `ConstructorDelegationCall` exists only when written.
 - `KtFile` always has a package directive and an import list in PSI, empty when absent; here
-  they exist only when written.
+  they exist only when written. A package directive's children are its modifier list, if any,
+  and errors: read its name from its tokens.
 - An annotation entry's callee is `KtConstructorCalleeExpression > KtTypeReference` in PSI; here
   the `TypeReference` is the entry's direct child. Likewise a `SuperTypeCallEntry`.
 - An enum entry's arguments hang off `KtInitializerList > KtSuperTypeCallEntry` in PSI; here the
   `ValueArgumentList` is the entry's direct child.
 - `this`/`super` have an inner name reference in PSI; here they are leaves (plus a
-  `LabelQualifier` child for `this@Outer`).
-- A `.kts` script is `KtScript > KtBlockExpression` in PSI; here its statements are the file's
-  children.
+  `LabelQualifier` child for `this@Outer`, and a `TypeReference` for `super<Base>`). A label is
+  a `LabelQualifier` leaf (PSI has a `LABEL` inside).
+- `context(…)` is `K::ContextReceiverList` (PSI's `CONTEXT_PARAMETER_LIST`, also known as
+  `CONTEXT_RECEIVER_LIST`); a context parameter is a `ValueParameter` in it, a context receiver
+  just its `TypeReference` (without PSI's `CONTEXT_RECEIVER` around it).
+- A `.kts` file is `KtScript > KtBlockExpression` in PSI, and so here when it is parsed with
+  `KtWorkspace::parse_script` (`f.script`): its expression statements are `ScriptInitializer`s,
+  and its declarations are neither local nor top-level (`is_script_member`; `is_local` and
+  `is_top_level` answer as PSI's `isLocal` / `isTopLevel`). Parsed with `parse`, as a `.kt`
+  file, a statement at the top level is not Kotlin: the compiler makes an error of each of its
+  tokens; here it is read as an expression inside an `Error`.
 - `isLocal`, `isTopLevel`, `isOverride()` and friends are functions in `psi.rs`, not node kinds.
+
+detekt reads every file with its line breaks converted to `\n` (`\r\n` and a lone `\r`): what a
+rule quotes from the source must not contain `\r`.
 
 If the tree is wrong for some code (not merely different from PSI in a way listed above), that is
 a parser bug: say so in your report, with the smallest source that shows it. Do not work around

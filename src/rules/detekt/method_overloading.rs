@@ -63,26 +63,15 @@ impl Key<'_> {
 /// `visitMethod`: the key of a function, or none if it is not counted.
 fn key<'a>(f: &KtFile<'a>, fun: u32) -> Option<Key<'a>> {
     let tree = f.tree;
-    let name_node = f.name_node(fun)?;
+    f.name_node(fun)?;
     // `isOverriddenInsideEnumEntry`: `containingClass()` is the nearest `KtClass` around the
     // function, which an enum entry is and an object is not; so an override in an object nested
     // in an enum entry is left out as well.
     if tree.ancestor(fun, &[K::Class, K::EnumEntry]).map(|c| tree.k(c)) == Some(K::EnumEntry) && is_override(f, fun) {
         return None;
     }
-    let receiver = receiver_type(f, fun).map(|r| {
-        // The receiver's text runs up to the `.` before the name. (Read from the tokens: the
-        // tree's type reference stops short of the `?` of a nullable receiver, which the lexer
-        // joins with the dot into one `?.` token.)
-        let start = f.span(r).0;
-        let before_name = f.tok(tree.tok_start[name_node as usize].saturating_sub(1));
-        let end = match before_name.kind {
-            T::SafeAccess => before_name.start + 1,
-            T::Dot => f.tok(tree.tok_start[name_node as usize] - 2).end,
-            _ => f.span(r).1,
-        };
-        &f.src[start as usize..end.max(start) as usize]
-    });
+    // `receiverTypeReference.text` (a nullable receiver's `?` included).
+    let receiver = receiver_type(f, fun).map(|r| f.text(r));
     Some(Key { receiver, name: f.name(fun)? })
 }
 

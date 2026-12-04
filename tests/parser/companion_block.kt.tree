@@ -1,0 +1,7 @@
+File 2:1 "class B {     companion {     } }"
+  Class 2:1 "class B {     companion {     } }"
+    Name 2:7 "B"
+    ClassBody 2:9 "{     companion {     } }"
+      CompanionBlock 3:5 "companion {     }"
+        ModifierList 3:5 "companion"
+        ClassBody 3:15 "{     }"

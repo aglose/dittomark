@@ -34,9 +34,10 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
-        // `body.declarations.isEmpty()`: everything a body can hold is a declaration (members,
-        // enum entries, initializers, constructors), so this is a body without children.
-        if tree.end[n as usize] != n + 1 {
+        // `body.declarations.isEmpty()`: a body can hold declarations (members, enum entries,
+        // initializers, constructors), and otherwise only `companion { }` blocks (a Kotlin 2.3
+        // preview) and errors, which are not declarations.
+        if tree.children(n).any(|c| !matches!(tree.k(c), K::CompanionBlock | K::Error)) {
             return;
         }
         let Some(owner) = tree.parent_of(n) else { return };

@@ -1,0 +1,6 @@
+File 1:1 "package foo.     Bar  class A"
+  PackageDirective 1:1 "package foo."
+    Error 2:5 ""
+  Error 2:5 "Bar"
+  Class 4:1 "class A"
+    Name 4:7 "A"

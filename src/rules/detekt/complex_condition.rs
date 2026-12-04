@@ -44,8 +44,8 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
-        // `expression.condition`: the expression inside the parentheses. lintel's `Condition`
-        // holds the parentheses too, PSI's does not; the finding is at the expression.
+        // `expression.condition`: the expression inside the parentheses (the `Condition`'s one
+        // child); the finding is at the expression.
         let Some(cond) = tree.child(n, K::Condition) else { return };
         let Some(expr) = tree.first_child(cond) else { return };
         // `collectDescendantsOfType<KtBinaryExpression>` visits the condition itself as well as

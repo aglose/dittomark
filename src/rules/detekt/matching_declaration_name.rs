@@ -147,7 +147,7 @@ mod tests {
     /// The (line, column) of everything the rule reports in a file of this name.
     fn run(path: &str, src: &str) -> Vec<(u32, u32)> {
         let mut ws = KtWorkspace::default();
-        ws.parse(src.as_bytes());
+        if path.ends_with(".kts") { ws.parse_script(src.as_bytes()) } else { ws.parse(src.as_bytes()) }
         let f = KtFile::new(path, src.as_bytes(), &ws.lexed, &ws.tree);
         let rule = Rule::default();
         let mut out = Sink::new();

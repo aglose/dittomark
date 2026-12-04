@@ -57,6 +57,9 @@ fn is_local_class(f: &KtFile, class: u32) -> bool {
     while let Some(p) = cur {
         match tree.k(p) {
             K::File => return false,
+            // A script's declarations are its members, not local (`if (parent is KtScript)
+            // return null`).
+            K::Block if tree.parent_of(p).map(|s| tree.k(s)) == Some(K::Script) => return false,
             K::ClassBody | K::Class | K::ObjectDeclaration | K::EnumEntry => cur = tree.parent_of(p),
             _ => return true,
         }

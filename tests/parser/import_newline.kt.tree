@@ -1,0 +1,6 @@
+File 2:1 "import kotlin     .collections.     List  class A"
+  ImportList 2:1 "import kotlin     .collections."
+    ImportDirective 2:1 "import kotlin     .collections."
+  Error 4:5 "List"
+  Class 6:1 "class A"
+    Name 6:7 "A"

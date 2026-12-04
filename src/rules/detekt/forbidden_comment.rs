@@ -1099,181 +1099,8 @@ mod kdoc {
 }
 
 // --- which declaration a comment belongs to -------------------------------------------------
-
-/// Which comments the Kotlin parser makes part of the declaration that follows them.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Binds {
-    Nothing,
-    /// The nearest doc comment, and what lies between it and the declaration.
-    Doc,
-    /// That, or else the plain comments directly above.
-    Plain,
-}
-
-/// The binder the parser gives a node (`closeDeclarationWithCommentBinders`): declarations at top
-/// level, in a class body and in a block, enum entries and property accessors take plain comments;
-/// local variables and parameters take doc comments only; a lambda's or a `for`'s parameters and
-/// an object literal take nothing.
-fn binder(f: &KtFile, n: u32) -> Binds {
-    let tree = f.tree;
-    let parent = tree.parent_of(n).map(|p| tree.k(p));
-    match tree.k(n) {
-        K::Fun | K::Class | K::TypeAlias | K::SecondaryConstructor | K::ClassInitializer | K::EnumEntry | K::PropertyAccessor => Binds::Plain,
-        K::ObjectDeclaration if parent != Some(K::ObjectLiteral) => Binds::Plain,
-        K::Property if is_local(f, n) => Binds::Doc,
-        K::Property => Binds::Plain,
-        K::DestructuringDeclaration if !matches!(parent, Some(K::ValueParameter) | Some(K::For)) => Binds::Doc,
-        K::ValueParameter if parent == Some(K::ValueParameterList) => {
-            let owner = tree.parent_of(n).and_then(|l| tree.parent_of(l)).map(|o| tree.k(o));
-            if matches!(owner, Some(K::FunctionLiteral) | Some(K::PropertyAccessor)) {
-                Binds::Nothing
-            } else {
-                Binds::Doc
-            }
-        }
-        _ => Binds::Nothing,
-    }
-}
-
-/// The innermost node that has token `t` among its tokens.
-fn innermost_at(f: &KtFile, t: u32) -> u32 {
-    let tree = f.tree;
-    let mut n = (tree.tok_start.partition_point(|&s| s <= t) as u32).saturating_sub(1);
-    while tree.tok_end[n as usize] <= t {
-        match tree.parent_of(n) {
-            Some(p) => n = p,
-            None => return n,
-        }
-    }
-    n
-}
-
-/// The declaration that the `,` or `;` at token `t` is the last token of in the compiler's tree.
-///
-/// The Kotlin parser makes the separator part of what it ends: an enum entry takes its `,` or `;`,
-/// and a function without a block body, a type alias and a property that is not a local variable
-/// take a `;` (even one on the next line). lintel's nodes stop before it.
-fn terminated_at(f: &KtFile, t: u32) -> Option<u32> {
-    let tree = f.tree;
-    let semicolon = match f.tok(t).kind {
-        T::Semi => true,
-        T::Comma => false,
-        _ => return None,
-    };
-    if t == 0 {
-        return None;
-    }
-    let mut n = innermost_at(f, t - 1);
-    while tree.tok_end[n as usize] == t {
-        let takes = match tree.k(n) {
-            K::EnumEntry => true,
-            K::TypeAlias => semicolon,
-            K::Property => semicolon && !is_local(f, n),
-            K::Fun => semicolon && tree.child(n, K::Block).is_none(),
-            K::PropertyAccessor => semicolon && tree.child(n, K::Block).is_none() && tree.child(n, K::ValueParameterList).is_some(),
-            _ => false,
-        };
-        if takes {
-            return Some(n);
-        }
-        n = tree.parent_of(n)?;
-    }
-    None
-}
-
-/// The innermost declaration that ends with token `t` and takes the comments trailing it.
-fn trailing_binder_at(f: &KtFile, t: u32) -> Option<u32> {
-    let tree = f.tree;
-    if let Some(decl) = terminated_at(f, t) {
-        return Some(decl);
-    }
-    let mut n = innermost_at(f, t);
-    while tree.tok_end[n as usize] == t + 1 {
-        if binder(f, n) != Binds::Nothing {
-            return Some(n);
-        }
-        n = tree.parent_of(n)?;
-    }
-    None
-}
-
-/// Where the comments end that `TrailingCommentsBinder` gives the declaration ending at offset
-/// `from`: the plain comments after it on its line (a doc comment or a line break stops it).
-fn trailing_end(f: &KtFile, from: u32, limit: u32) -> u32 {
-    let comments = &f.lexed.comments;
-    let mut end = from;
-    for c in &comments[comments.partition_point(|c| c.start < from)..] {
-        if c.start >= limit || c.kind == CommentKind::KDoc || f.src[end as usize..c.start as usize].contains(&b'\n') {
-            break;
-        }
-        end = c.end;
-    }
-    end
-}
-
-/// Where a node starts in the Kotlin compiler's tree: at the comments its parser binds to it.
-///
-/// This is `PrecedingCommentsBinder` / `PrecedingDocCommentsBinder` as the PSI builder applies
-/// them. The comments on offer are those between the node and whatever comes before it, less the
-/// ones trailing a declaration that ends there. The nearest doc comment among them is bound, with
-/// everything after it. Failing that, and for a declaration that takes plain comments, a comment
-/// is bound if a line break comes before it or if it sits right against the code before it, and
-/// then so is everything after it; a blank line ends the search. Nothing at all is on offer when
-/// an enclosing element starts at the same token (a function that is a call's argument, say):
-/// that element's edge is placed first and takes no comments. A lambda's body is the exception: it
-/// takes every comment before its first statement, and the statement may then bind them.
-pub(super) fn bound_start(f: &KtFile, n: u32) -> u32 {
-    let tree = f.tree;
-    let first = f.span(n).0;
-    let binds = binder(f, n);
-    if binds == Binds::Nothing {
-        return first;
-    }
-    let t = tree.tok_start[n as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
-    let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    if hi == 0 || comments[hi - 1].start < prev_end {
-        return first;
-    }
-    let mut from = prev_end;
-    match tree.parent_of(n) {
-        Some(p) if tree.tok_start[p as usize] == t && tree.k(p) != K::File => {
-            if tree.k(p) != K::Block || tree.parent_of(p).map(|g| tree.k(g)) != Some(K::FunctionLiteral) {
-                return first;
-            }
-            // The lambda's body begins at the first comment; that comment is then the first thing
-            // on offer, as if it sat right against the code before it.
-            from = comments[comments[..hi].partition_point(|c| c.start < prev_end)].start;
-        }
-        _ => {
-            if t > 0 && trailing_binder_at(f, t - 1).is_some() {
-                from = trailing_end(f, prev_end, first);
-            }
-        }
-    }
-    let lo = comments[..hi].partition_point(|c| c.start < from);
-    let between = &comments[lo..hi];
-    if let Some(doc) = between.iter().rev().find(|c| c.kind == CommentKind::KDoc) {
-        return doc.start;
-    }
-    if binds != Binds::Plain {
-        return first;
-    }
-    let mut start = first;
-    let mut next = first;
-    for (i, c) in between.iter().enumerate().rev() {
-        if f.src[c.end as usize..next as usize].iter().filter(|&&b| b == b'\n').count() > 1 {
-            break;
-        }
-        let before = &f.src[if i == 0 { from } else { between[i - 1].end } as usize..c.start as usize];
-        if (i == 0 && before.is_empty()) || before.contains(&b'\n') {
-            start = c.start;
-        }
-        next = c.start;
-    }
-    start
-}
+//
+// The compiler's comment binders are in `psi.rs` (`psi_start`, `trailing_binder_at`, …).
 
 /// The node a comment is inside in the compiler's tree, for `@Suppress`: a declaration it trails
 /// on its line, a declaration it is bound to from above, or else the innermost node around it.
@@ -1299,7 +1126,7 @@ fn comment_owner(f: &KtFile, c: &crate::kotlin::Comment) -> u32 {
     // are one inside the other; only the outermost can have comments bound to it.
     let mut n = tree.tok_start.partition_point(|&s| s < next) as u32;
     while n < tree.len() && tree.tok_start[n as usize] == next {
-        if tree.tok_end[n as usize] > next && bound_start(f, n) <= c.start {
+        if tree.tok_end[n as usize] > next && psi_start(f, n) <= c.start {
             return n;
         }
         n += 1;
@@ -1307,10 +1134,6 @@ fn comment_owner(f: &KtFile, c: &crate::kotlin::Comment) -> u32 {
     // Otherwise the innermost node that holds the tokens on both sides of it.
     if next == 0 {
         return 0;
-    }
-    // (Before the `,` or `;` that ends a declaration it is inside that declaration.)
-    if let Some(decl) = terminated_at(f, next) {
-        return decl;
     }
     let mut n = innermost_at(f, next - 1);
     while tree.tok_end[n as usize] <= next {

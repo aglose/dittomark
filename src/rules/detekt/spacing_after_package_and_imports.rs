@@ -66,13 +66,14 @@ impl KtRule for Rule {
         }
         const FILE: u32 = 0;
         // The file starts with its annotations, package directive and import list, in that order.
+        // (`KtFile.importList` is the one right after the directive: an import list further down,
+        // after an error, is not the file's.)
         let (mut package, mut imports, mut next) = (None, None, None);
         for c in tree.children(FILE) {
             match tree.k(c) {
                 K::FileAnnotationList => {}
                 K::PackageDirective => package = Some(c),
-                K::ImportList => imports = Some(c),
-                K::Error => {}
+                K::ImportList if next.is_none() => imports = Some(c),
                 _ => {
                     next = Some(c);
                     break;
@@ -82,13 +83,6 @@ impl KtRule for Rule {
         let (Some(package), Some(imports)) = (package, imports) else { return };
         // `hasPackage()`: the directive names a package. `imports.isNotEmpty()`.
         if !f.tok_range(package).any(|t| f.tok(t).kind == T::Ident) || tree.child(imports, K::ImportDirective).is_none() {
-            return;
-        }
-        // The Kotlin parser ends a package name at a line break before one of its identifiers
-        // (`package a.⏎b`, though not before a dot: `package a⏎.b` is one name). What follows is
-        // then not an import list, so the file has no imports for detekt. lintel's parser reads
-        // the name on across the line break, so that case is recognised here.
-        if f.tok_range(package).any(|t| f.tok(t).kind == T::Ident && f.tok(t).nl_before()) {
             return;
         }
         let src = f.src;

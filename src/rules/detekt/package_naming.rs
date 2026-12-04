@@ -113,11 +113,8 @@ impl KtRule for Rule {
         //   token is skipped and the name goes on if a dot follows: `foo.Bar`;
         // - a dot where a name is expected (`package .Foo`, `package a. .b`) turns everything
         //   before it into an error element, and the name starts again after it.
-        let toks = f.tok_range(n);
-        let package = toks.start;
-        if toks.is_empty() || f.tok(package).kind != T::Package {
-            return;
-        }
+        // (The directive may start with modifiers: `public package a`.)
+        let Some(package) = f.own_token(n, T::Package) else { return };
         // The compiler's IDENTIFIER. lintel's lexer also makes an identifier of `$name`, which
         // is a FIELD_IDENTIFIER to the compiler.
         let is_name = |t: u32| {
@@ -140,6 +137,12 @@ impl KtRule for Rule {
                 chain = t;
                 fresh = true;
                 broken = false;
+                continue;
+            }
+            if tok.kind == T::Unknown && t > package + 1 && f.tok(t - 1).kind == T::Dot && f.tok(t - 1).end == tok.start && &f.src[tok.start as usize..tok.end as usize] == b"`" {
+                // A stray backtick right after a dot is passed over (see the parser's
+                // `package_name`).
+                t += 1;
                 continue;
             }
             let found = is_name(t);
@@ -222,7 +225,7 @@ mod tests {
     /// The (line, column) of everything the rule reports in a file of this name.
     fn run(rule: &Rule, path: &str, src: &str) -> Vec<(u32, u32)> {
         let mut ws = KtWorkspace::default();
-        ws.parse(src.as_bytes());
+        if path.ends_with(".kts") { ws.parse_script(src.as_bytes()) } else { ws.parse(src.as_bytes()) }
         let f = KtFile::new(path, src.as_bytes(), &ws.lexed, &ws.tree);
         let mut out = Sink::new();
         rule.file(&f, &mut out);

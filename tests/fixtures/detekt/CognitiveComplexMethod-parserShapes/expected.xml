@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Templates.kt">
+	<error line="4" column="5" severity="error" message="The function swallow appears to be too complex based on Cognitive Complexity (complexity: 2). Defined maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CognitiveComplexMethod" />
+</file>
+<file name="WhenBranches.kt">
+	<error line="4" column="5" severity="error" message="The function ifInWhen appears to be too complex based on Cognitive Complexity (complexity: 12). Defined maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="20" column="5" severity="error" message="The function bodies appears to be too complex based on Cognitive Complexity (complexity: 7). Defined maximum allowed complexity for methods is set to &apos;0&apos;" source="detekt.CognitiveComplexMethod" />
+</file>
+</checkstyle>

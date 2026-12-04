@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="OnlyCompanionBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="26" severity="error" message="The class or object OnlyCompanionBlock is empty." source="detekt.EmptyClassBlock" />
+	<error line="10" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="10" column="7" severity="error" message="CompanionBlockAndMember is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="14" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="7" severity="error" message="EmptyBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="17" severity="error" message="The class or object EmptyBody is empty." source="detekt.EmptyClassBlock" />
+</file>
+</checkstyle>

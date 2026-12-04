@@ -180,8 +180,10 @@ fn prev_token_ends_declaration(f: &KtFile, n: u32) -> bool {
     if first == 0 {
         return false;
     }
-    // The compiler's declaration includes a `;` right after it; lintel's node stops before it.
+    // The compiler's declaration includes a `;` right after it, and so does lintel's tree; a
+    // declaration may also end right before a `;` that is a separate statement terminator.
     let start = if f.tok(first - 1).kind == T::Semi { first - 1 } else { first };
+    let ends_here = |e: u32| e == first || e == start;
     // The node before `n` that ends right where `n` starts.
     let mut cur = n;
     loop {
@@ -195,7 +197,7 @@ fn prev_token_ends_declaration(f: &KtFile, n: u32) -> bool {
         }
         match prev {
             Some(s) => {
-                if f.tree.tok_end[s as usize] != start {
+                if !ends_here(f.tree.tok_end[s as usize]) {
                     return false;
                 }
                 // `s` or a last descendant of it ending at the same token.
@@ -205,7 +207,7 @@ fn prev_token_ends_declaration(f: &KtFile, n: u32) -> bool {
                         return true;
                     }
                     match f.tree.last_child(d) {
-                        Some(l) if f.tree.tok_end[l as usize] == start => d = l,
+                        Some(l) if ends_here(f.tree.tok_end[l as usize]) => d = l,
                         _ => return false,
                     }
                 }

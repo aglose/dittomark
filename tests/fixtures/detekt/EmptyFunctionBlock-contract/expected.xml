@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;Cases&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="The function contracted is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="43" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="7" column="13" severity="error" message="The function constrained is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="86" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="10" column="9" severity="error" message="The function withBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>
