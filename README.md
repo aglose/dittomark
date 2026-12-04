@@ -53,7 +53,7 @@ On GitHub Actions, findings are reported as annotations on the pull request's di
 
 ## Docs
 
-- [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins)
+- [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins), and keeping detekt and lint jars
 - [docs/PORTING.md](docs/PORTING.md): the Kotlin tree, and porting a detekt rule
 - [docs/PORTING-LINT.md](docs/PORTING-LINT.md): porting an Android lint detector
 - [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md): checklist for trying dittomark on another repository

@@ -56,6 +56,9 @@ them); the fixture test allows misses there and nothing else.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
   layouts); it was checked against `./gradlew lint` on HomeSafe only.
 - MergeMarker scans manifest and resource XML; lint also scans Gradle scripts and .properties.
+- Rule packs: in a declaration pattern that lists no modifier or annotation (`fun $F($$$)`,
+  `class $C`, `val $V = $_`), the name hole binds the modifier list of a declaration that has one,
+  so `where`, `report` and the message see that instead of the name.
 
 ## Parser
 
@@ -70,6 +73,10 @@ them); the fixture test allows misses there and nothing else.
   rules the config does not name.
 - detekt trims messages in its checkstyle report; rules whose message can end in white space
   must trim themselves.
+- The YAML reader (rule packs, detekt configurations) does not read a `|` or `>` block scalar that
+  is a list item, and silently drops what follows it in that list.
+- An imported report's absolute path outside the root loses its leading `/` and is reported under
+  that path, though the import means to skip it.
 
 ## Code to consolidate
 
