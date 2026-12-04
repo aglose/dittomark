@@ -41,6 +41,7 @@ ported! {
     unary_op_spacing,
     comma_spacing,
     double_colon_spacing,
+    keyword_spacing,
 }
 
 /// The meta of a ktlint rule, by id.
