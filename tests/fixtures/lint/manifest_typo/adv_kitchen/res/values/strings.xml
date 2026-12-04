@@ -1,0 +1,10 @@
+<resources>
+    <string name="app">App</string>
+    <string name="app2">App2</string>
+    <string name="vn">1.0</string>
+    <string name="auth">com.example.p</string>
+    <string name="meta">m</string>
+    <integer name="vc">1</integer>
+    <integer name="min">21</integer>
+    <style name="T"/>
+</resources>

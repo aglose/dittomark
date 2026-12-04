@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.example.permission.MY_PERMISSION`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="    &lt;uses-permission android:name=&quot;com.example.permission.MY_PERMISION&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.example.permission.MY_PERMISSION`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="    &lt;uses-permission android:name=&quot;com.example.permission.MY_PERMISION&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.example.permission.MY_PERMISSION`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="    &lt;uses-permission android:name=&quot;com.example.permission.MY_PERMISIO&quot; android:maxSdkVersion=&quot;30&quot;/>"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="36"/>
+    </issue>
+
+</issues>

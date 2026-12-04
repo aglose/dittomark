@@ -78,6 +78,7 @@ pub static ISSUES: &[&RuleMeta] = &[&CUSTOM_PERMISSION_TYPO, &KNOWN_PERMISSION_E
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 use super::fine_location::merged_groups;
+use super::foreground_service_permission::CLI;
 use super::relative_class_attribute::{module_namespace, note_namespace};
 
 /// A `<permission>` that is a child of `<manifest>`: `a` its name.
@@ -87,6 +88,9 @@ const DEFINED: u16 = 1;
 const USED: u16 = 2;
 /// Any `<permission>`: `a` its name, `b` the manifest's `package`.
 const NAMED: u16 = 3;
+/// A manifest whose merge by lint's command line fails, losing the records that trace merged
+/// nodes to the source (`manifest::merge_state`), at its root.
+const MERGE_LOST: u16 = 4;
 
 #[derive(Default)]
 pub struct Check;
@@ -102,6 +106,17 @@ impl LintCheck for Check {
 
     fn elements(&self) -> &'static [&'static str] {
         &["permission", "uses-permission", "application", "activity", "activity-alias", "receiver", "service", "provider"]
+    }
+
+    fn wants_xml_file(&self) -> bool {
+        true
+    }
+
+    fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
+        let Some(root) = f.root() else { return };
+        if super::manifest::merge_state(f, root) == Some(false) {
+            out.fact(MERGE_LOST, root, f.elem(root).start, b"", b"", b"", 0);
+        }
     }
 
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
@@ -128,7 +143,7 @@ impl LintCheck for Check {
                 let Some(a) = android(e, b"name") else { return };
                 usage(f, e, a, out);
                 if top_level {
-                    out.fact(USED, e, a.value_start, &f.value(a), b"", &value_pos(f, a), 1);
+                    out.fact(USED, e, a.value_start, &f.value(a), b"", &used_pos(f, e, a), 1);
                 }
             }
             tag => {
@@ -137,7 +152,7 @@ impl LintCheck for Check {
                 // lint's walk of the merged manifest: the application, and the components that
                 // are its children.
                 if tag == b"application" && top_level {
-                    out.fact(USED, e, a.value_start, &f.value(a), b"application", &value_pos(f, a), 0);
+                    out.fact(USED, e, a.value_start, &f.value(a), b"application", &used_pos(f, e, a), 0);
                 } else if parent.is_some_and(|p| f.name(p) == b"application" && f.parent(p).is_some() && f.parent(p) == f.root()) {
                     // A finding on the merged manifest is traced back to the source by the key
                     // of its element, tag and class name in full. The merger completes a class
@@ -147,7 +162,7 @@ impl LintCheck for Check {
                     // on the element.
                     let name = android(e, b"name").map(|n| f.value(n)).unwrap_or_default();
                     if name.is_empty() || name.contains(&b'.') {
-                        out.fact(USED, e, a.value_start, &f.value(a), b"", &value_pos(f, a), 0);
+                        out.fact(USED, e, a.value_start, &f.value(a), b"", &used_pos(f, e, a), 0);
                     } else {
                         out.fact(USED, e, f.elem(e).start, &f.value(a), b"", b"", 0);
                     }
@@ -195,6 +210,7 @@ impl LintCheck for Check {
             return;
         }
         let used = merged_groups(p, p.own(USED));
+        let lost_merges = p.own(MERGE_LOST);
         let mut reported: Vec<&Fact> = Vec::new();
         for (main, uses) in &used {
             let Some((_, defs)) = defined.iter().find(|g| g.0 == *main) else { continue };
@@ -205,6 +221,22 @@ impl LintCheck for Check {
                 }
                 // The first declared permission within three edits, in the order declared.
                 let Some(almost) = defs.iter().map(|d| p.s(d.a)).find(|d| (1..=3).contains(&edit_distance_text(name, d, 4))) else { continue };
+                // Outside Gradle lint merges the manifest itself. When that merge fails (see
+                // `manifest::merge_state`) the records that trace a merged node back to the
+                // source are lost, and the finding lands on the start of its own element. (A
+                // manifest whose merge was not measured is taken as merged cleanly.)
+                if *main == CLI && lost_merges.iter().any(|m| m.file == fact.file) {
+                    if reported.iter().any(|r| std::ptr::eq(*r, fact)) || out.suppressed_at(&CUSTOM_PERMISSION_TYPO, fact) {
+                        continue;
+                    }
+                    reported.push(fact);
+                    let msg = format!("Did you mean `{}`?", String::from_utf8_lossy(almost));
+                    match p.str(fact.c).split_once('/').and_then(|(_, e)| e.split_once(':')).and_then(|(l, c)| Some((l.parse().ok()?, c.parse().ok()?))) {
+                        Some((line, col)) => out.report_at(&CUSTOM_PERMISSION_TYPO, fact.file, line, col, msg),
+                        None => out.report(&CUSTOM_PERMISSION_TYPO, fact, msg),
+                    }
+                    continue;
+                }
                 // A `<uses-permission>` is keyed by the permission. Two of the same in one
                 // manifest stay two in the merged manifest, and both are traced back to the
                 // first; the same in two manifests is merged into one.
@@ -234,12 +266,22 @@ fn value_pos(f: &XmlFile, a: &Attr) -> Vec<u8> {
     format!("{line}:{col}").into_bytes()
 }
 
+/// A `USED` fact's `c`: the value's position (`value_pos`), then `/` and the line and column of
+/// the start of its element, where lint reports when its merge lost the records.
+fn used_pos(f: &XmlFile, e: u32, a: &Attr) -> Vec<u8> {
+    let mut v = value_pos(f, a);
+    let (line, col) = f.line_col(f.elem(e).start);
+    v.extend_from_slice(format!("/{line}:{col}").as_bytes());
+    v
+}
+
 /// Report a fact at its `c` position (see `value_pos`), or where it was noted.
 fn report_fact(p: &Project, out: &mut ProjectSink, issue: &'static RuleMeta, fact: &Fact, msg: String) {
     if out.suppressed_at(issue, fact) {
         return;
     }
-    match p.str(fact.c).split_once(':').and_then(|(l, c)| Some((l.parse().ok()?, c.parse().ok()?))) {
+    let pos = p.str(fact.c).split('/').next().unwrap_or("");
+    match pos.split_once(':').and_then(|(l, c)| Some((l.parse().ok()?, c.parse().ok()?))) {
         Some((line, col)) => out.report_at(issue, fact.file, line, col, msg),
         None => out.report(issue, fact, msg),
     }

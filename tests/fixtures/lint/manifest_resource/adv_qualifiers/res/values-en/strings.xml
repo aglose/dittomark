@@ -1,0 +1,12 @@
+<resources>
+    <string name="app">App</string>
+    <string name="vn">1.0</string>
+    <string name="auth">com.example.p</string>
+    <string name="auth2">com.example.q</string>
+    <string name="meta">m</string>
+    <string name="orient">portrait</string>
+    <string name="proc">:p</string>
+    <bool name="backup">true</bool>
+    <bool name="exp">true</bool>
+    <style name="T"/>
+</resources>

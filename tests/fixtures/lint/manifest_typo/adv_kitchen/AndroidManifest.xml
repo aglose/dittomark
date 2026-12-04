@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- leading comment -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:x="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example" android:versionCode="@integer/vc" android:versionName="@string/vn">
+    <uses-sdk android:minSdkVersion="@integer/min" android:targetSdkVersion="35" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="False" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false " />
+    <uses-feature android:name="android.hardware.telephony" x:required="false" />
+    <uses-feature x:name="android.hardware.touchscreen" tools:ignore="UnnecessaryRequiredFeature" />
+    <uses-feature android:glEsVersion="0x00020000" />
+    <uses-feature android:glEsVersion="0x00020000" />
+    <x:uses-feature android:name="android.hardware.location.gps" />
+    <uses-feture android:name="x" />
+    <use-permission android:name="x" />
+    <uses-permission-sdk23 android:name="x" />
+    <uses-library android:name="x" />
+    <application android:label="@string/app" android:icon="@mipmap/ic" android:roundIcon="@mipmap/round"
+        android:theme="@style/T" android:allowBackup="true" tools:ignore="DataExtractionRules">
+        <activity android:name=".A" android:label="@string/app" android:theme="@style/T" android:exported="false" />
+        <activity android:name=".B" android:label="@string/app2" android:screenOrientation="portrait" />
+        <activity android:name=".A" />
+        <activity android:name="com.example.A" />
+        <activity-alias android:name=".C" android:targetActivity=".A" android:label="@string/app" />
+        <receiver android:name=".Admin" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <data android:scheme="x" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".S" android:exported="false">
+            <meta-data android:name="foo" android:value="@string/meta" />
+        </service>
+        <uses-library android:name="y" />
+        <provider android:name=".P" android:authorities="@string/auth" android:exported="false" />
+        <meta-data android:name="m" android:resource="@xml/admin" />
+    </application>
+    <uses-permission android:name="android.permission.INTERNET" />
+    <permission android:name="com.example.permission.A" android:protectionLevel="signature|privileged" />
+    <permission-group android:name="g" />
+    <instrumentation android:name=".I" android:targetPackage="com.example" />
+</manifest>

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn, en, land, night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="    package=&quot;com.example&quot; android:versionCode=&quot;1&quot; android:versionName=&quot;@string/vn&quot;>"
+        errorLine2="                                                                       ~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="4"
+            column="72"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="3"
+            column="23"
+            message="This value will not be used"/>
+        <location
+            file="res/values-en/strings.xml"
+            line="3"
+            column="23"
+            message="This value will not be used"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="3"
+            column="23"
+            message="This value will not be used"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="3"
+            column="23"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn, en, land, night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="    &lt;application android:label=&quot;@string/app&quot; android:icon=&quot;@mipmap/ic&quot; a:theme=&quot;@style/T&quot; android:allowBackup=&quot;@bool/backup&quot;>"
+        errorLine2="                                                                                                               ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="112"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="9"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-en/strings.xml"
+            line="9"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="9"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="9"
+            column="25"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn, en, land, night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;activity android:name=&quot;.A&quot; android:label=&quot;@string/app&quot; android:screenOrientation=&quot;@string/orient&quot; android:exported=&quot;false&quot; />"
+        errorLine2="                                                                                           ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="92"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="7"
+            column="27"
+            message="This value will not be used"/>
+        <location
+            file="res/values-en/strings.xml"
+            line="7"
+            column="27"
+            message="This value will not be used"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="7"
+            column="27"
+            message="This value will not be used"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="7"
+            column="27"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn, en, land, night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;provider android:name=&quot;.P&quot; android:authorities=&quot;@string/auth&quot; android:exported=&quot;false&quot; />"
+        errorLine2="                                                         ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="58"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="4"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-en/strings.xml"
+            line="4"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="4"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="4"
+            column="25"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn, en, land, night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;service android:name=&quot;.S&quot; android:exported=&quot;@bool/exp&quot; android:process=&quot;@string/proc&quot; />"
+        errorLine2="                                                     ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="54"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="10"
+            column="22"
+            message="This value will not be used"/>
+        <location
+            file="res/values-en/strings.xml"
+            line="10"
+            column="22"
+            message="This value will not be used"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="10"
+            column="22"
+            message="This value will not be used"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="10"
+            column="22"
+            message="This value will not be used"/>
+    </issue>
+
+    <issue
+        id="ManifestResource"
+        severity="Fatal"
+        message="Resources referenced from the manifest cannot vary by configuration (except for version qualifiers, e.g. `-v21`). Found variation in b+sr+Latn, en, land, night-v8"
+        category="Correctness"
+        priority="6"
+        summary="Manifest Resource References"
+        explanation="Elements in the manifest can reference resources, but those resources cannot vary across configurations (except as a special case, by version, and except for a few specific package attributes such as the application title and icon)."
+        errorLine1="        &lt;service android:name=&quot;.S&quot; android:exported=&quot;@bool/exp&quot; android:process=&quot;@string/proc&quot; />"
+        errorLine2="                                                                                 ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="82"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="8"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-en/strings.xml"
+            line="8"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="8"
+            column="25"
+            message="This value will not be used"/>
+        <location
+            file="res/values-night/strings.xml"
+            line="8"
+            column="25"
+            message="This value will not be used"/>
+    </issue>
+
+</issues>

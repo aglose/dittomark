@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:x="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="34" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <x:uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission x:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission-sdk-23 android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_&#76;OCATION" />
+    <uses-permission android:name=" android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <application android:label="app" android:icon="@mipmap/i">
+        <service android:name=".A" android:foregroundServiceType="dataSync" />
+        <service android:name=".B" android:foregroundServiceType="mediaPlayback|mediaPlayback" />
+        <service android:name=".C" android:foregroundServiceType="camera" />
+        <service android:name=".D" android:foregroundServiceType="location" />
+        <service android:name=".E" android:foregroundServiceType="health| camera |phoneCall|" />
+        <x:service android:name=".F" android:foregroundServiceType="phoneCall" />
+        <service android:name=".G" x:foregroundServiceType="remoteMessaging" tools:ignore="ForegroundServicePermission"/>
+        <service android:name=".H" x:foregroundServiceType="specialUse" />
+        <service android:name=".I" android:foregroundServiceType="shortService|mediaProcessing|DATASYNC" />
+        <service android:name=".J"
+            android:foregroundServiceType="&#109;icrophone"
+            />
+        <activity android:name=".Main">
+            <service android:name=".K" android:foregroundServiceType="camera" />
+        </activity>
+    </application>
+    <service android:name=".L" android:foregroundServiceType="camera" />
+    <foo><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><bar><service android:name=".M" android:foregroundServiceType="camera" /></bar></foo>
+</manifest>

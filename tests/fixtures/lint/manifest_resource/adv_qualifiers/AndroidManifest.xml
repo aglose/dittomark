@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example" android:versionCode="1" android:versionName="@string/vn">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="30" />
+    <application android:label="@string/app" android:icon="@mipmap/ic" a:theme="@style/T" android:allowBackup="@bool/backup">
+        <activity android:name=".A" android:label="@string/app" android:screenOrientation="@string/orient" android:exported="false" />
+        <provider android:name=".P" android:authorities="@string/auth" android:exported="false" />
+        <provider android:name=".Q" android:authorities="@string/auth2" android:exported="false" tools:ignore="ManifestResource"/>
+        <meta-data android:name="m" android:value="@string/meta" />
+        <meta-data android:name="m2" android:resource="@string/meta" />
+        <service android:name=".S" android:exported="@bool/exp" android:process="@string/proc" />
+    </application>
+</manifest>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/><permission android:name="a.b.FOO"/><permission android:name="c.d.FOO"/>
+    <uses-permission android:name="com.example.permission.MY_PERMISION" />
+    <permission android:name="com.example.permission.MY_PERMISSION" />
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+    <uses-feature android:name="android.hardware.camera" />
+    <application android:allowBackup="false" android:label="app" android:icon="@mipmap/i">
+    </application>
+</manifest>

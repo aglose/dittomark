@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="UniquePermission"
+        severity="Fatal"
+        message="Permission name `FOO` is not unique (appears in both `a.b.FOO` and `c.d.FOO`)"
+        category="Correctness"
+        priority="6"
+        summary="Permission names are not unique"
+        explanation="The unqualified names or your permissions must be unique. The reason for this is that at build time, the `aapt` tool will generate a class named `Manifest` which contains a field for each of your permissions. These fields are named using your permission unqualified names (i.e. the name portion after the last dot).&#xA;&#xA;If more than one permission maps to the same field name, that field will arbitrarily name just one of them.">
+        <location
+            file="AndroidManifest.xml"/>
+        <location
+            file="AndroidManifest.xml"
+            message="Previous permission here"/>
+    </issue>
+
+    <issue
+        id="DuplicateUsesFeature"
+        severity="Warning"
+        message="Duplicate declaration of uses-feature `android.hardware.camera`"
+        category="Correctness"
+        priority="5"
+        summary="Feature declared more than once"
+        explanation="A given feature should only be declared once in the manifest."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.camera&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="MissingVersion"
+        severity="Warning"
+        message="Should set `android:versionCode` to specify the application version"
+        category="Correctness"
+        priority="2"
+        summary="Missing application name/version"
+        explanation="You should define the version information for your application.&#xA;&#xA;`android:versionCode`: An integer value that represents the version of the application code, relative to other versions.&#xA;&#xA;`android:versionName`: A string value that represents the release version of the application code, as it should be shown to users."
+        url="https://developer.android.com/studio/publish/versioning#appversioning"
+        urls="https://developer.android.com/studio/publish/versioning#appversioning"
+        errorLine1="&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="MissingVersion"
+        severity="Warning"
+        message="Should set `android:versionName` to specify the application version"
+        category="Correctness"
+        priority="2"
+        summary="Missing application name/version"
+        explanation="You should define the version information for your application.&#xA;&#xA;`android:versionCode`: An integer value that represents the version of the application code, relative to other versions.&#xA;&#xA;`android:versionName`: A string value that represents the release version of the application code, as it should be shown to users."
+        url="https://developer.android.com/studio/publish/versioning#appversioning"
+        urls="https://developer.android.com/studio/publish/versioning#appversioning"
+        errorLine1="&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="DataExtractionRules"
+        severity="Warning"
+        message="The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher."
+        category="Security"
+        priority="3"
+        summary="Missing data extraction rules"
+        explanation="Before Android 12, the attributes `android:allowBackup` and `android:fullBackupContent` were used to configure all forms of backup, including cloud backups, device-to-device transfers and adb backup.&#xA;&#xA;In Android 12 and higher, these attributes have been deprecated and will only apply to cloud backups. You should instead use the attribute `android:dataExtractionRules`, specifying an `@xml` resource that configures which files to back up, for cloud backups and for device-to-device transfers, separately. If your `minSdkVersion` supports older versions, you&apos;ll still want to specify an `android:fullBackupContent` resource if the default behavior is not right for your app."
+        url="https://developer.android.com/about/versions/12/backup-restore#xml-changes"
+        urls="https://developer.android.com/about/versions/12/backup-restore#xml-changes,https://goo.gle/DataExtractionRules"
+        errorLine1="    &lt;application android:allowBackup=&quot;false&quot; android:label=&quot;app&quot; android:icon=&quot;@mipmap/i&quot;>"
+        errorLine2="    ^">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+</issues>

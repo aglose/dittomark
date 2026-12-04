@@ -156,9 +156,9 @@ impl LintCheck for Check {
                 },
                 // A Gradle module: the build script's `namespace` (a module without one that
                 // lintel can read is left out). A library always breaks. An app's id is its
-                // namespace unless the script assigns one: decided when every assignment is a
-                // string literal and no `applicationIdSuffix` (which may hold for the variant lint
-                // analyses or not) is anywhere in the script. A module whose kind lintel cannot
+                // namespace unless the script assigns one: decided when every assignment is the
+                // same string literal and no `applicationIdSuffix` (which may hold for the variant
+                // lint analyses or not) is anywhere in the script. A module whose kind lintel cannot
                 // tell (a convention plugin) is left out.
                 Some(info) => {
                     let Some(ns) = module_namespace(p, module) else { continue };
@@ -167,6 +167,11 @@ impl LintCheck for Check {
                         ModuleKind::Application => {
                             let ids: Vec<&Fact> = p.own(APPLICATION_ID).iter().filter(|f| p.module(f.file) == module).collect();
                             if ids.iter().any(|f| f.n != 1) {
+                                continue;
+                            }
+                            // Ids that differ (a flavor's own, say) depend on the variant lint
+                            // analyses: not decided.
+                            if ids.iter().any(|f| p.s(f.a) != p.s(ids[0].a)) {
                                 continue;
                             }
                             (ns, ids.iter().any(|f| p.s(f.a) != ns))

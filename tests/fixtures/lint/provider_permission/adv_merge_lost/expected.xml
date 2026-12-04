@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ProviderReadPermissionOnly"
+        severity="Warning"
+        message="com.example.Writes implements {`insert`} write APIs but does not protect them with a permission. Update the &lt;provider> tag to use android:permission or android:writePermission"
+        category="Security"
+        priority="5"
+        summary="Provider with readPermission only and implemented write APIs"
+        explanation="This check looks for Content Providers that only have the `readPermission` attribute but implement write APIs.&#xA;&#xA;If `android:readPermission` is specified and both `android:permission` and `android:writePermission` are omitted, other apps can access any write operations that this provider exposes with no permission check. For a quick fix, changing the existing `android:readPermission` to `android:permission` will protect both read and write access with the same permission. Alternatively, declaring a separate `android:writePermission` can protect write access with a different permission."
+        errorLine1="        &lt;provider"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="10"/>
+    </issue>
+
+</issues>

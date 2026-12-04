@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:x="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28 " />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.BIND_ACCESSIBILITY_SERVICE" />
+    <uses-permission android:name="android.permission.READ_CONTACT" />
+    <uses-permission android:name="com.example.permission.MY_PERMISION" />
+    <uses-permission android:name="com.example.permission.foo" />
+    <uses-permission android:name="Android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" x:required="false" />
+    <uses-feature android:name="android.hardware.camera" />
+    <permission android:name="com.example.permission.MY_PERMISSION" android:protectionLevel="signatureOrSystem|signature" />
+    <permission android:name="com.example.permission.Other" android:protectionLevel="signatureorsystem" />
+    <permission android:name="android.permission.MY_OWN" />
+    <permission android:name="com.example.permission.foo" />
+    <application android:label="@string/app" android:icon="@mipmap/ic" android:roundIcon="@mipmap/round" tools:ignore="DataExtractionRules">
+        <activity android:name=".Main">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Main2" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.&#77;AIN" />
+                <x:category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Main3" android:exported="False">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity-alias android:name=".Alias" android:targetActivity=".Main">
+            <x:intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </x:intent-filter>
+        </activity-alias>
+        <service android:name="Svc" android:permission="android.permission.BIND_JOB_SERVICE">
+            <nav-graph android:value="@navigation/g" />
+        </service>
+        <receiver android:name="com.example.R" android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".R2" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_DELIVER" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".Boot" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <provider android:name=".P" android:authorities="com.example.p" android:readPermission="com.example.permission.READ" android:exported="true" />
+        <provider android:name=".P2" android:authorities="com.example.p2" x:readPermission="com.example.permission.READ" android:writePermission="" />
+        <service android:name=".Bad" android:permission="android.permission.BIND_INCALL_SERVICE" />
+    </application>
+</manifest>

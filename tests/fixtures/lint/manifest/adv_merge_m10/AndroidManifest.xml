@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application android:label="app" android:icon="@mipmap/i" android:allowBackup="false">
+<activity android:name=".A" android:exported="true" /><activity-alias android:name=".B" android:targetActivity=".A"><intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="example.com" /><data android:pathPrefix="/a" /></intent-filter></activity-alias>
+    </application>
+</manifest>

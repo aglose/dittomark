@@ -230,9 +230,6 @@ impl LintCheck for Check {
         if !(contains(group, b"${") || contains(name, b"${")) || version_variable(src) {
             return;
         }
-        if noinspection_before(f, n, USE_TOML_INSTEAD.id) {
-            return;
-        }
         out.fact(DEPENDENCY, n, f.span(at).0, b"", b"", b"", 0);
     }
 
@@ -248,35 +245,6 @@ impl LintCheck for Check {
             out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
         }
     }
-}
-
-/// Whether a `// noinspection <id>` comment comes right before the statement or one of the
-/// statements around it, which lint's `isSuppressedWithComment` takes as a suppression.
-fn noinspection_before(f: &KtFile, n: u32, id: &str) -> bool {
-    let tree = f.tree;
-    let src = f.src;
-    let mut cur = Some(n);
-    while let Some(a) = cur {
-        if tree.k(a) == K::File {
-            break;
-        }
-        let mut p = f.span(a).0 as usize;
-        while p > 0 && src[p - 1].is_ascii_whitespace() {
-            p -= 1;
-        }
-        let line_start = src[..p].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
-        let line = &src[line_start..p];
-        if let Some(c) = line.windows(2).position(|w| w == b"//") {
-            let comment = &line[c..];
-            if let Some(i) = comment.windows(13).position(|w| w == b"noinspection ") {
-                if comment[i..].windows(id.len()).any(|w| w == id.as_bytes()) {
-                    return true;
-                }
-            }
-        }
-        cur = tree.parent_of(a);
-    }
-    false
 }
 
 /// Whether lint's `getVersionVariable(value)` names a version variable (which it then looks up in

@@ -46,6 +46,8 @@
 use crate::rules::prelude::*;
 use std::borrow::Cow;
 
+use super::foreground_service_permission::{target_of, CLI};
+
 pub const IMPLEMENTED: bool = true;
 
 pub static MISSING_APPLICATION_ICON: RuleMeta = RuleMeta {
@@ -615,9 +617,9 @@ fn merged_application<'p>(p: &'p Project, out: &mut ProjectSink, manifest_of: &d
 
     // Outside Gradle: each manifest by itself (lint's command-line project).
     if !p.android_library {
-        let min_known = p.min_sdk_known;
-        let min: i64 = if min_known { p.min_sdk as i64 } else { -1 };
-        let target: i64 = p.target_sdk.map_or(min, |t| t as i64);
+        let min: i64 = if p.min_sdk_known { p.min_sdk as i64 } else { -1 };
+        // lint's `targetSdk`: the stated one, else the minimum, else -1.
+        let target: i64 = target_of(p, CLI).map_or(-1, |t| t as i64);
         for app in applications.iter().filter(|a| p.module(a.file) == u32::MAX && !p.in_test_sources(a.file)) {
             if app.n & A_EMPTY != 0 {
                 continue;
@@ -675,7 +677,7 @@ fn merged_application<'p>(p: &'p Project, out: &mut ProjectSink, manifest_of: &d
         let wff = apps.iter().any(|a| a.n & A_WATCH_FACE_PROPERTY != 0) || watch_faces.iter().any(|w| p.module(w.file) == module);
         check_icon(p, out, own, &merged, wff);
         let min = mi.min_sdk.or(if p.min_sdk_known { Some(p.min_sdk) } else { None });
-        let target = mi.target_sdk.or(p.target_sdk);
+        let target = target_of(p, module);
         if let Some(min) = min {
             check_backup(p, out, &merged, min as i64, target.map(|t| t as i64), false);
         }
@@ -789,12 +791,18 @@ fn permissions(f: &XmlFile, root: u32, out: &mut Sink) {
 /// the source: `Some(true)` when it does, `Some(false)` when it loses them, `None` when the
 /// manifest has something whose effect was not measured.
 ///
-/// Measured with lint 9.6: lost with any `<intent-filter>`, `tools:node="removeAll"`, another
-/// `tools:node` value than merge/replace/remove, `tools:selector`, a `tools:replace` of an
-/// attribute the element does not have or a `tools:remove` of one it has, an element of a type
-/// the merger keys by an attribute without it, two elements with one key that differ. Kept with
-/// none of those in a manifest of only the elements below.
-fn merge_state(f: &XmlFile, root: u32) -> Option<bool> {
+/// The records are lost when the merger reports an error (lint then falls back to a document
+/// without them, and a finding on an attribute lands on its element). Measured with lint 9.6:
+/// lost with `tools:node="removeAll"`, another `tools:node` value than merge/replace/remove,
+/// `tools:selector`, a `tools:replace` of an attribute the element does not have or a
+/// `tools:remove` of one it has, an element of a type the merger keys by an attribute without it
+/// (an `<action>` or `<category>` of an intent filter without a name, an `<intent-filter>` with no
+/// child element), two elements with one key that differ, and an `<activity>`,
+/// `<activity-alias>`, `<service>` or `<receiver>` of the `<application>` with an
+/// `<intent-filter>` and no `android:exported` when the manifest's target level is above 30
+/// (`ManifestMerger2.checkExportedDeclaration`). Kept with none of those in a manifest of only
+/// the elements below.
+pub(super) fn merge_state(f: &XmlFile, root: u32) -> Option<bool> {
     let mut unknown = false;
     let (mut applications, mut uses_sdks) = (0, 0);
     for e in f.elems() {
@@ -826,8 +834,18 @@ fn merge_state(f: &XmlFile, root: u32) -> Option<bool> {
         if e == root {
             continue;
         }
+        let in_filter = || f.parent(e).is_some_and(|p| f.name(p) == b"intent-filter");
         let key: &[&[u8]] = match tag {
-            b"intent-filter" => return Some(false),
+            // Keyed by its actions and categories (and data); with no child element it has no
+            // key. Two alike are not an error, whatever they hold.
+            b"intent-filter" => {
+                if !f.elem(e).has_child_elems {
+                    return Some(false);
+                }
+                &[]
+            }
+            b"action" | b"category" if in_filter() => &[b"name"],
+            b"data" if in_filter() => &[],
             b"application" => {
                 applications += 1;
                 &[]
@@ -881,6 +899,35 @@ fn merge_state(f: &XmlFile, root: u32) -> Option<bool> {
             }
         }
     }
+    // `checkExportedDeclaration`: the target level is the `<uses-sdk>`'s `targetSdkVersion`, else
+    // its `minSdkVersion`, else 1. A codename or another value is not decided here.
+    let target = || -> Option<u32> {
+        let Some(uses_sdk) = f.elems().find(|&e| f.name(e) == b"uses-sdk") else { return Some(1) };
+        if uses_sdks > 1 || f.parent(uses_sdk) != Some(root) {
+            return None;
+        }
+        let Some(a) = android(f, uses_sdk, b"targetSdkVersion").or_else(|| android(f, uses_sdk, b"minSdkVersion")) else { return Some(1) };
+        let v = f.value(a);
+        if v.is_empty() || !v.iter().all(u8::is_ascii_digit) {
+            return None;
+        }
+        std::str::from_utf8(&v).ok()?.parse().ok()
+    };
+    let application = f.children(root).find(|&c| f.name(c) == b"application");
+    let needs_exported = application.is_some_and(|app| {
+        f.children(app).any(|c| {
+            matches!(f.name(c), b"activity" | b"activity-alias" | b"service" | b"receiver")
+                && f.children(c).any(|i| f.name(i) == b"intent-filter")
+                && android(f, c, b"exported").is_none()
+        })
+    });
+    if needs_exported {
+        match target() {
+            Some(t) if t > 30 => return Some(false),
+            Some(_) => {}
+            None => unknown = true,
+        }
+    }
     if unknown || applications > 1 || uses_sdks > 1 {
         None
     } else {
@@ -888,9 +935,11 @@ fn merge_state(f: &XmlFile, root: u32) -> Option<bool> {
     }
 }
 
-/// The same attributes with the same values, in any order.
+/// The same attributes with the same values, in any order; `tools:` attributes (instructions to
+/// the merger) do not count.
 fn same_attributes(f: &XmlFile, a: u32, b: u32) -> bool {
-    let (x, y) = (f.attrs(a), f.attrs(b));
+    let own = |e: u32| -> Vec<&Attr> { f.attrs(e).iter().filter(|p| f.attr_ns_uri(e, p) != Some(TOOLS_URI)).collect() };
+    let (x, y) = (own(a), own(b));
     x.len() == y.len() && x.iter().all(|p| y.iter().any(|q| f.attr_name(q) == f.attr_name(p) && f.value(q) == f.value(p)))
 }
 

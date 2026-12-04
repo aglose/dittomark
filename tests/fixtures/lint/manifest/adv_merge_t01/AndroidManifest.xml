@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="com.example" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+<uses-permission android:name="a.b.C" tools:ignore="X"/><uses-permission android:name="a.b.C"/>
+    <application android:label="app" android:icon="@mipmap/i" android:allowBackup="false">
+    </application>
+</manifest>

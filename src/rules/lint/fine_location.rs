@@ -11,9 +11,8 @@
 //! app's manifests merged with its modules' and libraries': lintel takes the union of the
 //! project's own (`mains`), and decides only where the merger cannot change the answer (no
 //! `tools:` instructions on these permissions, declarations of one permission agreeing).
-//! Not seen: libraries' (AARs') manifests, and a manifest the merger rejects for another reason
-//! (two different declarations of some other element) when a location permission is declared
-//! twice alike.
+//! The merger also rejects a manifest for reasons of other elements (`manifest::merge_state`).
+//! Not seen: libraries' (AARs') manifests.
 
 use crate::rules::prelude::*;
 
@@ -41,6 +40,9 @@ use super::foreground_service_permission::{mains, target_of, CLI};
 /// instruction to the manifest merger). `a`: its other attributes, sorted, `name=value` a line
 /// each (what the manifest merger compares two declarations of one permission by).
 const LOCATION: u16 = 1;
+
+/// A manifest lint's command line fails to merge (`manifest::merge_state`), at its root.
+const MERGE_LOST: u16 = 2;
 
 const FINE: u64 = 1;
 const APPLIES: u64 = 2;
@@ -124,6 +126,17 @@ impl LintCheck for Check {
         &["uses-permission"]
     }
 
+    fn wants_xml_file(&self) -> bool {
+        true
+    }
+
+    fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
+        let Some(root) = f.root() else { return };
+        if super::manifest::merge_state(f, root) == Some(false) {
+            out.fact(MERGE_LOST, root, f.elem(root).start, b"", b"", b"", 0);
+        }
+    }
+
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
         // lint walks the child elements of the merged manifest's root and compares tag names
         // whole.
@@ -178,9 +191,10 @@ impl LintCheck for Check {
                 // make it fail, and lint then reads the manifest as it is, where the last of
                 // each that applies decides. Otherwise the merged manifest has the first
                 // declaration of each, `tools:` attributes and all.
+                // The merge also fails for reasons of other elements (`manifest::merge_state`).
                 let conflict = group.iter().enumerate().any(|(i, a)| {
                     group[..i].iter().any(|b| (a.n & FINE) == (b.n & FINE) && p.s(a.a) != p.s(b.a))
-                });
+                }) || p.own(MERGE_LOST).iter().any(|m| m.file == group[0].file);
                 let pick = |want: u64| {
                     if conflict {
                         group.iter().rev().find(|f| f.n & (FINE | APPLIES) == want).copied()

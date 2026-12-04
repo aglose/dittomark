@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="IllegalResourceRef"
+        severity="Warning"
+        message="The `android:versionCode` cannot be a resource url, it must be a literal integer"
+        category="Correctness"
+        priority="8"
+        summary="Name and version must be integer or string, not resource"
+        explanation="For the `versionCode` attribute, you have to specify an actual integer literal; you cannot use an indirection with a `@dimen/name` resource. Similarly, the `versionName` attribute should be an actual string, not a string resource url."
+        errorLine1="    package=&quot;com.example&quot; android:versionCode=&quot;@integer/vc&quot; android:versionName=&quot;@string/vn&quot;>"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="IllegalResourceRef"
+        severity="Warning"
+        message="The `android:minSdkVersion` cannot be a resource url, it must be a literal integer (or string if a preview codename)"
+        category="Correctness"
+        priority="8"
+        summary="Name and version must be integer or string, not resource"
+        explanation="For the `versionCode` attribute, you have to specify an actual integer literal; you cannot use an indirection with a `@dimen/name` resource. Similarly, the `versionName` attribute should be an actual string, not a string resource url."
+        errorLine1="    &lt;uses-sdk android:minSdkVersion=&quot;@integer/min&quot; android:targetSdkVersion=&quot;35&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="WrongManifestParent"
+        severity="Fatal"
+        message="The `&lt;uses-library>` element must be a direct child of the &lt;application> element"
+        category="Correctness"
+        priority="6"
+        summary="Wrong manifest parent"
+        explanation="The `&lt;uses-library>` element should be defined as a direct child of the `&lt;application>` tag, not the `&lt;manifest>` tag or an `&lt;activity>` tag. Similarly, a `&lt;uses-sdk>` tag must be declared at the root level, and so on. This check looks for incorrect declaration locations in the manifest, and complains if an element is found in the wrong place."
+        url="https://developer.android.com/guide/topics/manifest/manifest-intro.html"
+        urls="https://developer.android.com/guide/topics/manifest/manifest-intro.html"
+        errorLine1="    &lt;uses-library android:name=&quot;x&quot; />"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="18"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="DuplicateActivity"
+        severity="Fatal"
+        message="Duplicate registration for activity `com.example.A`"
+        category="Correctness"
+        priority="5"
+        summary="Activity registered more than once"
+        explanation="An activity should only be registered once in the manifest. If it is accidentally registered more than once, then subtle errors can occur, since attribute declarations from the two elements are not merged, so you may accidentally remove previous declarations."
+        errorLine1="        &lt;activity android:name=&quot;.A&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="DuplicateActivity"
+        severity="Fatal"
+        message="Duplicate registration for activity `com.example.A`"
+        category="Correctness"
+        priority="5"
+        summary="Activity registered more than once"
+        explanation="An activity should only be registered once in the manifest. If it is accidentally registered more than once, then subtle errors can occur, since attribute declarations from the two elements are not merged, so you may accidentally remove previous declarations."
+        errorLine1="        &lt;activity android:name=&quot;com.example.A&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ManifestOrder"
+        severity="Warning"
+        message="`&lt;uses-permission>` tag appears after `&lt;application>` tag"
+        category="Correctness"
+        priority="5"
+        summary="Incorrect order of elements in manifest"
+        explanation="The `&lt;application>` tag should appear after the elements which declare which version you need, which features you need, which libraries you need, and so on. In the past there have been subtle bugs (such as themes not getting applied correctly) when the `&lt;application>` tag appears before some of these other elements, so it&apos;s best to order your manifest in the logical dependency order."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.INTERNET&quot; />"
+        errorLine2="     ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="43"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="RedundantLabel"
+        severity="Warning"
+        message="Redundant label can be removed"
+        category="Correctness"
+        priority="5"
+        summary="Redundant label on activity"
+        explanation="When an activity does not have a label attribute, it will use the one from the application tag. Since the application has already specified the same label, the label on this activity can be omitted."
+        errorLine1="        &lt;activity android:name=&quot;.A&quot; android:label=&quot;@string/app&quot; android:theme=&quot;@style/T&quot; android:exported=&quot;false&quot; />"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="37"/>
+    </issue>
+
+</issues>

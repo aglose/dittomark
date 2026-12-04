@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <application>
+        <activity android:name=".Main" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name=".Writes"
+            android:authorities="com.example.writes"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider android:name=".Never" android:authorities="com.example.never" android:readPermission="android.permission.READ_CONTACTS" />
+        <provider android:name=".Fails" android:authorities="com.example.fails" android:readPermission="android.permission.READ_CONTACTS" />
+        <provider android:name=".Inferred" android:authorities="com.example.inferred" android:readPermission="android.permission.READ_CONTACTS" />
+    </application>
+</manifest>

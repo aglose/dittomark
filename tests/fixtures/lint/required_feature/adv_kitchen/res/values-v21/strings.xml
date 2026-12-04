@@ -1,0 +1,5 @@
+<resources>
+    <string name="app">App21</string>
+    <string name="auth">com.example.p21</string>
+    <style name="T"/>
+</resources>

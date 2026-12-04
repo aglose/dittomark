@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <uses-sdk android:minSdkVersion="31" />
+    <permission android:name="com.example.permission.MY_PERMISSION" />
+    <uses-permission android:name="com.example.permission.MY_PERMISION" />
+    <uses-permission
+        android:name="com.example.permission.MY_PERMISION" />
+    <uses-permission android:name="com.example.permission.MY_PERMISIO" android:maxSdkVersion="30"/>
+    <application>
+        <activity android:name=".Main">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

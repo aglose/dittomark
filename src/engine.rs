@@ -693,11 +693,19 @@ fn in_scope(ex: &[String], inc: &[String], within: &[String], rel: &[u8]) -> boo
 /// findings, such as IconMissingDensityFolder, at the `res` directory).
 fn is_res_folder(rel: &str) -> bool {
     if rel == "res" || rel.ends_with("/res") {
-        return true;
+        return res_dir_counts(&rel[..rel.len() - 3]);
     }
     let mut parts = rel.rsplit('/');
-    parts.next();
-    parts.next() == Some("res")
+    let last = parts.next().unwrap_or("");
+    parts.next() == Some("res") && res_dir_counts(&rel[..rel.len() - last.len() - 4])
+}
+
+/// Whether a directory named `res`, under `above` (its path up to and including the `/` before
+/// it), is one lint reads resources from. A source set's `res` (or the root's, in the
+/// command-line layout) is; one inside a source set's `assets` or Java `resources` is files the
+/// app ships as they are, which lint never lists as resources.
+fn res_dir_counts(above: &str) -> bool {
+    !above.split('/').any(|seg| seg == "assets" || seg == "resources")
 }
 
 /// A file lint reads as text that is neither Kotlin nor XML: the build's `.properties` files at
@@ -735,7 +743,7 @@ fn classify(rel: &str, name: &str) -> Option<FileKind> {
     parts.next();
     let dir = parts.next()?;
     let res = parts.next()?;
-    if res != "res" {
+    if res != "res" || !res_dir_counts(&rel[..rel.len() - name.len() - dir.len() - 5]) {
         return None;
     }
     // lint takes `.XML` as XML too (`SdkUtils.endsWithIgnoreCase`).
@@ -939,6 +947,7 @@ impl<'e> Worker<'e> {
                 let has_facts = self.sink.facts.facts.len() > first_fact;
                 if has_raw || has_facts {
                     let suppressions = may_suppress(&self.buf);
+                    let comments = has_noinspection(&self.buf);
                     for raw in self.sink.raw.drain(..) {
                         if !self.on[raw.rule as usize] {
                             continue;
@@ -949,6 +958,9 @@ impl<'e> Worker<'e> {
                             && (suppressions || !st.ignore_annotated.is_empty() || !st.ignore_function.is_empty())
                             && kt_suppressed(&kf, raw.node, meta, st, suppressions)
                         {
+                            continue;
+                        }
+                        if raw.node != u32::MAX && comments && meta.origin == Origin::Lint && kt_comment_suppressed(&kf, raw.node, meta) {
                             continue;
                         }
                         let (line, col) = match raw.line {
@@ -967,9 +979,14 @@ impl<'e> Worker<'e> {
                         let (line, col) = self.kt.lexed.line_col(&self.buf, off);
                         let anchor = anchor_hash(&self.buf, &self.kt.lexed.line_starts, line);
                         let mut ignore = Str::default();
-                        if suppressions && node != u32::MAX {
+                        if (suppressions || comments) && node != u32::MAX {
                             self.ignore.clear();
-                            kt_suppress_ids(&kf, node, &mut self.ignore);
+                            if suppressions {
+                                kt_suppress_ids(&kf, node, &mut self.ignore);
+                            }
+                            if comments {
+                                kt_comment_directives(&kf, node, &mut self.ignore);
+                            }
                             if !self.ignore.is_empty() {
                                 ignore = self.sink.facts.put(&self.ignore);
                             }
@@ -1348,6 +1365,114 @@ fn kt_suppressed(f: &KtFile, node: u32, meta: &RuleMeta, st: &RuleState, suppres
         }
     }
     false
+}
+
+/// lint's suppression comment prefix for Kotlin, Java and Gradle scripts (`Context.SUPPRESS_JAVA_COMMENT_PREFIX`):
+/// `//noinspection Id`, or `@noinspection` in a doc comment.
+const NOINSPECTION: &[u8] = b"noinspection ";
+
+/// Whether a source file holds lint's suppression comment prefix anywhere
+/// (`Context.containsCommentSuppress`); most don't, and then nothing needs its lines read.
+fn has_noinspection(src: &[u8]) -> bool {
+    src.windows(NOINSPECTION.len()).any(|w| w == NOINSPECTION)
+}
+
+/// `Context.getSuppressionDirective`: the text after `noinspection ` that governs an element
+/// starting at `start`. That is the rest of the line of a comment that itself starts there, or else
+/// the end of the nearest line above that is not blank, from its last `noinspection ` on, through
+/// the blank lines up to the element's line. lint reads the prefix anywhere on that line, in a
+/// comment or not.
+fn noinspection_directive(src: &[u8], start: usize) -> Option<&[u8]> {
+    let p = NOINSPECTION;
+    if src[start..].starts_with(b"//") || src[start..].starts_with(b"/*") {
+        let mut i = start + 2;
+        while i < src.len() && src[i] == b' ' {
+            i += 1;
+        }
+        if src[i..].starts_with(p) {
+            if let Some(end) = src[i..].iter().position(|&b| b == b'\n') {
+                return Some(&src[i + p.len()..i + end]);
+            }
+        }
+    }
+    if start == 0 || start >= src.len() {
+        return None;
+    }
+    // `lastIndexOf('\n', start) + 1`: the start of the element's line.
+    let line_start = src[..=start].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
+    if line_start <= 1 {
+        return None;
+    }
+    // `findPrefixOnPreviousLine`: back from the end of the line above, over blank lines, to the
+    // start of the first line that is not blank.
+    let mut seen = false;
+    let mut at = None;
+    for off in (0..=line_start - 2).rev() {
+        let c = src[off];
+        if seen && c == b'\n' {
+            break;
+        }
+        if !seen && !java_whitespace(c) {
+            seen = true;
+        }
+        if c == p[0] && src[off..].starts_with(p) {
+            at = Some(off);
+            break;
+        }
+    }
+    let i = at?;
+    (i + p.len() < line_start).then(|| &src[i + p.len()..line_start])
+}
+
+/// `Character.isWhitespace` for one byte of UTF-8 (a byte of a multi-byte character is not).
+fn java_whitespace(c: u8) -> bool {
+    matches!(c, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r' | 0x1C..=0x1F)
+}
+
+/// The places lint reads a suppression comment for an element: where its PSI starts (comments
+/// the compiler binds to it included), and for a named declaration also its name
+/// (`JavaContext.isSuppressedWithComment`).
+fn comment_offsets(f: &KtFile, n: u32) -> [Option<u32>; 2] {
+    let start = crate::rules::psi::psi_start(f, n);
+    let name = f.name_node(n).map(|x| f.span(x).0).filter(|&s| s != start);
+    [Some(start), name]
+}
+
+/// Whether a `noinspection` comment silences a lint finding about `node`: lint asks at the node
+/// and at every element around it (`LintDriver.isSuppressed`). lintel asks at every node of the
+/// tree around it, a superset of UAST's elements, so it may stay quiet where lint reports but
+/// never reports where lint is quiet.
+fn kt_comment_suppressed(f: &KtFile, node: u32, meta: &RuleMeta) -> bool {
+    let mut n = Some(node);
+    while let Some(x) = n {
+        for off in comment_offsets(f, x).into_iter().flatten() {
+            if let Some(dir) = noinspection_directive(f.src, off as usize) {
+                if lint_names(meta, |id| crate::xml::directive_names(dir, id)) || crate::xml::directive_names(dir, "all") {
+                    return true;
+                }
+            }
+        }
+        n = f.tree.parent_of(x);
+    }
+    false
+}
+
+/// The `noinspection` directives that apply at a node, for a fact's suppressions: each as a
+/// `!`-prefixed directive (commas, which split the list, turned to spaces: both part words).
+fn kt_comment_directives(f: &KtFile, node: u32, out: &mut Vec<u8>) {
+    let mut n = Some(node);
+    while let Some(x) = n {
+        for off in comment_offsets(f, x).into_iter().flatten() {
+            if let Some(dir) = noinspection_directive(f.src, off as usize) {
+                if !out.is_empty() {
+                    out.push(b',');
+                }
+                out.push(b'!');
+                out.extend(dir.iter().map(|&b| if b == b',' { b' ' } else { b }));
+            }
+        }
+        n = f.tree.parent_of(x);
+    }
 }
 
 /// Every id named by a `@Suppress`-like annotation around a node, comma-separated.

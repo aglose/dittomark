@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:uses-feature>`: Did you mean `&lt;uses-feature>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;x:uses-feature android:name=&quot;android.hardware.location.gps&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;uses-feture>`: Did you mean `&lt;uses-feature>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;uses-feture android:name=&quot;x&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ManifestTypo"
+        severity="Fatal"
+        message="Misspelled tag `&lt;use-permission>`: Did you mean `&lt;uses-permission>`?"
+        category="Correctness"
+        priority="5"
+        summary="Typos in manifest tags"
+        explanation="This check looks through the manifest, and if it finds any tags that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;use-permission android:name=&quot;x&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+</issues>
