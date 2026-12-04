@@ -5,7 +5,8 @@ detekt's rules, Android lint's checks and compose-rules as one fast check, with 
 dittomark is a single Rust crate with no dependencies: its own Kotlin lexer and parser (a flat tree
 shaped like the Kotlin compiler's PSI), its own XML parser, and every rule running in one pass over
 each file on every core. There is no daemon, no cache and no build step: a whole Android project is
-checked in tens of milliseconds, cold.
+checked in tens of milliseconds, cold. (One thing is kept between runs, and only when the rules that
+need types are given a classpath: what was read from the libraries. See `[types]` below.)
 
 Fidelity is the point. A dittomark rule reports exactly what the original rule of the same id
 reports: the same file, line, column and message. Each port is checked against the original tool's
@@ -47,7 +48,19 @@ min-sdk = 24
 
 [import]                              # findings of the real tools, for checks that need types
 lint = ["build/reports/lint-results-debug.xml"]
+
+[types]                               # experimental: a few detekt rules that need resolved types
+classpath = ["build/classpath.txt"]   # a file listing the jars, AARs and .jmod the code compiles against
+# cache = false                       # or a directory; see below
 ```
+
+With a classpath, what a run reads from the libraries is kept in one file per classpath in the
+user's cache directory (`~/Library/Caches/dittomark`, `$XDG_CACHE_HOME/dittomark` or
+`~/.cache/dittomark`, `%LOCALAPPDATA%\dittomark`), so that the next run opens none of them. The
+file is used only for the same archives, unchanged, and the same build of dittomark, and the
+findings are the same with it and without. `DITTOMARK_CACHE_DIR` or `[types] cache` name another
+directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
+Nothing of the sources is kept.
 
 On GitHub Actions, findings are reported as annotations on the pull request's diff.
 

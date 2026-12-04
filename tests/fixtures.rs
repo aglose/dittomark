@@ -207,6 +207,9 @@ fn lint_fixtures_match_lint() {
 ///
 /// Needs the libraries: `DITTOMARK_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
 /// the JDK's `java.base.jmod`. Skipped without it.
+///
+/// Each rule runs three times: reading the libraries and keeping nothing, reading them and
+/// keeping what was read, and from what was kept. The three must find the same.
 #[test]
 fn type_fixtures_never_over_report() {
     let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
@@ -216,17 +219,36 @@ fn type_fixtures_never_over_report() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types");
     let mut failures = Vec::new();
     let (mut both, mut missed) = (0, 0);
+    let kept = std::env::temp_dir().join(format!("dittomark-test-{}-fixtures", std::process::id()));
+    let _ = std::fs::remove_dir_all(&kept);
     for dir in dirs(&base) {
         let rule = dir.file_name().unwrap().to_string_lossy().to_string();
-        let mut cfg = Config::new(dir.clone());
-        cfg.only = vec![rule.clone()];
-        cfg.lint_enabled = false;
-        cfg.detekt_all_rules = true;
-        cfg.exclude.push("expected.xml".into());
-        cfg.read_classpath_file(Path::new(&cp));
+        let run_with = |lib_cache: Option<&Path>| {
+            let mut cfg = Config::new(dir.clone());
+            cfg.only = vec![rule.clone()];
+            cfg.lint_enabled = false;
+            cfg.detekt_all_rules = true;
+            cfg.exclude.push("expected.xml".into());
+            cfg.read_classpath_file(Path::new(&cp));
+            cfg.lib_cache = lib_cache.map(Path::to_path_buf);
+            let engine = Engine::new(cfg);
+            let run = engine.run();
+            (engine, run)
+        };
+        let found = |run: &dittomark::engine::Run| run.findings.iter().map(|f| (f.rule, f.file, f.line, f.col, f.msg.clone())).collect::<Vec<_>>();
         let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
-        let engine = Engine::new(cfg);
-        let run = engine.run();
+        let (engine, run) = run_with(None);
+        let (_, cold) = run_with(Some(&kept));
+        let (_, warm) = run_with(Some(&kept));
+        if found(&cold) != found(&run) || found(&warm) != found(&run) {
+            failures.push(format!("{rule}: the findings differ with the libraries kept between runs ({} plain, {} keeping, {} from what was kept)\n", run.findings.len(), cold.findings.len(), warm.findings.len()));
+        }
+        if cold.stats.lib_opened && !cold.stats.lib_saved {
+            failures.push(format!("{rule}: the libraries were read and nothing was kept\n"));
+        }
+        if warm.stats.lib_opened || warm.stats.lib_cached == 0 {
+            failures.push(format!("{rule}: the second run read the libraries again\n"));
+        }
         let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
         let allowed: u32 = std::fs::read_to_string(dir.join("missed.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
         for (r, p) in &oracle::compare(&run, &expected, &active, false) {
@@ -241,6 +263,7 @@ fn type_fixtures_never_over_report() {
             }
         }
     }
+    let _ = std::fs::remove_dir_all(&kept);
     println!("types fixtures: {both} findings decided, {missed} left to the real tool");
     assert!(failures.is_empty(), "type fixtures differ:\n{}", failures.join("\n"));
 }

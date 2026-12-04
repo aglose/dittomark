@@ -48,6 +48,7 @@ Options:
   --output FILE          Write the report there instead of to standard output
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
+  --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
 Parity options:
@@ -83,6 +84,7 @@ struct Args {
     threads: usize,
     classpath: Vec<PathBuf>,
     stats: bool,
+    no_cache: bool,
     quiet: bool,
     detekt_report: Option<PathBuf>,
     lint_report: Option<PathBuf>,
@@ -119,6 +121,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         threads: 0,
         classpath: Vec::new(),
         stats: false,
+        no_cache: false,
         quiet: false,
         detekt_report: None,
         lint_report: None,
@@ -163,6 +166,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
             "--classpath" => a.classpath.push(PathBuf::from(value()?)),
             "--stats" => a.stats = true,
+            "--no-cache" => a.no_cache = true,
             "--quiet" => a.quiet = true,
             "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
             "--lint-report" => a.lint_report = Some(PathBuf::from(value()?)),
@@ -182,6 +186,19 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         i += 1;
     }
     Ok(a)
+}
+
+/// The directory a user's programs keep what they can work out again in, and ours in it.
+fn default_cache_dir() -> Option<PathBuf> {
+    let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let base = if cfg!(target_os = "macos") {
+        var("HOME")?.join("Library/Caches")
+    } else if cfg!(windows) {
+        var("LOCALAPPDATA")?
+    } else {
+        var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|h| h.join(".cache")))?
+    };
+    Some(base.join("dittomark"))
 }
 
 fn build_config(a: &Args) -> Result<Config, String> {
@@ -229,6 +246,15 @@ fn build_config(a: &Args) -> Result<Config, String> {
     }
     for p in &a.classpath {
         cfg.read_classpath_file(p);
+    }
+    // Where what is read from the libraries is kept: the command line's word first, then the
+    // environment's, then the configuration file's, then the user's cache directory.
+    if a.no_cache {
+        cfg.lib_cache = None;
+    } else if let Some(dir) = std::env::var_os("DITTOMARK_CACHE_DIR") {
+        cfg.lib_cache = (!dir.is_empty()).then(|| PathBuf::from(dir));
+    } else if !cfg.lib_cache_set {
+        cfg.lib_cache = default_cache_dir();
     }
     if a.threads > 0 {
         cfg.threads = a.threads;
@@ -325,6 +351,15 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
             s.lib_packages,
             s.lib_inflated as f64 / 1e6,
         );
+        if s.lib_kept > 0 || s.lib_saved {
+            eprintln!(
+                "dittomark: libraries: {} questions answered from the {} answers an earlier run kept; archives {}{}",
+                s.lib_cached,
+                s.lib_kept,
+                if s.lib_opened { "opened" } else { "not opened" },
+                if s.lib_saved { format!("; kept for the next run in {:.1} ms", s.lib_save_us as f64 / 1e3) } else { String::new() },
+            );
+        }
         let names = ["library", "lambda", "receiver", "supertype", "import", "overload", "unsupported", "unresolved"];
         let parts: Vec<String> = names.iter().zip(m.unknown.iter()).filter(|(_, n)| **n > 0).map(|(w, n)| format!("{w} {n}")).collect();
         if !parts.is_empty() {

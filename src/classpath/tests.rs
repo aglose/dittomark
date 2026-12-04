@@ -238,7 +238,7 @@ fn class_ty(fq: &str, null: Null) -> Ty {
 #[test]
 fn stdlib_top_level() {
     let Some(stdlib) = stdlib() else { return };
-    let cp = Classpath::open(&[stdlib, PathBuf::from("/no/such.jar")]);
+    let cp = Jars::open(&[stdlib, PathBuf::from("/no/such.jar")]);
     assert_eq!(cp.stats().archives, 1);
 
     // The four `format`: on a String and on String.Companion, each with and without a Locale.
@@ -317,7 +317,7 @@ fn stdlib_top_level() {
 #[test]
 fn stdlib_classes() {
     let Some(stdlib) = stdlib() else { return };
-    let cp = Classpath::open(&[stdlib]);
+    let cp = Jars::open(&[stdlib]);
 
     // Builtins: no class file has them.
     let string = cp.class("kotlin.String").unwrap();
@@ -389,7 +389,7 @@ fn stdlib_classes() {
 #[test]
 fn java_classes() {
     let Some(jmod) = java_base() else { return };
-    let cp = Classpath::open(&[jmod]);
+    let cp = Jars::open(&[jmod]);
     let locale = cp.class("java.util.Locale").unwrap();
     assert_eq!((locale.origin, locale.kind), (Origin::Java, ClassKind::Class));
     let root = locale.members.iter().find(|m| &*m.name == "ROOT").unwrap();
@@ -446,7 +446,7 @@ fn java_classes() {
 #[test]
 fn android_classes() {
     let Some(android) = android_jar() else { return };
-    let cp = Classpath::open(&[android]);
+    let cp = Jars::open(&[android]);
     let context = cp.class("android.content.Context").unwrap();
     assert_ne!(context.flags & class_flags::ABSTRACT, 0);
     // `getString(int)`: an Int in, a String out; annotated `@NonNull` in recent SDKs.
@@ -470,7 +470,7 @@ fn coroutines() {
     let (Some(stdlib), Some(coroutines)) = (stdlib(), gradle_artifact("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "jar")) else {
         return;
     };
-    let cp = Classpath::open(&[stdlib, coroutines]);
+    let cp = Jars::open(&[stdlib, coroutines]);
     let launch = cp.callables("kotlinx.coroutines", "launch");
     let scope = class_ty("kotlinx.coroutines.CoroutineScope", Null::NotNull);
     let on_scope = launch.iter().find(|c| c.receiver.as_ref() == Some(&scope) && c.params.iter().any(|p| &*p.name == "context")).unwrap();
@@ -501,7 +501,7 @@ fn coroutines() {
 #[test]
 fn damaged_input() {
     let Some(stdlib) = stdlib() else { return };
-    let cp = Classpath::open(&[stdlib]);
+    let cp = Jars::open(&[stdlib]);
     let mut next = 12345u32;
     let mut random = move || {
         next = next.wrapping_mul(1664525).wrapping_add(1013904223);
@@ -563,7 +563,7 @@ fn aar() {
         .iter()
         .find_map(|ga| ga.split_once('/').and_then(|(group, artifact)| gradle_artifact(group, artifact, "aar")));
     let Some(aar) = found else { return };
-    let cp = Classpath::open(&[aar.clone()]);
+    let cp = Jars::open(&[aar.clone()]);
     assert_eq!(cp.stats().archives, 1);
     let names = cp.class_file_names();
     assert!(!names.is_empty(), "{} has no classes", aar.display());
@@ -579,7 +579,7 @@ fn aar() {
 fn everything_decodes_on_many_threads() {
     let Some(stdlib) = stdlib() else { return };
     let entries: Vec<PathBuf> = [Some(stdlib), android_jar(), java_base()].into_iter().flatten().collect();
-    let cp = Classpath::open(&entries);
+    let cp = Jars::open(&entries);
     let totals = cp.decode_everything(4, true, &|f| panic!("{} {}: {}", f.archive.display(), f.entry, f.error));
     assert_eq!((totals.failures, totals.signature_mismatches), (0, 0));
     assert!(totals.signatures_checked > 5000);
@@ -588,8 +588,8 @@ fn everything_decodes_on_many_threads() {
 
     // Many threads asking for the same things get the same answers.
     let names = ["kotlin.String", "kotlin.collections.List", "kotlin.Pair", "kotlin.text.Regex", "java.util.Locale", "kotlin.NoSuch"];
-    let alone: Vec<Option<Arc<Class>>> = names.iter().map(|n| Classpath::open(&entries).class(n)).collect();
-    let fresh = Classpath::open(&entries);
+    let alone: Vec<Option<Arc<Class>>> = names.iter().map(|n| Jars::open(&entries).class(n)).collect();
+    let fresh = Jars::open(&entries);
     std::thread::scope(|s| {
         for _ in 0..8 {
             s.spawn(|| {
@@ -602,4 +602,304 @@ fn everything_decodes_on_many_threads() {
         }
     });
     assert_eq!(fresh.stats().packages, 2);
+}
+
+// ---------------------------------------------------------------------------------------------
+// What is kept between runs.
+
+/// A directory of this test's own, empty.
+fn scratch_dir(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("dittomark-test-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn sample_class() -> Class {
+    let string = class_ty("kotlin.String", Null::Nullable);
+    let list = Ty::Class {
+        fq: "kotlin.collections.List".into(),
+        args: vec![TyArg { variance: Variance::Out, ty: Ty::Param { name: "T".into(), null: Null::Platform } }, TyArg { variance: Variance::Star, ty: Ty::Unknown }],
+        null: Null::NotNull,
+        ext_fn: true,
+        suspend_fn: true,
+    };
+    let member = Callable {
+        name: "walk".into(),
+        kind: CallableKind::Fun,
+        receiver: Some(list.clone()),
+        params: vec![Param { name: "into".into(), ty: string.clone(), has_default: true, vararg: false }, Param { name: "rest".into(), ty: Ty::Unknown, has_default: false, vararg: true }],
+        ret: list.clone(),
+        type_params: vec![TypeParam { name: "T".into(), bounds: vec![string.clone(), list.clone()], variance: Variance::In }],
+        flags: callable_flags::PUBLIC | callable_flags::SECONDARY,
+    };
+    let field = Callable { name: "<init>".into(), kind: CallableKind::JavaField, receiver: None, params: Vec::new(), ret: Ty::Unknown, type_params: Vec::new(), flags: 0 };
+    Class {
+        fq: "a.b.Outer.Inner".into(),
+        kind: ClassKind::AnnotationClass,
+        origin: Origin::Builtin,
+        type_params: vec![TypeParam { name: "E".into(), bounds: Vec::new(), variance: Variance::Out }],
+        supertypes: vec![list, string],
+        members: vec![member, field],
+        nested: vec!["Companion".into(), "Deep".into()],
+        companion: Some("Companion".into()),
+        enum_entries: vec!["A".into(), "B".into()],
+        flags: class_flags::SEALED | class_flags::DEPRECATED,
+    }
+}
+
+#[test]
+fn kept_answer_round_trip() {
+    use super::store::{R, W};
+    let class = sample_class();
+    let mut w = W::new();
+    w.class(&class);
+    let bytes = w.finish();
+    let mut r = R::new(&bytes);
+    assert_eq!(r.class(), class);
+    assert!(r.ok());
+
+    let alias = TypeAlias { fq: "a.b.Alias".into(), type_params: class.type_params.clone(), expansion: class.supertypes[0].clone(), flags: class_flags::INTERNAL };
+    let mut w = W::new();
+    w.alias(&alias);
+    w.callable(&class.members[0]);
+    w.names(&class.nested);
+    let more = w.finish();
+    let mut r = R::new(&more);
+    assert_eq!((r.alias(), r.callable(), r.names()), (alias, class.members[0].clone(), class.nested.clone()));
+    assert!(r.ok());
+
+    // An answer cut short, or with something after it, does not read; nor does one panic on
+    // bytes that are not an answer.
+    for cut in 0..bytes.len() {
+        let mut r = R::new(&bytes[..cut]);
+        let _ = r.class();
+        assert!(!r.ok(), "cut at {cut}");
+    }
+    let mut longer = bytes.clone();
+    longer.push(0);
+    let mut r = R::new(&longer);
+    let _ = r.class();
+    assert!(!r.ok());
+    for seed in 0..500u32 {
+        let junk: Vec<u8> = (0..96u32).map(|i| (seed.wrapping_mul(2654435761).wrapping_add(i * 40503) >> 9) as u8).collect();
+        let mut r = R::new(&junk);
+        let _ = r.class();
+        let mut r = R::new(&junk);
+        let _ = (r.alias(), r.callable(), r.names());
+    }
+}
+
+#[test]
+fn kept_file_whole_or_absent() {
+    use super::store::{class_table, write, Contents, Loaded, Packages};
+    let dir = scratch_dir("file");
+    let path = dir.join("libs-0000000000000000.bin");
+    let names: Vec<u64> = (0..1000u64).map(|i| hash(format!("a/b/C{i}").as_bytes())).collect();
+    let classes = class_table(names.iter().copied(), names.len());
+    let mut packages: Vec<u64> = ["a", "a/b", "kotlin"].iter().map(|p| hash(p.as_bytes())).collect();
+    packages.sort_unstable();
+    let answers: Vec<(&[u8], &[u8])> = vec![(b"Ca.b.C1", b"one"), (b"Ca.b.C2", b""), (b"Pa.b", b"three")];
+    let contents = Contents { key: b"these archives", packages: Packages::Hashes(&packages), builtins: b"kotlin.Any\nkotlin.String", answers: &answers, classes: &classes };
+    assert!(write(&path, &contents));
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "nothing but the file is left");
+
+    let loaded = Loaded::open(&path, b"these archives").unwrap();
+    assert_eq!(loaded.get(b"Ca.b.C1"), Some(&b"one"[..]));
+    assert_eq!(loaded.get(b"Ca.b.C2"), Some(&b""[..]));
+    assert_eq!(loaded.get(b"Pa.b"), Some(&b"three"[..]));
+    assert_eq!(loaded.get(b"Ca.b.C"), None);
+    assert_eq!(loaded.get(b"Ca.b.C3"), None);
+    assert_eq!(loaded.answers().count(), 3);
+    assert!(loaded.has_package(hash(b"a/b")) && loaded.has_package(hash(b"kotlin")) && !loaded.has_package(hash(b"a/c")));
+    assert_eq!(loaded.builtins(), b"kotlin.Any\nkotlin.String");
+    assert!(names.iter().all(|&h| loaded.may_have_class(h) == Some(true)));
+    assert_eq!(loaded.may_have_class(hash(b"a/b/D")), Some(false));
+
+    // For other archives, or another build: not this file.
+    assert!(Loaded::open(&path, b"those archives").is_none());
+    assert!(Loaded::open(&path, b"these archive").is_none());
+    assert!(Loaded::open(&dir.join("libs-0000000000000001.bin"), b"these archives").is_none());
+
+    // Cut short anywhere, or with a byte changed anywhere before the class names: absent.
+    let whole = std::fs::read(&path).unwrap();
+    let eager = whole.len() - classes.len() * 8;
+    let damaged = dir.join("libs-0000000000000002.bin");
+    for cut in (0..whole.len()).step_by(7).chain([eager - 1, eager, eager + 1, whole.len() - 1]) {
+        std::fs::write(&damaged, &whole[..cut]).unwrap();
+        assert!(Loaded::open(&damaged, b"these archives").is_none(), "cut at {cut}");
+    }
+    for at in 0..eager {
+        let mut copy = whole.clone();
+        copy[at] ^= 0x40;
+        std::fs::write(&damaged, &copy).unwrap();
+        assert!(Loaded::open(&damaged, b"these archives").is_none(), "byte {at} changed");
+    }
+    // A byte changed among the class names: the rest is good, and they are unknown, not wrong.
+    let mut copy = whole.clone();
+    copy[eager + 80] ^= 1;
+    std::fs::write(&damaged, &copy).unwrap();
+    let loaded = Loaded::open(&damaged, b"these archives").unwrap();
+    assert_eq!(loaded.get(b"Ca.b.C1"), Some(&b"one"[..]));
+    assert_eq!(loaded.may_have_class(names[0]), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// What a classpath says to a set of questions, as text.
+fn answers(cp: &Classpath, classes: &[&str], callables: &[(&str, &str)], aliases: &[&str], packages: &[&str]) -> Vec<String> {
+    let mut out = Vec::new();
+    for fq in classes {
+        out.push(format!("class {fq}: {:?}", cp.class(fq)));
+    }
+    for (package, name) in callables {
+        out.push(format!("callables {package} {name}: {:?}", cp.callables(package, name)));
+    }
+    for fq in aliases {
+        out.push(format!("alias {fq}: {:?}", cp.typealias_decl(fq)));
+    }
+    for package in packages {
+        out.push(format!("package {package}: {} {:?}", cp.has_package(package), cp.names_in(package)));
+    }
+    out
+}
+
+#[test]
+fn kept_answers_are_the_archives_answers() {
+    let (Some(stdlib), Some(java)) = (stdlib(), java_base()) else { return };
+    let dir = scratch_dir("answers");
+    // A copy of one archive, so that it can be changed.
+    let copy = dir.join("stdlib-copy.jar");
+    std::fs::copy(&stdlib, &copy).unwrap();
+    let entries = [copy.clone(), java, PathBuf::from("/no/such.jar")];
+    let kept = dir.join("kept");
+    let files = || std::fs::read_dir(&kept).map(|d| d.flatten().map(|e| e.path()).collect::<Vec<_>>()).unwrap_or_default();
+
+    let classes = ["kotlin.String", "kotlin.collections.List", "kotlin.collections.Map.Entry", "java.util.Map.Entry", "java.util.Locale", "kotlin.Function2", "kotlin.text.Regex", "kotlin.text.StringsKt", "kotlin.NoSuch", "no.such.Class", "kotlin.String.Companion", "kotlin.collections.List.NoSuch"];
+    let callables = [("kotlin.text", "format"), ("kotlin.text", "noSuch"), ("kotlin.collections", "listOf"), ("kotlin", "arrayOf"), ("kotlin", "lazy"), ("no.such", "thing"), ("kotlin.collections", "ArrayList")];
+    let aliases = ["kotlin.collections.ArrayList", "kotlin.Exception", "kotlin.String", "kotlin.collections.listOf", "no.such.Alias"];
+    let packages = ["kotlin", "kotlin.text", "kotlin.collections", "java.util", "no.such", "kotlin.nosuch"];
+    let ask = |cp: &Classpath| answers(cp, &classes, &callables, &aliases, &packages);
+
+    let plain = Classpath::open(&entries);
+    let want = ask(&plain);
+    assert!(!plain.save(), "nothing is kept without a place for it");
+    assert!(want.iter().any(|a| a.starts_with("class kotlin.String: Some")) && want.iter().any(|a| a.starts_with("class kotlin.NoSuch: None")));
+
+    // The first run asks the archives and leaves a file.
+    let cold = Classpath::open_cached(&entries, Some(&kept));
+    assert!(!cold.opened());
+    assert_eq!(ask(&cold), want);
+    assert!(cold.opened() && cold.stats().cached == 0);
+    assert!(cold.save());
+    assert_eq!(files().len(), 1);
+
+    // The second opens no archive, gives the same answers, and has nothing to add.
+    let warm = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(ask(&warm), want);
+    assert_eq!(ask(&warm), want, "and the same when asked again");
+    assert!(!warm.opened(), "every answer came from the file");
+    assert!(warm.stats().cached > 0);
+    assert!(!warm.save());
+
+    // A class no run asked for: that there is none is known from the file; one there is needs
+    // the archives, and is kept from then on.
+    let more = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(more.class("kotlin.text.NoSuchEither"), None);
+    assert_eq!(more.class("kotlin.NoSuch.Nested.Deeper"), None);
+    assert!(more.callables("kotlin.text", "noSuchEither").is_empty());
+    assert_eq!(more.typealias("kotlin.text.NoSuchEither"), None);
+    assert!(!more.opened());
+    assert_eq!(more.class("kotlin.Pair"), plain.class("kotlin.Pair"));
+    assert_eq!(more.callables("kotlin.text", "trim"), plain.callables("kotlin.text", "trim"));
+    assert!(more.opened());
+    assert_eq!(ask(&more), want);
+    assert!(more.save());
+    let again = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(again.class("kotlin.Pair"), plain.class("kotlin.Pair"));
+    assert_eq!(again.callables("kotlin.text", "trim"), plain.callables("kotlin.text", "trim"));
+    assert_eq!(ask(&again), want);
+    assert!(!again.opened() && !again.save());
+
+    // A damaged file is no file: the archives answer, and a good file replaces it.
+    let file = files().pop().unwrap();
+    let mut bytes = std::fs::read(&file).unwrap();
+    bytes[100] ^= 0x10;
+    std::fs::write(&file, &bytes).unwrap();
+    let damaged = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(ask(&damaged), want);
+    assert!(damaged.opened() && damaged.stats().cached == 0);
+    assert!(damaged.save());
+    let mended = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(ask(&mended), want);
+    assert!(!mended.opened());
+
+    // Damage among the class names, the last part of the file: the answers are still good,
+    // but that there is no such class must then be asked of the archives.
+    let file = files().pop().unwrap();
+    let mut bytes = std::fs::read(&file).unwrap();
+    let at = bytes.len() - 64;
+    bytes[at] ^= 0x10;
+    std::fs::write(&file, &bytes).unwrap();
+    let unsure = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(ask(&unsure), want);
+    assert!(!unsure.opened() && unsure.stats().cached > 0);
+    assert_eq!(unsure.class("kotlin.text.NoSuchAtAll"), None);
+    assert!(unsure.opened());
+    assert!(unsure.save());
+    let sure = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(sure.class("kotlin.text.NoSuchAtAll"), None);
+    assert_eq!(sure.class("kotlin.text.NorThis"), None);
+    assert!(!sure.opened());
+
+    // An archive that changed: what was kept of it is not used.
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
+    std::fs::OpenOptions::new().write(true).open(&copy).unwrap().set_modified(later).unwrap();
+    let changed = Classpath::open_cached(&entries, Some(&kept));
+    assert_eq!(ask(&changed), want);
+    assert!(changed.opened() && changed.stats().cached == 0);
+    assert!(changed.save());
+    assert_eq!(files().len(), 1, "the new file replaces the old one");
+
+    // Other archives: another file.
+    let other = Classpath::open_cached(&entries[..2], Some(&kept));
+    assert_eq!(ask(&other), want);
+    assert!(other.opened() && other.save());
+    assert_eq!(files().len(), 2);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn kept_answers_on_many_threads() {
+    let Some(stdlib) = stdlib() else { return };
+    let dir = scratch_dir("threads");
+    let entries = [stdlib];
+    let plain = Classpath::open(&entries);
+    let names = plain.names_in("kotlin.collections");
+    assert!(names.len() > 100);
+    let ask = |cp: &Classpath| {
+        std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..8)
+                .map(|t| {
+                    let names = &names;
+                    scope.spawn(move || {
+                        let mut out = Vec::new();
+                        for name in names.iter().skip(t % 3) {
+                            out.push(format!("{:?} {:?} {:?}", cp.callables("kotlin.collections", name), cp.class(&format!("kotlin.collections.{name}")), cp.typealias(&format!("kotlin.collections.{name}"))));
+                        }
+                        out
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().unwrap()).collect::<Vec<_>>()
+        })
+    };
+    let want = ask(&plain);
+    let cold = Classpath::open_cached(&entries, Some(&dir));
+    cold.set_serial(true);
+    assert_eq!(ask(&cold), want);
+    assert!(cold.save());
+    let warm = Classpath::open_cached(&entries, Some(&dir));
+    assert_eq!(ask(&warm), want);
+    assert!(!warm.opened() && !warm.save());
+    let _ = std::fs::remove_dir_all(&dir);
 }

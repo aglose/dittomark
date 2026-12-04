@@ -92,6 +92,14 @@ pub struct Stats {
     pub lib_packages: u64,
     pub lib_inflated: u64,
     pub lib_us: u64,
+    /// Answers taken from what an earlier run kept of the libraries, of how many it kept;
+    /// whether the archives had to be opened; whether this run added to what is kept, and how
+    /// long writing that took.
+    pub lib_cached: u64,
+    pub lib_kept: u64,
+    pub lib_opened: bool,
+    pub lib_saved: bool,
+    pub lib_save_us: u64,
     pub sem: crate::sem::SemStats,
 }
 
@@ -652,9 +660,15 @@ impl Engine {
     /// that what each file declares is known.
     fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, findings: &mut Vec<Finding>, stats: &mut Stats) {
         let t0 = std::time::Instant::now();
-        let cp = crate::classpath::Classpath::open(&self.cfg.classpath);
+        let cp = crate::classpath::Classpath::open_cached(&self.cfg.classpath, self.cfg.lib_cache.as_deref());
+        let t_open = t0.elapsed();
         let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
         stats.sem_world_us = t0.elapsed().as_micros() as u64;
+        // `DITTOMARK_TIMING=1`: where the time before the second pass went.
+        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+            let l = world.cp.stats();
+            eprintln!("timing: classpath open {:.1} ms, symbol table and default imports {:.1} ms (libraries so far: {} classes, {} packages, {:.1} ms summed)", t_open.as_secs_f64() * 1e3, (t0.elapsed() - t_open).as_secs_f64() * 1e3, l.classes, l.packages, l.decode_nanos as f64 / 1e6);
+        }
         let t1 = std::time::Instant::now();
         world.cp.set_serial(true);
         let threads = self.threads().min(files.len().max(1));
@@ -705,6 +719,12 @@ impl Engine {
         stats.lib_packages = lib.packages;
         stats.lib_inflated = lib.bytes_inflated;
         stats.lib_us = lib.decode_nanos / 1000;
+        stats.lib_cached = lib.cached;
+        stats.lib_kept = lib.kept;
+        stats.lib_opened = world.cp.opened();
+        let t2 = std::time::Instant::now();
+        stats.lib_saved = world.cp.save();
+        stats.lib_save_us = t2.elapsed().as_micros() as u64;
         if self.cfg.last_run {
             // The symbol table, the kept sources and the libraries' directories: left to the
             // operating system, as the workers' tables are.

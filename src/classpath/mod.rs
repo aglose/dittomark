@@ -20,6 +20,10 @@
 //! Where an archive has a class more than once on the classpath, the first archive wins, as on
 //! the JVM. What cannot be decoded is left out (a member, a class) or is `Ty::Unknown` (a type),
 //! never guessed; `decode_everything` decodes all there is and says what failed.
+//!
+//! That is `Jars`. `Classpath` (`cached`) is what the rest of the program asks: it can keep the
+//! answers in a file between runs (`store`), and a run that finds the file for its archives
+//! opens none of them until it asks something no earlier run did.
 
 mod classfile;
 mod display;
@@ -28,9 +32,13 @@ mod java_sig;
 mod kotlin_jvm;
 mod kotlin_metadata;
 mod protobuf;
+mod cached;
+mod store;
 #[cfg(test)]
 mod tests;
 mod zip;
+
+pub use cached::Classpath;
 
 use classfile::ClassFile;
 use kotlin_metadata::{DeclKind, JvmSig, Part};
@@ -259,6 +267,9 @@ pub struct Stats {
     pub bytes_inflated: u64,
     /// Time spent reading and decoding classes and packages.
     pub decode_nanos: u64,
+    /// Answers taken from what an earlier run kept, and how many answers that is in all.
+    pub cached: u64,
+    pub kept: u64,
 }
 
 /// What `Classpath::decode_everything` did.
@@ -305,7 +316,18 @@ pub struct Failure<'a> {
     pub signature: bool,
 }
 
-/// A hash of a name, for the indexes. Not for anything that leaves the process.
+/// What `Jars::index` gives.
+pub(crate) struct Index {
+    /// The hash of each package's directory, sorted, each once.
+    pub packages: Vec<u64>,
+    /// The hash of each class file's name without `.class`.
+    pub classes: Vec<u64>,
+    /// The names of the builtin classes, sorted.
+    pub builtins: Vec<Box<str>>,
+}
+
+/// A hash of a name, for the indexes and for the file `store` keeps: changing it makes the kept
+/// files unreadable, which `store::FORMAT` must then say.
 fn hash(bytes: &[u8]) -> u64 {
     const K: u64 = 0x517c_c1b7_2722_0a95;
     let mut h = 0x9e37_79b9_7f4a_7c15u64 ^ bytes.len() as u64;
@@ -442,7 +464,7 @@ struct PackageData {
     names: ByName<Slot>,
 }
 
-pub struct Classpath {
+pub(crate) struct Jars {
     main: Layer,
     /// The aars: their `classes.jar` is read when a lookup first gets past the jars.
     aars: Vec<(PathBuf, Zip, u32)>,
@@ -675,11 +697,11 @@ enum Decoded {
     Other,
 }
 
-impl Classpath {
+impl Jars {
     /// Opens a classpath: `.jar`, `.aar` (the `classes.jar` inside it) and `.jmod` files (the
     /// classes under `classes/`). An entry that is missing or unreadable is skipped. Only each
     /// archive's central directory is read.
-    pub fn open(entries: &[PathBuf]) -> Classpath {
+    pub fn open(entries: &[PathBuf]) -> Jars {
         let scans = parallel(entries, threads(), open_archive);
         let mut jars = Vec::new();
         let mut aars = Vec::new();
@@ -699,7 +721,7 @@ impl Classpath {
                 }
             }
         }
-        Classpath {
+        Jars {
             main,
             aars,
             nested: OnceLock::new(),
@@ -1058,6 +1080,7 @@ impl Classpath {
 
     /// A top-level Kotlin type alias: what it stands for (`kotlin.collections.ArrayList` is
     /// `java.util.ArrayList<E>`). `typealias_decl` has its type parameters too.
+    #[cfg(test)]
     pub fn typealias(&self, fq: &str) -> Option<Ty> {
         self.typealias_decl(fq).map(|a| a.expansion.clone())
     }
@@ -1069,7 +1092,40 @@ impl Classpath {
             packages: self.stat_packages.load(Ordering::Relaxed),
             bytes_inflated: self.stat_inflated.load(Ordering::Relaxed),
             decode_nanos: self.stat_nanos.load(Ordering::Relaxed),
+            cached: 0,
+            kept: 0,
         }
+    }
+
+    /// The names `package` declares in Kotlin at its top level, each with whether it is a
+    /// function or property (`NAME_CALLABLE`) and whether a type alias (`NAME_ALIAS`).
+    pub(crate) fn package_names(&self, package: &str) -> Vec<(Box<str>, u8)> {
+        if !self.has_package(package) {
+            return Vec::new();
+        }
+        let cell = self.package(package);
+        let Some(data) = cell.get() else { return Vec::new() };
+        let bits = |slot: &Slot| slot.decls.iter().fold(0, |b, (_, d)| b | if d.kind == DeclKind::Alias { cached::NAME_ALIAS } else { cached::NAME_CALLABLE });
+        data.names.iter().map(|(name, slot)| (name.clone(), bits(slot))).collect()
+    }
+
+    /// Every name there is, as hashes: what answers "is there such a package" and "may there be
+    /// such a class" without the archives. Reads the jars inside the aars and the builtins.
+    pub(crate) fn index(&self) -> Index {
+        let mut packages: Vec<u64> = self.layers().flat_map(|l| l.packages.iter().map(|&(h, _)| h)).collect();
+        packages.extend(self.builtins.iter().map(|b| hash(&slashed(&b.package))));
+        packages.sort_unstable();
+        packages.dedup();
+        let classes = self.layers().flat_map(|l| l.classes.iter().flat_map(|m| m.keys().copied())).collect();
+        let mut builtins: Vec<Box<str>> = Vec::new();
+        for file in &self.builtins {
+            if let Some(data) = self.builtin_data(file) {
+                builtins.extend(data.classes.keys().cloned());
+            }
+        }
+        builtins.sort_unstable();
+        builtins.dedup();
+        Index { packages, classes, builtins }
     }
 
     /// How many declarations asked for so far could not be decoded (and were left out).

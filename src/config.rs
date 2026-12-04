@@ -57,6 +57,12 @@ pub struct Config {
     /// The libraries the code is compiled against (jars, AARs, `.jmod`s), for the rules that
     /// need types: `[types] classpath`, a file listing them, or `--classpath`.
     pub classpath: Vec<PathBuf>,
+    /// The directory where what was read from those libraries is kept for the next run
+    /// (`[types] cache`, `DITTOMARK_CACHE_DIR`, by default the user's cache directory); `None`:
+    /// nothing is kept, and every run reads the libraries itself.
+    pub lib_cache: Option<PathBuf>,
+    /// Whether the configuration file said where, or that nothing is to be kept.
+    pub lib_cache_set: bool,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -97,6 +103,8 @@ impl Config {
             target_sdk: None,
             threads: 0,
             classpath: Vec::new(),
+            lib_cache: None,
+            lib_cache_set: false,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -147,6 +155,10 @@ impl Config {
                     for p in toml_list(value) {
                         cfg.read_classpath_file(&cfg.root.join(p));
                     }
+                }
+                ("types", "cache") => {
+                    cfg.lib_cache = (value != "false").then(|| cfg.root.join(toml_str(value)));
+                    cfg.lib_cache_set = true;
                 }
                 ("detekt", "enabled") => cfg.detekt_enabled = value == "true",
                 ("detekt", "config") => {

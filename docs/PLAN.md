@@ -192,6 +192,37 @@ Conditions for the rest of the track:
    archives' directories), then the remaining allocation in call resolution. Memory roughly
    triples on HomeSafe: the kept sources are a tenth of that, the workers' tables and the
    decoded libraries the rest.
+
+   Second round, the libraries kept between runs (2026-12-04). What a run asks of the
+   libraries is kept in one file per classpath in the user's cache directory, and the next
+   run opens no archive at all:
+
+   | 12 cores, all rules on, other builds running | main | three type rules: reading the libraries, from the kept file | every call and lambda: reading, from the kept file |
+   |---|---|---|---|
+   | HomeSafe | 100 ms, 41 MB | 140 ms, 115 MB; 110 ms, 89 MB (1.1x) | 200 ms, 192 MB; 180 ms, 154 MB (1.8x) |
+   | Element X | 370 ms, 244 MB | 430 ms, 343 MB; 390 ms, 314 MB (1.05x) | 510 ms, 443 MB; 470 ms, 390 MB (1.3x) |
+
+   The type rules' own share (symbol table, libraries and second pass, best of five): 34 to
+   20 ms on HomeSafe and 46 to 25 ms on Element X for the three rules, 127 to 92 ms and 199
+   to 102 ms in the worst case. Of that, opening the classpath and building the symbol table
+   went from 10 to 2.5 ms and from 16 to 31 ms down to 5 ms. The run that writes the file
+   pays 2 to 5 ms for it. The findings are byte for byte the same reading the libraries,
+   writing the file, reading from it, and reading from a file another kind of run filled in
+   part; the machine was busy during these measurements, so the ratios are against main in
+   the same batch.
+
+   The file is not the per-artifact, memory-mapped index layer 2 describes below. It holds
+   the hash of every package and class name of the classpath (so "no such class" needs no
+   archive) and the answers that were asked for (a class, a package's top-level names, the
+   functions of one name), each under its question. Why: the standard library has no memory
+   mapping, and a file of answers lets a warm run skip the archives' directories as well,
+   which on Element X's 720 archives was the largest fixed cost. It belongs to one list of
+   archives with their sizes and times and to one build of dittomark; anything else, or a
+   damaged file, and the archives are read again. A question no earlier run asked opens the
+   archives and its answer is added. `--no-cache`, `DITTOMARK_CACHE_DIR` and `[types] cache`
+   say where, or that nothing is kept. Still to do here: the remaining allocation in call
+   resolution; what the second pass costs now is parsing each file again and the resolver
+   itself.
 2. **Every type rule ships with a report from the real detekt on real projects, not only its
    test cases.** Two wrong readings of mine passed all of detekt's cases and were caught by the
    projects and by a probe: a companion object's private property is visible in its class (98
@@ -298,7 +329,7 @@ the resolver, since nothing in them depends on it.
 - **A stale model** means lower recall until CI regenerates it.
 - **detekt 2.0 is still alpha** and its type rules move between alphas (#1, #2).
 - **The README's "no cache" claim changes:** library indexes and the model file are cached.
-  Sources are not.
+  Sources are not. (Done for the libraries; the README says so.)
 - **Memory** if pass two keeps every tree.
 
 ## Issue coverage
