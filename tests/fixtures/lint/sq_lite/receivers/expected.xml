@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;receivers&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="receivers"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        db?.execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        db!!.execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        stored.execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        field?.execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        (writableDatabase as SQLiteDatabase).execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        local.execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SQLiteString"
+        severity="Warning"
+        message="Using column type STRING; did you mean to use TEXT? (STRING is a numeric type and its value can be adjusted; for example, strings that look like integers can drop leading zeroes. See issue explanation for details.)"
+        category="Correctness"
+        priority="5"
+        summary="Using STRING instead of TEXT"
+        explanation="In SQLite, any column can store any data type; the declared type for a column is more of a hint as to what the data should be cast to when stored.&#xA;&#xA;There are many ways to store a string. `TEXT`, `VARCHAR`, `CHARACTER` and `CLOB` are string types, **but `STRING` is not**. Columns defined as STRING are actually numeric.&#xA;&#xA;If you try to store a value in a numeric column, SQLite will try to cast it to a float or an integer before storing. If it can&apos;t, it will just store it as a string.&#xA;&#xA;This can lead to some subtle bugs. For example, when SQLite encounters a string like `1234567e1234`, it will parse it as a float, but the result will be out of range for floating point numbers, so `Inf` will be stored! Similarly, strings that look like integers will lose leading zeroes.&#xA;&#xA;To fix this, you can change your schema to use a `TEXT` type instead."
+        url="https://www.sqlite.org/datatype3.html"
+        urls="https://www.sqlite.org/datatype3.html"
+        errorLine1="        alias.execSQL(&quot;CREATE TABLE a (b STRING)&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Helper.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+</issues>

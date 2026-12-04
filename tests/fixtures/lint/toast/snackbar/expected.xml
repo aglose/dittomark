@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;snackbar&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="snackbar"/>
+    </issue>
+
+    <issue
+        id="ShowToast"
+        severity="Warning"
+        message="Snackbar created but not shown: did you forget to call `show()`?"
+        category="Correctness"
+        priority="6"
+        summary="Toast created but not shown"
+        explanation="`Toast.makeText()` creates a `Toast` but does **not** show it. You must call `show()` on the resulting object to actually make the `Toast` appear."
+        errorLine1="        Snackbar.make(v, &quot;x&quot;, Snackbar.LENGTH_SHORT)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/p/Bars.kt"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ShowToast"
+        severity="Warning"
+        message="Snackbar created but not shown: did you forget to call `show()`?"
+        category="Correctness"
+        priority="6"
+        summary="Toast created but not shown"
+        explanation="`Toast.makeText()` creates a `Toast` but does **not** show it. You must call `show()` on the resulting object to actually make the `Toast` appear."
+        errorLine1="        com.google.android.material.snackbar.Snackbar.make(v, &quot;y&quot;, Snackbar.LENGTH_LONG)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Bars.kt"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ShowToast"
+        severity="Warning"
+        message="Snackbar created but not shown: did you forget to call `show()`?"
+        category="Correctness"
+        priority="6"
+        summary="Toast created but not shown"
+        explanation="`Toast.makeText()` creates a `Toast` but does **not** show it. You must call `show()` on the resulting object to actually make the `Toast` appear."
+        errorLine1="        val unused = Snackbar.make(v, &quot;z&quot;, Snackbar.LENGTH_LONG)"
+        errorLine2="                     ~~~~~~~~~~~~~">
+        <location
+            file="src/p/Bars.kt"
+            line="12"
+            column="22"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="p">
+<<<<<<< HEAD
+    <uses-sdk android:minSdkVersion="21" />
+=======
+    <uses-sdk android:minSdkVersion="23" />
+>>>>>>> feature
+</manifest>

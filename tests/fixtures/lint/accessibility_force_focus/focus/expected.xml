@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;focus&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="focus"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, args)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(64, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(0x40, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(0b100_0000, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction((64), null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS.id, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        view.performAccessibilityAction(if (args == null) ACTION_ACCESSIBILITY_FOCUS else 0, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        label.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        button.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        nullable?.performAccessibilityAction("
+        errorLine2="        ^">
+        <location
+            file="src/p/Focus.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        nullable!!.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        (any as View).performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        stored.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        group?.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="33"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AccessibilityFocus"
+        severity="Warning"
+        message="Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps"
+        category="Accessibility"
+        priority="5"
+        summary="Forcing accessibility focus"
+        explanation="Forcing accessibility focus interferes with screen readers and gives an inconsistent user experience, especially across apps."
+        errorLine1="        local.performAccessibilityAction(ACTION_ACCESSIBILITY_FOCUS, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Focus.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+</issues>

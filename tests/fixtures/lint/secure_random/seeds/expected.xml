@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;seeds&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="seeds"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(42)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="7"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(42L)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(-1L)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="9"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(+1)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed((7))"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(0x10)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(0b1010)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(1_000_000L)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(1 + 2)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(3 * 4 - 5)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(byteArrayOf(1, 2, 3))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(byteArrayOf())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(byteArrayOf(-1, (2)))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="It is dangerous to seed `SecureRandom` with the current time because that value is more predictable to an attacker than the default seed"
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(System.currentTimeMillis())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="It is dangerous to seed `SecureRandom` with the current time because that value is more predictable to an attacker than the default seed"
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(System.nanoTime())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="It is dangerous to seed `SecureRandom` with the current time because that value is more predictable to an attacker than the default seed"
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(java.lang.System.nanoTime())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="It is dangerous to seed `SecureRandom` with the current time because that value is more predictable to an attacker than the default seed"
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed((System.nanoTime()))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="It is dangerous to seed `SecureRandom` with the current time because that value is more predictable to an attacker than the default seed"
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(nanoTime())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(1)"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="50"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SecureRandom"
+        severity="Warning"
+        message="Do not call `setSeed()` on a `SecureRandom` with a fixed seed: it is not secure. Use `getSeed()`."
+        category="Security"
+        priority="9"
+        summary="Using a fixed seed with `SecureRandom`"
+        explanation="Specifying a fixed seed will cause the instance to return a predictable sequence of numbers. This may be useful for testing but it is not appropriate for secure use."
+        url="https://goo.gle/SecureRandom"
+        urls="https://goo.gle/SecureRandom,https://developer.android.com/reference/java/security/SecureRandom.html"
+        errorLine1="        r.setSeed(1)"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/p/Seeds.kt"
+            line="50"
+            column="9"/>
+    </issue>
+
+</issues>

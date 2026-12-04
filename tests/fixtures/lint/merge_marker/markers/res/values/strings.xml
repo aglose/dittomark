@@ -1,0 +1,15 @@
+<resources>
+<<<<<<< HEAD
+    <string name="a">A</string>
+=======
+    <string name="a">B</string>
+>>>>>>> 1234abcd
+    <string name="b">B</string>
+<<<<<<<HEAD
+=======x
+======= 
+>>>>>>>tail
+ <<<<<<< indented
+    <!-- =======
+    -->
+</resources>

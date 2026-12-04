@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;constructors&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="constructors"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="        val v = AllowAllHostnameVerifier()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="9"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="        val w = org.apache.http.conn.ssl.AllowAllHostnameVerifier()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="10"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="        val x = AllowAll()"
+        errorLine2="                ~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="11"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="        val o = object : AllowAllHostnameVerifier() {}"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="12"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="class Sub : AllowAllHostnameVerifier()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="class SubWithDefaults(val x: Int = 1) : AllowAllHostnameVerifier()"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="21"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="AllowAllHostnameVerifier"
+        severity="Warning"
+        message="Using the `AllowAllHostnameVerifier` HostnameVerifier is unsafe because it always returns true, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure `HostnameVerifier`"
+        explanation="This check looks for use of HostnameVerifier implementations whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/AllowAllHostnameVerifier"
+        urls="https://goo.gle/AllowAllHostnameVerifier"
+        errorLine1="class SubWithDefaults(val x: Int = 1) : AllowAllHostnameVerifier()"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Verifiers.kt"
+            line="21"
+            column="41"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;no_getter&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="no_getter"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="    JThread.setDefaultUncaughtExceptionHandler(h)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Aliased.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="        Thread.setDefaultUncaughtExceptionHandler(h)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/App.kt"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="        Thread.setDefaultUncaughtExceptionHandler { _, e -> println(e) }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/App.kt"
+            line="6"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="        java.lang.Thread.setDefaultUncaughtExceptionHandler(h)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/App.kt"
+            line="7"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="class Twice(val unit: Unit = Thread.setDefaultUncaughtExceptionHandler(null))"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/App.kt"
+            line="18"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="class Twice(val unit: Unit = Thread.setDefaultUncaughtExceptionHandler(null))"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/App.kt"
+            line="18"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="DefaultUncaughtExceptionDelegation"
+        severity="Warning"
+        message="Must call `getDefaultUncaughtExceptionHandler()` to get the existing handler, and call `existingHandler.uncaughtException(thread, throwable)` from your new handler"
+        category="Correctness"
+        priority="5"
+        summary="Missing default uncaught exception handler delegation"
+        explanation="A default uncaught exception handler should usually call the existing (previously set) default uncaught exception handler. This is especially true on Android, which uses a default uncaught exception handler to handle crashes. This lint check reports calls to `setDefaultUncaughtExceptionHandler` unless we can also see a call to `getDefaultUncaughtExceptionHandler` (to get the existing handler) in the same module. Make sure you also call `existingHandler.uncaughtException(thread, throwable)` from your new handler."
+        errorLine1="    Thread.setDefaultUncaughtExceptionHandler(h)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Second.kt"
+            line="4"
+            column="5"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;tokens&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="tokens"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val escapeBefore = &quot;\thttp://user:pwd@host&quot;"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="5"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val templateBefore = &quot;$name http://user:pwd@host&quot;"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="7"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val templateAfter = &quot;http://user:pwd@host$name&quot;"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="8"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val longTemplate = &quot;${name}http://user:pwd@host&quot;"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="9"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="        http://user:pwd@host"
+        errorLine2="         ^">
+        <location
+            file="src/p/Tokens.kt"
+            line="15"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val rawQuote = &quot;&quot;&quot;say &quot;http://user:pwd@host&quot; now&quot;&quot;&quot;"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="17"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val rawBackslash = &quot;&quot;&quot;a\http://user:pwd@host&quot;&quot;&quot;"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="18"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    val longOk = &quot;${&quot;x&quot;.repeat(1)}aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa http://u:p@h&quot;"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="21"
+            column="536"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    @Deprecated(&quot;see http://u:p@h&quot;)"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="24"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="AuthLeak"
+        severity="Warning"
+        message="Possible credential leak"
+        category="Security"
+        priority="6"
+        summary="Code might contain an auth leak"
+        explanation="Strings in java apps can be discovered by decompiling apps, this lint check looks for code which looks like it may contain an url with a username and password"
+        url="https://goo.gle/AuthLeak"
+        urls="https://goo.gle/AuthLeak"
+        errorLine1="    @field:Suppress(&quot;http://u:p@h&quot;)"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/p/Tokens.kt"
+            line="30"
+            column="23"/>
+    </issue>
+
+</issues>
