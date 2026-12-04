@@ -9,6 +9,7 @@ pub mod baseline;
 pub mod cli;
 pub mod config;
 pub mod custom;
+pub mod detekt_version;
 pub mod engine;
 pub mod glob;
 pub mod import;

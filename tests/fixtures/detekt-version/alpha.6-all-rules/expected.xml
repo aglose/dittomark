@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="4" column="7" severity="error" message="Point is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="7" severity="error" message="Account is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="5" severity="error" message="The function destructure is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="29" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="41" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="The property windowsPath is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="19" severity="error" message="The property id is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="32" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="12" column="5" severity="error" message="The destructuring declaration contains 4 but only 3 are allowed." source="detekt.DestructuringDeclarationWithTooManyEntries" />
+	<error line="7" column="5" severity="error" message="windowsPath can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="13" severity="error" message="The `constructor` keyword on Point is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="7" column="19" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+</file>
+<file name="Second.kt">
+	<error line="4" column="7" severity="error" message="First is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="7" severity="error" message="Second is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+</checkstyle>

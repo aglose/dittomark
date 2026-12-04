@@ -41,9 +41,9 @@ alpha.6, with no classpath, reports no other rule that `dittomark rules --unport
 type resolution. Releases before alpha.6 were not checked.
 
 The deep tier covers it: import a real detekt report (`[import]` in `dittomark.toml`) made by a
-run that includes the rule, which for alpha.7 means one with type resolution. Following an earlier
-alpha's defaults is [issue #2](https://github.com/aglose/dittomark/issues/2); as decided there, it
-covers only the rules dittomark implements, so it does not bring these back.
+run that includes the rule, which for alpha.7 means one with type resolution. `[detekt] version`
+(see "Earlier detekt releases") follows an earlier alpha's defaults only for the rules dittomark
+implements, so it does not bring these back.
 
 ## Reviews not done
 
@@ -96,6 +96,27 @@ them); the fixture test allows misses there and nothing else.
   is a list item, and silently drops what follows it in that list.
 - An imported report's absolute path outside the root loses its leading `/` and is reported under
   that path, though the import means to skip it.
+
+## Earlier detekt releases
+
+`[detekt] version` (2.0.0-alpha.4, .5 or .6) follows that release's default configuration: which
+rules exist, which are on by default, and option defaults (`src/detekt_version.rs`, compared with
+detekt's `default-detekt-config.yml` at each tag). It does not follow the rest:
+
+- Rule code that changed in alpha.7 reports as alpha.7's does. Ported rules whose code differs,
+  compared at the tags: ComplexCondition (on by default; up to alpha.6 it counts the `&&` and
+  `||` in the text of the condition's longest binary expression, string contents included,
+  where alpha.7 counts the operators), RedundantVisibilityModifier (off by default; alpha.7 also
+  reports `internal` on a constructor of an `internal` class, an over-report for earlier
+  releases), ForbiddenImport (alpha.7 matches a star import as `java.util.*`, earlier releases
+  as `java.util`) and OutdatedDocumentation (alpha.7 reports each mismatch separately and
+  ignores tags that name `override` constructor properties; alpha.4 and .5 also do not recover
+  tags that an inline code span swallows).
+- Rule sets are alpha.7's: settings under an earlier rule set for the rules alpha.7 moved to
+  `standard-library` (`performance: ForEachOnRange`) are not read (issue #1).
+- Checked against a real detekt alpha.6 (`tests/fixtures/detekt-version`); alpha.4 and .5 only
+  through their default configuration, which is alpha.6's without two options of unported rules.
+- Releases before alpha.4 (renamed rules and options) and detekt 1.x are not supported.
 
 ## Code to consolidate
 

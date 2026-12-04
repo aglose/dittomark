@@ -11,7 +11,9 @@ id, rule set, default-on flag and default excludes. To implement it:
 - set `IMPLEMENTED` to `true`;
 - give `Rule` fields for its options, read them in `configure` with the same keys and defaults as
   the original (`cfg.int("allowedLines", 60)`, `cfg.bool(…)`, `cfg.str(…)`, `cfg.list(…)`), and
-  make `Default` call `configure(&RuleConfig::empty())` so the defaults live in one place;
+  make `Default` call `configure(&RuleConfig::empty())` so the defaults live in one place (they
+  are alpha.7's; an earlier release's default-on flag or option default that differs belongs in
+  `src/detekt_version.rs`, which `[detekt] version` applies);
 - name the node kinds it wants in `kinds()`, and do the work in `node(f, n, out)`, which is called
   once for every node of those kinds; or implement `file(f, out)` for a rule about lines, comments
   or the file as a whole;

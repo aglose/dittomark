@@ -3,6 +3,8 @@
 //! same findings: same rule, file, line, column and message.
 //!
 //! - `tests/fixtures/detekt/<RuleId>[-<variant>]/`: Kotlin files, an optional `config.yml`.
+//! - `tests/fixtures/detekt-version/<case>/`: Kotlin files and detekt's report with one 2.0
+//!   release's default configuration, every rule at once.
 //! - `tests/fixtures/lint/<module>/<case>/`: a project in lint's command-line layout.
 //!
 //! A fixture may carry a `dittomark.toml` with the settings its real-tool run had (lint's
@@ -61,10 +63,14 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
     }
     let expected_path = root.join("expected.xml");
     let expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, "") }.ok()?;
-    let engine = Engine::new(cfg);
+    differences(&Engine::new(cfg), &expected, gap)
+}
+
+/// How dittomark's run differs from the real tool's report, as text; `None` if it does not.
+fn differences(engine: &Engine, expected: &[oracle::Expected], gap: bool) -> Option<String> {
     let run = engine.run();
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
-    let table = oracle::compare(&run, &expected, &active, false);
+    let table = oracle::compare(&run, expected, &active, false);
     let mut out = String::new();
     for (rule, p) in &table {
         let wrong = if gap { p.extra != 0 || p.same_col != p.both || p.same_msg != p.both || p.same_sev != p.both } else { !p.exact() };
@@ -153,6 +159,41 @@ fn detekt_fixtures_match_detekt() {
     }
     eprintln!("detekt fixtures: {ran} run, {} differ", failures.len());
     assert!(failures.is_empty(), "fixtures that differ from detekt:\n{}", failures.join("\n"));
+}
+
+/// `tests/fixtures/detekt-version/<case>/`: detekt's report with the default configuration of one
+/// 2.0 release (`--all-rules` where the case's `dittomark.toml` says `all-rules`), not one rule at a
+/// time: which rules are on, and their default options, are what is under test. The case's
+/// `dittomark.toml` names the release (`[detekt] version`; none means 2.0.0-alpha.7).
+#[test]
+fn detekt_version_fixtures_match_that_release() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/detekt-version");
+    let implemented: Vec<&str> = dittomark::rules::detekt::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let (mut ran, mut failures) = (0, Vec::new());
+    for dir in dirs(&base) {
+        ran += 1;
+        let name = dir.file_name().unwrap().to_string_lossy().to_string();
+        let mut cfg = Config::load(dir.clone(), &dir.join("dittomark.toml")).unwrap();
+        cfg.lint_enabled = false;
+        cfg.exclude.push("expected.xml".into());
+        cfg.exclude.push("dittomark.toml".into());
+        let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
+        let engine = Engine::new(cfg);
+        // `differences` leaves out the report's rules dittomark has off: here, being off is wrong.
+        let mut diff = String::new();
+        for e in &expected {
+            let on = engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == e.rule && st.active);
+            if !on && implemented.contains(&e.rule.as_str()) {
+                diff.push_str(&format!("  {}: off, and the report has it at {}:{}\n", e.rule, e.file, e.line));
+            }
+        }
+        diff.push_str(&differences(&engine, &expected, false).unwrap_or_default());
+        if !diff.is_empty() {
+            failures.push(format!("{name}\n{diff}"));
+        }
+    }
+    eprintln!("detekt version fixtures: {ran} run, {} differ", failures.len());
+    assert!(ran > 0 && failures.is_empty(), "fixtures that differ from their detekt release:\n{}", failures.join("\n"));
 }
 
 #[test]
