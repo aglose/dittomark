@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(indexOf(1) > 0)"
+        errorLine2="               ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="10"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(StringBuilder() != null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="13"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(maxOf(1, 2) > 0)"
+        errorLine2="               ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="14"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(run { true })"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="15"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert({ true }())"
+        errorLine2="               ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="17"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert((s ?: &quot;&quot;) == &quot;a&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="27"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(s == &quot;${maxOf(1, 2)}&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="30"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(a as? Boolean ?: false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="33"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(arr[maxOf(x, 1)] > 0)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="36"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(when (x) { 1 -> true else -> false })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="38"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (x > 0) true else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="39"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(lbl@ true)"
+        errorLine2="               ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="40"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(Shapes::arr != null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="46"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(Shapes::class != null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="47"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(object : Any() {} != null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="48"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(try { true } finally { })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="49"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (x == 0 == true)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="54"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (s == &quot;c&quot;)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="55"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (s == &quot;$x&quot;)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="57"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (s == &quot;&quot;)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="58"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (s == &quot;&quot;&quot;c&quot;&quot;&quot;)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="59"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (x == -1)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="60"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (x == arr[x])))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="64"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(x == 0 == (x == 0 == (s as String == &quot;&quot;)))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="67"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="            assert(run { x > 6 })"
+        errorLine2="                   ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="83"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="            1 -> assert(run { x > 2 })"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="90"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="            1, 2 -> assert(run { x > 3 })"
+        errorLine2="                           ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="93"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(javaClass.desiredAssertionStatus() || run { true })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="95"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(run { true }) { &quot;m&quot; }"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="100"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(lazyMessage = { &quot;m&quot; }, value = run { true })"
+        errorLine2="                                              ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="101"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert((run { true }))"
+        errorLine2="                ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="102"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        kotlin.assert(run { true })"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="103"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="            assert(run { true })"
+        errorLine2="                   ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="108"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="                assert(run { true })"
+        errorLine2="                       ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="115"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="                assert(run { true })"
+        errorLine2="                       ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="120"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        val l = { assert(run { true }) }"
+        errorLine2="                         ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="123"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(run { true })"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="129"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="            assert(run { true })"
+        errorLine2="                   ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="136"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(run { true })"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="144"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="    assert(run { true })"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="149"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="    val l = { assert(run { true }) }"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="151"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="    assert(run { true })"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Expensive.kt"
+            line="155"
+            column="12"/>
+    </issue>
+
+</issues>

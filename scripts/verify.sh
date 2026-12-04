@@ -16,7 +16,7 @@ fail=0
 cargo build --release -q 2>&1 | grep -E '^(error|warning: unused)' && fail=1
 cargo test --release -q --lib 2>&1 | grep -E 'test result|FAILED|panicked' | sed 's/^/unit: /'
 cargo test --release -q --test fixtures -- --nocapture > "$OUT/fixtures.txt" 2>&1 || fail=1
-grep -E '^(detekt|lint) fixtures:' "$OUT/fixtures.txt" | sed 's/^/fixtures: /'
+grep -oE '(detekt|lint|custom) fixtures: .*' "$OUT/fixtures.txt" | sed 's/^/fixtures: /'
 [ "${1:-}" = quick ] && exit $fail
 L=./target/release/lintel
 $L parity "$H" --all-rules --include '*/src/**/*.kt,features/*/src/**/*.kt' --detekt-report $S/oracle/homesafe-detekt-all.xml --examples > "$OUT/hs-detekt.txt" 2>&1 || fail=1

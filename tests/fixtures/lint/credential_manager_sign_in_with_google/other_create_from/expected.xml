@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="CredentialManagerSignInWithGoogle"
+        severity="Warning"
+        message="Use of `:googleid` classes without use of `GoogleIdTokenCredential.createFrom`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Sign in with Google API"
+        explanation="When using `:googleid` classes like `GetGoogleIdOption` and `GetSignInWithGoogleOption`, you must handle the response using `GoogleIdTokenCredential.createFrom`.&#xA;&#xA;This check reports all uses of these `:googleid` classes if there are no references to `GoogleIdTokenCredential[.Companion].createFrom`."
+        url="https://developer.android.com/identity/sign-in/credential-manager-siwg#create-sign"
+        urls="https://developer.android.com/identity/sign-in/credential-manager-siwg#create-sign"
+        errorLine1="    GetGoogleIdOption.createFrom(data),"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Handle.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerSignInWithGoogle"
+        severity="Warning"
+        message="Use of `:googleid` classes without use of `GoogleIdTokenCredential.createFrom`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Sign in with Google API"
+        explanation="When using `:googleid` classes like `GetGoogleIdOption` and `GetSignInWithGoogleOption`, you must handle the response using `GoogleIdTokenCredential.createFrom`.&#xA;&#xA;This check reports all uses of these `:googleid` classes if there are no references to `GoogleIdTokenCredential[.Companion].createFrom`."
+        url="https://developer.android.com/identity/sign-in/credential-manager-siwg#create-sign"
+        urls="https://developer.android.com/identity/sign-in/credential-manager-siwg#create-sign"
+        errorLine1="fun option(): Any = GetGoogleIdOption.Builder().build()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Options.kt"
+            line="5"
+            column="21"/>
+    </issue>
+
+</issues>

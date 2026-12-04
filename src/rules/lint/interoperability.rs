@@ -1,60 +1,30 @@
 //! lint's `InteroperabilityDetector`.
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/InteroperabilityDetector.kt`.
-//! Issues:
-//! - KotlinPropertyAccess: Kotlin Property Access (kotlin-semantic, off by default)
-//! - LambdaLast: Lambda Parameters Last (kotlin-semantic, off by default)
-//! - NoHardKeywords: No Hard Kotlin Keywords (kotlin-syntactic, off by default)
-//! - UnknownNullness: Unknown nullness (kotlin-syntactic, off by default)
+//! Issues: none ported; all four are in `UNPORTED`.
+//!
+//! On a Kotlin file the detector's `createUastHandler` returns its `KotlinVisitor` (only when
+//! UnknownNullness is enabled) and nothing else: "The remaining checks apply only to Java code".
+//! So NoHardKeywords, LambdaLast and KotlinPropertyAccess never report on Kotlin (lint 9.6 on a
+//! Kotlin file with a method named `` `when` ``, a property `` `in` ``, `setFoo`/`hasFoo` and
+//! `run(r: Runnable, x: Int)` reports none of them), and lintel does not parse Java.
+//! UnknownNullness on Kotlin reports a public function or property without a declared type
+//! whose inferred type is a flexible (platform) type or has one among its type arguments, and
+//! puts that type in the message: that is the compiler's type inference.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static KOTLIN_PROPERTY_ACCESS: RuleMeta = RuleMeta {
-    id: "KotlinPropertyAccess",
-    origin: Origin::Lint,
-    set: "Interoperability:Kotlin Interoperability",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static LAMBDA_LAST: RuleMeta = RuleMeta {
-    id: "LambdaLast",
-    origin: Origin::Lint,
-    set: "Interoperability:Kotlin Interoperability",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static NO_HARD_KEYWORDS: RuleMeta = RuleMeta {
-    id: "NoHardKeywords",
-    origin: Origin::Lint,
-    set: "Interoperability:Kotlin Interoperability",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static UNKNOWN_NULLNESS: RuleMeta = RuleMeta {
-    id: "UnknownNullness",
-    origin: Origin::Lint,
-    set: "Interoperability:Kotlin Interoperability",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&KOTLIN_PROPERTY_ACCESS, &LAMBDA_LAST, &NO_HARD_KEYWORDS, &UNKNOWN_NULLNESS];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("KotlinPropertyAccess", "reports only on Java sources (lint's Kotlin visitor does not check it), which lintel does not parse"),
+    ("LambdaLast", "reports only on Java sources (lint's Kotlin visitor does not check it), which lintel does not parse"),
+    ("NoHardKeywords", "reports only on Java sources (lint's Kotlin visitor does not check it), which lintel does not parse"),
+    ("UnknownNullness", "on Kotlin it needs the inferred type of a declaration without a declared type (whether it is a platform type); on Java, lintel does not parse Java"),
+];
 
 #[derive(Default)]
 pub struct Check;

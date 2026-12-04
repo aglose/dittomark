@@ -1,0 +1,928 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert((s ?: y++) == null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="33"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(lbl@ (y++ > 0))"
+        errorLine2="               ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="34"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(maxOf(1, 2) > 0 &amp;&amp; y++ > 0)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="37"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(when { else -> true } &amp;&amp; y++ > 0)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="39"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert({ y++ > 0 }())"
+        errorLine2="               ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="40"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { val z = y++; true } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="47"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { while (y > 0) { y-- }; true } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="48"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { field = 3; true } else { y++; false })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="49"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { true } else { y += 2; false })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="50"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) y++ > 1 else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="51"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y++ > 0) true else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="52"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(try { y++ > 0 } finally { y = 2 })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="53"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(try { y > 0 } catch (e: Exception) { y++ > 0 } finally { y = 2 })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="54"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(try { y > 0 } catch (e: Exception) { y++ > 0 })"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="55"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { for (k in 0..2) y-- ; true } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="56"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { do { y *= 2 } while (y &lt; 9); true } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="57"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { if (y > 1) { y %= 3 }; true } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="58"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { return } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="59"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ExpensiveAssertion"
+        severity="Warning"
+        message="Kotlin assertion arguments are always evaluated, even when assertions are off. Consider surrounding assertion with `if (javaClass.desiredAssertionStatus()) { assert(...) }`"
+        category="Performance"
+        priority="6"
+        summary="Expensive Assertions"
+        explanation="In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they&apos;re just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.&#xA;&#xA;This means that the arguments to the `assert` call will **always** be evaluated. If you&apos;re doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.&#xA;&#xA;This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.&#xA;&#xA;You can work around this by writing your own inline assert method instead:&#xA;&#xA;```kotlin&#xA;@Suppress(&quot;INVISIBLE_REFERENCE&quot;, &quot;INVISIBLE_MEMBER&quot;)&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (_Assertions.ENABLED &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```&#xA;&#xA;In Android, because assertions are not enforced at runtime, instead use this:&#xA;&#xA;```kotlin&#xA;inline fun assert(condition: () -> Boolean) {&#xA;    if (BuildConfig.DEBUG &amp;&amp; !condition()) {&#xA;        throw AssertionError()&#xA;    }&#xA;}&#xA;```"
+        errorLine1="        assert(if (y > 0) { { y++ }; true } else false)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="60"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(y++ > 0)"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="11"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: --y"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(--y > 0)"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="12"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: ++y"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(++y > 0)"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="13"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y--"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(0 &lt; y--)"
+        errorLine2="                   ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="14"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert((y++) > 0)"
+        errorLine2="                ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="15"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert((((y++ > 0))))"
+        errorLine2="                  ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="16"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: arr[y]++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(arr[y]++ > 0)"
+        errorLine2="               ~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="17"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y--"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(!true &amp;&amp; y-- > 0)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="21"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(s!!.length > 0 &amp;&amp; y++ > 0)"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="22"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(&quot;${y++}&quot; == s)"
+        errorLine2="                  ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="27"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(&quot;a${y++}&quot; == s)"
+        errorLine2="                   ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="28"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(s == &quot;$y&quot; &amp;&amp; y++ > 0)"
+        errorLine2="                            ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="29"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert((i to y++) == null)"
+        errorLine2="                     ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="30"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y--"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(i in l &amp;&amp; y-- > 0)"
+        errorLine2="                         ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="31"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(y++ in l)"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="32"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(@Suppress(&quot;x&quot;) y++ > 0)"
+        errorLine2="                              ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="35"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(l.size > 0 &amp;&amp; l.isEmpty() &amp;&amp; y++ > 0)"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="36"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(maxOf(1, 2) > 0 &amp;&amp; y++ > 0)"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="37"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(StringBuilder().length > 0 &amp;&amp; y++ > 0)"
+        errorLine2="                                             ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="38"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(when { else -> true } &amp;&amp; y++ > 0)"
+        errorLine2="                                        ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="39"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(s is String &amp;&amp; y++ > 0)"
+        errorLine2="                              ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="41"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert((s as Any) != null &amp;&amp; y++ > 0)"
+        errorLine2="                                     ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="42"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y--"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) { while (y > 0) { y-- }; true } else false)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="48"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: field = 3"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) { field = 3; true } else { y++; false })"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="49"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y += 2"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) { true } else { y += 2; false })"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="50"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) y++ > 1 else false)"
+        errorLine2="                          ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="51"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y++ > 0) true else false)"
+        errorLine2="                   ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="52"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(try { y++ > 0 } finally { y = 2 })"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="53"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y = 2"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(try { y > 0 } catch (e: Exception) { y++ > 0 } finally { y = 2 })"
+        errorLine2="                                                                      ~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="54"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y--"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) { for (k in 0..2) y-- ; true } else false)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="56"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y *= 2"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) { do { y *= 2 } while (y &lt; 9); true } else false)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="57"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y %= 3"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(if (y > 0) { if (y > 1) { y %= 3 }; true } else false)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="58"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(lazyMessage = { &quot;no&quot; }, value = y++ > 0)"
+        errorLine2="                                               ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="67"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        kotlin.assert(y++ > 0)"
+        errorLine2="                      ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="68"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(y++ > 0, { &quot;m&quot; })"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="69"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="        assert(f.exists() &amp;&amp; y++ > 0)"
+        errorLine2="                             ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="80"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="    assert(y++ > 0)"
+        errorLine2="           ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="87"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="AssertionSideEffect"
+        severity="Warning"
+        message="Assertion condition has a side effect: y++"
+        category="Performance"
+        priority="4"
+        summary="Assertions with Side Effects"
+        explanation="Assertion conditions can have side effects. This is risky because the behavior depends on whether assertions are on or off. This is usually not intentional, and can lead to bugs where the production version differs from the version tested during development.&#xA;&#xA;Generally, you&apos;ll want to perform the operation with the side effect before the assertion, and then assert that the result was what you expected."
+        errorLine1="    assert(y++ > 0)"
+        errorLine2="           ~~~">
+        <location
+            file="src/app/pkg/SideEffects.kt"
+            line="92"
+            column="12"/>
+    </issue>
+
+</issues>

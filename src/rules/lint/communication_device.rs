@@ -3,25 +3,23 @@
 //! Source: lint-checks `com/android/tools/lint/checks/CommunicationDeviceDetector.kt`.
 //! Issues:
 //! - SetAndClearCommunicationDevice: Clearing communication device (kotlin-syntactic)
+//!
+//! Not ported. `setCommunicationDevice` and `clearCommunicationDevice` count only as members of
+//! `android.media.AudioManager`, which needs the receiver's type (`manager.setCommunicationDevice(d)`,
+//! `getSystemService<AudioManager>()?.…`); and the report also depends on the app's
+//! `targetSdkVersion` (at least 31) and on the main project not being a library, which lintel's
+//! configuration does not carry.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static SET_AND_CLEAR_COMMUNICATION_DEVICE: RuleMeta = RuleMeta {
-    id: "SetAndClearCommunicationDevice",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&SET_AND_CLEAR_COMMUNICATION_DEVICE];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("SetAndClearCommunicationDevice", "needs the receiver's type (android.media.AudioManager) to recognise both calls, and the app's targetSdkVersion and whether the main project is a library"),
+];
 
 #[derive(Default)]
 pub struct Check;

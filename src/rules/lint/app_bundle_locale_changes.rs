@@ -3,25 +3,23 @@
 //! Source: lint-checks `com/android/tools/lint/checks/AppBundleLocaleChangesDetector.kt`.
 //! Issues:
 //! - AppBundleLocaleChanges: App Bundle handling of runtime locale changes (kotlin-syntactic)
+//!
+//! Not ported. The finding is a call to `setLocale`/`setLocales`, or an assignment to `locale`,
+//! that resolves to a member of `android.content.res.Configuration` (the receiver's type, which
+//! source does not spell out: `config.setLocale(l)`, `apply { setLocales(…) }`), and it is
+//! dropped when a Play Core `SplitInstallRequest.Builder.addLanguage` or a suspend
+//! `SplitInstallManager.requestInstall` (decided by resolved parameter types) is called anywhere.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static APP_BUNDLE_LOCALE_CHANGES: RuleMeta = RuleMeta {
-    id: "AppBundleLocaleChanges",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&APP_BUNDLE_LOCALE_CHANGES];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("AppBundleLocaleChanges", "needs the receiver's type: setLocale/setLocales/locale must resolve to members of android.content.res.Configuration, and the Play Core calls that cancel it to SplitInstallRequest.Builder / SplitInstallManager"),
+];
 
 #[derive(Default)]
 pub struct Check;
