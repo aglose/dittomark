@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;more&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="more"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        onDraw(Canvas())"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`measure`&quot; rather than &quot;`onMeasure`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        this@Sub.onMeasure(1, 2)"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="18"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        super.onDraw(Canvas())"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="19"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`layout`&quot; rather than &quot;`onLayout`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        super&lt;Base>.onLayout(true, 1, 2, 3, 4)"
+        errorLine2="                    ~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="20"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        child.onDraw(Canvas())"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="21"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`measure`&quot; rather than &quot;`onMeasure`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        other.onMeasure(1, 2)"
+        errorLine2="              ~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="22"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        (any as V).onDraw(Canvas())"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="23"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        (any as? ImageView)?.onDraw(Canvas())"
+        errorLine2="                             ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="24"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`layout`&quot; rather than &quot;`onLayout`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        cast.onLayout(true, 1, 2, 3, 4)"
+        errorLine2="             ~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="26"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        views.forEach { v: V -> v.onDraw(Canvas()) }"
+        errorLine2="                                  ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="27"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`draw`&quot; rather than &quot;`onDraw`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="                super.onDraw(Canvas())"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="37"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="WrongCall"
+        severity="Error"
+        message="Suspicious method call; should probably call &quot;`layout`&quot; rather than &quot;`onLayout`&quot;"
+        category="Correctness"
+        priority="6"
+        summary="Using wrong draw/layout method"
+        explanation="Custom views typically need to call `measure()` on their children, not `onMeasure`. Ditto for onDraw, onLayout, etc."
+        errorLine1="        onLayout(false, 0, 0, 0, 0)"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="61"
+            column="9"/>
+    </issue>
+
+</issues>

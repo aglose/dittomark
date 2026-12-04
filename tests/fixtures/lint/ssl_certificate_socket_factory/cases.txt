@@ -1,0 +1,2 @@
+# expected.xml: lint 9.6 (scratchpad/tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar.
+basic: getInsecure qualified/imported/in a subclass; createSocket on typed and cast receivers with InetAddress, Inet4Address, InetAddress.getByName, String and Socket first arguments.

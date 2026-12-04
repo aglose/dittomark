@@ -1,0 +1,2 @@
+# expected.xml: lint 9.6 (scratchpad/tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar.
+basic: lambdas with and without calls that bind the list (add, addAll, this, ::add, forEach, let, removeAt, set), receiverless calls (listOf, println, require, repeat, with, Pair, in-file class and function), nested buildList, kotlin.collections.buildList, a shadowing buildList.

@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    val b = parcel.readBundle()"
+        errorLine2="                   ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="8"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    val b2 = parcel.readBundle(null)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="9"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p?.readBundle()"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="14"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p!!.readValue(null)"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readParcelable&lt;Bundle>(null)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="19"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readParcelableArray(null)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="20"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readArray(null)"
+        errorLine2="          ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="21"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readSparseArray&lt;Any>(null)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readValue(null)"
+        errorLine2="          ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="23"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readPersistableBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readPersistableBundle()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="24"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readPersistableBundle(null)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="25"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        p.readParcelable&lt;Bundle>("
+        errorLine2="          ^">
+        <location
+            file="src/app/pkg/P.kt"
+            line="28"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        (o as Parcel).readBundle()"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="34"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        cast.readValue(null)"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="36"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        typed.readBundle()"
+        errorLine2="              ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="38"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        list.forEach { x: Parcel -> x.readBundle() }"
+        errorLine2="                                      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="46"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    Parcel.obtain().readBundle()"
+        errorLine2="                    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="64"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    android.os.Parcel.obtain().readValue(null)"
+        errorLine2="                               ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="65"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    readBundle()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    readValue(null)"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    run { readBundle() }"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="71"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    fun inner() = readBundle(null)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="80"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    listOf(1).forEach { readValue(null) }"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="81"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    this.let { readBundle() }"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="82"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Using the default class loader will not work if you are restoring your own classes. Consider using for example `readBundle(getClass().getClassLoader())` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="    apply { readBundle() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="84"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        parcel.readBundle(null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="90"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ParcelClassLoader"
+        severity="Warning"
+        message="Passing null here (to use the default class loader) will not work if you are restoring your own classes. Consider using for example `getClass().getClassLoader()` instead."
+        category="Correctness"
+        priority="3"
+        summary="Default Parcel Class Loader"
+        explanation="The documentation for `Parcel#readParcelable(ClassLoader)` (and its variations) says that you can pass in `null` to pick up the default class loader. However, that ClassLoader is a system class loader and is not able to find classes in your own application.&#xA;&#xA;If you are writing your own classes into the `Parcel` (not just SDK classes like `String` and so on), then you should supply a `ClassLoader` for your application instead; a simple way to obtain one is to just call `getClass().getClassLoader()` from your own class."
+        url="https://developer.android.com/reference/android/os/Parcel.html"
+        urls="https://developer.android.com/reference/android/os/Parcel.html"
+        errorLine1="        other.readValue(null)"
+        errorLine2="              ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="91"
+            column="15"/>
+    </issue>
+
+</issues>

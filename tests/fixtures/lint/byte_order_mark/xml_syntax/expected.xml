@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;xml_syntax&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="xml_syntax"/>
+    </issue>
+
+    <issue
+        id="ByteOrderMark"
+        severity="Error"
+        message="Found byte-order-mark in the middle of a file"
+        category="Internationalization"
+        priority="8"
+        summary="Byte order mark inside files"
+        explanation="Lint will flag any byte-order-mark (BOM) characters it finds in the middle of a file. Since we expect files to be encoded with UTF-8 (see the EnforceUTF8 issue), the BOM characters are not necessary, and they are not handled correctly by all tools. For example, if you have a BOM as part of a resource name in one particular translation, that name will not be considered identical to the base resource&apos;s name and the translation will not be used."
+        url="https://en.wikipedia.org/wiki/Byte_order_mark"
+        urls="https://en.wikipedia.org/wiki/Byte_order_mark"
+        errorLine1="val d = &quot;﻿&quot;"
+        errorLine2="         ~">
+        <location
+            file="src/app/pkg/D.kt"
+            line="2"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ByteOrderMark"
+        severity="Error"
+        message="Found byte-order-mark in the middle of a file"
+        category="Internationalization"
+        priority="8"
+        summary="Byte order mark inside files"
+        explanation="Lint will flag any byte-order-mark (BOM) characters it finds in the middle of a file. Since we expect files to be encoded with UTF-8 (see the EnforceUTF8 issue), the BOM characters are not necessary, and they are not handled correctly by all tools. For example, if you have a BOM as part of a resource name in one particular translation, that name will not be considered identical to the base resource&apos;s name and the translation will not be used."
+        url="https://en.wikipedia.org/wiki/Byte_order_mark"
+        urls="https://en.wikipedia.org/wiki/Byte_order_mark"
+        errorLine1="&lt;resources>&lt;string name=&quot;x&quot;>﻿&lt;/string>&lt;/resources>"
+        errorLine2="                            ~">
+        <location
+            file="res/values/a.xml"
+            line="2"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ByteOrderMark"
+        severity="Error"
+        message="Found byte-order-mark in the middle of a file"
+        category="Internationalization"
+        priority="8"
+        summary="Byte order mark inside files"
+        explanation="Lint will flag any byte-order-mark (BOM) characters it finds in the middle of a file. Since we expect files to be encoded with UTF-8 (see the EnforceUTF8 issue), the BOM characters are not necessary, and they are not handled correctly by all tools. For example, if you have a BOM as part of a resource name in one particular translation, that name will not be considered identical to the base resource&apos;s name and the translation will not be used."
+        url="https://en.wikipedia.org/wiki/Byte_order_mark"
+        urls="https://en.wikipedia.org/wiki/Byte_order_mark"
+        errorLine1="&lt;resources>&lt;string name=&quot;x&quot;>﻿&lt;/string>&lt;/resources>"
+        errorLine2="                            ~">
+        <location
+            file="res/values/f.xml"
+            line="2"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ByteOrderMark"
+        severity="Error"
+        message="Found byte-order-mark in the middle of a file"
+        category="Internationalization"
+        priority="8"
+        summary="Byte order mark inside files"
+        explanation="Lint will flag any byte-order-mark (BOM) characters it finds in the middle of a file. Since we expect files to be encoded with UTF-8 (see the EnforceUTF8 issue), the BOM characters are not necessary, and they are not handled correctly by all tools. For example, if you have a BOM as part of a resource name in one particular translation, that name will not be considered identical to the base resource&apos;s name and the translation will not be used."
+        url="https://en.wikipedia.org/wiki/Byte_order_mark"
+        urls="https://en.wikipedia.org/wiki/Byte_order_mark"
+        errorLine1="&lt;!-- ﻿ -->"
+        errorLine2="     ~">
+        <location
+            file="res/values/f.xml"
+            line="3"
+            column="6"/>
+    </issue>
+
+</issues>

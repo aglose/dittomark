@@ -1,0 +1,7 @@
+# expected.xml: lint 9.6 (scratchpad/tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar.
+basic: const fields and annotation arguments: qualified R references (app, framework, unknown type, too short, parenthesized, arithmetic), import android.R / android.*.
+resolve: names followed to initializers (const, private, @JvmField, getter-backed, chains of 3 and 4, companion and object members); annotations on a declaration resolve outside it.
+annotations: where annotations are visited (file, parameter, enum entry, constructor, accessor, expression, lambda; not type use, type parameter, nested annotation) and which expressions count.
+vararg: positional arguments to vararg parameters (one value reported, two or more not).
+scopes: private with getter body, private var, internal, protected, parameter default values, local var, shadowing by locals and lambda parameters, inner/nested classes.
+Not in the fixtures (known gaps): names declared in another file, members inherited from a supertype, annotations whose class is not resolvable (lint reports nothing).

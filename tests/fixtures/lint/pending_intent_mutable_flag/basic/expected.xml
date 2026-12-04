@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, 0)"
+        errorLine2="                                       ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="13"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_ONE_SHOT)"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="17"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_CANCEL_CURRENT)"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="18"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, FLAG_ONE_SHOT)"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="20"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, 0, null)"
+        errorLine2="                                       ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="21"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivities(c, 0, arrayOf(i), 0)"
+        errorLine2="                                                  ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="22"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getService(c, 0, i, 0)"
+        errorLine2="                                      ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="23"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getBroadcast(c, 0, i, 0)"
+        errorLine2="                                        ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="24"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    getBroadcast(c, 0, i, 0)"
+        errorLine2="                          ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="26"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    android.app.PendingIntent.getBroadcast(c, 0, i, 0)"
+        errorLine2="                                                    ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="27"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, MY_FLAGS)"
+        errorLine2="                                       ~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="29"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, (0))"
+        errorLine2="                                       ~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="31"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, 0x40000000)"
+        errorLine2="                                       ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="32"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE and 0)"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="34"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="        0)"
+        errorLine2="        ~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, 0 + 0)"
+        errorLine2="                                       ~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="40"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnspecifiedImmutableFlag"
+        severity="Fatal"
+        message="Missing `PendingIntent` mutability flag"
+        category="Security"
+        priority="5"
+        summary="Missing `PendingIntent` mutability flag"
+        explanation="Apps targeting Android 12 and higher must specify either `FLAG_IMMUTABLE` or `FLAG_MUTABLE` when constructing a `PendingIntent`.&#xA;&#xA;`FLAG_IMMUTABLE` is available since target SDK 23, and is almost always the best choice. See https://developer.android.com/guide/components/intents-filters#CreateImmutablePendingIntents for a list of common exceptions to this rule."
+        url="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability"
+        urls="https://developer.android.com/about/versions/12/behavior-changes-12#pending-intent-mutability,https://goo.gle/UnspecifiedImmutableFlag"
+        errorLine1="    PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_ONE_SHOT xor PendingIntent.FLAG_ONE_SHOT)"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/P.kt"
+            line="41"
+            column="40"/>
+    </issue>
+
+</issues>

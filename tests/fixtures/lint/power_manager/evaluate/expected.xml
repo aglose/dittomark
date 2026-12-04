@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;evaluate&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="evaluate"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found priv). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, PRIV)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found priv). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, CHAIN)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found defaultget). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, WITHDEFAULTGET)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found member). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, member)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found ctor). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, ctorProp)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found ctorvar). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, ctorVar)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found param). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, param)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found lv). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, lv)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found q&quot;$\). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, &quot;q\&quot;\$\\&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="33"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found Aé). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, &quot;\u0041\u00e9&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found paren). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, (&quot;paren&quot;))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found privcc). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, &quot;${PRIV}${CC}&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found priv). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, &quot;$PRIV&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="39"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found cc). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, CC)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="40"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found raw). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, &quot;&quot;&quot;raw&quot;&quot;&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="`*raw*` is a reserved platform tag name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="        pm.newWakeLock(1, &quot;&quot;&quot;*raw*&quot;&quot;&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found deflt). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="    pm.newWakeLock(1, tag)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="51"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="Tag name should use a unique prefix followed by a colon (found priv*). For instance `myapp:mywakelocktag`. This will help with debugging"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="    pm.newWakeLock(1, PRIV + &quot;*&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="52"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidWakeLockTag"
+        severity="Error"
+        message="`*priv*` is a reserved platform tag name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Wake Lock Tag"
+        explanation="Wake Lock tags must follow the naming conventions defined in the`PowerManager` documentation."
+        url="https://developer.android.com/reference/android/os/PowerManager.html"
+        urls="https://developer.android.com/reference/android/os/PowerManager.html"
+        errorLine1="    pm.newWakeLock(1, &quot;*&quot; + PRIV + &quot;*&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/A.kt"
+            line="53"
+            column="5"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">x﻿y</string>
+    <string name="b﻿">y</string>
+    <!-- ﻿ -->
+    <string name="c" tools:ignore="ByteOrderMark" xmlns:tools="http://schemas.android.com/tools">﻿</string>
+</resources>

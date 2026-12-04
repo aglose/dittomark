@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        factory.createSocket(addr, 443)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        factory.createSocket(v4, 443)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        factory.createSocket(addr, 443, addr, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        factory.createSocket(InetAddress.getByName(host), 443)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        factory.createSocket(any as InetAddress, 443)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        (any as SSLCertificateSocketFactory).createSocket(addr, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        factory?.createSocket(local, 2)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryCreateSocket"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.createSocket()` with an InetAddress parameter can cause insecure network traffic due to trusting arbitrary hostnames in TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Insecure call to `SSLCertificateSocketFactory.createSocket()`"
+        explanation="When `SSLCertificateSocketFactory.createSocket()` is called with an `InetAddress` as the first parameter, TLS/SSL hostname verification is not performed, which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers. In this case, developers must ensure that the `InetAddress` is explicitly verified against the certificate through other means, such as by calling `SSLCertificateSocketFactory.getDefaultHostnameVerifier() to get a `HostnameVerifier` and calling `HostnameVerifier.verify()`."
+        url="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        urls="https://goo.gle/SSLCertificateSocketFactoryCreateSocket"
+        errorLine1="        createSocket(addr, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryGetInsecure"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.getInsecure()` can cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Call to `SSLCertificateSocketFactory.getInsecure()`"
+        explanation="The `SSLCertificateSocketFactory.getInsecure()` method returns an SSLSocketFactory with all TLS/SSL security checks disabled, which could result in insecure network traffic caused by trusting arbitrary TLS/SSL certificates presented by peers. This method should be avoided unless needed for a special circumstance such as debugging. Instead, `SSLCertificateSocketFactory.getDefault()` should be used."
+        url="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        urls="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        errorLine1="        SSLCertificateSocketFactory.getInsecure(0, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryGetInsecure"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.getInsecure()` can cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Call to `SSLCertificateSocketFactory.getInsecure()`"
+        explanation="The `SSLCertificateSocketFactory.getInsecure()` method returns an SSLSocketFactory with all TLS/SSL security checks disabled, which could result in insecure network traffic caused by trusting arbitrary TLS/SSL certificates presented by peers. This method should be avoided unless needed for a special circumstance such as debugging. Instead, `SSLCertificateSocketFactory.getDefault()` should be used."
+        url="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        urls="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        errorLine1="        android.net.SSLCertificateSocketFactory.getInsecure(0, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryGetInsecure"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.getInsecure()` can cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Call to `SSLCertificateSocketFactory.getInsecure()`"
+        explanation="The `SSLCertificateSocketFactory.getInsecure()` method returns an SSLSocketFactory with all TLS/SSL security checks disabled, which could result in insecure network traffic caused by trusting arbitrary TLS/SSL certificates presented by peers. This method should be avoided unless needed for a special circumstance such as debugging. Instead, `SSLCertificateSocketFactory.getDefault()` should be used."
+        url="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        urls="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        errorLine1="        getInsecure(0, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryGetInsecure"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.getInsecure()` can cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Call to `SSLCertificateSocketFactory.getInsecure()`"
+        explanation="The `SSLCertificateSocketFactory.getInsecure()` method returns an SSLSocketFactory with all TLS/SSL security checks disabled, which could result in insecure network traffic caused by trusting arbitrary TLS/SSL certificates presented by peers. This method should be avoided unless needed for a special circumstance such as debugging. Instead, `SSLCertificateSocketFactory.getDefault()` should be used."
+        url="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        urls="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        errorLine1="        val x = SSLCertificateSocketFactory.getInsecure("
+        errorLine2="                ^">
+        <location
+            file="src/app/pkg/S.kt"
+            line="15"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="SSLCertificateSocketFactoryGetInsecure"
+        severity="Warning"
+        message="Use of `SSLCertificateSocketFactory.getInsecure()` can cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers"
+        category="Security"
+        priority="6"
+        summary="Call to `SSLCertificateSocketFactory.getInsecure()`"
+        explanation="The `SSLCertificateSocketFactory.getInsecure()` method returns an SSLSocketFactory with all TLS/SSL security checks disabled, which could result in insecure network traffic caused by trusting arbitrary TLS/SSL certificates presented by peers. This method should be avoided unless needed for a special circumstance such as debugging. Instead, `SSLCertificateSocketFactory.getDefault()` should be used."
+        url="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        urls="https://goo.gle/SSLCertificateSocketFactoryGetInsecure"
+        errorLine1="        getInsecure(0, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+</issues>

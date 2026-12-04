@@ -1,0 +1,4 @@
+# expected.xml: lint 9.6 (scratchpad/tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar.
+basic: marks in Kotlin strings, comments, raw strings and code; in XML text, attribute values, comments; raw/ folder skipped; leading mark skipped.
+xml_syntax: a mark in XML markup makes the file unparsable for lint (nothing reported); in a comment after the root it is fine; two leading marks.
+Not in the fixtures: a mark on line 1 of a file that starts with one (shared column issue); Kotlin suppression annotations.
