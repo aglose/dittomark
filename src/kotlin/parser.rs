@@ -611,15 +611,11 @@ impl<'a> Parser<'a> {
                 break;
             }
             let before = self.pos;
+            // (`parseTopLevelDeclaration` one after the other: nothing has to separate two
+            // declarations, `val v = 1; fun f() {}` having its `;` in the property.)
             self.statement(ctx);
             if self.pos == before {
                 self.error_bump();
-                continue;
-            }
-            let k = self.kind();
-            if !(k == T::Semi || k == until || k == T::Eof || k == T::RBrace || self.nl()) && ctx != Ctx::ScriptTop {
-                // Two statements on a line with nothing between them: we misread something.
-                self.error_here();
             }
         }
     }
