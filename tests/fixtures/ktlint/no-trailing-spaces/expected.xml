@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <checkstyle version="8.0">
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Bom.kt">
+    <file name="Bom.kt">
         <error line="1" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="2" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
         <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
         <error line="2" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="2" column="14" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Cases.kt">
+    <file name="Cases.kt">
         <error line="1" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
         <error line="2" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
@@ -50,14 +50,14 @@
         <error line="38" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="38" column="1" severity="error" message="Unexpected indentation (3) (should be 0)" source="standard:indent" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Crlf.kt">
+    <file name="Crlf.kt">
         <error line="1" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="14" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
         <error line="2" column="14" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="2" column="15" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
         <error line="3" column="9" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Unicode.kt">
+    <file name="Unicode.kt">
         <error line="1" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="2" column="19" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="4" column="5" severity="error" message="a block comment may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />

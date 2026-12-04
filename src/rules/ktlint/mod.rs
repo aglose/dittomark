@@ -117,8 +117,12 @@ impl<'a> EcView<'a> {
         }
     }
 
-    /// `indent_size`: 4 unless a positive number is given.
+    /// `indent_size`: -1 when `unset` (ktlint's indent config is then disabled), else 4 unless a
+    /// positive number is given.
     pub fn indent_size(&self) -> i32 {
+        if self.props.raw("indent_size").is_some_and(|v| v.eq_ignore_ascii_case("unset")) {
+            return -1;
+        }
         match self.get("indent_size").and_then(|v| v.parse::<i32>().ok()) {
             Some(n) if n > 0 => n,
             _ => 4,

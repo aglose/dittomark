@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <checkstyle version="8.0">
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Bom.kt">
+    <file name="Bom.kt">
         <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Cases.kt">
+    <file name="Cases.kt">
         <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="11" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
@@ -32,7 +32,7 @@
         <error line="43" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="52" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Crlf.kt">
+    <file name="Crlf.kt">
         <error line="4" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
         <error line="8" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
@@ -41,21 +41,21 @@
         <error line="9" column="12" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
         <error line="11" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Start1.kt">
+    <file name="Start1.kt">
         <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Start2.kt">
+    <file name="Start2.kt">
         <error line="1" column="1" severity="error" message="File &apos;Start2.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Start3.kt">
+    <file name="Start3.kt">
         <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Start4.kt">
+    <file name="Start4.kt">
         <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="8" column="1" severity="error" message="File annotations should be separated from file contents with a blank line" source="standard:annotation" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-consecutive-blank-lines/Start5.kts">
+    <file name="Start5.kts">
         <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
         <error line="10" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>

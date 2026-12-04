@@ -2,8 +2,7 @@
 //! where something sticks to them (`({`, `label@{`, `}.`, `})`, …), and no line break before the
 //! `{` of a class body or a block.
 //!
-//! ktlint skips the rule when `indent_size` is `unset` (its indent config is then disabled); the
-//! `.editorconfig` reader drops an `unset` property, so that case is not seen here.
+//! ktlint skips the rule when `indent_size` is `unset` (its indent config is then disabled).
 
 use super::util::*;
 use crate::rules::prelude::*;
@@ -53,6 +52,9 @@ impl KtRule for Rule {
     }
 
     fn token(&self, f: &KtFile, t: u32, out: &mut Sink) {
+        if super::props(out).indent_size() <= 0 {
+            return;
+        }
         if inside(f, t, &[K::StringTemplate]) {
             return;
         }

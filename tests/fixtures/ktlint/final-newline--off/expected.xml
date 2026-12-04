@@ -1,66 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <checkstyle version="8.0">
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/BlockLast.kt">
+    <file name="BlockLast.kt">
         <error line="2" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
         <error line="2" column="12" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/CommentNl.kt">
+    <file name="CommentNl.kt">
         <error line="2" column="5" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
         <error line="4" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/CommentNoNl.kt">
+    <file name="CommentNoNl.kt">
         <error line="1" column="1" severity="error" message="File &apos;CommentNoNl.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/CommentOnly.kt">
+    <file name="CommentOnly.kt">
         <error line="1" column="1" severity="error" message="File &apos;CommentOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="18" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/Empty.kt">
+    <file name="Empty.kt">
         <error line="1" column="1" severity="error" message="File &apos;Empty.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/FileAnnotation.kt">
+    <file name="FileAnnotation.kt">
         <error line="1" column="20" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/ImportOnly.kt">
+    <file name="ImportOnly.kt">
         <error line="1" column="1" severity="error" message="File &apos;ImportOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="11" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/KdocLast.kt">
+    <file name="KdocLast.kt">
         <error line="2" column="1" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/Newline.kt">
+    <file name="Newline.kt">
         <error line="1" column="1" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
         <error line="1" column="1" severity="error" message="File &apos;Newline.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/Nl.kt">
+    <file name="Nl.kt">
         <error line="1" column="11" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/Nls.kt">
+    <file name="Nls.kt">
         <error line="1" column="11" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
         <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/PackageImport.kt">
+    <file name="PackageImport.kt">
         <error line="1" column="1" severity="error" message="File &apos;PackageImport.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="3" column="11" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/PackageNoNl.kt">
+    <file name="PackageNoNl.kt">
         <error line="1" column="1" severity="error" message="File &apos;PackageNoNl.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/PackageOnly.kt">
+    <file name="PackageOnly.kt">
         <error line="1" column="1" severity="error" message="File &apos;PackageOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="10" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/Script.kts">
+    <file name="Script.kts">
         <error line="1" column="1" severity="error" message="File &apos;Script.kts&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="10" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/Spaces.kt">
+    <file name="Spaces.kt">
         <error line="1" column="1" severity="error" message="File &apos;Spaces.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="1" severity="error" message="Unexpected indentation" source="standard:indent" />
         <error line="1" column="2" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline--off/TrailingSpaces.kt">
+    <file name="TrailingSpaces.kt">
         <error line="1" column="11" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="12" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
     </file>

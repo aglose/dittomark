@@ -1,7 +1,8 @@
 //! `.editorconfig`, read as ktlint reads it (through ec4j): the files from a source file's directory
 //! upward, stopping at one that says `root = true`; in each, the sections whose glob matches the
 //! file; nearer files override farther ones, and within a file a later section overrides an
-//! earlier one. A property set to `unset` is removed.
+//! earlier one. A property set to `unset` reads as absent (`get`), but stays visible (`raw`): some
+//! of ktlint's rules turn themselves off on `indent_size = unset`.
 //!
 //! Glob syntax (the EditorConfig specification, as ec4j implements it): `*` any characters but
 //! `/`, `**` any characters, `?` one character but `/`, `[abc]` / `[!abc]` / `[a-z]`, `{a,b}`
@@ -35,15 +36,17 @@ pub struct Props {
 }
 
 impl Props {
+    /// A property's value; `None` when absent or `unset`.
     pub fn get(&self, key: &str) -> Option<&str> {
+        self.raw(key).filter(|v| !v.eq_ignore_ascii_case("unset"))
+    }
+
+    /// A property's value as written, `unset` included.
+    pub fn raw(&self, key: &str) -> Option<&str> {
         self.map.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }
 
     fn set(&mut self, key: &str, value: &str) {
-        if value.eq_ignore_ascii_case("unset") {
-            self.map.retain(|(k, _)| k != key);
-            return;
-        }
         match self.map.iter_mut().find(|(k, _)| k == key) {
             Some(e) => e.1 = value.to_string(),
             None => self.map.push((key.to_string(), value.to_string())),
@@ -307,5 +310,6 @@ mod tests {
         f.apply("a/B.kt", &mut p);
         assert_eq!(p.get("indent_size"), Some("4"));
         assert_eq!(p.get("max_line_length"), None);
+        assert_eq!(p.raw("max_line_length"), Some("unset"));
     }
 }

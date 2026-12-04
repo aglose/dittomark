@@ -1,63 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <checkstyle version="8.0">
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/BlockLast.kt">
+    <file name="BlockLast.kt">
         <error line="2" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/CommentNoNl.kt">
+    <file name="CommentNoNl.kt">
         <error line="1" column="1" severity="error" message="File &apos;CommentNoNl.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="17" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/CommentOnly.kt">
+    <file name="CommentOnly.kt">
         <error line="1" column="1" severity="error" message="File &apos;CommentOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/Empty.kt">
+    <file name="Empty.kt">
         <error line="1" column="1" severity="error" message="File &apos;Empty.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/ImportOnly.kt">
+    <file name="ImportOnly.kt">
         <error line="1" column="1" severity="error" message="File &apos;ImportOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/KdocLast.kt">
+    <file name="KdocLast.kt">
         <error line="2" column="1" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
         <error line="2" column="10" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/Newline.kt">
+    <file name="Newline.kt">
         <error line="1" column="1" severity="error" message="File &apos;Newline.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/Nls.kt">
+    <file name="Nls.kt">
         <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/NoNl.kt">
+    <file name="NoNl.kt">
         <error line="1" column="10" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/PackageImport.kt">
+    <file name="PackageImport.kt">
         <error line="1" column="1" severity="error" message="File &apos;PackageImport.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/PackageNoNl.kt">
+    <file name="PackageNoNl.kt">
         <error line="1" column="1" severity="error" message="File &apos;PackageNoNl.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="9" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/PackageOnly.kt">
+    <file name="PackageOnly.kt">
         <error line="1" column="1" severity="error" message="File &apos;PackageOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/Script.kts">
+    <file name="Script.kts">
         <error line="1" column="1" severity="error" message="File &apos;Script.kts&apos; should not be empty" source="standard:no-empty-file" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/ScriptNoNl.kts">
+    <file name="ScriptNoNl.kts">
         <error line="1" column="10" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/Spaces.kt">
+    <file name="Spaces.kt">
         <error line="1" column="1" severity="error" message="File &apos;Spaces.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="1" severity="error" message="Unexpected indentation" source="standard:indent" />
         <error line="1" column="2" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
         <error line="1" column="2" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/TrailingSpaces.kt">
+    <file name="TrailingSpaces.kt">
         <error line="1" column="11" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="1" column="12" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
         <error line="1" column="12" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/final-newline/Unicode.kt">
+    <file name="Unicode.kt">
         <error line="2" column="4" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
     </file>
 </checkstyle>

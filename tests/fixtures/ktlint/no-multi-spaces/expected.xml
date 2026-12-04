@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <checkstyle version="8.0">
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-multi-spaces/Cases.kt">
+    <file name="Cases.kt">
         <error line="1" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
         <error line="3" column="8" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
         <error line="3" column="13" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
@@ -64,7 +64,7 @@
         <error line="48" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="48" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
     </file>
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-multi-spaces/Crlf.kt">
+    <file name="Crlf.kt">
         <error line="1" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="2" column="14" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
         <error line="2" column="15" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
