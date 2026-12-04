@@ -21,6 +21,7 @@ use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
 pub mod inventory;
 pub mod util;
+mod imports;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
 macro_rules! ported {
@@ -35,6 +36,9 @@ macro_rules! ported {
 
 ported! {
     no_semi,
+    no_unit_return,
+    no_wildcard_imports,
+    package_name,
 }
 
 /// The meta of a ktlint rule, by id.
