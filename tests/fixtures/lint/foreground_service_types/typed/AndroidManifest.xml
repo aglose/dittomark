@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <application>
+        <service android:name=".Plain" />
+        <!-- One service with a type is enough (by namespace, whatever the prefix). -->
+        <service
+            android:name=".Lifecycle"
+            a:foregroundServiceType="dataSync" />
+    </application>
+
+</manifest>

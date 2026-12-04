@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <application>
+        <!-- Read permission only, and the provider writes. -->
+        <provider
+            android:name=".Writes"
+            android:authorities="com.example.writes"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- With a write permission, or one for both: fine. -->
+        <provider
+            android:name=".Writes"
+            android:authorities="com.example.writes2"
+            android:readPermission="android.permission.READ_CONTACTS"
+            android:writePermission="android.permission.WRITE_CONTACTS" />
+        <provider
+            android:name=".Writes"
+            android:authorities="com.example.writes3"
+            android:permission="android.permission.WRITE_CONTACTS"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- No read permission: not this check's business. -->
+        <provider
+            android:name=".Writes"
+            android:authorities="com.example.writes4" />
+        <!-- The write methods only throw or return a constant. -->
+        <provider
+            android:name=".ReadOnly"
+            android:authorities="com.example.readonly"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name=".ReadOnlyExpressions"
+            android:authorities="com.example.readonly2"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name=".NeverReturns"
+            android:authorities="com.example.never"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- Bodies that count as an implementation. -->
+        <provider
+            android:name=".OneStatement"
+            android:authorities="com.example.one"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name=".NotQuiteLiterals"
+            android:authorities="com.example.notquite"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name=".ExpressionBodies"
+            android:authorities="com.example.expr"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- Other methods of the same names. -->
+        <provider
+            android:name=".Overloads"
+            android:authorities="com.example.overloads"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- The write methods are in a superclass. -->
+        <provider
+            android:name=".Inherits"
+            android:authorities="com.example.inherits"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- Names written in full, without a dot, and of a nested class. -->
+        <provider
+            android:name="com.example.data.Stored"
+            android:authorities="com.example.stored"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name="Bare"
+            android:authorities="com.example.bare"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name=".Outer$Nested"
+            android:authorities="com.example.nested"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- No such class. -->
+        <provider
+            android:name=".Missing"
+            android:authorities="com.example.missing"
+            android:readPermission="android.permission.READ_CONTACTS" />
+    </application>
+
+</manifest>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example">
+
+    <application>
+        <receiver android:name=".Deliver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_DELIVER" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".Received"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <!-- Once for each of the two actions. -->
+        <receiver
+            android:name=".Both"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_DELIVER" />
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <!-- Another permission is not enough. -->
+        <receiver
+            android:name=".OtherPermission"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".Protected"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <!-- The action is in the second filter: not seen. -->
+        <receiver
+            android:name=".SecondFilter"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.example.CUSTOM" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <!-- Other telephony broadcasts, and the action in another namespace. -->
+        <receiver
+            android:name=".WapPush"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.WAP_PUSH_DELIVER" />
+                <action tools:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <!-- By namespace, whatever the prefix; the DOM's decoded values. -->
+        <receiver
+            xmlns:a="http://schemas.android.com/apk/res/android"
+            android:name=".OtherPrefix"
+            a:exported="true">
+            <intent-filter>
+                <action a:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".Decoded"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_&#83;MS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_REC&#69;IVED" />
+            </intent-filter>
+        </receiver>
+        <!-- An activity is not a receiver. -->
+        <activity
+            android:name=".Activity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

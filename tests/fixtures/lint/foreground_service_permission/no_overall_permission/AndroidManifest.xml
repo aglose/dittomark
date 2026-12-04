@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+
+    <!-- Without FOREGROUND_SERVICE itself, the types are not checked. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <application>
+        <service
+            android:name=".Camera"
+            android:foregroundServiceType="camera" />
+        <service
+            android:name=".DataSync"
+            android:foregroundServiceType="dataSync" />
+    </application>
+
+</manifest>

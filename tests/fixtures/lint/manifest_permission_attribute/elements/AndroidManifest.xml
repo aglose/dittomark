@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg"
+    android:permission="android.permission.CAMERA">
+
+    <uses-permission android:name="android.permission.CAMERA" android:permission="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:permission="android.permission.CAMERA" />
+
+    <application android:permission="android.permission.CAMERA">
+        <activity
+            android:name=".A"
+            android:permission="android.permission.CAMERA">
+            <intent-filter android:permission="android.permission.CAMERA">
+                <action
+                    android:name="android.intent.action.VIEW"
+                    android:permission="android.permission.CAMERA" />
+            </intent-filter>
+            <meta-data
+                android:name="x"
+                android:permission="android.permission.CAMERA"
+                android:value="y" />
+        </activity>
+        <activity-alias
+            android:name=".B"
+            android:permission="android.permission.CAMERA"
+            android:targetActivity=".A" />
+        <service
+            android:name=".S"
+            android:permission="android.permission.CAMERA" />
+        <receiver
+            android:name=".R"
+            android:permission="android.permission.CAMERA" />
+        <provider
+            android:name=".P"
+            android:authorities="test.pkg.p"
+            android:permission="android.permission.CAMERA">
+            <path-permission
+                android:path="/x"
+                android:permission="android.permission.CAMERA" />
+            <grant-uri-permission
+                android:path="/y"
+                android:permission="android.permission.CAMERA" />
+        </provider>
+        <!-- The attribute's namespace is not looked at. -->
+        <uses-library
+            android:name="x"
+            permission="android.permission.CAMERA" />
+        <uses-library
+            android:name="y"
+            tools:permission="android.permission.CAMERA" />
+        <!-- Other attributes that end in "permission" are not it. -->
+        <uses-library
+            android:name="z"
+            android:readPermission="android.permission.CAMERA" />
+    </application>
+
+</manifest>

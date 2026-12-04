@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+
+    <!-- The permissions are required from targetSdkVersion 34 on. -->
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="33" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <application>
+        <service
+            android:name=".Camera"
+            android:foregroundServiceType="camera" />
+        <service
+            android:name=".DataSync"
+            android:foregroundServiceType="dataSync" />
+    </application>
+
+</manifest>

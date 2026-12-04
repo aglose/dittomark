@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Relative names: fragile while the application id is the package. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior=".ui.ScrollBehavior" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layoutManager=".ui.GridManager" />
+    <!-- By local name, in any namespace, or none. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:layout_behavior=".ui.ToolsBehavior" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layoutManager=".ui.AndroidManager" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        layout_behavior=".ui.BareBehavior" />
+    <!-- The DOM's value: a character reference is decoded. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="&#46;ui.DecodedBehavior" />
+    <!-- Not relative. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="test.pkg.ui.FullBehavior" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior=" .ui.Spaced" />
+    <!-- Other attributes are not looked at. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_scrollFlags=".scroll" />
+
+</FrameLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <application>
+        <!-- Services, none with a foregroundServiceType. -->
+        <service android:name=".Plain" />
+        <service
+            android:name=".Lifecycle"
+            android:foregroundServiceType="" />
+    </application>
+
+</manifest>

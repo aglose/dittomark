@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Satisfies mediaPlayback. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- One of camera's "any" permissions, but not its own. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- microphone's own permission, but none of its "any". -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Not a uses-permission: does not count for health. -->
+    <uses-permission-sdk-23 android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission-sdk-23 android:name="android.permission.BODY_SENSORS" />
+
+    <application>
+        <!-- Not counted either: not a child of the manifest element. -->
+        <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+        <service android:name=".DataSync" android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".MediaPlayback"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".PhoneCall"
+            android:foregroundServiceType="phoneCall" />
+        <service
+            android:name=".Location"
+            android:foregroundServiceType="location" />
+        <service
+            android:name=".ConnectedDevice"
+            android:foregroundServiceType="connectedDevice" />
+        <service
+            android:name=".MediaProjection"
+            android:foregroundServiceType="mediaProjection" />
+        <service
+            android:name=".Camera"
+            android:foregroundServiceType="camera" />
+        <service
+            android:name=".Microphone"
+            android:foregroundServiceType="microphone" />
+        <service
+            android:name=".Health"
+            android:foregroundServiceType="health" />
+        <service
+            android:name=".RemoteMessaging"
+            android:foregroundServiceType="remoteMessaging" />
+        <service
+            android:name=".SystemExempted"
+            android:foregroundServiceType="systemExempted" />
+        <service
+            android:name=".FileManagement"
+            android:foregroundServiceType="fileManagement" />
+        <service
+            android:name=".SpecialUse"
+            android:foregroundServiceType="specialUse" />
+        <!-- Types lint does not know. -->
+        <service
+            android:name=".ShortService"
+            android:foregroundServiceType="shortService" />
+        <service
+            android:name=".MediaProcessing"
+            android:foregroundServiceType="mediaProcessing" />
+        <!-- Each type of a list is checked; the satisfied one is silent. -->
+        <service
+            android:name=".Several"
+            android:foregroundServiceType="location|mediaPlayback|camera" />
+        <!-- The same type twice. -->
+        <service
+            android:name=".Twice"
+            android:foregroundServiceType="dataSync|dataSync" />
+        <!-- Not trimmed, and case matters. -->
+        <service
+            android:name=".Spaces"
+            android:foregroundServiceType="dataSync | camera" />
+        <service
+            android:name=".Case"
+            android:foregroundServiceType="DataSync" />
+        <!-- No type, or not android:foregroundServiceType. -->
+        <service android:name=".Plain" />
+        <service
+            android:name=".Tools"
+            tools:foregroundServiceType="dataSync" />
+        <service
+            android:name=".Empty"
+            android:foregroundServiceType="" />
+        <!-- Only services. -->
+        <activity
+            android:name=".Activity"
+            android:foregroundServiceType="dataSync" />
+    </application>
+
+</manifest>

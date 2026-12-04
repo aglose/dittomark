@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+
+    <permission
+        android:name="test.pkg.permission.A"
+        android:protectionLevel="signatureOrSystem" />
+    <permission
+        android:name="test.pkg.permission.B"
+        android:protectionLevel="signature" />
+    <!-- Compared as written: another case, or a combination, is not it. -->
+    <permission
+        android:name="test.pkg.permission.C"
+        android:protectionLevel="signatureorsystem" />
+    <permission
+        android:name="test.pkg.permission.D"
+        android:protectionLevel="signatureOrSystem|privileged" />
+    <permission
+        android:name="test.pkg.permission.E"
+        android:protectionLevel=" signatureOrSystem" />
+    <!-- The attribute's namespace is not looked at, nor the element it is on. -->
+    <permission
+        android:name="test.pkg.permission.F"
+        protectionLevel="signatureOrSystem" />
+    <permission
+        android:name="test.pkg.permission.G"
+        tools:protectionLevel="signatureOrSystem" />
+    <permission-group
+        android:name="test.pkg.group"
+        android:protectionLevel="signatureOrSystem" />
+    <permission android:name="test.pkg.permission.H" android:protectionLevel="signatureOrSystem" />
+
+    <!-- The DOM's value: a character reference is decoded. -->
+    <permission
+        android:name="test.pkg.permission.I"
+        android:protectionLevel="signature&#79;rSystem" />
+
+    <application />
+
+</manifest>

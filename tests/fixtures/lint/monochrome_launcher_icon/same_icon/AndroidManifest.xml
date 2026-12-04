@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <!-- One icon for both: it is "the icon". -->
+    <application
+        android:icon="@drawable/logo"
+        android:roundIcon="@drawable/logo" />
+
+</manifest>

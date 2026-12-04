@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        startForeground(1, notification)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        this.startForeground(2, notification)"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="17"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        this@Plain.startForeground(3, notification)"
+        errorLine2="                   ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="18"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        super.startForeground(4, notification)"
+        errorLine2="              ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="19"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        ServiceCompat.startForeground(this, 5, notification, 0)"
+        errorLine2="                      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="20"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        androidx.core.app.ServiceCompat.startForeground(this, 6, notification, 0)"
+        errorLine2="                                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="21"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        notification.let { startForeground(7, it) }"
+        errorLine2="                           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="23"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        Runnable { startForeground(8, notification) }.run()"
+        errorLine2="                   ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="24"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="                startForeground(9, notification)"
+        errorLine2="                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="27"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="            startForeground(10, notification)"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="36"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        startForeground(id, notification)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        startForeground(11)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="46"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ForegroundServiceType"
+        severity="Error"
+        message="To call `Service.startForeground()`, the `&lt;service>` element of manifest file must have the `foregroundServiceType` attribute specified"
+        category="Correctness"
+        priority="5"
+        summary="Missing `foregroundServiceType` attribute in manifest"
+        explanation="For `targetSdkVersion` >= 34, to call `Service.startForeground()`, the &lt;service> element in the manifest file must have the `foregroundServiceType` attribute specified."
+        errorLine1="        startForeground(12, notification)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Services.kt"
+            line="52"
+            column="9"/>
+    </issue>
+
+</issues>

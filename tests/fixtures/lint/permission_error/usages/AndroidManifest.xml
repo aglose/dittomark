@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <!-- Known permissions: of the SDK, and reserved for the system. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.BRICK" />
+    <uses-permission android:name="com.android.voicemail.permission.ADD_VOICEMAIL" />
+
+    <!-- The same name in another case, or in another package. -->
+    <uses-permission android:name="android.permission.internet" />
+    <uses-permission android:name="android.Manifest.permission.CAMERA" />
+    <uses-permission android:name="andriod.permission.VIBRATE" />
+    <uses-permission android:name="android.permision.WAKE_LOCK" />
+    <uses-permission android:name="ANDROID.PERMISSION.NFC" />
+    <uses-permission android:name="android.permission.bind_euicc_service" />
+
+    <!-- A name close to a known one: the closest wins. -->
+    <uses-permission android:name="android.permission.INTERNE" />
+    <uses-permission android:name="android.permission.BIND_NCF_SERVICE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATIONS" />
+    <uses-permission android:name="android.permission.READ_CONTACT" />
+    <uses-permission android:name="android.READ_CALENDER" />
+    <uses-permission android:name="RECORD_AUDIO" />
+
+    <!-- Characters that do not belong, and several permissions in one. -->
+    <uses-permission android:name="android.permission.CAMERA " />
+    <uses-permission android:name=" android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.READ_CONTACTS, android.permission.WRITE_CONTACTS" />
+    <uses-permission android:name="android.permission.SEND-SMS" />
+
+    <!-- Too far from anything, or in a package that is not the platform's. -->
+    <uses-permission android:name="android.permission.FROBNICATE_THE_WIDGETS" />
+    <uses-permission android:name="com.example.permission.CAMERA" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+    <uses-permission android:name="com.android.vending.BILLING" />
+    <uses-permission android:name="com.android.vending.CHECK_LICENSE" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUTS" />
+    <uses-permission android:name="andro.permissions.INTERNET" />
+    <uses-permission android:name="android.permissions.NETWORK" />
+    <uses-permission android:name="${applicationId}.permission.MAPS_RECEIVE" />
+
+    <!-- Not a permission at all. -->
+    <uses-permission android:name="true" />
+    <uses-permission android:name="FALSE" />
+
+    <!-- Not uses-permission. -->
+    <uses-permission-sdk-23 android:name="android.permission.INTERNE" />
+
+    <application android:permission="false">
+        <activity
+            android:name=".A"
+            android:permission="android.permission.CAMRA" />
+        <activity-alias
+            android:name=".B"
+            android:permission="True"
+            android:targetActivity=".A" />
+        <service
+            android:name=".S"
+            android:permission="android.permission.BIND_JOB_SERVICES" />
+        <receiver
+            android:name=".R"
+            android:permission="android.permission.BROADCAST_SMSS" />
+        <provider
+            android:name=".P"
+            android:authorities="com.example.p"
+            android:permission="android.permission.READ_CALENDER"
+            android:readPermission="android.permission.READ_CALENDER" />
+        <!-- Fine. -->
+        <service
+            android:name=".T"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Not a component lint looks at. -->
+        <meta-data
+            android:name="x"
+            android:permission="android.permission.CAMRA"
+            android:value="y" />
+    </application>
+
+</manifest>

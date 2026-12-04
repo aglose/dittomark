@@ -6,7 +6,7 @@
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static SIGNATURE_OR_SYSTEM_PERMISSIONS: RuleMeta = RuleMeta {
     id: "SignatureOrSystemPermissions",
@@ -29,5 +29,22 @@ pub struct Check;
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
+    }
+
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        &[XmlKind::Manifest]
+    }
+
+    fn attributes(&self) -> &'static [&'static str] {
+        &["protectionLevel"]
+    }
+
+    fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
+        // lint asks for the attribute by its local name and never looks at its namespace or at the
+        // element it is on; the DOM's value (references decoded) is compared whole, so
+        // `signatureOrSystem|privileged` passes.
+        if f.value(a).as_ref() == b"signatureOrSystem" {
+            out.report_attr(&SIGNATURE_OR_SYSTEM_PERMISSIONS, e, a, "`protectionLevel` should probably not be set to `signatureOrSystem`");
+        }
     }
 }

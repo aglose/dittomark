@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="KnownPermissionError"
+        severity="Error"
+        message="`true` is not a valid permission value"
+        category="Security"
+        priority="5"
+        summary="Value specified for permission is a known error"
+        explanation="This check looks for values specified in component permissions that are known errors, such as `android:permission=&quot;true&quot;`.&#xA;&#xA; Please double check the permission value you have supplied. The value is expected to be a  permission string from the system, another app, or your own, NOT a boolean."
+        url="https://goo.gle/KnownPermissionError"
+        urls="https://goo.gle/KnownPermissionError"
+        errorLine1="    &lt;uses-permission android:name=&quot;true&quot; />"
+        errorLine2="                                   ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="44"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="KnownPermissionError"
+        severity="Error"
+        message="`FALSE` is not a valid permission value"
+        category="Security"
+        priority="5"
+        summary="Value specified for permission is a known error"
+        explanation="This check looks for values specified in component permissions that are known errors, such as `android:permission=&quot;true&quot;`.&#xA;&#xA; Please double check the permission value you have supplied. The value is expected to be a  permission string from the system, another app, or your own, NOT a boolean."
+        url="https://goo.gle/KnownPermissionError"
+        urls="https://goo.gle/KnownPermissionError"
+        errorLine1="    &lt;uses-permission android:name=&quot;FALSE&quot; />"
+        errorLine2="                                   ~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="45"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="KnownPermissionError"
+        severity="Error"
+        message="`false` is not a valid permission value"
+        category="Security"
+        priority="5"
+        summary="Value specified for permission is a known error"
+        explanation="This check looks for values specified in component permissions that are known errors, such as `android:permission=&quot;true&quot;`.&#xA;&#xA; Please double check the permission value you have supplied. The value is expected to be a  permission string from the system, another app, or your own, NOT a boolean."
+        url="https://goo.gle/KnownPermissionError"
+        urls="https://goo.gle/KnownPermissionError"
+        errorLine1="    &lt;application android:permission=&quot;false&quot;>"
+        errorLine2="                                     ~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="KnownPermissionError"
+        severity="Error"
+        message="`True` is not a valid permission value"
+        category="Security"
+        priority="5"
+        summary="Value specified for permission is a known error"
+        explanation="This check looks for values specified in component permissions that are known errors, such as `android:permission=&quot;true&quot;`.&#xA;&#xA; Please double check the permission value you have supplied. The value is expected to be a  permission string from the system, another app, or your own, NOT a boolean."
+        url="https://goo.gle/KnownPermissionError"
+        urls="https://goo.gle/KnownPermissionError"
+        errorLine1="            android:permission=&quot;True&quot;"
+        errorLine2="                                ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="56"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.INTERNET`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.internet&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.CAMERA`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.Manifest.permission.CAMERA&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.VIBRATE`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;andriod.permission.VIBRATE&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="13"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.WAKE_LOCK`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permision.WAKE_LOCK&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.NFC`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;ANDROID.PERMISSION.NFC&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.BIND_EUICC_SERVICE`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.bind_euicc_service&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.INTERNET`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.INTERNE&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.BIND_NFC_SERVICE`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.BIND_NCF_SERVICE&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.ACCESS_FINE_LOCATION`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.ACCESS_FINE_LOCATIONS&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.READ_CONTACTS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.READ_CONTACT&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.READ_CALENDAR`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.READ_CALENDER&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.CAMERA`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.CAMERA &quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.BLUETOOTH`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot; android.permission.BLUETOOTH&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.WRITE_CONTACTS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.READ_CONTACTS, android.permission.WRITE_CONTACTS&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.SEND_SMS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.SEND-SMS&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.android.launcher.permission.INSTALL_SHORTCUT`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;com.android.launcher.permission.INSTALL_SHORTCUTS&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="38"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.CAMERA`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="            android:permission=&quot;android.permission.CAMRA&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="53"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.BIND_JOB_SERVICE`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="            android:permission=&quot;android.permission.BIND_JOB_SERVICES&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="60"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.BROADCAST_SMS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="            android:permission=&quot;android.permission.BROADCAST_SMSS&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="63"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.READ_CALENDAR`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="            android:permission=&quot;android.permission.READ_CALENDER&quot;"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="67"
+            column="33"/>
+    </issue>
+
+</issues>

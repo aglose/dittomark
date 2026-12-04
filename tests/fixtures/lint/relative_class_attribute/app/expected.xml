@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.ScrollBehavior`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.ScrollBehavior`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        app:layout_behavior=&quot;.ui.ScrollBehavior&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.GridManager`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.GridManager`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        app:layoutManager=&quot;.ui.GridManager&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.ToolsBehavior`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.ToolsBehavior`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        tools:layout_behavior=&quot;.ui.ToolsBehavior&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.AndroidManager`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.AndroidManager`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        android:layoutManager=&quot;.ui.AndroidManager&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.BareBehavior`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.BareBehavior`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        layout_behavior=&quot;.ui.BareBehavior&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.DecodedBehavior`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.DecodedBehavior`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        app:layout_behavior=&quot;&amp;#46;ui.DecodedBehavior&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Warning"
+        message="Relative class name (`.ui.ValuesBehavior`) is fragile. If the `applicationId` changes via build flavors or refactoring, this will crash at runtime. Use the fully qualified name instead: `test.pkg.ui.ValuesBehavior`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="    &lt;dimen name=&quot;gap&quot; app:layout_behavior=&quot;.ui.ValuesBehavior&quot;>4dp&lt;/dimen>"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="8"
+            column="23"/>
+    </issue>
+
+</issues>

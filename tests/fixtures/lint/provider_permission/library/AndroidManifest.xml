@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <!-- A library project: lint checks providers only for an app. -->
+    <application>
+        <provider
+            android:name=".LibProvider"
+            android:authorities="com.example.lib"
+            android:readPermission="android.permission.READ_CONTACTS" />
+    </application>
+
+</manifest>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="RelativeClassResolution"
+        severity="Fatal"
+        message="Relative class name (`.ui.ScrollBehavior`) will resolve using applicationId at runtime and crash. Use the fully qualified name instead: `test.pkg.ui.ScrollBehavior`"
+        category="Correctness"
+        priority="8"
+        summary="Relative class names resolve to applicationId, not namespace"
+        explanation="When using relative class names (starting with a dot) in attributes like `app:layout_behavior` or `app:layoutManager`, the Android framework resolves them using the `applicationId` at runtime, not the codebase `namespace`.&#xA;&#xA;In library modules, or in app modules where `applicationId` and `namespace` differ, this will cause a `ClassNotFoundException` and crash the app. Even if they currently match, using a relative name is a refactoring risk. Use a fully qualified class name instead."
+        errorLine1="        app:layout_behavior=&quot;.ui.ScrollBehavior&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+</issues>

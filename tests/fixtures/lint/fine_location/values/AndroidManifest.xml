@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <!-- By namespace whatever the prefix, the DOM's decoded values, Kotlin's toIntOrNull. -->
+    <uses-permission
+        xmlns:a="http://schemas.android.com/apk/res/android"
+        a:name="android.permission.ACCESS_FINE_LOCATION"
+        a:maxSdkVersion="+40" />
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOC&#65;TION"
+        android:maxSdkVersion="&#x0663;&#x0660;" />
+
+    <application />
+
+</manifest>

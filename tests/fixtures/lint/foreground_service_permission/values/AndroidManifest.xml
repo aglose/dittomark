@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
+
+    <!-- By namespace, whatever the prefix; the DOM's decoded values. -->
+    <uses-permission a:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_D&#65;TA_SYNC" />
+
+    <application>
+        <service
+            android:name=".DataSync"
+            a:foregroundServiceType="dataSync" />
+        <service
+            android:name=".Camera"
+            android:foregroundServiceType="c&#97;mera" />
+        <!-- Types are not trimmed: " camera" is none of them. -->
+        <service
+            android:name=".Spaced"
+            android:foregroundServiceType="dataSync| camera" />
+        <!-- The same type twice is reported twice. -->
+        <service
+            android:name=".Twice"
+            android:foregroundServiceType="camera|camera" />
+    </application>
+
+</manifest>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.SYSTEM_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Declared twice. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <application>
+        <service
+            android:name=".All"
+            android:foregroundServiceType="dataSync|location|camera|microphone|health|systemExempted" />
+        <!-- The one that is missing. -->
+        <service
+            android:name=".Missing"
+            android:foregroundServiceType="dataSync|specialUse" />
+        <service
+            android:name=".Outer"
+            android:foregroundServiceType="dataSync">
+            <!-- A service inside a service: its grandparent has no permissions, so none is the overall one. -->
+            <service
+                android:name=".Inner"
+                android:foregroundServiceType="specialUse" />
+        </service>
+    </application>
+
+    <!-- A service outside the application has no grandparent element. -->
+    <service
+        android:name=".Stray"
+        android:foregroundServiceType="specialUse" />
+
+</manifest>

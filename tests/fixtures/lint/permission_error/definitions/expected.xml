@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`android.permission.INTERNET does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.INTERNET&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`android.permission.BRICK does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.BRICK&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.android.voicemail.permission.ADD_VOICEMAIL does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;com.android.voicemail.permission.ADD_VOICEMAIL&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`android.permission.MY_OWN does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.MY_OWN&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`android.MINE does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;android.MINE&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`androidx.permission.NOT_RESERVED does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;androidx.permission.NOT_RESERVED&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.example.ENGAGE_HYPERSPACE does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;com.example.ENGAGE_HYPERSPACE&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.other.permission.ENGAGE_HYPERSPACE does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;com.other.permission.ENGAGE_HYPERSPACE&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.example.permission.engageHyperspace does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;com.example.permission.engageHyperspace&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.example.permission. does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;com.example.permission.&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.example.permissions.ENGAGE does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;com.example.permissions.ENGAGE&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`ENGAGE_HYPERSPACE does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;ENGAGE_HYPERSPACE&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`android.permission.NESTED does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="        &lt;permission android:name=&quot;android.permission.NESTED&quot; />"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`android.permission.INTERNET` is a reserved permission"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.INTERNET&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`android.permission.BRICK` is a reserved permission"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.BRICK&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`com.android.voicemail.permission.ADD_VOICEMAIL` is a reserved permission"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="    &lt;permission android:name=&quot;com.android.voicemail.permission.ADD_VOICEMAIL&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`android.permission.MY_OWN` is using the reserved system prefix `android.`"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.MY_OWN&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`android.MINE` is using the reserved system prefix `android.`"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="    &lt;permission android:name=&quot;android.MINE&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`android.permission.NESTED` is using the reserved system prefix `android.`"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="        &lt;permission android:name=&quot;android.permission.NESTED&quot; />"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="35"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <permission android:name="com.example.permission.READ_NOTES" />
+    <permission android:name="com.example.permission.WRITE_NOTES" />
+
+    <!-- As declared. -->
+    <uses-permission android:name="com.example.permission.READ_NOTES" />
+    <!-- Up to three edits from a declared one: the first such, in the order declared. -->
+    <uses-permission android:name="com.example.permission.REED_NOTES" />
+    <uses-permission android:name="com.example.permission.READ_NOTE" />
+    <uses-permission android:name="com.example.permision.RAED_NOTES" />
+    <uses-permission android:name="com.example.permission.WRITE_NOTEZ" />
+    <uses-permission android:name="com.example.permission.RITE_NOTES" />
+    <!-- Four edits. -->
+    <uses-permission android:name="com.example.permission.READ_NO" />
+    <uses-permission android:name="com.example.permission.READ_NOTES_NOW" />
+    <!-- The same usage twice. -->
+    <uses-permission android:name="com.example.permission.REED_NOTES" />
+
+    <application android:permission="com.example.permission.READ_NOTS">
+        <activity
+            android:name=".A"
+            android:permission="com.example.permission.WRITE_NOTE" />
+        <activity-alias
+            android:name=".B"
+            android:permission="com.example.permission.WRITE_NOTES"
+            android:targetActivity=".A" />
+        <service
+            android:name="S"
+            android:permission="com.example.permission.WRIT_NOTES" />
+        <receiver
+            android:name="com.example.R"
+            android:permission="com.example.permission.WRITENOTES" />
+        <provider
+            android:name=".P"
+            android:authorities="com.example.p"
+            android:permission="com.example.permission.READ_NOTESS"
+            android:readPermission="com.example.permission.READ_NOTESS" />
+        <!-- Not a component lint looks at, and not a child of the application. -->
+        <meta-data
+            android:name="x"
+            android:permission="com.example.permission.READ_NOTESS"
+            android:value="y" />
+        <activity android:name=".C">
+            <service
+                android:name=".D"
+                android:permission="com.example.permission.READ_NOTESS" />
+        </activity>
+    </application>
+
+</manifest>

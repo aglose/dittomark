@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+
+    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="true" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="TRUE" />
+    <uses-feature
+        android:required="true"
+        android:name="android.hardware.nfc" />
+    <uses-feature android:name="android.hardware.nfc.hce" />
+    <uses-feature android:name="android.hardware.screen.portrait" />
+    <uses-feature android:name="android.hardware.telephony" />
+    <uses-feature android:name="android.hardware.touchscreen" />
+    <uses-feature android:name="android.hardware.touchscreen.multitouch" />
+
+    <!-- Not required. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <!-- "false" exactly: anything else still requires it. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="False" />
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="@bool/telephony" />
+    <!-- required in another namespace is not android:required. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        tools:required="false" />
+    <uses-feature
+        android:name="android.hardware.telephony"
+        required="false" />
+    <!-- Features not in the list. -->
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature android:name="android.hardware.touchscreen.multitouch.distinct" />
+    <uses-feature android:name="android.hardware.Telephony" />
+    <uses-feature android:name=" android.hardware.telephony" />
+    <!-- The name must be android:name. -->
+    <uses-feature name="android.hardware.telephony" />
+    <uses-feature android:glEsVersion="0x00020000" />
+
+    <!-- By namespace, whatever the prefix; the DOM's decoded values. -->
+    <uses-feature
+        xmlns:a="http://schemas.android.com/apk/res/android"
+        a:name="android.hardware.nfc" />
+    <uses-feature
+        xmlns:a="http://schemas.android.com/apk/res/android"
+        a:name="android.hardware.nfc"
+        a:required="false" />
+    <uses-feature android:name="android.hardware.n&#102;c" />
+    <uses-feature android:name="android.hardware.nfc" android:required="f&#97;lse" />
+    <uses-feature android:name=
+        "android.hardware.nfc.hce" />
+
+    <application>
+        <!-- Anywhere in the manifest. -->
+        <uses-feature android:name="android.hardware.nfc" />
+    </application>
+
+</manifest>

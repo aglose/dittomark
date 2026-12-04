@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.camera.autofocus`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.camera.autofocus&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.camera.flash`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.camera.flash&quot; android:required=&quot;true&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.location.gps`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        android:name=&quot;android.hardware.location.gps&quot;"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.nfc`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        android:name=&quot;android.hardware.nfc&quot; />"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="13"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.nfc.hce`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.nfc.hce&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.screen.portrait`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.screen.portrait&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.telephony`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.telephony&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.touchscreen`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.touchscreen&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.touchscreen.multitouch`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.touchscreen.multitouch&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="18"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.telephony`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        android:name=&quot;android.hardware.telephony&quot;"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.telephony`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        android:name=&quot;android.hardware.telephony&quot;"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.telephony`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        android:name=&quot;android.hardware.telephony&quot;"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.telephony`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        android:name=&quot;android.hardware.telephony&quot;"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="36"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.nfc`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        a:name=&quot;android.hardware.nfc&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.nfc`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="    &lt;uses-feature android:name=&quot;android.hardware.n&amp;#102;c&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="55"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.nfc.hce`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        &quot;android.hardware.nfc.hce&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="57"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryRequiredFeature"
+        severity="Warning"
+        message="Consider whether this feature (`android.hardware.nfc`) really is required for the app to function; you can set `android:required=&quot;false&quot;` to indicate that the feature is used but not required"
+        category="Usability"
+        priority="2"
+        summary="Potentially unnecessary required feature"
+        explanation="Avoid unnecessarily requiring features that may exclude your app from being served onto devices it might otherwise support.&#xA;&#xA;Consider whether your application can function adequately without restrictive feature requirements by setting these to `android:required=&quot;false&quot;`. By doing so, you can increase the availability of your app to a broader set of devices, including tablets, laptops and cars."
+        errorLine1="        &lt;uses-feature android:name=&quot;android.hardware.nfc&quot; />"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="62"
+            column="37"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+
+    <application>
+        <!-- An intent filter and no android:exported. -->
+        <activity android:name=".Viewer">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+        </activity>
+        <!-- The same, for a launcher: the message says more. -->
+        <activity android:name=".Launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- MAIN is not the first action of the first filter. -->
+        <activity android:name=".SecondAction">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+        <!-- MAIN is in the second filter. -->
+        <activity android:name=".SecondFilter">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+        <!-- A navigation graph counts as a filter. -->
+        <activity android:name=".Nav">
+            <nav-graph android:value="@navigation/graph" />
+        </activity>
+        <!-- Not exported, but launchable. -->
+        <activity
+            android:name=".Hidden"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Not exported, MAIN without LAUNCHER: fine. -->
+        <activity
+            android:name=".HiddenMain"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Not exported, LAUNCHER is the second category: fine. -->
+        <activity
+            android:name=".HiddenSecondCategory"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Exported, with a filter: fine. -->
+        <activity
+            android:name=".Open"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- No filter: fine. -->
+        <activity android:name=".Plain" />
+        <!-- A filter that is not a direct child. -->
+        <activity android:name=".Nested">
+            <meta-data android:name="x" android:value="y">
+                <intent-filter>
+                    <action android:name="android.intent.action.VIEW" />
+                </intent-filter>
+            </meta-data>
+        </activity>
+        <!-- exported in another namespace is not android:exported. -->
+        <activity
+            android:name=".ToolsExported"
+            tools:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".BareExported"
+            exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+        <!-- The Android namespace by another prefix is android:exported. -->
+        <activity
+            xmlns:a="http://schemas.android.com/apk/res/android"
+            android:name=".OtherPrefix"
+            a:exported="false">
+            <intent-filter>
+                <action a:name="android.intent.action.MAIN" />
+                <category a:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- The DOM's value: a character reference is decoded. -->
+        <activity
+            android:name=".Decoded"
+            android:exported="f&#97;lse">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- A filter without actions. -->
+        <activity android:name=".NoAction">
+            <intent-filter>
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name=".Alias"
+            android:targetActivity=".Open">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity-alias>
+        <service android:name=".Work">
+            <intent-filter>
+                <action android:name="test.pkg.WORK" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".Boot">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".HiddenBoot"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- Providers are not looked at. -->
+        <provider
+            android:name=".Data"
+            android:authorities="test.pkg.data">
+            <intent-filter>
+                <action android:name="test.pkg.DATA" />
+            </intent-filter>
+        </provider>
+    </application>
+
+</manifest>

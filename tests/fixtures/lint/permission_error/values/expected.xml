@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.example.permission.READ_THINGS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="    &lt;uses-permission a:name=&quot;com.example.permission.READ_THING&quot; />"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.example.permission.READ_THINGS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="        &quot;com.example.permission.READ_THINS&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.CAMERA`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="        &quot;android.permission.CAMRA&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CustomPermissionTypo"
+        severity="Warning"
+        message="Did you mean `com.example.permission.READ_THINGS`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a custom permission with a typo"
+        explanation="This check looks for required permissions that *look* like custom permissions defined in the same manifest, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        url="https://goo.gle/CustomPermissionTypo"
+        urls="https://goo.gle/CustomPermissionTypo"
+        errorLine1="                &quot;com.example.permission.READ_THING&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="KnownPermissionError"
+        severity="Error"
+        message="`falſe` is not a valid permission value"
+        category="Security"
+        priority="5"
+        summary="Value specified for permission is a known error"
+        explanation="This check looks for values specified in component permissions that are known errors, such as `android:permission=&quot;true&quot;`.&#xA;&#xA; Please double check the permission value you have supplied. The value is expected to be a  permission string from the system, another app, or your own, NOT a boolean."
+        url="https://goo.gle/KnownPermissionError"
+        urls="https://goo.gle/KnownPermissionError"
+        errorLine1="    &lt;application android:permission=&quot;falſe&quot;>"
+        errorLine2="                                     ~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="KnownPermissionError"
+        severity="Error"
+        message="`TRUE` is not a valid permission value"
+        category="Security"
+        priority="5"
+        summary="Value specified for permission is a known error"
+        explanation="This check looks for values specified in component permissions that are known errors, such as `android:permission=&quot;true&quot;`.&#xA;&#xA; Please double check the permission value you have supplied. The value is expected to be a  permission string from the system, another app, or your own, NOT a boolean."
+        url="https://goo.gle/KnownPermissionError"
+        urls="https://goo.gle/KnownPermissionError"
+        errorLine1="            a:permission=&quot;TRUE&quot; />"
+        errorLine2="                          ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`android.permission.CAMERA does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.C&amp;#65;MERA&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="PermissionNamingConvention"
+        severity="Warning"
+        message="`com.example.badName does not follow recommended naming convention`"
+        category="Security"
+        priority="5"
+        summary="Permission name does not follow recommended convention"
+        explanation="Permissions should be prefixed with an app&apos;s package name, using reverse-domain-style naming. This prefix should be followed by `.permission.`, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, `com.example.myapp.permission.ENGAGE_HYPERSPACE`.&#xA;&#xA;Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission."
+        errorLine1="        &quot;com.example.badName&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ReservedSystemPermission"
+        severity="Error"
+        message="`android.permission.CAMERA` is a reserved permission"
+        category="Security"
+        priority="5"
+        summary="Permission name is a reserved Android permission"
+        explanation="This check looks for custom permission declarations whose names are reserved values for system or Android SDK permissions, or begin with the reserved string `android.`&#xA;&#xA;Please double check the permission name you have supplied. Attempting to redeclare a system or Android SDK permission will be ignored.  Using the prefix `android.` is a violation of the Android Compatibility Definition Document."
+        errorLine1="    &lt;permission android:name=&quot;android.permission.C&amp;#65;MERA&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.INTERNET`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.INTERN&amp;#69;&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="SystemPermissionTypo"
+        severity="Warning"
+        message="Did you mean `android.permission.CAMERA`?"
+        category="Security"
+        priority="5"
+        summary="Permission appears to be a standard permission with a typo"
+        explanation="This check looks for required permissions that *look* like well-known system permissions or permissions from the Android SDK, but aren&apos;t, and may be typos.&#xA;&#xA;Please double check the permission value you have supplied."
+        errorLine1="        &quot;android.permission.CAMRA&quot; />"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="10"/>
+    </issue>
+
+</issues>

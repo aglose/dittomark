@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:t="http://schemas.android.com/tools"
+    package="com.example">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="30" />
+
+    <!-- The value on the line after the name: lint points at the name's line. -->
+    <uses-permission android:name=
+        "android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- By namespace, whatever the prefix; the DOM's decoded value. -->
+    <uses-permission a:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_&#83;TORAGE" />
+    <uses-permission t:node="remove" android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="+29" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion=" 29" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="&#x0662;&#x0668;" />
+
+    <application android:requestLegacyExternalStorage="True">
+        <!-- Anywhere in the manifest. -->
+        <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    </application>
+
+</manifest>

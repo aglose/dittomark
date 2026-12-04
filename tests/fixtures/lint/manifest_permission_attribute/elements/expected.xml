@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="    android:permission=&quot;android.permission.CAMERA&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="    &lt;uses-permission android:name=&quot;android.permission.CAMERA&quot; android:permission=&quot;android.permission.CAMERA&quot; />"
+        errorLine2="                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="        android:permission=&quot;android.permission.CAMERA&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="            &lt;intent-filter android:permission=&quot;android.permission.CAMERA&quot;>"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="                    android:permission=&quot;android.permission.CAMERA&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="                android:permission=&quot;android.permission.CAMERA&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="                android:permission=&quot;android.permission.CAMERA&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="45"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="            permission=&quot;android.permission.CAMERA&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidPermission"
+        severity="Error"
+        message="Protecting an unsupported element with a permission is a no-op and potentially dangerous"
+        category="Security"
+        priority="5"
+        summary="Invalid Permission Attribute"
+        explanation="Not all elements support the permission attribute. If a permission is set on an invalid element, it is a no-op and ignored. Ensure that this permission attribute was set on the correct element to protect the correct component."
+        errorLine1="            tools:permission=&quot;android.permission.CAMERA&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="53"
+            column="13"/>
+    </issue>
+
+</issues>

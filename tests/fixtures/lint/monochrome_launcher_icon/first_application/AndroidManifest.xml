@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <!-- The DOM's value: a character reference is decoded. -->
+    <application android:icon="@mipmap/ic_l&#97;uncher" />
+    <!-- Only the first application element is looked at. -->
+    <application android:roundIcon="@mipmap/ic_round" />
+
+</manifest>

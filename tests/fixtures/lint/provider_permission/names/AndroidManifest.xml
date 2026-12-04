@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <application>
+        <!-- A name without a dot: the finding is on the element, not on the attribute. -->
+        <provider android:name="OneLine" android:authorities="com.example.oneline" android:readPermission="android.permission.READ_CONTACTS" />
+        <provider android:name=".Dotted" android:authorities="com.example.dotted" android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- A nested class, named with dots. -->
+        <provider
+            android:name="com.example.Outer.Inner"
+            android:authorities="com.example.inner"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- An object. -->
+        <provider
+            android:name=".Single"
+            android:authorities="com.example.single"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- Qualified and labelled never-returning bodies. -->
+        <provider
+            android:name=".Qualified"
+            android:authorities="com.example.qualified"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- Another package: not the class of that name here. -->
+        <provider
+            android:name="com.other.Dotted"
+            android:authorities="com.example.other"
+            android:readPermission="android.permission.READ_CONTACTS" />
+        <!-- An empty read permission is still one. -->
+        <provider
+            android:name=".Dotted"
+            android:authorities="com.example.empty"
+            android:readPermission="" />
+    </application>
+
+</manifest>

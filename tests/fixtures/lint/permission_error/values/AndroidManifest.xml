@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <!-- By namespace, whatever the prefix; the DOM's decoded values. -->
+    <permission a:name="com.example.permission.READ_THINGS" />
+    <permission android:name="android.permission.C&#65;MERA" />
+    <uses-permission a:name="com.example.permission.READ_THING" />
+    <uses-permission android:name="android.permission.INTERN&#69;" />
+    <!-- A value on the line after its name: lint puts it on the name's line. -->
+    <permission android:name=
+        "com.example.badName" />
+    <uses-permission android:name=
+        "com.example.permission.READ_THINS" />
+    <uses-permission android:name=
+        "android.permission.CAMRA" />
+
+    <!-- Java's equalsIgnoreCase: a long s is an s. -->
+    <application android:permission="falſe">
+        <activity
+            android:name=".Main"
+            a:permission="TRUE" />
+        <service
+            android:name=".Sync"
+            android:permission=
+                "com.example.permission.READ_THING" />
+    </application>
+
+</manifest>

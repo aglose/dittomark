@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    package="com.example">
+
+    <application>
+        <!-- By namespace, whatever the prefix; the DOM's decoded values. -->
+        <provider
+            a:name=".LibProvider"
+            a:authorities="com.example.one"
+            a:readPermission="android.permission.READ_CONTACTS" />
+        <provider
+            android:name="com.example.Lib&#80;rovider"
+            android:authorities="com.example.two"
+            android:readPermission="android.permission.READ_CONTACTS"
+            a:writePermission="android.permission.WRITE_CONTACTS" />
+        <!-- A read permission in another namespace is not android:readPermission. -->
+        <provider
+            android:name=".LibProvider"
+            android:authorities="com.example.three"
+            readPermission="android.permission.READ_CONTACTS" />
+    </application>
+
+    <!-- Only the first application element is walked. -->
+    <application>
+        <provider
+            android:name=".LibProvider"
+            android:authorities="com.example.four"
+            android:readPermission="android.permission.READ_CONTACTS" />
+    </application>
+
+</manifest>
