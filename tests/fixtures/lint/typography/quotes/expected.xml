@@ -1,0 +1,742 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single&quot;>Say &apos;hello&apos; now&lt;/string>"
+        errorLine2="                          ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_start&quot;>&apos;hello&apos; now&lt;/string>"
+        errorLine2="                                ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_end&quot;>Say &apos;hello&apos;&lt;/string>"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="7"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_word_before&quot;>Say x&apos;hello&apos; now&lt;/string>"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="10"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_punct_before&quot;>Say (&apos;hello&apos;) now&lt;/string>"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="11"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_escaped&quot;>Say \&apos;hello\&apos; now&lt;/string>"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="12"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_wrapped&quot;>Say"
+        errorLine2="                                  ^">
+        <location
+            file="res/values/strings.xml"
+            line="13"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_then_break&quot;>Say &apos;hello&apos;"
+        errorLine2="                                     ^">
+        <location
+            file="res/values/strings.xml"
+            line="17"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_spanning&quot;>Say &apos;hello"
+        errorLine2="                                   ^">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_three&quot;>Mind &apos;a&apos; and &apos;b&apos; ok&lt;/string>"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="27"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;ps_and_qs&quot;>Mind Your P&apos;s and Q&apos;s&lt;/string>"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="28"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_accent&quot;>Dis é&apos;hello&apos; now&lt;/string>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="29"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe&quot;>Don&apos;t stop&lt;/string>"
+        errorLine2="                                 ~">
+        <location
+            file="res/values/strings.xml"
+            line="31"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_escaped&quot;>Don\&apos;t stop&lt;/string>"
+        errorLine2="                                          ~">
+        <location
+            file="res/values/strings.xml"
+            line="32"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_digit&quot;>The 90&apos;s&lt;/string>"
+        errorLine2="                                          ~">
+        <location
+            file="res/values/strings.xml"
+            line="33"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_two&quot;>Don&apos;t stop, can&apos;t stop&lt;/string>"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="36"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="        don&apos;t stop&lt;/string>"
+        errorLine2="           ~">
+        <location
+            file="res/values/strings.xml"
+            line="38"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="          don&apos;t stop&lt;/string>"
+        errorLine2="             ~">
+        <location
+            file="res/values/strings.xml"
+            line="41"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="        Please don&apos;t stop"
+        errorLine2="                  ~">
+        <location
+            file="res/values/strings.xml"
+            line="43"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_entity&quot;>Don&amp;apos;t stop&lt;/string>"
+        errorLine2="                                        ~">
+        <location
+            file="res/values/strings.xml"
+            line="45"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_after_entity&quot;>Tom &amp;amp; Jerry don&apos;t stop&lt;/string>"
+        errorLine2="                                                          ~">
+        <location
+            file="res/values/strings.xml"
+            line="46"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_after_child&quot;>Please &lt;b>really&lt;/b> don&apos;t stop&lt;/string>"
+        errorLine2="                                                        ~">
+        <location
+            file="res/values/strings.xml"
+            line="47"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_accent&quot;>L&apos;été d&apos;été&lt;/string>"
+        errorLine2="                                     ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="48"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_one_accent&quot;>Aujourd&apos;hui&lt;/string>"
+        errorLine2="                                                ~">
+        <location
+            file="res/values/strings.xml"
+            line="49"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;double&quot;>Say &quot;hello&quot; now&lt;/string>"
+        errorLine2="                          ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="53"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;double_start&quot;>&quot;hello&quot; now&lt;/string>"
+        errorLine2="                                ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="55"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;double_end&quot;>Say &quot;hello&quot;&lt;/string>"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="56"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;double_entity&quot;>Say &amp;quot;hello&amp;quot; now&lt;/string>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="59"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;double_escaped&quot;>Say \&quot;hello\&quot; now&lt;/string>"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="60"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;double_wrapped&quot;>&quot;Say"
+        errorLine2="                                  ^">
+        <location
+            file="res/values/strings.xml"
+            line="61"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;single_inside_double&quot;>&quot;Say &apos;hello&apos; now&quot;&lt;/string>"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="63"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;apostrophe_and_double&quot;>Don&apos;t say &quot;hello&quot; now&lt;/string>"
+        errorLine2="                                            ~">
+        <location
+            file="res/values/strings.xml"
+            line="64"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;grave&quot;>Say `hello&apos; now&lt;/string>"
+        errorLine2="                                   ~">
+        <location
+            file="res/values/strings.xml"
+            line="66"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Avoid quoting with grave accents; use apostrophes or better yet directional quotes instead"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;grave_double&quot;>Say ``hello&apos;&apos; now&lt;/string>"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="67"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;grave_then_two&quot;>Type Option-` then &apos;Escape&apos;.&lt;/string>"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="69"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;grave_double_single&quot;>Say ``hello&apos; now&lt;/string>"
+        errorLine2="                                                  ~">
+        <location
+            file="res/values/strings.xml"
+            line="72"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="    &lt;string name=&quot;grave_second&quot;>Say `a&apos; and `b now&lt;/string>"
+        errorLine2="                                      ~">
+        <location
+            file="res/values/strings.xml"
+            line="74"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="        &lt;item>Don&apos;t&lt;/item>"
+        errorLine2="                 ~">
+        <location
+            file="res/values/strings.xml"
+            line="79"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&quot;) with directional quotes (“”, &amp;#8220; and &amp;#8221;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="        &lt;item>Say &quot;hello&quot; now&lt;/item>"
+        errorLine2="              ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="80"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace straight quotes (&apos;&apos;) with directional quotes (‘’, &amp;#8216; and &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="        &lt;item quantity=&quot;one&quot;>%d &apos;thing&apos; here&lt;/item>"
+        errorLine2="                             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="84"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyQuotes"
+        severity="Warning"
+        message="Replace apostrophe (&apos;) with typographic apostrophe (’, &amp;#8217;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Straight quotes can be replaced with curvy quotes, and apostrophes with typographic apostrophes."
+        explanation="Straight single quotes and double quotes, when used as a pair, can be replaced by &quot;curvy quotes&quot; (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes &quot;, &apos; or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable."
+        url="https://en.wikipedia.org/wiki/Quotation_mark"
+        urls="https://en.wikipedia.org/wiki/Quotation_mark"
+        errorLine1="        &lt;item quantity=&quot;other&quot;>&lt;![CDATA[%d thing&apos;s]]&gt;&lt;/item>"
+        errorLine2="                                                ~">
+        <location
+            file="res/values/strings.xml"
+            line="85"
+            column="49"/>
+    </issue>
+
+</issues>

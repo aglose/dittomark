@@ -1,0 +1,3 @@
+typealias = Int
+
+class Other

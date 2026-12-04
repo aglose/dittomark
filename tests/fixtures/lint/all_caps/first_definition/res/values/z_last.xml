@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_file_markup">x</string>
+    <string name="first_file_plain"><b>x</b></string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/default_markup" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/default_plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/default_markup_night_plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/default_plain_night_markup" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/es_markup" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/es_plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/only_fr" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/first_file_markup" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/first_file_plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/default_markup" />
+</LinearLayout>

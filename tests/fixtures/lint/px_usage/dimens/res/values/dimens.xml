@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <dimen name="text_dp">14dp</dimen>
+    <dimen name="text_sp">14sp</dimen>
+    <dimen name="text_px">14px</dimen>
+    <dimen name="dp_in_land">14sp</dimen>
+    <dimen name="dp_in_two">14sp</dimen>
+    <dimen name="dp_in_default_and_land">13dp</dimen>
+    <dimen name="spaced">
+        12dp
+    </dimen>
+    <item name="as_item" type="dimen">11dp</item>
+    <dimen name="alias">@dimen/text_dp</dimen>
+    <dimen name="ignored" tools:ignore="SpUsage">10dp</dimen>
+    <dimen name="ignored_in_land">10dp</dimen>
+    <dimen name="ignored_all" tools:ignore="all">10dp</dimen>
+    <dimen name="size_px">9dp</dimen>
+    <dimen name="a.b">8dp</dimen>
+    <dimen name="dup">7sp</dimen>
+    <dimen name="dip">6.5dip</dimen>
+    <dimen name="commented">5dp<!-- why --></dimen>
+    <dimen name="zero">0dp</dimen>
+</resources>

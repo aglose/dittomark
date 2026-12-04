@@ -1,0 +1,4 @@
+exceptions:
+  ThrowingExceptionsWithoutMessageOrCause:
+    active: true
+    exceptions: []

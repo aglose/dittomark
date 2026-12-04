@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The main method should not throw an exception." source="detekt.ThrowingExceptionInMain" />
+	<error line="3" column="5" severity="error" message="Too many throw statements in the function main. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="3" column="5" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="9" severity="error" message="Throwable is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="5" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="6" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="6" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="7" column="9" severity="error" message="Error is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="8" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="8" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="9" column="9" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="9" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="10" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="10" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="10" column="28" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="11" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="11" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="11" column="47" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="12" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="12" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="13" column="9" severity="error" message="RuntimeException is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="13" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="14" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="14" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="14" column="28" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="15" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="15" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="16" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="17" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="17" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="17" column="39" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="21" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="21" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="9" severity="error" message="Throwable is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="23" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="24" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="24" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="25" column="9" severity="error" message="Error is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="29" column="7" severity="error" message="MyException is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="5" severity="error" message="The function names is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="35" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="38" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="41" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="44" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="47" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="50" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="51" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="51" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="51" column="34" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="53" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="54" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="54" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="54" column="37" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="56" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="57" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="57" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="57" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="59" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="60" column="14" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="62" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="65" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="66" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="66" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="66" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="68" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="69" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="69" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="69" column="37" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="73" column="5" severity="error" message="The function types appears to be too complex based on Cognitive Complexity (complexity: 21). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="73" column="5" severity="error" message="The function types appears to be too complex based on Cyclomatic Complexity (complexity: 22). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="73" column="5" severity="error" message="The function types is too long (66). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="73" column="5" severity="error" message="The function types is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="74" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="75" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="75" column="35" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="77" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="78" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="78" column="38" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="80" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="81" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="81" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="83" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="84" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="84" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="84" column="30" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="86" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="87" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="87" column="30" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="89" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="90" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="90" column="40" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="92" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="93" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="93" column="28" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="95" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="96" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="96" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="96" column="27" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="98" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="99" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="99" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="99" column="30" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="101" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="103" column="9" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="103" column="9" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="104" column="7" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="106" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="107" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="107" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="107" column="29" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="109" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="110" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="110" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="110" column="43" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="112" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="113" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="113" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="113" column="17" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="113" column="39" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="115" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="116" column="28" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="116" column="28" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="116" column="42" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="118" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="121" column="9" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="121" column="9" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="122" column="7" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="124" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="126" column="9" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="126" column="9" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="130" column="7" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="132" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="133" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="133" column="30" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="135" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="136" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="136" column="34" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="138" column="30" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="138" column="30" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="138" column="58" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="139" column="30" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="139" column="30" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="139" column="57" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="139" column="57" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="142" column="5" severity="error" message="The function nested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="143" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="144" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="144" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="145" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="146" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="146" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="148" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="149" column="26" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="149" column="26" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="149" column="40" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="154" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="155" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="155" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="155" column="28" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="161" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="162" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="163" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="163" column="28" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="167" column="5" severity="error" message="The function suppressedAtParameter is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="168" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="169" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="169" column="67" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+</file>
+<file name="src/test/kotlin/InTest.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="5" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="5" column="28" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+</file>
+</checkstyle>

@@ -1,0 +1,4 @@
+style:
+  ExpressionBodySyntax:
+    active: true
+    includeLineWrapping: true

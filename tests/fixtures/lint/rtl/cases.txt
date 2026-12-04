@@ -1,0 +1,15 @@
+# case    issues given to lint's --check and lintel's --only    lintel's --min-sdk
+# (the minSdkVersion of the case's manifest)
+# `kotlin_java_setter` is the known gap: lint reports each reference twice there.
+min21_rtl RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+min21_no_target RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+min14_unset RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
+min14_rtl_true RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
+target14 RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
+disabled_min14 RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
+no_application RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+bool_ref RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+wrong_declaration RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
+uses_gravity_end RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+uses_none RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+kotlin_java_setter RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21

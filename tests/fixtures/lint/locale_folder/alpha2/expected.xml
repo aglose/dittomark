@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter language codes when available; use `en` instead of `eng`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-ENG-land"/>
+    </issue>
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter language codes when available; use `en` instead of `eng`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+eng"/>
+    </issue>
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter language codes when available; use `en` instead of `eng`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+eng+USA"/>
+    </issue>
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter region codes when available; use `US` instead of `usa`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+eng+USA"/>
+    </issue>
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter region codes when available; use `AW` instead of `abw`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+nl+ABW"/>
+    </issue>
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter language codes when available; use `en` instead of `eng`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-eng"/>
+    </issue>
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter language codes when available; use `sv` instead of `swe`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-swe-rSE"/>
+    </issue>
+
+</issues>

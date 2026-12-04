@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="everywhere">everywhere</string>
+    <string name="nowhere">nowhere</string>
+    <string name="not_fr">not_fr</string>
+    <string name="not_fr_de">not_fr_de</string>
+    <string name="not_zh">not_zh</string>
+    <string name="only_tw">only_tw</string>
+    <string name="only_fil_xx">only_fil_xx</string>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.gridlayout.widget.GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="2"
+        android:orientation="vertical"
+        android:rowCount="2"
+        android:useDefaultMargins="true"
+        android:alignmentMode="alignBounds"
+        android:columnOrderPreserved="false"
+        android:rowOrderPreserved="false">
+        <Button
+            android:layout_column="0"
+            android:layout_columnSpan="2"
+            android:layout_gravity="center"
+            android:layout_row="0"
+            android:layout_rowSpan="1"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_width="wrap_content" />
+        <Button android:layout_column="2" />
+        <FrameLayout>
+            <Button android:layout_column="0" />
+        </FrameLayout>
+    </androidx.gridlayout.widget.GridLayout>
+
+    <android.support.v7.widget.GridLayout
+        app:columnCount="2"
+        app:rowCount="2">
+        <Button app:layout_column="5" app:layout_row="5" />
+        <Button android:layout_row="1" />
+    </android.support.v7.widget.GridLayout>
+
+    <GridLayout android:columnCount="2" android:orientation="vertical">
+        <Button android:layout_gravity="center" />
+    </GridLayout>
+</LinearLayout>

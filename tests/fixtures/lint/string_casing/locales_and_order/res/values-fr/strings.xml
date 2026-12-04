@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ecole_caps">ÉCOLE</string>
+    <string name="ecole">école</string>
+    <string name="fixe" translatable="false">Fixe</string>
+    <string name="fixe2">Fixe</string>
+    <string name="kelvin">K</string>
+    <string name="k">k</string>
+</resources>

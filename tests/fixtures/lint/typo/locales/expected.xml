@@ -1,0 +1,1060 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;aberufen&quot; is a common misspelling; did you mean &quot;abgerufen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_de_rAT_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                    ~~~~~~~~">
+        <location
+            file="res/values-de-rAT/strings.xml"
+            line="4"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;abitual&quot; is a common misspelling; did you mean &quot;habitual&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_pt_rBR_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                      ~~~~~~~">
+        <location
+            file="res/values-pt-rBR/strings.xml"
+            line="4"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;abitual&quot; is a common misspelling; did you mean &quot;habitual&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_pt_rPT_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                      ~~~~~~~">
+        <location
+            file="res/values-pt-rPT/strings.xml"
+            line="4"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;abitual&quot; is a common misspelling; did you mean &quot;habitual&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                       ~~~~~~~">
+        <location
+            file="res/values-sw600dp/strings.xml"
+            line="4"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;accion&quot; is a common misspelling; did you mean &quot;acción&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_b_es_419_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                               ~~~~~~">
+        <location
+            file="res/values-b+es+419/strings.xml"
+            line="4"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;accion&quot; is a common misspelling; did you mean &quot;acción&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_car_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                          ~~~~~~">
+        <location
+            file="res/values-car/strings.xml"
+            line="4"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;addresse&quot; is a common misspelling; did you mean &quot;adresse&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_nb_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                         ~~~~~~~~">
+        <location
+            file="res/values-nb/strings.xml"
+            line="4"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;addresse&quot; is a common misspelling; did you mean &quot;adresse&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_night_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                            ~~~~~~~~">
+        <location
+            file="res/values-night/strings.xml"
+            line="4"
+            column="61"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;aereoporto&quot; is a common misspelling; did you mean &quot;aeroporto&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_mcc310_it_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                      ~~~~~~~~~~">
+        <location
+            file="res/values-mcc310-it/strings.xml"
+            line="4"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;ayle&quot; is a common misspelling; did you mean &quot;aile&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_v21_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                           ~~~~">
+        <location
+            file="res/values-v21/strings.xml"
+            line="4"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_en_rUS_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                         ~~~">
+        <location
+            file="res/values-en-rUS/strings.xml"
+            line="4"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_es_rUS_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                         ~~~">
+        <location
+            file="res/values-es-rUS/strings.xml"
+            line="4"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                  ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_b_es_419_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                              ~~~~~">
+        <location
+            file="res/values-b+es+419/strings.xml"
+            line="4"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_car_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                         ~~~~~">
+        <location
+            file="res/values-car/strings.xml"
+            line="4"
+            column="106"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_de_rAT_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                            ~~~~~">
+        <location
+            file="res/values-de-rAT/strings.xml"
+            line="4"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_en_rUS_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                            ~~~~~">
+        <location
+            file="res/values-en-rUS/strings.xml"
+            line="4"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_es_rUS_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                            ~~~~~">
+        <location
+            file="res/values-es-rUS/strings.xml"
+            line="4"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_mcc310_it_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                               ~~~~~">
+        <location
+            file="res/values-mcc310-it/strings.xml"
+            line="4"
+            column="112"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_nb_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                        ~~~~~">
+        <location
+            file="res/values-nb/strings.xml"
+            line="4"
+            column="105"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_night_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                           ~~~~~">
+        <location
+            file="res/values-night/strings.xml"
+            line="4"
+            column="108"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_pt_rBR_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                            ~~~~~">
+        <location
+            file="res/values-pt-rBR/strings.xml"
+            line="4"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_pt_rPT_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                            ~~~~~">
+        <location
+            file="res/values-pt-rPT/strings.xml"
+            line="4"
+            column="109"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                             ~~~~~">
+        <location
+            file="res/values-sw600dp/strings.xml"
+            line="4"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_v21_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                         ~~~~~">
+        <location
+            file="res/values-v21/strings.xml"
+            line="4"
+            column="106"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                     ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="102"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_b_es_419_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                        ~~~~~">
+        <location
+            file="res/values-b+es+419/strings.xml"
+            line="4"
+            column="105"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_car_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                   ~~~~~">
+        <location
+            file="res/values-car/strings.xml"
+            line="4"
+            column="100"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_de_rAT_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                      ~~~~~">
+        <location
+            file="res/values-de-rAT/strings.xml"
+            line="4"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_en_rUS_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                      ~~~~~">
+        <location
+            file="res/values-en-rUS/strings.xml"
+            line="4"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_es_rUS_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                      ~~~~~">
+        <location
+            file="res/values-es-rUS/strings.xml"
+            line="4"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_mcc310_it_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                         ~~~~~">
+        <location
+            file="res/values-mcc310-it/strings.xml"
+            line="4"
+            column="106"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_nb_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                  ~~~~~">
+        <location
+            file="res/values-nb/strings.xml"
+            line="4"
+            column="99"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_night_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                     ~~~~~">
+        <location
+            file="res/values-night/strings.xml"
+            line="4"
+            column="102"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_pt_rBR_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                      ~~~~~">
+        <location
+            file="res/values-pt-rBR/strings.xml"
+            line="4"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_pt_rPT_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                      ~~~~~">
+        <location
+            file="res/values-pt-rPT/strings.xml"
+            line="4"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                       ~~~~~">
+        <location
+            file="res/values-sw600dp/strings.xml"
+            line="4"
+            column="104"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_v21_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                   ~~~~~">
+        <location
+            file="res/values-v21/strings.xml"
+            line="4"
+            column="100"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_strings&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                               ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="96"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;ayle&quot; is a common misspelling; did you mean &quot;aile&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_v21_t_empty&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                           ~~~~">
+        <location
+            file="res/values-v21/t_empty.xml"
+            line="4"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_v21_t_empty&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                         ~~~~~">
+        <location
+            file="res/values-v21/t_empty.xml"
+            line="4"
+            column="106"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_v21_t_empty&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                   ~~~~~">
+        <location
+            file="res/values-v21/t_empty.xml"
+            line="4"
+            column="100"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;abitual&quot; is a common misspelling; did you mean &quot;habitual&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_t_invalid&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                         ~~~~~~~">
+        <location
+            file="res/values-sw600dp/t_invalid.xml"
+            line="4"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_t_invalid&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                               ~~~~~">
+        <location
+            file="res/values-sw600dp/t_invalid.xml"
+            line="4"
+            column="112"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_t_invalid&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                         ~~~~~">
+        <location
+            file="res/values-sw600dp/t_invalid.xml"
+            line="4"
+            column="106"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;addresse&quot; is a common misspelling; did you mean &quot;adresse&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_nb_tools&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                       ~~~~~~~~">
+        <location
+            file="res/values-nb/tools.xml"
+            line="4"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_nb_tools&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                      ~~~~~">
+        <location
+            file="res/values-nb/tools.xml"
+            line="4"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_nb_tools&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                ~~~~~">
+        <location
+            file="res/values-nb/tools.xml"
+            line="4"
+            column="97"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;aberufen&quot; is a common misspelling; did you mean &quot;abgerufen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_tools_locale&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                  ~~~~~~~~">
+        <location
+            file="res/values/tools_locale.xml"
+            line="4"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_tools_locale&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                          ~~~~~">
+        <location
+            file="res/values/tools_locale.xml"
+            line="4"
+            column="107"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_tools_locale&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                    ~~~~~">
+        <location
+            file="res/values/tools_locale.xml"
+            line="4"
+            column="101"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;aberufen&quot; is a common misspelling; did you mean &quot;abgerufen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_u_after&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                             ~~~~~~~~">
+        <location
+            file="res/values/u_after.xml"
+            line="4"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_u_after&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                     ~~~~~">
+        <location
+            file="res/values/u_after.xml"
+            line="4"
+            column="102"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_u_after&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                               ~~~~~">
+        <location
+            file="res/values/u_after.xml"
+            line="4"
+            column="96"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;abitual&quot; is a common misspelling; did you mean &quot;habitual&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_u_region&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                        ~~~~~~~">
+        <location
+            file="res/values-sw600dp/u_region.xml"
+            line="4"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_u_region&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                              ~~~~~">
+        <location
+            file="res/values-sw600dp/u_region.xml"
+            line="4"
+            column="111"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_u_region&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                        ~~~~~">
+        <location
+            file="res/values-sw600dp/u_region.xml"
+            line="4"
+            column="105"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;ayle&quot; is a common misspelling; did you mean &quot;aile&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_v_bcp&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                             ~~~~">
+        <location
+            file="res/values-sw600dp/v_bcp.xml"
+            line="4"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_v_bcp&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                           ~~~~~">
+        <location
+            file="res/values-sw600dp/v_bcp.xml"
+            line="4"
+            column="108"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_sw600dp_v_bcp&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                     ~~~~~">
+        <location
+            file="res/values-sw600dp/v_bcp.xml"
+            line="4"
+            column="102"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_es_rUS_z_second&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                          ~~~">
+        <location
+            file="res/values-es-rUS/z_second.xml"
+            line="4"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_es_rUS_z_second&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                             ~~~~~">
+        <location
+            file="res/values-es-rUS/z_second.xml"
+            line="4"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_es_rUS_z_second&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                       ~~~~~">
+        <location
+            file="res/values-es-rUS/z_second.xml"
+            line="4"
+            column="104"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;azomban&quot; is a common misspelling; did you mean &quot;azonban&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_land_z_tools&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                            ~~~~~~~">
+        <location
+            file="res/values-land/z_tools.xml"
+            line="4"
+            column="93"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_land_z_tools&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                          ~~~~~">
+        <location
+            file="res/values-land/z_tools.xml"
+            line="4"
+            column="107"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;values_land_z_tools&quot;>teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1&lt;/string>"
+        errorLine2="                                                                                                    ~~~~~">
+        <location
+            file="res/values-land/z_tools.xml"
+            line="4"
+            column="101"/>
+    </issue>
+
+</issues>

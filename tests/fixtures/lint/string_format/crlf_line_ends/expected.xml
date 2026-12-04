@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="StringFormatMatches"
+        severity="Error"
+        message="Inconsistent formatting types for argument #1 in format string `one_line` (&apos;%1$s&apos;): Found both &apos;`s`&apos; here and &apos;`d`&apos; in values/strings.xml"
+        category="Correctness:Messages"
+        priority="9"
+        summary="`String.format` string doesn&apos;t match the XML format string"
+        explanation="This lint check ensures the following:&#xA;(1) If there are multiple translations of the format string, then all translations use the same type for the same numbered arguments&#xA;(2) The usage of the format string in Java is consistent with the format string, meaning that the parameter types passed to String.format matches those in the format string."
+        errorLine1="    &lt;string name=&quot;one_line&quot;>Anzahl %1$s von %2$s&lt;/string>"
+        errorLine2="                                   ~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="3"
+            column="36"/>
+        <location
+            file="res/values/strings.xml"
+            line="3"
+            column="5"
+            message="Conflicting argument type (`d&apos;) here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        severity="Error"
+        message="Inconsistent formatting types for argument #1 in format string `two_lines` (&apos;%1$s&apos;): Found both &apos;`s`&apos; here and &apos;`d`&apos; in values/strings.xml"
+        category="Correctness:Messages"
+        priority="9"
+        summary="`String.format` string doesn&apos;t match the XML format string"
+        explanation="This lint check ensures the following:&#xA;(1) If there are multiple translations of the format string, then all translations use the same type for the same numbered arguments&#xA;(2) The usage of the format string in Java is consistent with the format string, meaning that the parameter types passed to String.format matches those in the format string."
+        errorLine1="    &lt;string name=&quot;two_lines&quot;>Anzahl"
+        errorLine2="    ^">
+        <location
+            file="res/values-de/strings.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="5"
+            message="Conflicting argument type (`d&apos;) here"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        severity="Warning"
+        message="Formatting %d followed by words (&quot;files&quot;): This should probably be a plural rather than a string"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Potential Plurals"
+        explanation="This lint check looks for potential errors in internationalization where you have translated a message which involves a quantity and it looks like other parts of the string may need grammatical changes.&#xA;&#xA;For example, rather than something like this:&#xA;```xml&#xA;  &lt;string name=&quot;try_again&quot;>Try again in %d seconds.&lt;/string>&#xA;```&#xA;you should be using a plural:&#xA;```xml&#xA;   &lt;plurals name=&quot;try_again&quot;>&#xA;        &lt;item quantity=&quot;one&quot;>Try again in %d second&lt;/item>&#xA;        &lt;item quantity=&quot;other&quot;>Try again in %d seconds&lt;/item>&#xA;    &lt;/plurals>&#xA;```&#xA;This will ensure that in other languages the right set of translations are provided for the different quantity classes.&#xA;&#xA;(This check depends on some heuristics, so it may not accurately determine whether a string really should be a quantity. You can use tools:ignore to filter out false positives."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;string name=&quot;plural&quot;>%d"
+        errorLine2="    ^">
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="StringFormatCount"
+        severity="Warning"
+        message="Inconsistent number of arguments in formatting string `plural`; found both 2 here and 1 in values/strings.xml"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, it usually needs to reference the same arguments in all translations (or all arguments if there are no translations.&#xA;&#xA;There are cases where this is not the case, so this issue is a warning rather than an error by default. However, this usually happens when a language is not translated or updated correctly."
+        errorLine1="    &lt;string name=&quot;plural&quot;>%d"
+        errorLine2="    ^">
+        <location
+            file="res/values-de/strings.xml"
+            line="6"
+            column="5"/>
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="5"
+            message="Conflicting number of arguments (1) here"/>
+    </issue>
+
+    <issue
+        id="StringFormatCount"
+        severity="Warning"
+        message="Formatting string &apos;`skip`&apos; is not referencing numbered arguments [1]"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, it usually needs to reference the same arguments in all translations (or all arguments if there are no translations.&#xA;&#xA;There are cases where this is not the case, so this issue is a warning rather than an error by default. However, this usually happens when a language is not translated or updated correctly."
+        errorLine1="    &lt;string name=&quot;skip&quot;>%2$s"
+        errorLine2="    ^">
+        <location
+            file="res/values/strings.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+</issues>

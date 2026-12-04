@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav"
+    app:startDestination="@id/first">
+    <fragment android:id="@+id/first" android:name="test.pkg.First">
+        <action android:id="@+id/next" app:destination="@id/second" />
+        <action android:id="@+id/next" app:destination="@id/third" />
+    </fragment>
+    <!-- the same action id under another destination is fine in a navigation graph, and then replaces the first -->
+    <fragment android:id="@+id/second" android:name="test.pkg.Second">
+        <action android:id="@+id/next" app:destination="@id/third" />
+        <action android:id="@+id/back" app:destination="@id/first" />
+    </fragment>
+    <fragment android:id="@+id/third" android:name="test.pkg.Third">
+        <action android:id="@+id/back" app:destination="@id/first" />
+        <action android:id="@+id/next" app:destination="@id/first" />
+        <action android:id="@+id/next" app:destination="@id/first" />
+    </fragment>
+    <fragment android:id="@+id/first" android:name="test.pkg.FirstAgain" />
+    <fragment android:id="@+id/second" android:name="test.pkg.SecondAgain">
+        <action android:id="@+id/back" app:destination="@id/first" />
+    </fragment>
+</navigation>

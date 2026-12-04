@@ -1,0 +1,9 @@
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 0
+    nestingFunctions:
+      - 'let'
+      - 'custom'
+      - '`let`'
+      - 'takeIf'

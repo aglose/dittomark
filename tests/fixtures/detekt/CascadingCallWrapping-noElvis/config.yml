@@ -1,0 +1,4 @@
+style:
+  CascadingCallWrapping:
+    active: true
+    includeElvis: false

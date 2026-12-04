@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Person1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="19" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="37" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="12" severity="error" message="The file contains 26 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="12" column="12" severity="error" message="Person2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="24" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="42" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="7" severity="error" message="Person3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="19" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="37" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="7" severity="error" message="Properties used in equals() are missing in hashCode(): age." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="16" column="7" severity="error" message="Person4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="19" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="37" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): age." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="25" column="7" severity="error" message="Person5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="19" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="37" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): name, zip; missing in equals(): age, city." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="34" column="7" severity="error" message="Both is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="16" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="34" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="48" severity="error" message="The property zip is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="65" severity="error" message="The property city is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="83" severity="error" message="The property both is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): Zed, _under, alpha, back tick, name; missing in equals(): age." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="42" column="7" severity="error" message="MemberProps is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="9" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="9" severity="error" message="The property age is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="9" severity="error" message="The property Zed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="46" column="9" severity="error" message="The property alpha is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="9" severity="error" message="The property back tick is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="48" column="9" severity="error" message="The property _under is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="51" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="56" column="7" severity="error" message="NotProps is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="7" severity="error" message="NoPropsAtAll is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="12" severity="error" message="DataOuter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="26" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="11" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="33" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="74" column="17" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="11" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): x; missing in equals(): y." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="75" column="11" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="75" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="33" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="80" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="15" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): x; missing in equals(): y." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="88" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="9" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="89" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="9" severity="error" message="y can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="90" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="95" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="16" severity="error" message="Properties used in hashCode() are missing in equals(): x." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="102" column="16" severity="error" message="NoBodies is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="29" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="12" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): x; missing in equals(): y." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="107" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="107" column="18" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="5" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): p; missing in equals(): q." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="108" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="109" column="13" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="110" column="13" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="115" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="120" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): arg, call, it, ref, tmpl, type; missing in equals(): name." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="120" column="7" severity="error" message="References is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="120" column="22" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="40" severity="error" message="The property type is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="55" severity="error" message="The property call is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="70" severity="error" message="The property arg is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="84" severity="error" message="The property tmpl is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="99" severity="error" message="The property ref is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="113" severity="error" message="The property label is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="129" severity="error" message="The property infix is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="145" severity="error" message="The property local is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="161" severity="error" message="The property param is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="173" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="120" column="177" severity="error" message="The property Any is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="191" severity="error" message="The property it is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="204" severity="error" message="The property other is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="220" severity="error" message="The property field is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="121" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="128" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="128" column="16" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="128" column="39" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="137" column="7" severity="error" message="FirstFunctionWins is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="137" column="29" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="137" column="41" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="137" column="53" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="138" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="138" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="145" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="145" column="7" severity="error" message="ExtensionReceiver is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="145" column="29" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="145" column="41" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="150" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="150" column="7" severity="error" message="SecondaryCtor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="151" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="152" column="9" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="161" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): this; missing in equals(): z." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="161" column="7" severity="error" message="ThisProp is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="161" column="20" severity="error" message="The property this is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="161" column="37" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="166" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): z." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="166" column="7" severity="error" message="SuperProp is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="166" column="21" severity="error" message="The property super is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="166" column="39" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="171" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="171" column="7" severity="error" message="BodyIsName is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="171" column="22" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="171" column="34" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="176" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="176" column="7" severity="error" message="InCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="176" column="23" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="176" column="35" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="177" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="177" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="178" column="13" severity="error" message="c can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="178" column="13" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="184" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="184" column="7" severity="error" message="NestedDecls is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="184" column="23" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="184" column="35" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="185" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="197" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): Suppress; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="197" column="7" severity="error" message="Annotated is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="197" column="21" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="197" column="33" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="197" column="41" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="197" column="45" severity="error" message="The property Suppress is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="198" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="206" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): List, collections, kotlin; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="206" column="7" severity="error" message="QualifiedType is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="206" column="25" severity="error" message="The property kotlin is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="206" column="42" severity="error" message="The property collections is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="206" column="60" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="206" column="64" severity="error" message="The property List is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="206" column="79" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="3" column="7" severity="error" message="R1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="26" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="4" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="4" column="7" severity="error" message="The file contains 32 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="R2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="26" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="5" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="5" column="7" severity="error" message="R4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="33" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a, d; missing in equals(): b, e, f." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="6" column="7" severity="error" message="R5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="49" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="9" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="8" column="18" severity="error" message="The property e is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="13" column="7" severity="error" message="R6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="17" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="29" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="17" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="17" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="17" column="7" severity="error" message="R8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="26" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="18" column="7" severity="error" message="R9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="26" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="19" column="49" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="19" column="52" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="19" column="75" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="22" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="22" column="7" severity="error" message="R10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="72" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="23" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a b; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="23" column="7" severity="error" message="R11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="11" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="23" column="15" severity="error" message="The property a b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="31" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="24" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="24" column="7" severity="error" message="R12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="25" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="25" column="7" severity="error" message="R14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a, b; missing in equals(): c." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="26" column="7" severity="error" message="R16 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="39" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="30" column="7" severity="error" message="R17 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="34" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a, b, c; missing in equals(): d." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="34" column="7" severity="error" message="R18 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="39" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="51" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="38" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="38" column="7" severity="error" message="R19 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="42" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): c." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="42" column="7" severity="error" message="R20 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="39" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="46" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="46" column="7" severity="error" message="R21 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="46" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="50" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a, b, c, d; missing in equals(): e." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="50" column="7" severity="error" message="R22 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="39" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="51" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="63" severity="error" message="The property e is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="54" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="54" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): it; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="54" column="7" severity="error" message="R23 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="15" severity="error" message="The property it is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="28" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="7" severity="error" message="R24 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="56" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="56" column="57" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="59" column="7" severity="error" message="Properties used in hashCode() are missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="59" column="7" severity="error" message="R25 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="60" column="7" severity="error" message="R26 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="7" severity="error" message="Properties used in equals() are missing in hashCode(): a." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="61" column="7" severity="error" message="R27 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="63" column="7" severity="error" message="R28 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="63" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="64" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="64" column="7" severity="error" message="R29 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="64" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="117" severity="error" message="property `a` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="64" column="121" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="65" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="65" column="7" severity="error" message="R30 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="29" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="40" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="66" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="66" column="7" severity="error" message="R31 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): ext; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="67" column="7" severity="error" message="R32 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="14" severity="error" message="The property ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="9" severity="error" message="The function other is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="70" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="74" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="74" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="74" column="7" severity="error" message="R33 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="74" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="82" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="74" column="122" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+	<error line="75" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a; missing in equals(): b." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="75" column="7" severity="error" message="R34 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="75" column="33" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="44" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="49" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="77" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="78" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="78" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): a, z; missing in equals(): b, y." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="78" column="7" severity="error" message="R35 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="39" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="51" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="79" column="7" severity="error" message="Properties used in equals() and hashCode() do not match. Missing in hashCode(): A, _a, a, a10, a9; missing in equals(): z." source="detekt.EqualsWithHashCodeUseSameFields" />
+	<error line="79" column="7" severity="error" message="R36 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="79" column="15" severity="error" message="The property a10 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="29" severity="error" message="The property a9 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="38" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="79" column="42" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="50" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="79" column="54" severity="error" message="The property _a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="67" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="79" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

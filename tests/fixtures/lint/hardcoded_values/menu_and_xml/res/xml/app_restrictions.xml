@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="hard"
+        android:restrictionType="bool"
+        android:title="A title"
+        android:description="A description"
+        android:defaultValue="true" />
+    <restriction
+        android:key="soft"
+        android:restrictionType="bool"
+        android:title="@string/hello"
+        android:description="@string/hello"
+        android:defaultValue="true" />
+</restrictions>

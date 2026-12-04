@@ -1,0 +1,13 @@
+complexity:
+  TooManyFunctions:
+    active: true
+    allowedFunctionsPerFile: 0
+    allowedFunctionsPerClass: 0
+    allowedFunctionsPerInterface: 0
+    allowedFunctionsPerObject: 0
+    allowedFunctionsPerEnum: 0
+    ignoreDeprecated: true
+    ignorePrivate: true
+    ignoreInternal: true
+    ignoreOverridden: true
+    ignoreAnnotatedFunctions: ['Preview', 'fixtures.Qualified', 'Two Words']

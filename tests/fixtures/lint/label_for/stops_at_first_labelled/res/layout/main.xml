@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/unlabelled_before"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText
+        android:id="@+id/hinted"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="@string/s" />
+    <EditText
+        android:id="@+id/unlabelled_after"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText
+        android:id="@+id/empty_hint_after"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="" />
+</LinearLayout>

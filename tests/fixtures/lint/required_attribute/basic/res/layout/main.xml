@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button android:id="@+id/both" />
+    <Button android:id="@+id/w" android:layout_width="wrap_content" />
+    <Button android:id="@+id/h" android:layout_height="wrap_content" />
+    <Button android:id="@+id/ok" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button
+        android:id="@+id/multiline"
+        android:layout_width="wrap_content" />
+    <Button android:id="@+id/nons" layout_width="wrap_content" app:layout_height="wrap_content" />
+
+    <include layout="@layout/included_both" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <include layout="@layout/included_width" android:layout_width="wrap_content" />
+    <include layout="@layout/included_none" />
+    <include layout="@layout/included_mixed" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <include layout="@layout/included_mixed" />
+    <include layout="@layout/included_varied" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <include layout="@layout/included_varied" />
+    <include layout="@layout/merged" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <include />
+    <merge />
+    <requestFocus />
+    <tag android:id="@+id/t" android:value="x" />
+
+    <TableLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TableRow>
+            <TextView android:id="@+id/in_row" />
+        </TableRow>
+        <TextView android:id="@+id/in_table" />
+    </TableLayout>
+    <GridLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/in_grid" />
+    </GridLayout>
+    <android.support.v7.widget.GridLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/in_grid_v7" />
+    </android.support.v7.widget.GridLayout>
+    <androidx.gridlayout.widget.GridLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/in_grid_x" />
+    </androidx.gridlayout.widget.GridLayout>
+    <android.support.percent.PercentRelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/pct_both" app:layout_widthPercent="50%" app:layout_heightPercent="50%" />
+        <TextView android:id="@+id/pct_w" app:layout_widthPercent="50%" />
+        <TextView android:id="@+id/pct_h" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/pct_none" />
+    </android.support.percent.PercentRelativeLayout>
+    <android.support.percent.PercentFrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/pctf_h" app:layout_heightPercent="50%" />
+    </android.support.percent.PercentFrameLayout>
+
+    <TextView android:id="@+id/s_both" style="@style/Both" />
+    <TextView android:id="@+id/s_width" style="@style/Width" />
+    <TextView android:id="@+id/s_height" style="@style/Height" />
+    <TextView android:id="@+id/s_child" style="@style/Both.Child" />
+    <TextView android:id="@+id/s_derived" style="@style/Derived" />
+    <TextView android:id="@+id/s_derived2" style="@style/Derived2" />
+    <TextView android:id="@+id/s_none" style="@style/None" />
+    <TextView android:id="@+id/s_unknown" style="@style/Unknown.Both" />
+    <TextView android:id="@+id/s_fw1" style="?android:attr/listSeparatorTextViewStyle" />
+    <TextView android:id="@+id/s_fw2" style="?android/listSeparatorTextViewStyle" />
+    <TextView android:id="@+id/s_fw3" style="?android:attr/quickContactBadgeStyleSmallWindowLarge" />
+    <TextView android:id="@+id/s_fw4" style="?android:attr/textViewStyle" />
+    <TextView android:id="@+id/s_android" style="@android:style/Both" />
+    <TextView android:id="@+id/s_plain" style="Both" />
+    <TextView android:id="@+id/s_noprefix_item" style="@style/NoPrefixItem" />
+    <view class="foo.Bar" />
+    <fragment android:name="foo.Bar" />
+</LinearLayout>

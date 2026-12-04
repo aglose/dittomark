@@ -1,0 +1,2 @@
+@Suppress("all")
+class Other

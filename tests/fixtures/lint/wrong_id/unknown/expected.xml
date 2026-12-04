@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`nowhere`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v1&quot; android:layout_below=&quot;@+id/nowhere&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="9"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`nowhere_either`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v2&quot; android:layout_below=&quot;@id/nowhere_either&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="10"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`anchr`&quot; is not defined anywhere. Did you mean anchor ?"
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v3&quot; android:layout_below=&quot;@+id/anchr&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="12"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`button2`&quot; is not defined anywhere. Did you mean one of {button1, button3} ?"
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v4&quot; android:layout_below=&quot;@id/button2&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="13"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`anch`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v5&quot; android:layout_below=&quot;@id/anch&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="15"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`ab`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v6&quot; android:layout_below=&quot;@id/ab&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="16"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`twice`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v11&quot; android:layout_toRightOf=&quot;@+id/twice&quot; android:layout_alignTop=&quot;@+id/twice&quot; android:layout_below=&quot;@+id/twice&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="24"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`everywhere`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/w1&quot; android:layout_below=&quot;@+id/everywhere&quot; android:layout_alignTop=&quot;@+id/everywhere&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/b_defs.xml"
+            line="15"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/elsewhere2` is not a sibling in the same `RelativeLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/v8&quot; android:layout_below=&quot;@id/elsewhere2&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="19"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/declared2` is not a sibling in the same `RelativeLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/v10&quot; android:layout_below=&quot;@id/declared2&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="22"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnknownIdInLayout"
+        severity="Warning"
+        message="The id &quot;`elsewhere`&quot; is not referring to any views in this layout"
+        category="Correctness"
+        priority="5"
+        summary="Reference to an id that is not in the current layout"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand.&#xA;&#xA;This is sometimes intentional, for example where you are referring to a view which is provided in a different layout via an include. However, it is usually an accident where you have a typo or you have renamed a view without updating all the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v7&quot; android:layout_below=&quot;@+id/elsewhere&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="18"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownIdInLayout"
+        severity="Warning"
+        message="The id &quot;`declared`&quot; is not referring to any views in this layout"
+        category="Correctness"
+        priority="5"
+        summary="Reference to an id that is not in the current layout"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand.&#xA;&#xA;This is sometimes intentional, for example where you are referring to a view which is provided in a different layout via an include. However, it is usually an accident where you have a typo or you have renamed a view without updating all the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/v9&quot; android:layout_below=&quot;@+id/declared&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_refs.xml"
+            line="21"
+            column="32"/>
+    </issue>
+
+</issues>

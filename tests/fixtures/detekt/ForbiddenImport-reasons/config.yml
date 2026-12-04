@@ -1,0 +1,12 @@
+style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'kotlin.jvm.JvmField'
+        reason: 'Use explicit backing properties instead.'
+      - value: 'java.util.*'
+        reason: "I'm just joking!"
+      - value: 'a.b.*'
+      - 'c.d.*'
+    allowedImports:
+      - 'java.util.UUID'

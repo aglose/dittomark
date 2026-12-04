@@ -1,0 +1,4 @@
+standard-library:
+  MultilineRawStringIndentation:
+    active: true
+    indentSize: 1

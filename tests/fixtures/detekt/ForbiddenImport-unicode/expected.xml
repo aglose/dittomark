@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="1" severity="error" message="The import `&#xfc;n&#xef;.C&#xf3;de` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="4" column="1" severity="error" message="The import `u.x` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="5" column="1" severity="error" message="The import `u.&#xe9;` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="7" column="1" severity="error" message="The import `u.&#xe9;` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+</file>
+</checkstyle>

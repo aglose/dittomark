@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Script.kts">
+	<error line="1" column="5" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="5" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+</file>
+</checkstyle>

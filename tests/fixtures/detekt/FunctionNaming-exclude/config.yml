@@ -1,0 +1,4 @@
+naming:
+  FunctionNaming:
+    active: true
+    excludeClassPattern: 'Foo|Bar|.*Test$|Companion'

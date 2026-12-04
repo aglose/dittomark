@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="26" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="7" severity="error" message="The file contains 47 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="6" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="7" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="7" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="7" column="7" severity="error" message="a b is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="7" severity="error" message="A1b2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="9" column="7" severity="error" message="a is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="8" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="10" column="8" severity="error" message="Quoted Object is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="11" column="7" severity="error" message="&#xff21; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="12" column="7" severity="error" message="&#xc9; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="13" column="7" severity="error" message="data is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="14" column="7" severity="error" message="value is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="15" column="7" severity="error" message="open is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="7" severity="error" message="Data is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="8" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="17" column="8" severity="error" message="companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="11" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="18" column="11" severity="error" message="inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="19" column="7" severity="error" message="sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="20" column="7" severity="error" message="annotation is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="21" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="21" column="21" severity="error" message="after_comment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="5" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="23" column="5" severity="error" message="on_next_line is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="24" column="15" severity="error" message="after_unicode is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="28" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="25" column="8" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="25" column="8" severity="error" message="tab_indented is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="26" column="7" severity="error" message="Generic_one is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="27" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="27" column="7" severity="error" message="generic_two is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="28" column="7" severity="error" message="With_ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="29" column="7" severity="error" message="with_super is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="7" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="30" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="30" column="7" severity="error" message="with_private_ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="27" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="32" column="21" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="33" column="13" severity="error" message="DataObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="14" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="34" column="14" severity="error" message="expect_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="14" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="35" column="14" severity="error" message="actual_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="16" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="36" column="16" severity="error" message="external_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="16" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="37" column="16" severity="error" message="abstract_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="38" column="12" severity="error" message="open_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="39" column="12" severity="error" message="enum_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="14" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="40" column="14" severity="error" message="inline_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="31" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="24" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="41" column="24" severity="error" message="value_class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="40" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="20" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="42" column="20" severity="error" message="public_final is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="42" column="20" severity="error" message="public_final is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="5" severity="error" message="The property inRun is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="25" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="46" column="5" severity="error" message="The property inLazy is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="28" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="47" column="5" severity="error" message="The property withAccessors is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="19" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="49" column="20" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="50" column="9" severity="error" message="The property extProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="37" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="51" column="12" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="26" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="52" column="5" severity="error" message="The function exprLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="28" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="53" column="5" severity="error" message="The function defaultArg is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="37" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="53" column="54" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="54" column="14" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="54" column="39" severity="error" message="The function annotatedFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="54" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="55" column="43" severity="error" message="AnnotatedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="14" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="56" column="44" severity="error" message="The property annotatedProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="5" severity="error" message="The function local appears to be too complex based on Cyclomatic Complexity (complexity: 15). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="59" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="25" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="61" column="27" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="62" column="31" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="63" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="63" column="23" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="63" column="31" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="63" column="44" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="64" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="64" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="64" column="29" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="64" column="44" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="64" column="56" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="65" column="17" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="65" column="33" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="65" column="33" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="65" column="55" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="65" column="82" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="66" column="29" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="67" column="27" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="68" column="16" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="69" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="69" column="20" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="70" column="29" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="71" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="72" column="16" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="73" column="16" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="73" column="29" severity="error" message="Enum entry names should match the pattern: [A-Z][_a-zA-Z0-9]*" source="detekt.EnumNaming" />
+	<error line="74" column="22" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="75" column="18" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="76" column="20" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="77" column="26" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="78" column="28" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="79" column="5" severity="error" message="Private class local_private is unused." source="detekt.UnusedPrivateClass" />
+	<error line="79" column="19" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="80" column="16" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="81" column="17" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="82" column="17" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="83" column="19" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="84" column="5" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="85" column="13" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="88" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="89" column="22" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="92" column="11" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="97" column="5" severity="error" message="The function suppressedFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="99" column="5" severity="error" message="The property suppressedProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="101" column="7" severity="error" message="suppressed_warnings is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="103" column="7" severity="error" message="suppressed_detekt_dot is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="105" column="7" severity="error" message="suppressed_detekt_colon is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="111" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="111" column="7" severity="error" message="suppressed_lowercase is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="113" column="7" severity="error" message="suppressed_second is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="115" column="7" severity="error" message="suppressed_trailing_space is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="117" column="7" severity="error" message="suppressed_wrong_rule is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="118" column="5" severity="error" message="The function viaLocal is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="16" severity="error" message="AbstractClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="18" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="10" column="7" severity="error" message="The file contains 39 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="10" column="7" severity="error" message="MyClassWithNumbers5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="7" severity="error" message="NamingConventions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="25" severity="error" message="The class or object NamingConventions is empty." source="detekt.EmptyClassBlock" />
+	<error line="15" column="7" severity="error" message="NamingConventionsQuoted is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="7" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="17" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="17" column="7" severity="error" message="_NamingConventions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="19" column="7" severity="error" message="namingConventions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="25" severity="error" message="The class or object namingConventions is empty." source="detekt.EmptyClassBlock" />
+	<error line="22" column="7" severity="error" message="suppressedNaming is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="24" severity="error" message="The class or object suppressedNaming is empty." source="detekt.EmptyClassBlock" />
+	<error line="25" column="7" severity="error" message="suppressedByAlias is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="25" severity="error" message="The class or object suppressedByAlias is empty." source="detekt.EmptyClassBlock" />
+	<error line="28" column="7" severity="error" message="suppressedByRuleSet is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="27" severity="error" message="The class or object suppressedByRuleSet is empty." source="detekt.EmptyClassBlock" />
+	<error line="30" column="12" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="30" severity="error" message="The property j is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="5" severity="error" message="The function doStuff is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="29" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="32" column="32" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="36" column="8" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="36" column="8" severity="error" message="badObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="8" severity="error" message="GoodObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="11" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="38" column="11" severity="error" message="badInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="11" severity="error" message="GoodInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="40" column="12" severity="error" message="badEnum is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="22" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="18" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="41" column="18" severity="error" message="badAnnotation is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="42" column="12" severity="error" message="bad_data is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="25" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="13" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="43" column="13" severity="error" message="badValue is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="26" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="15" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="44" column="15" severity="error" message="badFun is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="28" severity="error" message="The function run is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="46" column="7" severity="error" message="With_Underscore is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="47" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="47" column="7" severity="error" message="with spaces is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="48" column="7" severity="error" message="lowerQuoted is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="7" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="49" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="49" column="7" severity="error" message="&#xdc;nicode is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="50" column="7" severity="error" message="Cl&#xe4;ss is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="7" severity="error" message="X is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="52" column="7" severity="error" message="x is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="7" severity="error" message="X1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="54" column="7" severity="error" message="A_ is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="55" column="7" severity="error" message="$Dollar is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="58" column="33" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="59" column="14" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="59" column="14" severity="error" message="sealed_one is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="33" severity="error" message="nested_in_sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="62" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="63" column="11" severity="error" message="nested_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="64" column="12" severity="error" message="nested_object_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="15" severity="error" message="nested_interface_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="5" severity="error" message="companion object should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="66" column="22" severity="error" message="bad_companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="17" severity="error" message="inner_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="5" severity="error" message="method `member()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="68" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="71" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="16" severity="error" message="nested_enum_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="72" column="34" severity="error" message="The property A_B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="39" severity="error" message="Enum entry names should match the pattern: [A-Z][_a-zA-Z0-9]*" source="detekt.EnumNaming" />
+	<error line="72" column="39" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="8" severity="error" message="OuterObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="11" severity="error" message="in_object_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="80" column="11" severity="error" message="OuterInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="81" column="11" severity="error" message="in_interface_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="12" severity="error" message="Entries is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="22" severity="error" message="The property FOO_BAR is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="31" severity="error" message="Enum entry names should match the pattern: [A-Z][_a-zA-Z0-9]*" source="detekt.EnumNaming" />
+	<error line="83" column="31" severity="error" message="The property lower is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="38" severity="error" message="The property Fine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="12" severity="error" message="EntriesWithBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="85" column="5" severity="error" message="The property FOO_BAR is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="86" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="86" column="18" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="87" column="11" severity="error" message="in_enum_bad is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="1" severity="error" message="The class Outer2 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="89" column="7" severity="error" message="Outer2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="16" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="33" severity="error" message="The class or object Companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="90" column="1" severity="error" message="The class Outer3 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="90" column="7" severity="error" message="Outer3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="90" column="33" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="5" severity="error" message="The function top is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="11" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="96" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="98" column="21" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="99" column="25" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="102" column="22" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="104" column="5" severity="error" message="The property prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="12" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="105" column="5" severity="error" message="The property prop2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="105" column="30" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="106" column="5" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="106" column="22" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="107" column="5" severity="error" message="The property initialised is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="31" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="108" column="5" severity="error" message="The function withDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="108" column="62" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="108" column="80" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="109" column="5" severity="error" message="The function expr is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="TopLevelCompanion.kt">
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+	<error line="3" column="18" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="3" column="18" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="3" column="18" severity="error" message="named_top_companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="38" severity="error" message="The class or object named_top_companion is empty." source="detekt.EmptyClassBlock" />
+	<error line="5" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="5" column="7" severity="error" message="lower_in_default_package is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="1" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="9" column="1" severity="error" message="next_line_name is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+</checkstyle>

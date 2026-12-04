@@ -1,0 +1,4 @@
+complexity:
+  LongMethod:
+    active: true
+    allowedLines: -100

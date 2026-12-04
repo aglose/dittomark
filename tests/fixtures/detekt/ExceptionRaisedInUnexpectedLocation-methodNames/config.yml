@@ -1,0 +1,6 @@
+exceptions:
+  ExceptionRaisedInUnexpectedLocation:
+    active: true
+    methodNames:
+      - 'toDo'
+      - 'todo2'

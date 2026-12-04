@@ -1,0 +1,8 @@
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 2
+    ignoreSingleWhenExpression: true
+    ignoreSimpleWhenEntries: true
+    ignoreNestingFunctions: true
+    ignoreLocalFunctions: true

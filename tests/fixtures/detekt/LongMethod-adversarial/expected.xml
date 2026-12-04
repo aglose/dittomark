@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="6" column="9" severity="error" message="The function abstractOne is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="7" column="9" severity="error" message="The function withDefault is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="11" column="18" severity="error" message="The function none is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="12" column="18" severity="error" message="The function ext is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="16" column="9" severity="error" message="The function call is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="19" column="5" severity="error" message="The function oneLine is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="21" column="5" severity="error" message="The function oneLineExpr is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="23" column="5" severity="error" message="The function emptyBlock is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="26" column="5" severity="error" message="The function blockCommentKinds is too long (11). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="45" column="5" severity="error" message="The function docInExpression is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="55" column="5" severity="error" message="The function docBeforeExpressionBody is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="61" column="5" severity="error" message="The function docInTemplate is too long (7). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="70" column="5" severity="error" message="The function rawStrings is too long (20). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="91" column="5" severity="error" message="The function multiDollar is too long (10). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="102" column="5" severity="error" message="The function rawStringQuotes is too long (7). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="110" column="5" severity="error" message="The function rawEndsWithNewlines is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="117" column="5" severity="error" message="The function semicolonsAndLabels is too long (14). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="133" column="5" severity="error" message="The function elseAndParens is too long (17). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="151" column="5" severity="error" message="The function foo is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="160" column="7" severity="error" message="The function modifiersOnLines is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="170" column="17" severity="error" message="The function inAccessor is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="178" column="13" severity="error" message="The function inLambda is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="180" column="17" severity="error" message="The function inLambdaNested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="188" column="13" severity="error" message="The function inInit is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="190" column="17" severity="error" message="The function inInitNested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="197" column="13" severity="error" message="The function inConstructor is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="203" column="13" severity="error" message="The function in companion is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="211" column="22" severity="error" message="The function f is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="217" column="22" severity="error" message="The function f is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="220" column="18" severity="error" message="The function f is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="224" column="5" severity="error" message="The function docBinding is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="235" column="9" severity="error" message="The function nested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="243" column="5" severity="error" message="The function docAtBlockStart is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="244" column="13" severity="error" message="The function nested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="249" column="5" severity="error" message="The function docTrailingNested is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="250" column="9" severity="error" message="The function nested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="257" column="5" severity="error" message="The function docBetweenModifiers is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="262" column="9" severity="error" message="The function nested is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="266" column="5" severity="error" message="The function nestedSharingLines is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="267" column="20" severity="error" message="The function a is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="267" column="32" severity="error" message="The function b is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="270" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="272" column="16" severity="error" message="The function &lt;no name provided&gt; is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="275" column="5" severity="error" message="The function nestedWithAnnotationsAndModifiers is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="281" column="13" severity="error" message="The function nested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="288" column="5" severity="error" message="The function fourLevels is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="289" column="9" severity="error" message="The function l1 is too long (9). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="290" column="13" severity="error" message="The function l2 is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="291" column="17" severity="error" message="The function l3 is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="295" column="16" severity="error" message="The function l2b is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="300" column="5" severity="error" message="The function nestedOnOneLine is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="300" column="29" severity="error" message="The function a is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="300" column="39" severity="error" message="The function b is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="300" column="51" severity="error" message="The function c is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="302" column="5" severity="error" message="The function nestedInCall is too long (8). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="304" column="13" severity="error" message="The function inLambda is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="311" column="13" severity="error" message="The function inArgument is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="317" column="5" severity="error" message="The function nestedInObjectLiteral is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="319" column="18" severity="error" message="The function run is too long (8). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="322" column="17" severity="error" message="The function deep is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="328" column="9" severity="error" message="The function other is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="331" column="5" severity="error" message="The function expressionBodyIsFunction is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="331" column="34" severity="error" message="The function &lt;no name provided&gt; is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="336" column="5" severity="error" message="The function expressionBodyIsDocumentedFunction is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="337" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="344" column="5" severity="error" message="The function anonymousForms is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="345" column="14" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="348" column="22" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="351" column="21" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="354" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="358" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="361" column="6" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="366" column="5" severity="error" message="The function nestedInDefaultOfNested is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="367" column="9" severity="error" message="The function nested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="368" column="25" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="376" column="5" severity="error" message="The function defaultArgumentWithDoc is too long (-3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="378" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="384" column="13" severity="error" message="The function inLambdaDefault is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="392" column="9" severity="error" message="The function inTopLevelLambda is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="394" column="13" severity="error" message="The function deeper is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="400" column="25" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="401" column="9" severity="error" message="The function inAnonymous is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="407" column="26" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="411" column="25" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="416" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="424" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="427" column="17" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="431" column="5" severity="error" message="The function foo2 is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="433" column="12" severity="error" message="The function extension is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="437" column="18" severity="error" message="The function invoke is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="442" column="5" severity="error" message="The function whenBody is too long (8). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="453" column="5" severity="error" message="The function tryBody is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="460" column="5" severity="error" message="The function stringConcatenation is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="465" column="5" severity="error" message="The function charsAndNumbers is too long (9). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="475" column="5" severity="error" message="The function trailingLambdas is too long (7). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+<file name="Crlf.kt">
+	<error line="4" column="5" severity="error" message="The function crlf is too long (8). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="8" column="9" severity="error" message="The function nested is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="22" column="9" severity="error" message="The function method is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+<file name="Positions.kt">
+	<error line="4" column="5" severity="error" message="The function take is too long (1). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="6" column="5" severity="error" message="The function namedArgument is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="9" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="13" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="19" column="5" severity="error" message="The function positionalArgument is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="24" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="27" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="32" column="5" severity="error" message="The function leftOfBinary is too long (7). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="37" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="41" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="46" column="5" severity="error" message="The function rightOfBinary is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="48" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="55" column="5" severity="error" message="The function receiverOfCall is too long (14). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="60" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="66" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="72" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="78" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="82" column="5" severity="error" message="The function inReturn is too long (4). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="84" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="92" column="5" severity="error" message="The function inReturnDirect is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="93" column="12" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="100" column="5" severity="error" message="The function branches is too long (19). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="105" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="111" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="117" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="121" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="125" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="131" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="139" column="13" severity="error" message="The function named is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="143" column="5" severity="error" message="The function inLambdas is too long (10). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="145" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="152" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="159" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="164" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="171" column="5" severity="error" message="The function inIndexAndTemplate is too long (6). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="173" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="180" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="188" column="5" severity="error" message="The function annotated is too long (13). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="190" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="194" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="204" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="209" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="215" column="12" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="219" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="224" column="10" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="229" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="238" column="8" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="244" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="248" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="251" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="256" column="5" severity="error" message="The function expressionBodyAnnotated is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="257" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="265" column="5" severity="error" message="The function expressionBodyLeftOfBinary is too long (0). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="269" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="275" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="285" column="9" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="289" column="9" severity="error" message="The function method is too long (3). The maximum length is -100." source="detekt.LongMethod" />
+	<error line="291" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (2). The maximum length is -100." source="detekt.LongMethod" />
+</file>
+</checkstyle>

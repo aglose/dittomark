@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme">
+        <item name="android:textColor">#000</item>
+    </style>
+    <style name="Theme.NoParent" />
+    <style name="Widget" parent="Base" />
+    <style name="Sized">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="Unsized" />
+    <style name="Switch" parent="Sized" />
+    <style name="Switch2" parent="Unsized" />
+    <style name="Empty" parent="" />
+</resources>

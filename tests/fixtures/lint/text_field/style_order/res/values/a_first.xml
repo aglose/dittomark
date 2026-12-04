@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="FirstFile"><item name="android:inputType">phone</item></style>
+    <style name="SecondFile"><item name="android:inputType">text</item></style>
+</resources>

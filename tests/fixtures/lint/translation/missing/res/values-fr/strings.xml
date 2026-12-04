@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">app_name</string>
+    <string name="all">all</string>
+    <string name="only_fr">only_fr</string>
+    <string name="dotted_name">dotted_name</string>
+    <plurals name="count_fr">
+        <item quantity="other">Autre</item>
+    </plurals>
+</resources>

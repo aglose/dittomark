@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:labelFor="@+id/both" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:labelFor="@id/declared_with_plus" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:labelFor="@+id/referenced_without_plus" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        app:labelFor="@+id/app_label" />
+
+    <EditText
+        android:id="@+id/unlabelled"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText
+        android:id="@+id/both"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="@string/s" />
+    <EditText android:id="@+id/declared_with_plus" android:hint="@string/s" android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText
+        android:id="@id/referenced_without_plus"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="@string/s" />
+    <EditText
+        android:id="@+id/app_label"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="@string/s" />
+    <AutoCompleteTextView
+        android:id="@+id/auto"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <MultiAutoCompleteTextView
+        android:id="@+id/multi"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText
+        android:id="@+id/app_hint"
+        android:layout_width="1dp" android:layout_height="1dp"
+        app:hint="@string/s" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp">
+        <EditText
+            android:id="@+id/nested"
+            android:layout_width="1dp" android:layout_height="1dp"></EditText>
+    </FrameLayout>
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/compat"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <TextView
+        android:id="@+id/not_a_field"
+        android:layout_width="1dp" android:layout_height="1dp" />
+</LinearLayout>

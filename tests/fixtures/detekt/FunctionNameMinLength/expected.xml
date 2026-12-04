@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Adversarial.kt&apos; with &apos;40&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="26" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="7" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function ab is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="8" column="5" severity="error" message="The function abc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="9" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="9" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="10" column="5" severity="error" message="The function ab is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="10" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="11" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="11" column="5" severity="error" message="The function a b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="12" column="5" severity="error" message="The function &#x1f600; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="13" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="13" column="5" severity="error" message="The function &#x1f600;a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="14" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="14" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="14" column="5" severity="error" message="The function &#xe9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="14" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="15" column="5" severity="error" message="The function &#xe9;&#xe9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="15" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="16" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="16" column="5" severity="error" message="The function &#xe9;&#xe9;&#xe9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="16" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="17" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="17" column="5" severity="error" message="The function &#xe9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="18" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="18" column="5" severity="error" message="The function &#x5b57; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="19" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="19" column="5" severity="error" message="The function &#x5b57;&#x5b57;&#x5b57; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="20" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="20" column="5" severity="error" message="The function _ is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="21" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="21" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="21" column="5" severity="error" message="The function __ is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="23" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="5" severity="error" message="The function x is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="24" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="24" column="13" severity="error" message="The function y is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="25" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="25" column="9" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="26" column="11" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="26" column="11" severity="error" message="The function h is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="27" column="12" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="12" severity="error" message="The function e is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="28" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="28" column="18" severity="error" message="The function r is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="29" column="19" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="29" column="19" severity="error" message="The function c is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="30" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="30" column="17" severity="error" message="The function s is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="31" column="15" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="31" column="15" severity="error" message="to is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="31" column="15" severity="error" message="The function to is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="18" severity="error" message="get is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="32" column="18" severity="error" message="The function get is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="18" severity="error" message="xy is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="33" column="18" severity="error" message="The function xy is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="35" column="26" severity="error" message="op is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="36" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="36" column="13" severity="error" message="The function su is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="37" column="14" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="37" column="14" severity="error" message="The function ex is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="12" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="38" column="12" severity="error" message="The function xp is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="10" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="39" column="10" severity="error" message="The function an is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="40" severity="error" message="The function s1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="41" column="40" severity="error" message="The function s2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="42" column="36" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="42" column="36" severity="error" message="The function s3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="43" column="25" severity="error" message="The function s4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="43" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="5" severity="error" message="The property anon is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="45" column="5" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="20" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="45" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="5" severity="error" message="The property getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="29" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="46" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="47" column="5" severity="error" message="The property setter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="49" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="50" column="5" severity="error" message="The property byLazy is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="26" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="50" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="51" column="5" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="51" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="51" column="37" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="51" column="51" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="51" column="56" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="52" column="12" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="52" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="52" column="27" severity="error" message="The property annotatedProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="53" column="27" severity="error" message="The function annotatedFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="42" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="54" column="12" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="54" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="54" column="29" severity="error" message="AnnotatedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="56" column="14" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="57" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="58" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="59" column="5" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="59" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="60" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="62" column="5" severity="error" message="The function exprBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="63" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="63" column="19" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="41" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="63" column="46" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="64" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="64" column="9" severity="error" message="The function m is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="65" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="66" column="18" severity="error" message="The function i is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="67" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="67" column="9" severity="error" message="The function mm is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="67" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="68" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="68" column="28" severity="error" message="The function c is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="69" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="69" column="25" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="69" column="25" severity="error" message="The function n is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="69" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="70" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="70" column="16" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="70" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="71" column="5" severity="error" message="property `q` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="71" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="71" column="28" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="71" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="72" column="5" severity="error" message="property `l` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="72" column="9" severity="error" message="The property l is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="19" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="72" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="73" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="73" column="36" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="73" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="74" column="17" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="74" column="29" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="74" column="29" severity="error" message="The function im is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="74" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="76" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="23" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="76" column="23" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="76" column="32" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="76" column="32" severity="error" message="The function d is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="16" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="24" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="77" column="24" severity="error" message="The function e is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="77" column="49" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="77" column="64" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="77" column="64" severity="error" message="The function v is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="78" column="15" severity="error" message="Sam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="25" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="78" column="25" severity="error" message="The function r is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;29&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="a is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="four is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="5" column="5" severity="error" message="The function four is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="5" severity="error" message="three is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="5" severity="error" message="The function three is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="60" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="11" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="13" column="11" severity="error" message="The file contains 6 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="13" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="54" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="13" column="54" severity="error" message="The function tooShortButShouldNotBeReportedByDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="101" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="101" severity="error" message="The function b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="12" severity="error" message="Point2D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="20" severity="error" message="The data class Point2D contains a mutable property. The offending property is called x" source="detekt.DataClassShouldBeImmutable" />
+	<error line="15" column="24" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="36" severity="error" message="The data class Point2D contains a mutable property. The offending property is called y" source="detekt.DataClassShouldBeImmutable" />
+	<error line="15" column="40" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="18" severity="error" message="The data class Point2D contains functions which are not registered conversion functions. The offending method is called plus" source="detekt.DataClassContainsFunctions" />
+	<error line="16" column="18" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="18" severity="error" message="The data class Point2D contains functions which are not registered conversion functions. The offending method is called op" source="detekt.DataClassContainsFunctions" />
+	<error line="18" column="18" severity="error" message="The function op is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="19" column="15" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="15" severity="error" message="The function to is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="20" column="9" severity="error" message="The data class Point2D contains functions which are not registered conversion functions. The offending method is called go" source="detekt.DataClassContainsFunctions" />
+	<error line="20" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="9" severity="error" message="The function go is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="14" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="24" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="24" column="5" severity="error" message="The function ab is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="25" column="5" severity="error" message="The function abc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="26" column="5" severity="error" message="The function abcd is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="27" column="5" severity="error" message="The function abcde is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="30" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="30" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="30" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="30" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="31" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="31" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="31" column="5" severity="error" message="The function ab is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="31" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="32" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="32" column="5" severity="error" message="The function abc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="32" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="33" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="33" column="5" severity="error" message="The function a b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="34" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="34" column="5" severity="error" message="The function a bcd is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="35" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="35" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="35" column="5" severity="error" message="The function is is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="38" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="38" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="38" column="5" severity="error" message="The function &#xe4; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="39" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="39" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="39" column="5" severity="error" message="The function &#xe4;&#xf6; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="40" column="5" severity="error" message="The function &#xe4;&#xf6;&#xfc; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="41" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="41" column="5" severity="error" message="The function &#xe4;&#xf6;&#xfc;&#xe4; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="42" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="42" column="5" severity="error" message="The function &#xe4;&#xf6;&#xfc;&#xe4;&#xf6; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="43" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="43" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="43" column="5" severity="error" message="The function &#x5b57; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="43" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="44" column="5" severity="error" message="The function &#x5b57;&#x5b57;&#x5b57; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="45" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="45" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="45" column="5" severity="error" message="The function _ is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="46" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="46" column="5" severity="error" message="The function __ is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="49" column="5" severity="error" message="The function s1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="52" column="5" severity="error" message="The function s2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="57" column="39" severity="error" message="The function x has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="57" column="39" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="57" column="48" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="59" column="1" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="59" column="1" severity="error" message="The function y is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="59" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="62" column="5" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="65" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="14" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="68" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="71" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="73" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="75" column="5" severity="error" message="The function expression is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="76" column="5" severity="error" message="The function withDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="76" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="76" column="50" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="79" column="5" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="80" column="14" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="82" column="5" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="83" column="14" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="85" column="5" severity="error" message="The property getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="87" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="90" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="90" column="17" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="36" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="90" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="92" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="92" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="95" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="95" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="97" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="98" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="98" column="13" severity="error" message="The function v7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="98" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="100" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="101" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="101" column="13" severity="error" message="The function v8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="101" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="103" column="5" severity="error" message="property `p` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="103" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="64" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="105" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="106" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="106" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="108" column="5" severity="error" message="method `member()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="108" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="109" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="112" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="113" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="114" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="114" column="13" severity="error" message="The function e1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="114" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="117" column="11" severity="error" message="J is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="118" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="118" column="9" severity="error" message="The function j1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="119" column="16" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="119" column="16" severity="error" message="The function j2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-CS-night/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-b+cs/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-cs-land/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-mcc310-cs/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-night/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;en&quot; (English) the following quantity should also be defined: `one` (e.g. &quot;1 day&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-cs-bar/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;en&quot; (English) the following quantity should also be defined: `one` (e.g. &quot;1 day&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-en-rUS/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;en&quot; (English) the following quantity should also be defined: `one` (e.g. &quot;1 day&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p2&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-en/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;sr&quot; (Serbian) the following quantity should also be defined: `few` (e.g. &quot;2 sata&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;sr&quot; (Serbian) the following quantity should also be defined: `few` (e.g. &quot;2 sata&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;r&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/tools_bcp47.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;p&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/tools_locale.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;en&quot; (English) the following quantity should also be defined: `one` (e.g. &quot;1 day&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;x&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/tools_qualifier.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;en&quot; (English) the following quantity should also be defined: `one` (e.g. &quot;1 day&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;q&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/tools_region.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingQuantity"
+        severity="Error"
+        message="For locale &quot;cs&quot; (Czech) the following quantities should also be defined: `few` (e.g. &quot;2 dny&quot;), `many` (e.g. &quot;10.0 dne&quot;)"
+        category="Correctness:Messages"
+        priority="8"
+        summary="Missing quantity translation"
+        explanation="Different languages have different rules for grammatical agreement with quantity. In English, for example, the quantity 1 is a special case. We write &quot;1 book&quot;, but for any other quantity we&apos;d write &quot;n books&quot;. This distinction between singular and plural is very common, but other languages make finer distinctions.&#xA;&#xA;This lint check looks at each translation of a `&lt;plural>` and makes sure that all the quantity strings considered by the given language are provided by this translation.&#xA;&#xA;For example, an English translation must provide a string for `quantity=&quot;one&quot;`. Similarly, a Czech translation must provide a string for `quantity=&quot;few&quot;`."
+        url="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        urls="https://developer.android.com/guide/topics/resources/string-resource.html#Plurals"
+        errorLine1="    &lt;plurals name=&quot;s&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/tools_upper.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+</issues>

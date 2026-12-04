@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hello" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hello" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="?attr/hello" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="?android:attr/title" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" " />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" @string/hello" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@{viewModel.title}" />
+
+    <!-- What templates and the layout editor write -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hello World!" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hello World" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Large Text" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Medium Text" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Small Text" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tiny Text" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New Text" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New TextView" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New Button" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New " />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="new Text" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New Button" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New Buttons" />
+    <com.example.Fancy android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New com.example.Fancy" />
+    <com.example.Fancy android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New Fancy" />
+
+    <!-- Every attribute the detector looks at -->
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="An image" />
+
+    <EditText
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="Type here" />
+
+    <Spinner
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:label="A label"
+        android:prompt="Pick one" />
+
+    <ToggleButton
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textOn="On"
+        android:textOff="Off" />
+
+    <Toolbar
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:title="A title"
+        android:subtitle="Not looked at"
+        android:description="A description" />
+
+    <!-- Only the android: namespace -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:text="app text"
+        tools:text="tools text"
+        text="bare text"
+        app:title="app title" />
+
+    <!-- The value as the parser gives it -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Fish &amp; Chips &lt;b&gt; &quot;quoted&quot; &apos;single&apos;" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text='single "quoted" value' />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&#169; 2020 &#xA9;" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&#64;string/hello" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&#63;attr/hello" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="New&#32;Text" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:hint="héllo wörld — ok" android:text="after non-ASCII" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="two
+            lines	and a tab" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text = "spaces around equals" />
+</LinearLayout>

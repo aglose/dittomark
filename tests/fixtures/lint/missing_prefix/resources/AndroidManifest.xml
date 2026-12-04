@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg" split="x" coreApp="true"
+    versionCode="1">
+    <uses-sdk minSdkVersion="21" android:targetSdkVersion="35" />
+    <application label="x" android:icon="@drawable/d" tools:ignore="Foo">
+        <activity name=".Main" android:exported="false" class="x" style="y" layout="z" />
+        <com.example.Custom foo="bar" />
+        <view bar="baz" />
+    </application>
+</manifest>

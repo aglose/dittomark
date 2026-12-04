@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Cases&apos; does not match the name of the single top-level declaration &apos;NoTabs&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="NoTabs is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="15" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="4" column="2" severity="error" message="method `indented()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="4" column="6" severity="error" message="The function indented is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="18" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="5" column="23" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="8" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="9" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="13" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="11" column="9" severity="error" message="The property u is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="16" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="11" column="18" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="11" column="20" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="11" column="22" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="12" column="9" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="18" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="15" column="9" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="14" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="17" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="9" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="21" column="9" severity="error" message="The property w is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="21" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="21" column="15" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="21" column="20" severity="error" message="The property w2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="22" column="19" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="22" column="26" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="22" column="32" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="22" column="34" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="23" column="2" severity="error" message="Line 23 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="23" column="2" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="24" column="1" severity="error" message="Line 24 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="25" column="40" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="26" column="1" severity="error" message="Line 26 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="CrLf.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;CrLf&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="4" column="6" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="5" column="5" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="6" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="6" column="17" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="7" column="5" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="8" column="6" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+</file>
+<file name="FileSuppressed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;FileSuppressed&apos; does not match the name of the single top-level declaration &apos;F&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="F is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="6" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="KDoc.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="4" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="4" column="3" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="7" column="19" severity="error" message="Line 7 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="8" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="9" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="11" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="13" column="8" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="19" column="6" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="25" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="26" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="26" column="15" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="27" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="27" column="15" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="28" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="29" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="30" column="13" severity="error" message="Line 30 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="30" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="31" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="32" column="3" severity="error" message="Line 32 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="34" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="34" column="5" severity="error" message="@property p doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="34" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="36" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="37" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="37" column="5" severity="error" message="g is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="39" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="40" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="40" column="5" severity="error" message="h is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="44" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="44" column="5" severity="error" message="i is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="44" column="5" severity="error" message="The function i is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="KDoc2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="4" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="4" column="25" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="5" column="4" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="6" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="6" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="6" column="19" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="7" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="7" column="22" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="16" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="16" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="18" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="7" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="23" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="27" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="5" severity="error" message="c is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="30" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="31" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="32" column="10" severity="error" message="Line 32 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="34" column="8" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="35" column="12" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="36" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="38" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="38" column="5" severity="error" message="d is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="40" column="7" severity="error" message="K is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="10" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="41" column="22" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="42" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="48" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="50" column="5" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="51" column="26" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="56" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="56" column="7" severity="error" message="S is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="6" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="60" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Leading.kt">
+	<error line="1" column="1" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="1" column="2" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="15" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="6" severity="error" message="a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="6" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="8" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="8" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="NoTab.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="OnlyTab.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file OnlyTab.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="1" column="1" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="1" column="2" severity="error" message="The file OnlyTab.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Spec01.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec01&apos; does not match the name of the single top-level declaration &apos;NoTabsPositive&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="NoTabsPositive is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="23" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="2" column="2" severity="error" message="method `methodOk()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="2" column="6" severity="error" message="The function methodOk is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="2" column="31" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="23" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="7" column="7" severity="error" message="The property str is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="16" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="8" column="7" severity="error" message="The property multiStr is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="23" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+</file>
+<file name="Spec02.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec02&apos; does not match the name of the single top-level declaration &apos;NoTabsNegative&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="NoTabsNegative is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="5" severity="error" message="method `methodOk()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="3" column="9" severity="error" message="The function methodOk is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="9" severity="error" message="The property str is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="9" severity="error" message="The property multiStr is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

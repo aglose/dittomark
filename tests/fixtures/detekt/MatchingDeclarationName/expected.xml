@@ -1,0 +1,909 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="adv/AbstractClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="16" severity="error" message="The file name &apos;AbstractClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="16" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AccentBefore.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="15" severity="error" message="The file name &apos;AccentBefore&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="15" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ActualAlias.jvm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ActualClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="The file name &apos;ActualClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="14" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AfterTab.kt">
+	<error line="1" column="1" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="1" column="9" severity="error" message="The file name &apos;AfterTab&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="9" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AliasCase.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;AliasCase&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AliasFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AliasNamedLikeFile.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AliasPrivate.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AliasTicked.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="11" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+</file>
+<file name="adv/AnnotatedObjectNameless.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AnnotatedPrivate.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;AnnotatedPrivate&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AnnotationClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The file name &apos;AnnotationClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="18" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/AnonymousFunFirst.kt">
+	<error line="1" column="1" severity="error" message="The function &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ClassAndFunctions.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;ClassAndFunctions&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="11" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="11" severity="error" message="The property prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="7" column="5" severity="error" message="The function ClassAndFunctions is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="adv/ClassClass.kt">
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="1" column="13" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ClassInEnumLike.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="The file name &apos;ClassInEnumLike&apos; does not match the name of the single top-level declaration &apos;E&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="16" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="18" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="1" column="23" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="adv/ClassInFunction.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="1" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="adv/ClassNameAfterComment.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="5" severity="error" message="The file name &apos;ClassNameAfterComment&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="5" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ClassNameNextLine.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="5" severity="error" message="The file name &apos;ClassNameNextLine&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="5" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ClassSuppress.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;ClassSuppress&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ClassSuppressAll.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;ClassSuppressAll&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="adv/ClassThenClassInFunction.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;ClassThenClassInFunction&apos; does not match the name of the single top-level declaration &apos;One&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="One is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="adv/ClassWithBody.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;ClassWithBody&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="7" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="2" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/CommentsFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="31" severity="error" message="The file name &apos;CommentsFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="31" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Companion.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;Companion&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/CompanionNamed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The file name &apos;CompanionNamed&apos; does not match the name of the single top-level declaration &apos;Named&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="18" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/CompanionTop.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;CompanionTop&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/ContextClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;ContextClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Crlf.kt">
+	<error line="4" column="7" severity="error" message="The file name &apos;Crlf&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="adv/DanglingAnnotationFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/DanglingModifierFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/DataClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="The file name &apos;DataClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="12" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="22" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="adv/DataObjectOnly.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="The file name &apos;DataObjectOnly&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="13" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/DestructuringAfter.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;DestructuringAfter&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/DestructuringFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;DestructuringFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Dotted.Name.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="Dotted.Name is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/EmptyFile.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file EmptyFile.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/EnumEntryTop.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;EnumEntryTop&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/EnumOnly.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="The file name &apos;EnumOnly&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="12" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="20" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="23" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="adv/ExpectClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="The file name &apos;ExpectClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="14" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ExpressionFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;ExpressionFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ExternalClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="16" severity="error" message="The file name &apos;ExternalClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="16" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppress.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppressBracket.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppressOther.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;FileSuppressOther&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppressPrefixed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppressSecond.kt">
+	<error line="6" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppressSet.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FileSuppressWarnings.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.JVM.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo.JVM&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.common.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="Foo.common is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.ios.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.js.jvm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo.js&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.jvm.js.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="Foo.jvm is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.macosX64.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.mingwX64.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo&apos; does not match the name of the single top-level declaration &apos;Foo2&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Foo2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.native.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo&apos; does not match the name of the single top-level declaration &apos;Bar&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Bar is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.test.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo.test&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Foo.wasmJs.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo.wasmJs&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/FunInterfaceOnly.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="15" severity="error" message="The file name &apos;FunInterfaceOnly&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="15" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="27" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="1" column="27" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="adv/FunctionNamedLikeFile.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="1" column="5" severity="error" message="FunctionNamedLikeFile is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="1" column="5" severity="error" message="The function FunctionNamedLikeFile is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/GenericClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;GenericClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="26" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="adv/ImportAfterClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;ImportAfterClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ImportFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;ImportFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/InlineClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="24" severity="error" message="The file name &apos;InlineClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="24" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="34" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="adv/InnerClasses.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;InnerClasses&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="11" severity="error" message="InnerClasses is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="12" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/InterfaceFun.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;InterfaceFun&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/InternalOnly.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="17" severity="error" message="The file name &apos;InternalOnly&apos; does not match the name of the single top-level declaration &apos;One&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="adv/KDocFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;KDocFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="adv/KeywordName.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="The file name &apos;KeywordName&apos; does not match the name of the single top-level declaration &apos;class&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Longname.android.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Longname&apos; does not match the name of the single top-level declaration &apos;LongName&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="LongName is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ModifiersSplit.kt">
+	<error line="1" column="1" severity="error" message="Private class Hidden is unused." source="detekt.UnusedPrivateClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="6" column="7" severity="error" message="Shown is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="6" column="7" severity="error" message="Shown is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/My Class.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="My Class is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/My Other.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="The file name &apos;My Other&apos; does not match the name of the single top-level declaration &apos;My  Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="My  Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/NamelessAliasFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/NamelessClass.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;NamelessClass&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="adv/NamelessInterface.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;NamelessInterface&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/NamelessObject.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;NamelessObject&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="8" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="adv/NamelessPropertyFirst.kt">
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="1" severity="error" message="Top level property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="1" column="1" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Object.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="Object is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ObjectAfterFunction.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="1" column="5" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="1" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="8" severity="error" message="One is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ObjectAfterPrivateFunction.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="1" column="13" severity="error" message="f is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="8" severity="error" message="One is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ObjectColon.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;ObjectColon&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="adv/ObjectLower.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="ObjectLower is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/OneLine.kt">
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="1" column="45" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Other." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="1" column="52" severity="error" message="The file name &apos;OneLine&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="52" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="57" severity="error" message="The file OneLine.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="adv/OnlyAlias.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/OnlyComments.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/OnlyDestructuring.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/OnlyPackage.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file OnlyPackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+</file>
+<file name="adv/PrivateClassThenDestructuring.kt">
+	<error line="1" column="1" severity="error" message="Private class P is unused." source="detekt.UnusedPrivateClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="5" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/PrivateInAnnotationArg.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="39" severity="error" message="The file name &apos;PrivateInAnnotationArg&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="adv/PrivateOnly.kt">
+	<error line="1" column="1" severity="error" message="Private class One is unused." source="detekt.UnusedPrivateClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="adv/PropertyNamedLikeFile.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="PropertyNamedLikeFile can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property PropertyNamedLikeFile is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/ProtectedTop.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="17" severity="error" message="The file name &apos;ProtectedTop&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="adv/PublicAndPrivateObject.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;PublicAndPrivateObject&apos; does not match the name of the single top-level declaration &apos;One&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="One is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="16" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+</file>
+<file name="adv/ReturnFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;ReturnFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/SealedInterface.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The file name &apos;SealedInterface&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="18" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/SemicolonFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;SemicolonFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/StatementFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;StatementFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/StringFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;StringFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Ticked.kt.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="Ticked.kt is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/TopEnumEntryLike.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="The file name &apos;TopEnumEntryLike&apos; does not match the name of the single top-level declaration &apos;Outer&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="12" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="20" severity="error" message="The property TopEnumEntryLike is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="adv/Trailing..kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Trailing.&apos; does not match the name of the single top-level declaration &apos;Trailing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Trailing is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/Twice.kt.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Twice.kt&apos; does not match the name of the single top-level declaration &apos;Twice&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Twice is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/TwoNameless.kt">
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="3" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/TwoPublic.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="One is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="11" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="3" column="11" severity="error" message="Two is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/UnclosedClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;UnclosedClass&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="13" severity="error" message="The class or object Other is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="adv/UnclosedThenClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="1" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="adv/VarDestructuringFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;VarDestructuringFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/android.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;android&apos; does not match the name of the single top-level declaration &apos;Android&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Android is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/dir.jvm.kt/Inside.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Inside&apos; does not match the name of the single top-level declaration &apos;Outside&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Outside is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/dir.jvm.kt/Outside.jvm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Outside is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/jvm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="jvm is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/null.kt">
+	<error line="1" column="1" severity="error" message="The file name &apos;null&apos; does not match the name of the single top-level declaration &apos;null&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="1" severity="error" message="&lt;no name provided&gt; is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The class or object null is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="adv/sub/Nested.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Nested&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="adv/sub/Other.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/C.common.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C.common&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/C.jvm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="The file name &apos;C&apos; does not match the name of the single top-level declaration &apos;D&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="14" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/ClassUtils.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;ClassUtils&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="2" column="5" severity="error" message="a is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="2" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="7" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="7" severity="error" message="b is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="7" severity="error" message="The function b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="fail/Classes.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Classes&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/E.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="12" severity="error" message="The file name &apos;E&apos; does not match the name of the single top-level declaration &apos;NOT_E&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="12" severity="error" message="NOT_E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="The property ONE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="10" severity="error" message="The property TWO is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="15" severity="error" message="The property THREE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="fail/Foo.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Foo&apos; does not match the name of the single top-level declaration &apos;FooImpl&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="FooImpl is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="15" severity="error" message="The class or object FooImpl is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="fail/Not_I.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="11" severity="error" message="The file name &apos;Not_I&apos; does not match the name of the single top-level declaration &apos;I&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/Object.mySuffix.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Object.mySuffix&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/Objects.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Objects&apos; does not match the name of the single top-level declaration &apos;O&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="fail/onObject/Objects.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="45" severity="error" message="The file name &apos;Objects&apos; does not match the name of the single top-level declaration &apos;O&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="45" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/AfterAlias1.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="AfterAlias is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/AfterProperty1.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="first can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property first is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="7" severity="error" message="AfterProperty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/AllPrivate.kt">
+	<error line="1" column="1" severity="error" message="Private class A is unused." source="detekt.UnusedPrivateClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="16" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+</file>
+<file name="more/Annotation.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The file name &apos;Annotation&apos; does not match the name of the single top-level declaration &apos;Ann&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Backtick.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Backtick&apos; does not match the name of the single top-level declaration &apos;Back tick&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Back tick is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/C.android.jvm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C.android&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/C.iosArm64.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/C.linuxX64.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/C.wasm.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C.wasm&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Comment.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;Comment&apos; does not match the name of the single top-level declaration &apos;Commented&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="Commented is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="5" severity="error" message="util is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="4" column="5" severity="error" message="The function util is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="more/DataObject.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="The file name &apos;DataObject&apos; does not match the name of the single top-level declaration &apos;DataObj&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="13" severity="error" message="DataObj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Document.kt">
+	<error line="9" column="19" severity="error" message="The file name &apos;Document&apos; does not match the name of the single top-level declaration &apos;Documented&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="9" column="19" severity="error" message="Documented is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="9" column="34" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="more/Expect.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="The file name &apos;Expect&apos; does not match the name of the single top-level declaration &apos;Expected&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="14" severity="error" message="Expected is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/FunInterface.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="15" severity="error" message="The file name &apos;FunInterface&apos; does not match the name of the single top-level declaration &apos;Fun&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="15" severity="error" message="Fun is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Internal.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="16" severity="error" message="The file name &apos;Internal&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="more/Internal2.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="more/Kinds.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="The file name &apos;Kinds&apos; does not match the name of the single top-level declaration &apos;Kind&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="12" severity="error" message="Kind is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="19" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="22" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="10" severity="error" message="The function label is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="more/Lowercase.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Lowercase&apos; does not match the name of the single top-level declaration &apos;lowercase&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="lowercase is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Named.kt">
+	<error line="5" column="7" severity="error" message="The file name &apos;Named&apos; does not match the name of the single top-level declaration &apos;Unnamed&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Unnamed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Nested.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Nested&apos; does not match the name of the single top-level declaration &apos;Outer&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="12" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/NoClasses.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="onlyFunctions is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="1" column="5" severity="error" message="The function onlyFunctions is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="2" column="5" severity="error" message="onlyProperty can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="2" column="5" severity="error" message="The property onlyProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="more/NotFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="before is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="1" column="5" severity="error" message="The function before is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="2" column="1" severity="error" message="Private class P is unused." source="detekt.UnusedPrivateClass" />
+	<error line="3" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="3" column="7" severity="error" message="NotFirstAfterPrivate is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/PrivateFirst.kt">
+	<error line="1" column="1" severity="error" message="Private class A is unused." source="detekt.UnusedPrivateClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="2" column="7" severity="error" message="B is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/PrivateSecond.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;PrivateSecond&apos; does not match the name of the single top-level declaration &apos;B&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="B is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="1" severity="error" message="Private class A is unused." source="detekt.UnusedPrivateClass" />
+	<error line="2" column="15" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+</file>
+<file name="more/SealedThing.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The file name &apos;SealedThing&apos; does not match the name of the single top-level declaration &apos;Sealed&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="18" severity="error" message="Sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/SuppressedBySet.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="BySet is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/SuppressedOther.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;SuppressedOther&apos; does not match the name of the single top-level declaration &apos;ByOther&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="ByOther is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Ticked.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Ticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="7" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+</file>
+<file name="more/Two.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Two is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="2" column="7" severity="error" message="Three is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/ValueClass.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="13" severity="error" message="The file name &apos;ValueClass&apos; does not match the name of the single top-level declaration &apos;Value&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="13" severity="error" message="Value is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="23" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="more/WithAliases.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="WithAlias is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/Wrap.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="5" severity="error" message="The file name &apos;Wrap&apos; does not match the name of the single top-level declaration &apos;Wrapped&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="5" severity="error" message="Wrapped is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="20" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="more/X.Y.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;X.Y&apos; does not match the name of the single top-level declaration &apos;X&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="X is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="more/jvm.android.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="1" column="7" severity="error" message="The file name &apos;jvm&apos; does not match the name of the single top-level declaration &apos;android&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="android is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/C.android.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/C.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/Classes.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="1" column="5" severity="error" message="a is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="1" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="2" column="7" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="2" column="7" severity="error" message="b is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="2" column="7" severity="error" message="The function b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/E.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="The property ONE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="10" severity="error" message="The property TWO is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="15" severity="error" message="The property THREE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="pass/Foo.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="FooImpl is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="15" severity="error" message="The class or object FooImpl is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="pass/I.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/MultiDeclarations.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="8" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="2" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="a is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="pass/O.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/Objects.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="pass/b.kt">
+	<error line="1" column="1" severity="error" message="Private class C is unused." source="detekt.UnusedPrivateClass" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="2" column="5" severity="error" message="a is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="2" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="pass/utils/C.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="2" column="5" severity="error" message="a is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="2" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="7" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="7" severity="error" message="b is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="7" severity="error" message="The function b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

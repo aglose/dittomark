@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="File &apos;Adversarial.kt&apos; with &apos;3&apos; functions detected. The maximum allowed functions per file is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="20" column="11" severity="error" message="Interface &apos;Api&apos; with &apos;1&apos; functions detected. The maximum allowed functions per interface is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="25" column="7" severity="error" message="Class &apos;Deprecateds&apos; with &apos;4&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="48" column="7" severity="error" message="Class &apos;NotOnTheFunction&apos; with &apos;7&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="62" column="7" severity="error" message="Class &apos;Annotated&apos; with &apos;3&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="77" column="16" severity="error" message="Class &apos;Modifiers&apos; with &apos;8&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="99" column="15" severity="error" message="Class &apos;PrivateClass&apos; with &apos;2&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="104" column="17" severity="error" message="Object &apos;InternalObject&apos; with &apos;1&apos; functions detected. The maximum allowed functions per object is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="114" column="12" severity="error" message="Enum class &apos;E&apos; with &apos;1&apos; functions detected. The maximum allowed functions per enum class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+	<error line="115" column="5" severity="error" message="Class &apos;A&apos; with &apos;1&apos; functions detected. The maximum allowed functions per class is set to &apos;0&apos;" source="detekt.TooManyFunctions" />
+</file>
+</checkstyle>

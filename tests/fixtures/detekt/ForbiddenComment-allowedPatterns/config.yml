@@ -1,0 +1,9 @@
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - 'Comment'
+      - 'STOPSHIP'
+      - 'foo'
+      - 'REVIEW'
+    allowedPatterns: 'Ticket|Task|^baz|bar$|one.two'

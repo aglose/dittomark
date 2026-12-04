@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <data><variable name="vm" type="com.example.Vm" /></data>
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <TableLayout
+            android:layout_width="match_parent" android:layout_height="match_parent">
+            <TableRow android:id="@+id/row" android:background="#123"
+                android:layout_width="match_parent" android:layout_height="match_parent">
+                <ViewFlipper
+                    android:layout_width="match_parent" android:layout_height="match_parent">
+                    <TextView android:layout_width="match_parent" android:layout_height="match_parent" />
+                </ViewFlipper>
+            </TableRow>
+        </TableLayout>
+    </LinearLayout>
+</layout>

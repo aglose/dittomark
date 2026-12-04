@@ -1,0 +1,4 @@
+complexity:
+  ComplexCondition:
+    active: true
+    allowedConditions: 4

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="es_markup">x</string>
+    <string name="es_plain"><b>x</b></string>
+    <string name="only_fr"><b>x</b></string>
+</resources>

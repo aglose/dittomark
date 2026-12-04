@@ -1,0 +1,4 @@
+complexity:
+  ComplexInterface:
+    active: true
+    allowedDefinitions: 3

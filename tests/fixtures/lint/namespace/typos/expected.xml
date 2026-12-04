@@ -1,0 +1,804 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ResAuto"
+        severity="Fatal"
+        message="Suspicious namespace: Did you mean `http://schemas.android.com/apk/res-auto`?"
+        category="Correctness"
+        priority="9"
+        summary="Hardcoded Package in Namespace"
+        explanation="In Gradle projects, the actual package used in the final APK can vary; for example,you can add a `.debug` package suffix in one version and not the other. Therefore, you should **not** hardcode the application package in the resource; instead, use the special namespace `http://schemas.android.com/apk/res-auto` which will cause the tools to figure out the right namespace for the resource regardless of the actual package used during the build."
+        errorLine1="    xmlns:app=&quot;http://schemas.android.com/apk/auto-res&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_auto.xml"
+            line="4"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ResAuto"
+        severity="Fatal"
+        message="Suspicious namespace: Did you mean `http://schemas.android.com/apk/res-auto`?"
+        category="Correctness"
+        priority="9"
+        summary="Hardcoded Package in Namespace"
+        explanation="In Gradle projects, the actual package used in the final APK can vary; for example,you can add a `.debug` package suffix in one version and not the other. Therefore, you should **not** hardcode the application package in the resource; instead, use the special namespace `http://schemas.android.com/apk/res-auto` which will cause the tools to figure out the right namespace for the resource regardless of the actual package used during the build."
+        errorLine1="    xmlns:app2=&quot;http://schemas.android.com/apk/res_auto&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_auto.xml"
+            line="5"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ResAuto"
+        severity="Fatal"
+        message="Suspicious namespace: Did you mean `http://schemas.android.com/apk/res-auto`?"
+        category="Correctness"
+        priority="9"
+        summary="Hardcoded Package in Namespace"
+        explanation="In Gradle projects, the actual package used in the final APK can vary; for example,you can add a `.debug` package suffix in one version and not the other. Therefore, you should **not** hardcode the application package in the resource; instead, use the special namespace `http://schemas.android.com/apk/res-auto` which will cause the tools to figure out the right namespace for the resource regardless of the actual package used during the build."
+        errorLine1="    xmlns:app3=&quot;http://schemas.android.com/auto&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_auto.xml"
+            line="6"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ResAuto"
+        severity="Fatal"
+        message="Suspicious namespace: Did you mean `http://schemas.android.com/apk/res-auto`?"
+        category="Correctness"
+        priority="9"
+        summary="Hardcoded Package in Namespace"
+        explanation="In Gradle projects, the actual package used in the final APK can vary; for example,you can add a `.debug` package suffix in one version and not the other. Therefore, you should **not** hardcode the application package in the resource; instead, use the special namespace `http://schemas.android.com/apk/res-auto` which will cause the tools to figure out the right namespace for the resource regardless of the actual package used during the build."
+        errorLine1="    xmlns:app6=&quot;http://schemas.android.com/apk/res-auto/&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_auto.xml"
+            line="9"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ResAuto"
+        severity="Fatal"
+        message="Suspicious namespace: Did you mean `http://schemas.android.com/apk/res-auto`?"
+        category="Correctness"
+        priority="9"
+        summary="Hardcoded Package in Namespace"
+        explanation="In Gradle projects, the actual package used in the final APK can vary; for example,you can add a `.debug` package suffix in one version and not the other. Therefore, you should **not** hardcode the application package in the resource; instead, use the special namespace `http://schemas.android.com/apk/res-auto` which will cause the tools to figure out the right namespace for the resource regardless of the actual package used during the build."
+        errorLine1="    xmlns:app2=&quot;http://schemas.android.com/apk/res_auto&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="4"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ResAuto"
+        severity="Fatal"
+        message="Suspicious namespace: Did you mean `http://schemas.android.com/apk/res-auto`?"
+        category="Correctness"
+        priority="9"
+        summary="Hardcoded Package in Namespace"
+        explanation="In Gradle projects, the actual package used in the final APK can vary; for example,you can add a `.debug` package suffix in one version and not the other. Therefore, you should **not** hardcode the application package in the resource; instead, use the special namespace `http://schemas.android.com/apk/res-auto` which will cause the tools to figure out the right namespace for the resource regardless of the actual package used during the build."
+        errorLine1="    xmlns:app2=&quot;http://schemas.android.com/apk/res_auto&quot;"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="4"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:tools=&quot;https://schemas.android.com/tools&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="3"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="4"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="URI is case sensitive: was `&quot;http://schemas.android.com/apk/res/Android&quot;`, expected `&quot;http://schemas.android.com/apk/res/android&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/Android&quot;"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_case.xml"
+            line="3"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/apk/res/androi`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/androi&quot;"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_close.xml"
+            line="3"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/apk/res/and`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/and&quot;"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_five.xml"
+            line="3"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/apk/res/andr`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/andr&quot;"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_four.xml"
+            line="3"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="URI is case sensitive: was `&quot;http://schemas.android.com/apk/RES/android&quot;`, expected `&quot;http://schemas.android.com/apk/res/android&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/apk/RES/android&quot;"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_case.xml"
+            line="3"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:android=&quot;https://schemas.android.com/apk/res/android&quot;"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_https.xml"
+            line="3"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/apk/res/andriod`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_misspelled.xml"
+            line="3"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://example.com/something`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:android=&quot;http://example.com/something&quot;"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_other.xml"
+            line="3"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_tools.xml"
+            line="3"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/tools`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_tools.xml"
+            line="3"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_android.xml"
+            line="4"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;https://schemas.android.com/apk/res-auto&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_https.xml"
+            line="4"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:ftp=&quot;ftp://x&quot;"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="res/layout/app_https.xml"
+            line="5"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:rel=&quot;foo&quot;"
+        errorLine2="               ~~~">
+        <location
+            file="res/layout/app_https.xml"
+            line="6"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_tools.xml"
+            line="4"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_tools.xml"
+            line="5"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;https://schemas.android.com/apk/res-auto&quot; />"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d.xml"
+            line="3"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schemas.android.com/apps/res/com.example&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/com.example&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:f1=&quot;http://schemas.android.com/apps/res/com.example&quot;"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/url_typo.xml"
+            line="4"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schemas.andriod.com/apk/res/com.example&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/com.example&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:f2=&quot;http://schemas.andriod.com/apk/res/com.example&quot;"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/url_typo.xml"
+            line="5"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schemas.android.cmo/apk/res/&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:f7=&quot;http://schemas.android.cmo/apk/res/&quot;"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/url_typo.xml"
+            line="10"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schemas.androi.com/ap/res/x/res/y&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/x/res/y&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:f8=&quot;http://schemas.androi.com/ap/res/x/res/y&quot;"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/url_typo.xml"
+            line="11"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/apk/res/andriod`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;resources xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="2"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;https://schemas.android.com/apk/res-auto&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="3"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="5"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schemas.android.com/apps/res/com.example&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/com.example&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:f1=&quot;http://schemas.android.com/apps/res/com.example&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="6"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Unexpected namespace URI bound to the `&quot;android&quot;` prefix, was `http://schemas.android.com/apk/res/andriod`, expected `http://schemas.android.com/apk/res/android`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;PreferenceScreen xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="2"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="5"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schemas.android.com/apps/res/com.example&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/com.example&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:f1=&quot;http://schemas.android.com/apps/res/com.example&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="6"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/Android&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_case.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/and&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_five.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apk/res/andr&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_four.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/android_misspelled.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_auto.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `app4`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:app4=&quot;http://schemas.android.com/apk/res/auto&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/app_auto.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/url_typo.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `app4`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:f3=&quot;http://schemas.android.com/apk/rse/com.example&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/url_typo.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `android`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="&lt;resources xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="2"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="&lt;resources xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `app4`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `android`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="&lt;PreferenceScreen xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="2"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `a`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="&lt;PreferenceScreen xmlns:android=&quot;http://schemas.android.com/apk/res/andriod&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `app4`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="    xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/x.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Lines.kt">
+	<error line="16" column="5" severity="error" message="The function docCommentEdgesCount is too long (7). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="27" column="5" severity="error" message="The function oneLineDocComment is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="35" column="5" severity="error" message="The function danglingDocComment is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="52" column="5" severity="error" message="The function rawString is too long (7). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="61" column="5" severity="error" message="The function rawStringWithTemplate is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="76" column="5" severity="error" message="The function templateOverLinesLong is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="84" column="5" severity="error" message="The function expressionBody is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="99" column="5" severity="error" message="The function expressionBodyNextLine is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="108" column="5" severity="error" message="The function punctuation is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="118" column="5" severity="error" message="The function annotationsAndLabels is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="127" column="9" severity="error" message="The function back ticks is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="145" column="5" severity="error" message="The function lambdaInside is too long (7). The maximum length is 5." source="detekt.LongMethod" />
+</file>
+<file name="Nested.kt">
+	<error line="11" column="9" severity="error" message="The function documentedNested is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="21" column="5" severity="error" message="The function sharedLine is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="33" column="9" severity="error" message="The function inner1 is too long (10). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="35" column="13" severity="error" message="The function inner2 is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="58" column="5" severity="error" message="The function defaultArgumentNone is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="69" column="17" severity="error" message="The function &lt;no name provided&gt; is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="77" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="86" column="5" severity="error" message="The function &lt;no name provided&gt; is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="96" column="13" severity="error" message="The function &lt;no name provided&gt; is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="107" column="13" severity="error" message="The function method is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="118" column="18" severity="error" message="The function run is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="127" column="9" severity="error" message="The function method is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="135" column="13" severity="error" message="The function inCompanion is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="144" column="13" severity="error" message="The function inInit is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="154" column="5" severity="error" message="The function twoNested is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+</file>
+<file name="Spec.kt">
+	<error line="3" column="5" severity="error" message="The function longMethod is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="9" column="9" severity="error" message="The function nestedLongMethod is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="32" column="5" severity="error" message="The function longMethodWithParams is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="41" column="5" severity="error" message="The function longMethodCall is too long (8). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="55" column="5" severity="error" message="The function longMethodParams2 is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="63" column="9" severity="error" message="The function nestedLongMethod2 is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+	<error line="80" column="9" severity="error" message="The function nestedLongMethod3 is too long (6). The maximum length is 5." source="detekt.LongMethod" />
+</file>
+</checkstyle>

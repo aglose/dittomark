@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="WMulti"><item name="android:layout_width">15dp</item></style>
+</resources>

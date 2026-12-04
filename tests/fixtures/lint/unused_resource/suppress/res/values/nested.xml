@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--suppress UnusedResources -->
+<resources>
+    <string name="under_suppressed_root">x</string>
+    <dimen name="also_under_suppressed_root">1dp</dimen>
+</resources>

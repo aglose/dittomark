@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- not English -->
+    <string name="cancel_upper">CANCEL</string>
+    <string name="ok_title">Ok</string>
+</resources>

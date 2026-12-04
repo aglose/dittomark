@@ -1,0 +1,9 @@
+style:
+  DoubleNegativeLambda:
+    active: true
+    negativeFunctionNameParts:
+      - 'isnt'
+      - 'non'
+      - 'Not'
+      - 'cannot'
+      - 'empty()'

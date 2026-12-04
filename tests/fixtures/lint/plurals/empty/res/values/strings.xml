@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="empty"></plurals>
+    <plurals name="self_closing" />
+    <plurals name="comment_only"><!-- nothing yet --></plurals>
+    <plurals name="text_only">text</plurals>
+    <plurals name="one_item">
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="not_an_item"><skip /></plurals>
+</resources>

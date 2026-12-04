@@ -1,0 +1,5 @@
+naming:
+  EnumNaming:
+    active: true
+    enumEntryPattern: '^(enum1)|(enum2)$'
+    aliases: ['EnumEntryName']

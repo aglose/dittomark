@@ -1,0 +1,8 @@
+exceptions:
+  SwallowedException:
+    active: true
+    ignoredExceptionTypes:
+      - 'IllegalArgumentException'
+      - '*State*'
+      - '*Error'
+      - 'other'

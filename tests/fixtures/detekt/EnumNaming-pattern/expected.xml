@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="8" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="8" column="13" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="8" column="25" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="8" column="34" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="12" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="16" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="29" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="38" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="39" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="40" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="41" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="42" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="43" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="44" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="45" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="46" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="47" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="48" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="54" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="57" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="63" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="65" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="66" column="22" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="72" column="25" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="72" column="32" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="74" column="34" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="84" column="24" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="84" column="31" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="88" column="30" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="96" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+	<error line="101" column="5" severity="error" message="Enum entry names should match the pattern: ^(enum1)|(enum2)$" source="detekt.EnumNaming" />
+</file>
+</checkstyle>

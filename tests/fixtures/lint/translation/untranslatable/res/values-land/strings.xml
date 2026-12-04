@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fixed">x</string>
+    <string name="fixed_here" translatable="false">x</string>
+</resources>

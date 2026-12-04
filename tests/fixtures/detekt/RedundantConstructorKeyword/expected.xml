@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="18" severity="error" message="Marker is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="11" severity="error" message="The file contains 31 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="11" severity="error" message="WithCtor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="20" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="7" column="20" severity="error" message="The `constructor` keyword on WithCtor is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="9" column="15" severity="error" message="FunWithCtor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="27" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="9" column="27" severity="error" message="The `constructor` keyword on FunWithCtor is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="10" column="9" severity="error" message="The function run is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="8" severity="error" message="ObjWithCtor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="20" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="15" column="7" severity="error" message="CommentBeforeTypeParams is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="43" severity="error" message="The `constructor` keyword on CommentBeforeTypeParams is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="15" column="59" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="7" severity="error" message="CommentInsideTypeParams is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="42" severity="error" message="The `constructor` keyword on CommentInsideTypeParams is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="17" column="58" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="7" severity="error" message="CommentAfterTypeParams is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="57" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="7" severity="error" message="LineCommentAfterName is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="21" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="7" severity="error" message="Where is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="16" severity="error" message="The `constructor` keyword on Where is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="24" column="32" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="7" severity="error" message="Multi is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="27" column="5" severity="error" message="The `constructor` keyword on Multi is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="28" column="13" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="13" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="11" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="9" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="32" column="9" severity="error" message="The `constructor` keyword on Inner is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="35" column="15" severity="error" message="Annotated is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="25" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="35" column="25" severity="error" message="The `constructor` keyword on Annotated is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="38" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="18" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="40" column="7" severity="error" message="SuppressedInner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="11" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="42" column="17" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="43" column="11" severity="error" message="NotSuppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="25" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="43" column="25" severity="error" message="The `constructor` keyword on NotSuppressed is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="46" column="7" severity="error" message="Delegating is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="46" column="18" severity="error" message="The `constructor` keyword on Delegating is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="48" column="7" severity="error" message="WithBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="16" severity="error" message="The `constructor` keyword on WithBody is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="49" column="5" severity="error" message="secondary constructor should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="51" column="9" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="29" severity="error" message="The `constructor` keyword on InLiteral is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="57" column="9" severity="error" message="The property l is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="58" column="24" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="58" column="24" severity="error" message="The `constructor` keyword on InLambda is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="59" column="33" severity="error" message="The `constructor` keyword on DataInLambda is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="63" column="22" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="63" column="22" severity="error" message="The `constructor` keyword on InInit is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="66" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="28" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="68" column="28" severity="error" message="The `constructor` keyword on InGetter is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="72" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="15" severity="error" message="InCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="27" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="73" column="27" severity="error" message="The `constructor` keyword on InCompanion is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="77" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="21" severity="error" message="InEntry is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="79" column="29" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="79" column="29" severity="error" message="The `constructor` keyword on InEntry is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="82" column="11" severity="error" message="InEnum is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="82" column="18" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="82" column="18" severity="error" message="The `constructor` keyword on InEnum is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="85" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="85" column="7" severity="error" message="constructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="85" column="19" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="85" column="19" severity="error" message="The `constructor` keyword on constructor is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="87" column="7" severity="error" message="Tabbed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="87" column="14" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="87" column="14" severity="error" message="The `constructor` keyword on Tabbed is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="87" column="25" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="89" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="89" column="7" severity="error" message="constructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="7" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="89" column="24" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="89" column="24" severity="error" message="The `constructor` keyword on constructor is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="91" column="13" severity="error" message="TopInner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="22" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="91" column="22" severity="error" message="The `constructor` keyword on TopInner is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="93" column="28" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="93" column="28" severity="error" message="The `constructor` keyword on PrivateClass is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="95" column="30" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="95" column="30" severity="error" message="The `constructor` keyword on InternalClass is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="97" column="14" severity="error" message="Expect is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="21" severity="error" message="The `constructor` keyword on Expect is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="99" column="14" severity="error" message="Actual is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="101" column="7" severity="error" message="Protected is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="101" column="17" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="103" column="7" severity="error" message="Public is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="103" column="14" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="105" column="23" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="107" column="7" severity="error" message="EmptyBlock is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="107" column="23" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="109" column="7" severity="error" message="ContextAnn is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="111" column="7" severity="error" message="ConstructorOnly is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="112" column="1" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="112" column="1" severity="error" message="The `constructor` keyword on ConstructorOnly is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="114" column="7" severity="error" message="AfterConstructorOnly is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="114" column="28" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="114" column="28" severity="error" message="The `constructor` keyword on AfterConstructorOnly is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="116" column="5" severity="error" message="The function withDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="118" column="25" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="118" column="25" severity="error" message="The `constructor` keyword on InDefault is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="120" column="4" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="12" severity="error" message="The file contains 30 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="12" severity="error" message="DataFoo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="20" severity="error" message="The `constructor` keyword on DataFoo is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="7" column="36" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="16" severity="error" message="AbstractFoo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="28" severity="error" message="The `constructor` keyword on AbstractFoo is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="9" column="44" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="7" severity="error" message="AnnotatedParam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="22" severity="error" message="The `constructor` keyword on AnnotatedParam is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="12" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="18" severity="error" message="AnnotationFoo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="32" severity="error" message="The `constructor` keyword on AnnotationFoo is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="15" column="48" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="7" severity="error" message="Generic is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="18" severity="error" message="The `constructor` keyword on Generic is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="17" column="34" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="7" severity="error" message="Spaced is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="17" severity="error" message="The `constructor` keyword on Spaced is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="19" column="36" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="7" severity="error" message="NextLine is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="1" severity="error" message="The `constructor` keyword on NextLine is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="22" column="17" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="7" severity="error" message="NoParams is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="16" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="24" column="16" severity="error" message="The `constructor` keyword on NoParams is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="26" column="7" severity="error" message="WithSuper is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="7" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="26" column="17" severity="error" message="The `constructor` keyword on WithSuper is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="26" column="33" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="18" severity="error" message="The `constructor` keyword on Nested is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="29" column="34" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="17" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="23" severity="error" message="The `constructor` keyword on Inner is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="30" column="39" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="15" severity="error" message="InCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="27" severity="error" message="The `constructor` keyword on InCompanion is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="32" column="43" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="8" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="11" severity="error" message="InObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="20" severity="error" message="The `constructor` keyword on InObject is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="37" column="36" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="17" severity="error" message="The `constructor` keyword on Local is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="44" column="12" severity="error" message="Colour is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="19" severity="error" message="The `constructor` keyword on Colour is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="44" column="35" severity="error" message="The property rgb is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="5" severity="error" message="The property RED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="48" column="14" severity="error" message="Sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="21" severity="error" message="The `constructor` keyword on Sealed is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="48" column="37" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="13" severity="error" message="Wrapped is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="21" severity="error" message="The `constructor` keyword on Wrapped is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="50" column="37" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="52" column="7" severity="error" message="Back Ticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="21" severity="error" message="The `constructor` keyword on Back Ticked is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="52" column="37" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="7" severity="error" message="CommentAfter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="20" severity="error" message="The `constructor` keyword on CommentAfter is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="54" column="49" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="16" severity="error" message="The `constructor` keyword on WithKdoc is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="57" column="32" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="12" severity="error" message="Plain is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="22" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="7" severity="error" message="WithComments is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="17" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="7" severity="error" message="WithBlockComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="50" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="7" severity="error" message="WithTwoComments is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="72" column="17" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="7" severity="error" message="PrivateFoo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="74" column="42" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="7" severity="error" message="InternalFoo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="44" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="7" severity="error" message="AnnotatedFoo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="41" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="7" severity="error" message="Secondary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="7" severity="error" message="NoConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="88" column="17" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="63" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="11" severity="error" message="DeepObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="22" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="93" column="22" severity="error" message="The `constructor` keyword on DeepObject is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="96" column="5" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="98" column="25" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="98" column="25" severity="error" message="The `constructor` keyword on DeepLocal is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+</file>
+</checkstyle>

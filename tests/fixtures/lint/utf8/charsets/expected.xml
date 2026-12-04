@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="Big5: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;Big5&quot;?>"
+        errorLine2="                              ~~~~">
+        <location
+            file="res/layout/big5.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="GBK: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;GBK&quot;?>"
+        errorLine2="                              ~~~">
+        <location
+            file="res/layout/gbk.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="IBM850: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;IBM850&quot;?>"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="res/layout/ibm850.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="x-IBM942: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;x-IBM942&quot;?>"
+        errorLine2="                              ~~~~~~~~">
+        <location
+            file="res/layout/ibm942.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="KOI8-R: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;KOI8-R&quot;?>"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="res/layout/koi8.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="x-MacRoman: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;x-MacRoman&quot;?>"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/macroman.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="Shift_JIS: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;Shift_JIS&quot;?>"
+        errorLine2="                              ~~~~~~~~~">
+        <location
+            file="res/layout/shift_jis.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="no-such-charset: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;no-such-charset&quot;?>"
+        errorLine2="                              ~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/unknown.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+</issues>

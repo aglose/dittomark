@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="AdapterViewChildren"
+        severity="Warning"
+        message="A list/grid should have no children declared in XML"
+        category="Correctness"
+        priority="10"
+        summary="`AdapterView` cannot have children in XML"
+        explanation="An `AdapterView` such as a `ListView`s must be configured with data from Java code, such as a `ListAdapter`."
+        url="https://developer.android.com/reference/android/widget/AdapterView.html"
+        urls="https://developer.android.com/reference/android/widget/AdapterView.html"
+        errorLine1="    &lt;ListView android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;>"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/lists.xml"
+            line="6"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="AdapterViewChildren"
+        severity="Warning"
+        message="A list/grid should have no children declared in XML"
+        category="Correctness"
+        priority="10"
+        summary="`AdapterView` cannot have children in XML"
+        explanation="An `AdapterView` such as a `ListView`s must be configured with data from Java code, such as a `ListAdapter`."
+        url="https://developer.android.com/reference/android/widget/AdapterView.html"
+        urls="https://developer.android.com/reference/android/widget/AdapterView.html"
+        errorLine1="    &lt;GridView"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/lists.xml"
+            line="16"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ScrollViewCount"
+        severity="Warning"
+        message="A scroll view can have only one child"
+        category="Correctness"
+        priority="8"
+        summary="`ScrollView` can have only one child"
+        explanation="A `ScrollView` can only have one child widget. If you want more children, wrap them in a container layout."
+        errorLine1="    &lt;ScrollView android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;>"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/layout/scrolls.xml"
+            line="7"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ScrollViewCount"
+        severity="Warning"
+        message="A scroll view can have only one child"
+        category="Correctness"
+        priority="8"
+        summary="`ScrollView` can have only one child"
+        explanation="A `ScrollView` can only have one child widget. If you want more children, wrap them in a container layout."
+        errorLine1="    &lt;HorizontalScrollView"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/scrolls.xml"
+            line="25"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ScrollViewCount"
+        severity="Warning"
+        message="A scroll view can have only one child"
+        category="Correctness"
+        priority="8"
+        summary="`ScrollView` can have only one child"
+        explanation="A `ScrollView` can only have one child widget. If you want more children, wrap them in a container layout."
+        errorLine1="    &lt;android.support.v4.widget.NestedScrollView android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot;>"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/scrolls.xml"
+            line="32"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="ScrollViewCount"
+        severity="Warning"
+        message="A scroll view can have only one child"
+        category="Correctness"
+        priority="8"
+        summary="`ScrollView` can have only one child"
+        explanation="A `ScrollView` can only have one child widget. If you want more children, wrap them in a container layout."
+        errorLine1="    &lt;androidx.core.widget.NestedScrollView"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/scrolls.xml"
+            line="45"
+            column="6"/>
+    </issue>
+
+</issues>

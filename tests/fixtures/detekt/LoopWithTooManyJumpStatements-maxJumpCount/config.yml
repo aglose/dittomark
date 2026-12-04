@@ -1,0 +1,4 @@
+style:
+  LoopWithTooManyJumpStatements:
+    active: true
+    maxJumpCount: 2

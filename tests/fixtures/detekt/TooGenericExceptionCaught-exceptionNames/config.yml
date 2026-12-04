@@ -1,0 +1,7 @@
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    exceptionNames:
+      - 'MyException'
+      - 'kotlin.Exception'
+      - 'Exception?'

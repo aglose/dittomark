@@ -1,0 +1,4 @@
+style:
+  DestructuringDeclarationWithTooManyEntries:
+    active: true
+    maxDestructuringEntries: 2

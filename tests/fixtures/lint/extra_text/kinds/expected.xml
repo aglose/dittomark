@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in manifest file: &quot;stray manifest text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="        stray manifest text"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in drawable file: &quot;but not here&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;target android:name=&quot;x&quot;>but not here"
+        errorLine2="                             ~~~~~~~~~~~~">
+        <location
+            file="res/drawable/aapt.xml"
+            line="7"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;text after a comment&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;!-- a comment --> text after a comment"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/after_comment.xml"
+            line="3"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;text after a nested element&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="        &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/after_nested.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in animator file: &quot;stray animator text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="stray animator text&lt;/objectAnimator>"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/animator/anim.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;&lt;Button text=&quot;x&quot; /> © 😀&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &amp;lt;Button text=&amp;quot;x&amp;quot; /&amp;gt; &amp;#169; &amp;#x1F600;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/entities.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;Some stray text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    Some stray text"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/error_first.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/exactly_100.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in anim file: &quot;stray anim text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="&lt;alpha xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:fromAlpha=&quot;0&quot; android:toAlpha=&quot;1&quot; android:duration=&quot;100&quot;>stray anim text&lt;/alpha>"
+        errorLine2="                                                                                                                                   ~~~~~~~~~~~~~~~">
+        <location
+            file="res/anim/fade.xml"
+            line="2"
+            column="132"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in font file: &quot;stray font text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    stray font text"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/family.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in interpolator file: &quot;stray interpolator text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="&lt;accelerateInterpolator xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:factor=&quot;2&quot;>stray interpolator text&lt;/accelerateInterpolator>"
+        errorLine2="                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/interpolator/i.xml"
+            line="2"
+            column="103"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in mipmap file: &quot;stray mipmap text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    stray mipmap text"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/mipmap-anydpi-v26/ic.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;$&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; /> $"
+        errorLine2="                                                                    ~">
+        <location
+            file="res/layout/identifier_chars.xml"
+            line="4"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;héllo wörld&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; /> héllo wörld"
+        errorLine2="                                                                    ~~~~~~~~~~~">
+        <location
+            file="res/layout/letters.xml"
+            line="3"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;This text is spread over several lines and it is long enough that lint cuts it short after one hundr...&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    This   text is spread over"
+        errorLine2="    ^">
+        <location
+            file="res/layout/long_text.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in menu file: &quot;stray menu text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;item android:id=&quot;@+id/a&quot; android:title=&quot;A&quot;>in an item&lt;/item>"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="res/menu/menu.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in navigation file: &quot;stray navigation text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;fragment android:id=&quot;@+id/home&quot; android:name=&quot;com.example.Home&quot;>stray navigation text&lt;/fragment>"
+        errorLine2="                                                                     ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="3"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;€ 5&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; /> € 5"
+        errorLine2="                                                                    ~~~">
+        <location
+            file="res/layout/non_ascii.xml"
+            line="4"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890...&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/over_100.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;text in a qualified folder&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;>text in a qualified folder&lt;/LinearLayout>"
+        errorLine2="                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/qualified.xml"
+            line="2"
+            column="147"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in color file: &quot;stray color text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    stray color text"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/selector.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in drawable file: &quot;stray drawable text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    stray drawable text"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/shape_text.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in transition file: &quot;stray transition text&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    stray transition text"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/transition/t.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;_&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />_&lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                                                   ~">
+        <location
+            file="res/layout/underscore.xml"
+            line="3"
+            column="68"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Error"
+        message="Unexpected text found in layout file: &quot;android:id=&quot;@+id/misplaced&quot;&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="        android:id=&quot;@+id/misplaced&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/warning_then_error.xml"
+            line="6"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Warning"
+        message="Unexpected text found in layout file: &quot;.&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; /> ."
+        errorLine2="                                                                    ~">
+        <location
+            file="res/layout/identifier_chars.xml"
+            line="3"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Warning"
+        message="Unexpected text found in layout file: &quot;— … «»&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; /> — … «»"
+        errorLine2="                                                                    ~~~~~~">
+        <location
+            file="res/layout/non_ascii.xml"
+            line="3"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Warning"
+        message="Unexpected text found in layout file: &quot;&quot;/>&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &quot;/>"
+        errorLine2="    ~~~">
+        <location
+            file="res/layout/punctuation_only.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ExtraText"
+        severity="Warning"
+        message="Unexpected text found in layout file: &quot;>&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Extraneous text in resource files"
+        explanation="Non-value resource files should only contain elements and attributes. Any XML text content found in the file is likely accidental (and potentially dangerous if the text resembles XML and the developer believes the text to be functional)."
+        errorLine1="    &lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; /> >"
+        errorLine2="                                                                                          ~">
+        <location
+            file="res/layout/warning_then_error.xml"
+            line="3"
+            column="91"/>
+    </issue>
+
+</issues>

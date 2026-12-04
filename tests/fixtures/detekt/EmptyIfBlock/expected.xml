@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;28&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="The function reportsEmptyElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="12" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="12" column="5" severity="error" message="The function reportsEmptyElseWithTrailingSemicolon is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="19" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="19" column="5" severity="error" message="The function reportsEmptyElseWithTrailingSemicolonOnNewLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="28" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="28" column="5" severity="error" message="The function reportsEmptyElseWithTrailingSemicolonAndBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="37" column="5" severity="error" message="The function nonemptyElseWithBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="5" severity="error" message="The function nonemptyElseWithoutBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="7" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="53" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="53" column="5" severity="error" message="The function nonemptyElseWithoutBracesButSemicolon is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="7" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="60" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="60" column="5" severity="error" message="The function reportsEmptyIfWithTrailingSemicolon is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="62" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="66" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="66" column="5" severity="error" message="The function reportsEmptyIfWithTrailingSemicolonOnNewLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="68" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="73" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="73" column="5" severity="error" message="The function reportsEmptyIfWithTrailingSemicolonAndBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="75" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="80" column="5" severity="error" message="The function nonemptyIfWithBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="87" column="5" severity="error" message="The function nonemptyIfWithoutBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="92" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="92" column="5" severity="error" message="The function nonemptyIfWithoutBracesButSemicolon is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="97" column="5" severity="error" message="The function emptyIfButNonemptyElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="103" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="103" column="5" severity="error" message="The function emptyIfAndElseIfButNonemptyElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="110" column="5" severity="error" message="The function semicolons appears to be too complex based on Cognitive Complexity (complexity: 27). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="110" column="5" severity="error" message="The function semicolons appears to be too complex based on Cyclomatic Complexity (complexity: 19). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="110" column="5" severity="error" message="The function semicolons is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="111" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="113" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="113" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="114" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="114" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="114" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="120" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="120" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="121" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="121" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="122" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="122" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="125" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="127" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="128" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="129" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="130" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="130" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="134" column="5" severity="error" message="The function blocks appears to be too complex based on Cognitive Complexity (complexity: 19). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="134" column="5" severity="error" message="The function blocks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="135" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="135" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="135" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="135" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="138" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="138" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="138" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="138" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="139" column="32" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="139" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="140" column="21" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="140" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="141" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="141" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="141" column="20" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="141" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="141" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="141" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="143" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="146" column="5" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="148" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="148" column="17" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="151" column="5" severity="error" message="The function nesting appears to be too complex based on Cognitive Complexity (complexity: 67). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="151" column="5" severity="error" message="The function nesting appears to be too complex based on Cyclomatic Complexity (complexity: 49). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="151" column="5" severity="error" message="The function nesting is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="152" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="153" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="154" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="156" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="160" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="162" column="5" severity="error" message="Parentheses in (if (a) b()) are unnecessary and can be replaced with: if (a) b()" source="detekt.UnnecessaryParentheses" />
+	<error line="168" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="172" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="173" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="173" column="19" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="174" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="174" column="19" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="174" column="19" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="176" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="177" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="177" column="11" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="178" column="15" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="179" column="13" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaParameter" />
+	<error line="179" column="26" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="179" column="26" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="180" column="11" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="180" column="32" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="180" column="32" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="180" column="48" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="180" column="48" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="180" column="69" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="186" column="5" severity="error" message="The function single is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="186" column="26" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="188" column="7" severity="error" message="InClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="189" column="12" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="191" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="192" column="17" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="192" column="17" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="194" column="34" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="197" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="197" column="34" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="199" column="5" severity="error" message="The function expressionBodySpace is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="201" column="5" severity="error" message="The function expressionBodyElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="201" column="38" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="203" column="5" severity="error" message="The function expressionBodyThen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="203" column="38" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="203" column="38" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="205" column="5" severity="error" message="The function expressionBodyBoth is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="207" column="5" severity="error" message="The function expressionBodyNested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="209" column="5" severity="error" message="The function locals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="210" column="29" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="211" column="34" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="212" column="38" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="212" column="38" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="217" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="220" column="5" severity="error" message="The property topLevel is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="220" column="16" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="222" column="5" severity="error" message="The property topLevelSpace is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="224" column="5" severity="error" message="The property topLevelThen is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="224" column="20" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="224" column="20" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="226" column="5" severity="error" message="The property topLevelElse is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="226" column="20" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="228" column="5" severity="error" message="The property topLevelBoth is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="230" column="5" severity="error" message="The property topLevelDelegate is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="232" column="5" severity="error" message="The property topLevelNested is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="234" column="5" severity="error" message="The property topLevelGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="234" column="33" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="236" column="5" severity="error" message="The property topLevelAccessors is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="237" column="13" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="237" column="13" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="238" column="18" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="240" column="7" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="240" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="241" column="9" severity="error" message="The property member is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="241" column="18" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="242" column="9" severity="error" message="The property memberThen is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="242" column="22" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="242" column="22" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="243" column="9" severity="error" message="The property memberDelegate is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="244" column="9" severity="error" message="The property memberGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="244" column="35" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="245" column="9" severity="error" message="The property memberSetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="246" column="22" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="248" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="248" column="20" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="250" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="251" column="13" severity="error" message="The property inCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="251" column="27" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="255" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="256" column="9" severity="error" message="The property inObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="256" column="20" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="259" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="260" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="262" column="9" severity="error" message="The property inEnum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="262" column="18" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="265" column="11" severity="error" message="In is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="266" column="9" severity="error" message="The property inInterface is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="266" column="34" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="268" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="268" column="9" severity="error" message="The function m is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="268" column="15" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="271" column="5" severity="error" message="The function beforeElse appears to be too complex based on Cognitive Complexity (complexity: 32). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="271" column="5" severity="error" message="The function beforeElse appears to be too complex based on Cyclomatic Complexity (complexity: 15). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="271" column="5" severity="error" message="The function beforeElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="272" column="12" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="273" column="12" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="278" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="278" column="14" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="281" column="5" severity="error" message="The function endsEmpty appears to be too complex based on Cognitive Complexity (complexity: 46). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="281" column="5" severity="error" message="The function endsEmpty appears to be too complex based on Cyclomatic Complexity (complexity: 31). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="281" column="5" severity="error" message="The function endsEmpty is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="282" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="283" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="284" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="286" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="287" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="289" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="289" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="290" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="290" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="290" column="12" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="291" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="291" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="291" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="292" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="293" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="294" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="294" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="295" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+</file>
+<file name="Common.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="Empty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="10" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="14" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="9" severity="error" message="The function stuff is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="21" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="21" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="21" column="32" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="23" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="23" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="25" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="25" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="33" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="36" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="38" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="41" column="9" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="44" column="22" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="44" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="47" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="50" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="56" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="56" column="7" severity="error" message="EmptyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="17" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="56" column="20" severity="error" message="The class or object EmptyClass is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="DoubleSemicolon.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="The function doubleSemicolon is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

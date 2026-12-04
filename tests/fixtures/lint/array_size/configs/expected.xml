@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `fewer_in_de` has an inconsistent number of items (3 in `values/arrays.xml`, 2 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array name=&quot;fewer_in_de&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="7"
+            column="5"
+            message="Declaration with array size (3)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="7"
+            column="5"
+            message="Declaration with array size (2)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `more_in_fr` has an inconsistent number of items (2 in `values-fr/arrays.xml`, 1 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array name=&quot;more_in_fr&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="12"
+            column="5"
+            message="Declaration with array size (1)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="11"
+            column="5"
+            message="Declaration with array size (1)"/>
+        <location
+            file="res/values-fr/arrays.xml"
+            line="7"
+            column="5"
+            message="Declaration with array size (2)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `three_sizes` has an inconsistent number of items (1 in `values-fr/arrays.xml`, 3 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array name=&quot;three_sizes&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="15"
+            column="5"
+            message="Declaration with array size (2)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="14"
+            column="5"
+            message="Declaration with array size (3)"/>
+        <location
+            file="res/values-fr/arrays.xml"
+            line="11"
+            column="5"
+            message="Declaration with array size (1)"/>
+        <location
+            file="res/values-land/arrays.xml"
+            line="6"
+            column="5"
+            message="Declaration with array size (4)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `ints` has an inconsistent number of items (2 in `values/arrays.xml`, 1 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;integer-array name=&quot;ints&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="19"
+            column="5"
+            message="Declaration with array size (2)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="19"
+            column="5"
+            message="Declaration with array size (1)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `mixed_kinds` has an inconsistent number of items (1 in `values/arrays.xml`, 2 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;array name=&quot;mixed_kinds&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="23"
+            column="5"
+            message="Declaration with array size (1)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="22"
+            column="5"
+            message="Declaration with array size (2)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `empty_here` has an inconsistent number of items (0 in `values/arrays.xml`, 1 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array name=&quot;empty_here&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/arrays.xml"
+            line="41"
+            column="5"
+            message="Declaration with array size (0)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="38"
+            column="5"
+            message="Declaration with array size (1)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Missing name attribute in `string-array` declaration"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="42"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Missing name attribute in `integer-array` declaration"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;integer-array name=&quot;&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="45"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Missing name attribute in `array` declaration"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;array>"
+        errorLine2="    ^">
+        <location
+            file="res/values/arrays.xml"
+            line="48"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `same_folder` has an inconsistent number of items (2 in `values/z_arrays.xml`, 1 in `values/more_arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array name=&quot;same_folder&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/more_arrays.xml"
+            line="3"
+            column="5"
+            message="Declaration with array size (1)"/>
+        <location
+            file="res/values/z_arrays.xml"
+            line="3"
+            column="5"
+            message="Declaration with array size (2)"/>
+    </issue>
+
+    <issue
+        id="InconsistentArrays"
+        severity="Warning"
+        message="Array `zz_first_seen_later_file` has an inconsistent number of items (2 in `values/more_arrays.xml`, 1 in `values-de/arrays.xml`)"
+        category="Correctness"
+        priority="7"
+        summary="Inconsistencies in array element counts"
+        explanation="When an array is translated in a different locale, it should normally have the same number of elements as the original array. When adding or removing elements to an array, it is easy to forget to update all the locales, and this lint warning finds inconsistencies like these.&#xA;&#xA;Note however that there may be cases where you really want to declare a different number of array items in each configuration (for example where the array represents available options, and those options differ for different layout orientations and so on), so use your own judgment to decide if this is really an error.&#xA;&#xA;You can suppress this error type if it finds false errors in your project."
+        errorLine1="    &lt;string-array name=&quot;zz_first_seen_later_file&quot;>"
+        errorLine2="    ^">
+        <location
+            file="res/values/more_arrays.xml"
+            line="6"
+            column="5"
+            message="Declaration with array size (2)"/>
+        <location
+            file="res/values-de/arrays.xml"
+            line="41"
+            column="5"
+            message="Declaration with array size (1)"/>
+    </issue>
+
+</issues>

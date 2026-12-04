@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`kept`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="        &lt;View android:id=&quot;@+id/w4&quot; android:layout_below=&quot;@+id/kept&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/b_include.xml"
+            line="14"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`kept_too`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/x1&quot; android:layout_below=&quot;@+id/kept_too&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/c_after.xml"
+            line="7"
+            column="32"/>
+    </issue>
+
+</issues>

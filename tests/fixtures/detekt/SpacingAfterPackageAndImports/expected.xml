@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="AnnotatedClass.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Annotated." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="1" severity="error" message="Private class Annotated is unused." source="detekt.UnusedPrivateClass" />
+</file>
+<file name="BackTicked.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of back ticked." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="4" column="5" severity="error" message="The function back ticked is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="BackTickedPackage.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="1" column="17" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="7" severity="error" message="The file name &apos;BackTickedPackage&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="ClassTouchingImport.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="The file name &apos;ClassTouchingImport&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="18" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="ClassTouchingImportTrailing.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="The file name &apos;ClassTouchingImportTrailing&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="18" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="20" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="ClassTouchingImportTwoLines.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="The file name &apos;ClassTouchingImportTwoLines&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="18" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="20" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="CommentThenClassFar.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="7" severity="error" message="The file name &apos;CommentThenClassFar&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="CommentTouchingClass.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="12" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="15" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="3" column="28" severity="error" message="The file name &apos;CommentTouchingClass&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="30" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="CommentTouchingClassTwoLines.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="15" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="3" column="28" severity="error" message="The file name &apos;CommentTouchingClassTwoLines&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="30" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="CommentTouchingImport.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;CommentTouchingImport&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="CommentsAbove.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="7" severity="error" message="The file name &apos;CommentsAbove&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="CommentsBelow.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="7" severity="error" message="The file name &apos;CommentsBelow&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="CommentsBetween.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="2" column="11" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="5" column="7" severity="error" message="The file name &apos;CommentsBetween&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="CommentsBetweenSpaced.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="9" column="7" severity="error" message="The file name &apos;CommentsBetweenSpaced&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="9" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Crlf.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;Crlf&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="CrlfBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="7" severity="error" message="The file name &apos;CrlfBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="Destructuring.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of the declaration." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="DocBeforeImport.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="6" column="7" severity="error" message="The file name &apos;DocBeforeImport&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="DocOnClass.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="7" severity="error" message="The file name &apos;DocOnClass&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="DocOnClassBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;DocOnClassBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="Empty.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Empty.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="EnumDecl.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Colour." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="12" severity="error" message="The file name &apos;EnumDecl&apos; does not match the name of the single top-level declaration &apos;Colour&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="12" severity="error" message="Colour is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="21" severity="error" message="The property RED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="ExtensionFun.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of ext." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="12" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="ExtensionProperty.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of ext." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="12" severity="error" message="The property ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="FileAnnotation.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="2" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="7" severity="error" message="The file name &apos;FileAnnotation&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="FileAnnotationOk.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="7" severity="error" message="The file name &apos;FileAnnotationOk&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="FileSuppress.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;FileSuppress&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="ImportAliasAndStar.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="1" severity="error" message="d.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of f." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="ImportsSeparated.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="7" severity="error" message="The file name &apos;ImportsSeparated&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="InterfaceDecl.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Iface." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="11" severity="error" message="The file name &apos;InterfaceDecl&apos; does not match the name of the single top-level declaration &apos;Iface&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="LeadingComment.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="6" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="7" severity="error" message="The file name &apos;LeadingComment&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="MissingBeforeFun.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of foo." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="5" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="4" column="13" severity="error" message="The file MissingBeforeFun.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="MissingBeforeProperty.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of hello." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="5" severity="error" message="hello can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="5" severity="error" message="The property hello is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="19" severity="error" message="The file MissingBeforeProperty.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="MissingNoClass.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="11" severity="error" message="The file MissingNoClass.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="MultiImports.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file name &apos;MultiImports&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="MultilinePackage.kt">
+	<error line="5" column="7" severity="error" message="The file name &apos;MultilinePackage&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="MultilinePackageAfterDot.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;MultilinePackageAfterDot&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="MultilinePackageBad.kt">
+	<error line="4" column="7" severity="error" message="The file name &apos;MultilinePackageBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="MultilinePackageDot.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;MultilinePackageDot&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="MultilinePackageDotBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="7" severity="error" message="The file name &apos;MultilinePackageDotBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="NewLine.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="7" severity="error" message="The file name &apos;NewLine&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="3" column="11" severity="error" message="The file NewLine.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="NoClass.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="NoImport.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;NoImport&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="3" column="11" severity="error" message="The file NoImport.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="NoPackage.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="7" severity="error" message="The file name &apos;NoPackage&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="2" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="2" column="11" severity="error" message="The file NoPackage.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="NoPackageCommentOnly.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="13" severity="error" message="The file NoPackageCommentOnly.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="NoneAtAll.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;NoneAtAll&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="1" column="11" severity="error" message="The file NoneAtAll.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="ObjectDecl.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Obj." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="8" severity="error" message="The file name &apos;ObjectDecl&apos; does not match the name of the single top-level declaration &apos;Obj&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Ok.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;Ok&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="5" column="11" severity="error" message="The file Ok.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="OnlyCommentAfter.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="OnlyCommentAfterBadPackage.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="PackageAndImportOnly.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="The file PackageAndImportOnly.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="PlainCommentTouchingClass.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="19" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="25" severity="error" message="The file name &apos;PlainCommentTouchingClass&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="25" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="27" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="SameLine.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="1" column="25" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="1" column="31" severity="error" message="The file name &apos;SameLine&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="31" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="33" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="1" column="35" severity="error" message="The file SameLine.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Semicolons.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;Semicolons&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="SemicolonsBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="12" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="7" severity="error" message="The file name &apos;SemicolonsBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Spaces.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="1" column="26" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="1" column="33" severity="error" message="The file name &apos;Spaces&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="33" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="35" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="1" column="37" severity="error" message="The file Spaces.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="TooMany.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="7" column="7" severity="error" message="The file name &apos;TooMany&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="9" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="7" column="11" severity="error" message="The file TooMany.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="TrailingBlockComments.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="28" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="40" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="5" column="7" severity="error" message="The file name &apos;TrailingBlockComments&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TrailingComments.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;TrailingComments&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TrailingCommentsBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="25" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="23" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="7" severity="error" message="The file name &apos;TrailingCommentsBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TrailingDoc.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="15" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;TrailingDoc&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="TrailingDocBound.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="15" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="4" column="7" severity="error" message="The file name &apos;TrailingDocBound&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="TrailingMultilineBlock.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file name &apos;TrailingMultilineBlock&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TrailingMultilineBlockBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="8" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="6" column="7" severity="error" message="The file name &apos;TrailingMultilineBlockBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TrailingSpaces.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="1" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="11" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="4" column="1" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="7" severity="error" message="The file name &apos;TrailingSpaces&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TrailingSpacesBad.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="2" column="11" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="2" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="1" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="7" severity="error" message="The file name &apos;TrailingSpacesBad&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="TypeAliasDecl.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of Alias." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+</checkstyle>

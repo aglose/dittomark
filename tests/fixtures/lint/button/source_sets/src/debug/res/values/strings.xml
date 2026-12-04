@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dbg_cancel">Cancel</string>
+    <string name="send">Debug send</string>
+</resources>

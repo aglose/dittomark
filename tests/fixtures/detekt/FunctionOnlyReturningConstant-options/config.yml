@@ -1,0 +1,13 @@
+style:
+  FunctionOnlyReturningConstant:
+    active: true
+    ignoreOverridableFunction: false
+    ignoreActualFunction: false
+    excludedFunctions:
+      - 'f'
+      - 'function*String'
+      - 'bool????'
+      - 'with spaces'
+      - 'return(Null|String)'
+      - '*.extension'
+      - 'h[a-e]x'

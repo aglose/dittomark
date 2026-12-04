@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <!-- In a layout nothing uses: its ids, even the one it refers to itself, go with it. -->
+    <View
+        android:id="@+id/in_orphan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/referred_in_orphan" />
+    <View
+        android:id="@+id/used_in_code"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+    <!-- Two declarations on one element: the first is the one of the attribute whose name sorts
+         first (android:id), not the one written first. -->
+    <View
+        android:nextFocusDown="@+id/declared_twice_on_element"
+        android:id="@+id/declared_twice_on_element"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</RelativeLayout>

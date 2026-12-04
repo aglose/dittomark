@@ -1,0 +1,86 @@
+//! The deep tier: findings of the real detekt or Android lint, taken from their reports.
+//!
+//! Some checks need what only a compiler has: resolved types, the classpath, bytecode. lintel does
+//! not pretend otherwise. Those checks keep running in the original tools, where they can afford
+//! to (a nightly job, the main branch, a merge queue), and their reports are read here, so that
+//! every finding, whichever tool made it, meets one baseline and one gate and is reported one way.
+//!
+//! A finding of a rule lintel runs natively is dropped from an imported report: the native rule
+//! is the one that speaks for that id.
+
+use crate::engine::{Finding, Run, SourceFile};
+use crate::oracle::Expected;
+use crate::rules::{Origin, RuleMeta, Severity};
+use std::collections::HashMap;
+use std::path::Path;
+
+/// Add a report's findings to a run. Returns how many were added.
+pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, native: &dyn Fn(&str) -> bool) -> usize {
+    let mut file_index: HashMap<String, u32> = run.files.iter().enumerate().map(|(i, f)| (f.rel.clone(), i as u32)).collect();
+    let mut rule_index: HashMap<String, u16> = HashMap::new();
+    // One file's findings together, so each file is read once.
+    let mut found: Vec<Expected> = found.into_iter().filter(|e| !native(&e.rule)).collect();
+    found.sort_by(|a, b| (&a.file, a.line, a.col).cmp(&(&b.file, b.line, b.col)));
+    let mut added = 0;
+    let mut text: Vec<u8> = Vec::new();
+    let mut current = String::new();
+    for e in found {
+        if e.file.is_empty() || e.file.starts_with('/') {
+            // Outside the project (a dependency, a generated file elsewhere): nothing to anchor to.
+            continue;
+        }
+        if e.file != current {
+            text = std::fs::read(root.join(&e.file)).unwrap_or_default();
+            current = e.file.clone();
+        }
+        let file = *file_index.entry(e.file.clone()).or_insert_with(|| {
+            run.files.push(SourceFile { rel: e.file.clone(), kind: crate::engine::FileKind::Asset });
+            (run.files.len() - 1) as u32
+        });
+        let rule = *rule_index.entry(e.rule.clone()).or_insert_with(|| {
+            let severity = match e.severity.to_ascii_lowercase().as_str() {
+                "error" | "fatal" => Severity::Error,
+                "information" | "informational" | "info" => Severity::Info,
+                _ => Severity::Warning,
+            };
+            // A handful of metas for the life of the process: leaked on purpose.
+            let meta: &'static RuleMeta = Box::leak(Box::new(RuleMeta {
+                id: Box::leak(e.rule.clone().into_boxed_str()),
+                origin,
+                set: "imported",
+                default_active: true,
+                severity,
+                default_excludes: &[],
+                aliases: &[],
+            }));
+            run.metas.push(meta);
+            run.severities.push(severity);
+            (run.metas.len() - 1) as u16
+        });
+        let line = e.line.max(1);
+        run.findings.push(Finding { rule, file, line, col: e.col.max(1), msg: e.msg, anchor: line_anchor(&text, line) });
+        added += 1;
+    }
+    let metas = run.metas.clone();
+    let files = &run.files;
+    // By path, as the baseline groups them; imported files were appended out of order.
+    run.findings.sort_by(|a, b| {
+        (&files[a.file as usize].rel, a.line, a.col, metas[a.rule as usize].id, &a.msg).cmp(&(&files[b.file as usize].rel, b.line, b.col, metas[b.rule as usize].id, &b.msg))
+    });
+    added
+}
+
+/// The anchor of a line: FNV-1a over its bytes without whitespace, as the engine computes it.
+fn line_anchor(text: &[u8], line: u32) -> u32 {
+    let mut h: u32 = 0x811c9dc5;
+    if let Some(l) = text.split(|&b| b == b'\n').nth((line - 1) as usize) {
+        for &b in l {
+            if b == b' ' || b == b'\t' || b == b'\r' {
+                continue;
+            }
+            h ^= b as u32;
+            h = h.wrapping_mul(0x01000193);
+        }
+    }
+    h
+}

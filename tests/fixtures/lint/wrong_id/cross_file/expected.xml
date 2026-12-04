@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`ghost`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;androidx.constraintlayout.widget.Group android:id=&quot;@+id/k6&quot; app:constraint_referenced_ids=&quot;ghost,bare_elsewhere,only_ref,k1&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="11"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`only_ref`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;androidx.constraintlayout.widget.Group android:id=&quot;@+id/k6&quot; app:constraint_referenced_ids=&quot;ghost,bare_elsewhere,only_ref,k1&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="11"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="UnknownId"
+        severity="Fatal"
+        message="The id &quot;`in_both`&quot; is not defined anywhere."
+        category="Correctness"
+        priority="8"
+        summary="Reference to an unknown id"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand. This check catches errors where you have renamed an id without updating all of the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/t2&quot; android:layout_toRightOf=&quot;@+id/in_both&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/c_twice.xml"
+            line="7"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/later` is not a sibling in the same `RelativeLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/f1&quot; android:layout_below=&quot;@id/later&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a0_first.xml"
+            line="10"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/shared` is not a sibling in the same `RelativeLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/k1&quot; app:layout_constraintTop_toTopOf=&quot;@id/shared&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="6"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/later` is not a sibling in the same `ConstraintLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/k3&quot; app:layout_constraintTop_toTopOf=&quot;@id/later&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="8"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="Cannot be relative to self: id=selfy2, layout_below=selfy2"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/k4&quot; app:layout_constraintTop_toTopOf=&quot;@id/selfy2&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="9"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/sibling_there` is not a sibling in the same `ConstraintLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/k5&quot; app:layout_constraintTop_toTopOf=&quot;@id/sibling_there&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="10"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`bare_elsewhere` is not a sibling in the same `ConstraintLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;androidx.constraintlayout.widget.Group android:id=&quot;@+id/k6&quot; app:constraint_referenced_ids=&quot;ghost,bare_elsewhere,only_ref,k1&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="11"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="NotSibling"
+        severity="Fatal"
+        message="`@id/not_kept` is not a sibling in the same `RelativeLayout`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Constraints"
+        explanation="Layout constraints in a given `ConstraintLayout` or `RelativeLayout` should reference other views within the same relative layout (but not itself!)"
+        errorLine1="    &lt;View android:id=&quot;@+id/d3&quot; android:layout_below=&quot;@id/not_kept&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/b_defines.xml"
+            line="16"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="UnknownIdInLayout"
+        severity="Warning"
+        message="The id &quot;`selfy`&quot; is not referring to any views in this layout"
+        category="Correctness"
+        priority="5"
+        summary="Reference to an id that is not in the current layout"
+        explanation="The `@+id/` syntax refers to an existing id, or creates a new one if it has not already been defined elsewhere. However, this means that if you have a typo in your reference, or if the referred view no longer exists, you do not get a warning since the id will be created on demand.&#xA;&#xA;This is sometimes intentional, for example where you are referring to a view which is provided in a different layout via an include. However, it is usually an accident where you have a typo or you have renamed a view without updating all the references to it."
+        errorLine1="    &lt;View android:id=&quot;@+id/k2&quot; app:layout_constraintTop_toTopOf=&quot;@+id/selfy&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a1_keeps.xml"
+            line="7"
+            column="32"/>
+    </issue>
+
+</issues>

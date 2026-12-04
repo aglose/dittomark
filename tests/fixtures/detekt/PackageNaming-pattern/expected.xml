@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Camel.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: ^(package_1|[a-z]+\.[a-z]+)$" source="detekt.PackageNaming" />
+</file>
+<file name="CustomMore.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: ^(package_1|[a-z]+\.[a-z]+)$" source="detekt.PackageNaming" />
+</file>
+<file name="DigitFirst.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: ^(package_1|[a-z]+\.[a-z]+)$" source="detekt.PackageNaming" />
+</file>
+<file name="Underscore.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: ^(package_1|[a-z]+\.[a-z]+)$" source="detekt.PackageNaming" />
+</file>
+<file name="Unicode.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: ^(package_1|[a-z]+\.[a-z]+)$" source="detekt.PackageNaming" />
+</file>
+<file name="Upper.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: ^(package_1|[a-z]+\.[a-z]+)$" source="detekt.PackageNaming" />
+</file>
+</checkstyle>

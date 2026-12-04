@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="21" column="5" severity="error" message="Function elseBlockIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="29" column="5" severity="error" message="Function elseLabeledIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="35" column="5" severity="error" message="Function elseAnnotatedIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="49" column="5" severity="error" message="Function elseWhen is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="56" column="5" severity="error" message="Function thenTry is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="62" column="5" severity="error" message="Function thenLoop is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="66" column="5" severity="error" message="Function elseElvisIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="84" column="5" severity="error" message="Function loopBlockIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="90" column="5" severity="error" message="Function doBlockIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="96" column="5" severity="error" message="Function loopBodyLoop is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="100" column="5" severity="error" message="Function labeledLoops is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="104" column="5" severity="error" message="Function loopRangeIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="108" column="5" severity="error" message="Function whileConditionIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="112" column="5" severity="error" message="Function doConditionIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="122" column="5" severity="error" message="Function whenSubjectIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="128" column="5" severity="error" message="Function whenSubjectVal is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="134" column="5" severity="error" message="Function whenConditionIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="148" column="5" severity="error" message="Function whenElseIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="155" column="5" severity="error" message="Function tryCatchIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="162" column="5" severity="error" message="Function tryFinallyIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="176" column="5" severity="error" message="Function tryExpressionInIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="182" column="5" severity="error" message="Function runIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="201" column="5" severity="error" message="Function runParensNewlineLambda is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="214" column="5" severity="error" message="Function infixRunDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="224" column="5" severity="error" message="Function thisRun is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="230" column="10" severity="error" message="Function superRun is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="240" column="5" severity="error" message="Function safeRun is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="246" column="5" severity="error" message="Function notNullRun is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="252" column="5" severity="error" message="Function annotatedLambdaRun is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="264" column="5" severity="error" message="Function runParenthesizedLambdaDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="292" column="5" severity="error" message="Function withArgumentIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="312" column="5" severity="error" message="Function applyChain is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="316" column="5" severity="error" message="Function useIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="322" column="5" severity="error" message="Function forEachIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="336" column="5" severity="error" message="Function forEachAnonymous is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="380" column="5" severity="error" message="Function runInTemplate is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="384" column="5" severity="error" message="Function runInDefault is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="401" column="5" severity="error" message="Function genericCall is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="419" column="5" severity="error" message="Function superTypeCallRun is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="424" column="5" severity="error" message="Function superTypeCallNested is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="429" column="5" severity="error" message="Function delegationCall is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="435" column="5" severity="error" message="Function localClassInit is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="441" column="5" severity="error" message="Function localClassAccessor is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="473" column="31" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="477" column="30" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="485" column="31" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="491" column="9" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="495" column="9" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="502" column="12" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="508" column="9" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="514" column="9" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="522" column="9" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="528" column="17" severity="error" message="Function local is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="534" column="18" severity="error" message="Function plus is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="539" column="28" severity="error" message="Function with ticks is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="545" column="13" severity="error" message="Function inCompanion is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="551" column="13" severity="error" message="Function inObject is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="558" column="13" severity="error" message="Function withBody is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="566" column="22" severity="error" message="Function f is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="581" column="5" severity="error" message="Function outerOfDeepLocal is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="587" column="5" severity="error" message="Function outerAddsUp is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="605" column="5" severity="error" message="Function expressionBodyIfDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="611" column="5" severity="error" message="Function binaryIf is nested too deeply." source="detekt.NestedBlockDepth" />
+</file>
+</checkstyle>

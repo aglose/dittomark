@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="A">
+        <item name="android:layout_width">10px</item>
+        <item name="android:layout_height">1px</item>
+        <item name="android:padding">3mm</item>
+        <item name="android:paddingTop">0in</item>
+        <item name="android:textSize">14dp</item>
+        <item name="textSize">14dip</item>
+        <item name="android:textSize">8sp</item>
+        <item name="textSize">8sp</item>
+        <item name="layout_height">10.5sp</item>
+        <item name="android:layout_height">9sp</item>
+        <item name="textSize">11sp</item>
+        <item name="textSize">0sp</item>
+        <item name="app:textSize">14dp</item>
+        <item name="android:lineHeight">14dp</item>
+        <item name="android:textColor">#fff</item>
+        <item name="android:minWidth">
+            20px
+        </item>
+        <item name="empty"></item>
+        <item name="android:maxWidth">@dimen/a</item>
+    </style>
+
+    <style name="B">
+        <item name="android:layout_width">10px</item>
+        <!-- a comment between items is fine -->
+        <item name="android:layout_height"><!-- but one inside an item ends the style -->10px</item>
+        <item name="android:padding">10px</item>
+    </style>
+
+    <style name="C">
+        <item name="android:layout_width">11px<!-- after the text --></item>
+        <item name="android:padding">12px</item>
+    </style>
+
+    <style name="D">
+        <item name="android:drawable"><shape /></item>
+        <item name="android:padding">13px</item>
+    </style>
+
+    <style name="E">
+        <item name="android:padding" type="dimen">14px</item>
+        <thing name="android:padding">15px</thing>
+        <item name="android:a"><![CDATA[16px]]></item>
+        <item name="android:padding">17px</item>
+    </style>
+
+    <declare-styleable name="S">
+        <item name="android:padding">18px</item>
+    </declare-styleable>
+    <item name="android:padding">19px</item>
+</resources>

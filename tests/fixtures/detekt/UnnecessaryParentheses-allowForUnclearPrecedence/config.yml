@@ -1,0 +1,4 @@
+style:
+  UnnecessaryParentheses:
+    active: true
+    allowForUnclearPrecedence: true

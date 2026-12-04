@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="9" column="5" severity="error" message="The function bar is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="The function launchIt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="12" column="32" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="15" column="5" severity="error" message="The function asyncIt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="16" column="31" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="19" column="5" severity="error" message="The function asArgument is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="5" severity="error" message="The function asValue is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="5" severity="error" message="The function shapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="31" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="32" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="33" column="15" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="34" column="20" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="38" column="5" severity="error" message="Parentheses in (GlobalScope) are unnecessary and can be replaced with: GlobalScope" source="detekt.UnnecessaryParentheses" />
+	<error line="39" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="41" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="43" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="47" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="48" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="49" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="50" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="51" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="51" column="26" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="52" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="53" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="57" column="21" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="59" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="60" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="61" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="62" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="67" column="8" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="9" severity="error" message="The property GlobalScope is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="76" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="76" column="7" severity="error" message="Service is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="23" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="80" column="9" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="83" column="9" severity="error" message="The function start is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="19" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file name &apos;More&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="9" severity="error" message="The function bar is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="8" column="9" severity="error" message="The function baz is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="9" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="5" severity="error" message="The function global2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="16" column="13" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="17" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="18" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="18" column="28" severity="error" message="When an `also` block contains only `it`-started expressions, simplify it to the `apply` block." source="detekt.AlsoCouldBeApply" />
+	<error line="19" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="21" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="22" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="23" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="24" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+	<error line="26" column="5" severity="error" message="This use of GlobalScope should be replaced by `CoroutineScope` or `coroutineScope`." source="detekt.GlobalCoroutineUsage" />
+</file>
+</checkstyle>

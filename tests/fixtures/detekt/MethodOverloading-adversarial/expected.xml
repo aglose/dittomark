@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Crlf.kt">
+	<error line="1" column="1" severity="error" message="The method &apos;Map&lt;String,
+    Int&gt;.twoLines&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="9" column="7" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileAnnotationGroup.kt">
+	<error line="1" column="42" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileAnnotationThenPackage.kt">
+	<error line="4" column="5" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileAnnotationTrailingComment.kt">
+	<error line="1" column="19" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileAnnotationsThenComment.kt">
+	<error line="2" column="25" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileBlankThenDoc.kt">
+	<error line="1" column="1" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileCommentThenPackage.kt">
+	<error line="4" column="1" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FileImportsOnly.kt">
+	<error line="1" column="1" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="FilePackageAfterComment.kt">
+	<error line="1" column="9" severity="error" message="The method &apos;top&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="Members.kt">
+	<error line="3" column="11" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="9" column="15" severity="error" message="The method &apos;other&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="16" column="13" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="22" column="5" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="28" column="13" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="33" column="18" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="37" column="5" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="45" column="5" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="58" column="22" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="64" column="7" severity="error" message="The method &apos;String.a b&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="64" column="7" severity="error" message="The method &apos;a b&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="71" column="7" severity="error" message="The method &apos;Generic&lt;T&gt;.ext&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="71" column="7" severity="error" message="The method &apos;R.ext&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="71" column="7" severity="error" message="The method &apos;T.ext&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="104" column="7" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="110" column="12" severity="error" message="The method &apos;String.ext&apos; is overloaded 3 times." source="detekt.MethodOverloading" />
+	<error line="110" column="12" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="110" column="12" severity="error" message="The method &apos;own&apos; is overloaded 3 times." source="detekt.MethodOverloading" />
+	<error line="111" column="5" severity="error" message="The method &apos;own&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="122" column="23" severity="error" message="The method &apos;h&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="129" column="21" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="144" column="12" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="154" column="18" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="160" column="11" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="164" column="5" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="172" column="20" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="177" column="11" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="181" column="21" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="188" column="9" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="192" column="29" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="203" column="37" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="208" column="26" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="215" column="7" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="218" column="11" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="241" column="7" severity="error" message="The method &apos;f&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+<file name="Receivers.kt">
+	<error line="1" column="1" severity="error" message="The method &apos;((Int) -&gt; (Int) -&gt; Unit).curried&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;((String)).parenTwice&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;(String).paren&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;(String)?.parenNullable&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;(String.(Int) -&gt; Unit)?.withReceiver&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;(T &amp; Any).definitelyNotNull&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;(suspend () -&gt; Unit).suspending&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;@Ann String?.annotated&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;@receiver:Ann @Ann String.annotatedTwice&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Array&lt;*&gt;.projection&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Array&lt;out String&gt;.projection&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int /* c */ ?.commented&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int ?.spaceAround&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int ?.spaceBefore&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int?.collide&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int?.newlineAfterDot&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int?.newlineBeforeDot&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Int?.spaceAfter&apos; is overloaded 3 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;List&lt;/* c */Int&gt;.commentInside&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;List&lt;T&gt;.modifiers&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Map&lt;K, List&lt;V&gt;&gt;?.nested&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Map&lt;String,
+    Int&gt;.twoLines&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;Scope.plus&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;String.Companion.companion&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;String.collide&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;String.ctxExt&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;String??.twiceNullable&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;T?.genericNullable&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;ctx&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;ctxParameter&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;dynamic.dyn&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="The method &apos;kotlin.String?.qualifiedNullable&apos; is overloaded 2 times." source="detekt.MethodOverloading" />
+</file>
+</checkstyle>

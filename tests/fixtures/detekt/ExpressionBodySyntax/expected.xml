@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;52&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="stuff is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="3" column="5" severity="error" message="The function stuff is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="7" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="9" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="13" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="13" column="13" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="16" column="9" severity="error" message="The property b1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="9" severity="error" message="The property b2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="9" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="24" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="23" column="9" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="5" severity="error" message="The function chain is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="32" column="5" severity="error" message="Function conditionals has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="32" column="5" severity="error" message="The function conditionals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="36" column="5" severity="error" message="Function conditionals2 has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="36" column="5" severity="error" message="The function conditionals2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="37" column="36" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="37" column="36" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="40" column="5" severity="error" message="The function multipleIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="5" severity="error" message="The function caller is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="5" severity="error" message="callee is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="49" column="5" severity="error" message="The function callee is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="5" severity="error" message="The function multilineChain is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="5" severity="error" message="The function multilineWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="12" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="64" column="5" severity="error" message="The function returnInWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="18" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="74" column="5" severity="error" message="The function returnInWhenOneLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="19" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="78" column="5" severity="error" message="The function returnInWhenBlock is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="79" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="79" column="19" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="79" column="43" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="82" column="5" severity="error" message="The function multilineIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="12" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="84" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="88" column="5" severity="error" message="The function breakAfterReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="93" column="5" severity="error" message="The function breakAfterReturn2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="95" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="98" column="5" severity="error" message="The function elvisLeft is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="99" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="102" column="5" severity="error" message="The function elvisReturnRight is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="106" column="5" severity="error" message="The function elvisReturnLeft is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="110" column="5" severity="error" message="The function elvisNested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="111" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="114" column="5" severity="error" message="labeled is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="114" column="5" severity="error" message="The function labeled is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="115" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="115" column="11" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="118" column="5" severity="error" message="The function labeledMultiline is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="119" column="11" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="124" column="5" severity="error" message="The function unit is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="125" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="128" column="5" severity="error" message="The function unitValue is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="129" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="132" column="5" severity="error" message="The function lambdaBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="133" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="136" column="5" severity="error" message="The function lambdaBodyMultiline is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="142" column="5" severity="error" message="expressionBody is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="142" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="144" column="5" severity="error" message="The function expressionBodyLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="146" column="5" severity="error" message="The function twoStatements is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="151" column="5" severity="error" message="The function noReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="155" column="5" severity="error" message="The function empty is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="155" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="158" column="5" severity="error" message="The function annotatedReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="162" column="5" severity="error" message="The function labeledStatement is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="163" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="166" column="5" severity="error" message="comments is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="166" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="168" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="171" column="5" severity="error" message="commentInside is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="171" column="5" severity="error" message="The function commentInside is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="172" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="176" column="5" severity="error" message="The function commentInsideExpression is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="181" column="5" severity="error" message="stringMultiline is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="181" column="5" severity="error" message="The function stringMultiline is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="182" column="12" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="187" column="5" severity="error" message="The function anonymousReturned is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="188" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="188" column="12" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="188" column="25" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="191" column="5" severity="error" message="The function anonymousReturnedWithComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="192" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="192" column="23" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="195" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="195" column="5" severity="error" message="The function anonymousReturnedWithCommentAbove is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="197" column="9" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="200" column="5" severity="error" message="The function objectReturned is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="201" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="204" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="205" column="9" severity="error" message="inner is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="206" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="208" column="13" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="209" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="211" column="13" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="211" column="26" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="215" column="17" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="220" column="11" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="220" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="221" column="9" severity="error" message="The function withBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="222" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="226" column="7" severity="error" message="Ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="231" column="5" severity="error" message="initializer blocks should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="237" column="5" severity="error" message="suppressed is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="237" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="241" column="7" severity="error" message="SuppressedGetter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="243" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="248" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="255" column="5" severity="error" message="semicolon is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="255" column="5" severity="error" message="The function semicolon is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="256" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="259" column="5" severity="error" message="The function whenSubject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="260" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="263" column="5" severity="error" message="The function tryMultiline is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="266" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="266" column="14" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="271" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="271" column="5" severity="error" message="The function anonymousReturnedWithCommentOnOwnLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="273" column="9" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="277" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="277" column="5" severity="error" message="The function anonymousReturnedWithDocOnOwnLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="279" column="9" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="279" column="12" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="283" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="283" column="5" severity="error" message="The function anonymousReturnedWithDocMultiline is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="284" column="12" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="284" column="15" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="288" column="5" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="288" column="5" severity="error" message="The function anonymousReturnedAdjacentComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="289" column="11" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="293" column="5" severity="error" message="The function objectReturnedWithComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="299" column="5" severity="error" message="The function lambdaReturnedWithComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="305" column="5" severity="error" message="The function callReturnedWithDoc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

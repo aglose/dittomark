@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Spec.kt">
+	<error line="9" column="17" severity="error" message="Function nestedLongMethod is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="42" column="5" severity="error" message="Function tooDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="72" column="5" severity="error" message="Function deepElseIf is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="95" column="5" severity="error" message="Function tryForWhenIf is nested too deeply." source="detekt.NestedBlockDepth" />
+</file>
+</checkstyle>

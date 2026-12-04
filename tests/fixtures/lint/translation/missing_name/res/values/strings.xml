@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string>x</string>
+    <string name="">x</string>
+    <string name=" ">x</string>
+    <dimen>1dp</dimen>
+    <style/>
+    <declare-styleable/>
+    <item type="string">x</item>
+    <item>x</item>
+    <item type="id"/>
+    <id/>
+    <public type="string"/>
+    <string-array>
+        <item>x</item>
+    </string-array>
+    <string android:name="x" xmlns:android="http://schemas.android.com/apk/res/android">x</string>
+    <string name="ok">x</string>
+</resources>

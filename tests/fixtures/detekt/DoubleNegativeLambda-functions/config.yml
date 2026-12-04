@@ -1,0 +1,9 @@
+style:
+  DoubleNegativeLambda:
+    active: true
+    negativeFunctions:
+      - value: 'filterNot'
+      - reason: 'Use `all` instead.'
+        value: 'none'
+      - 'never'
+      - value: 'None'

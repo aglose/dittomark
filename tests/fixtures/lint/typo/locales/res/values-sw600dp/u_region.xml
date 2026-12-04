@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es-rPT">
+    <!-- tools:locale with a region, the same as before: the list is not changed -->
+    <string name="values_sw600dp_u_region">teh accion aberufen addresse abitual ayle aereoporto azomban is is Step1</string>
+</resources>

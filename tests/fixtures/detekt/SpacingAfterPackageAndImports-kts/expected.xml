@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="1 script-name.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="23" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of _1_script_name." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Script.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="ScriptOnlyImports.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="The file ScriptOnlyImports.kts is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of ScriptOnlyImports." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="ScriptTrailingNewline.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of ScriptTrailingNewline." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="ScriptTwoNewlines.kts">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="11" severity="error" message="The file ScriptTwoNewlines.kts is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+</checkstyle>

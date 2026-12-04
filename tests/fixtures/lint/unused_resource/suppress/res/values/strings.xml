@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">App</string>
+
+    <!--suppress UnusedResources -->
+    <string name="by_id">@string/kept_with_by_id</string>
+    <string name="kept_with_by_id">Kept</string>
+
+    <!--suppress unusedresources -->
+    <string name="by_id_lower_case">x</string>
+
+    <!--suppress AndroidLintUnusedResources -->
+    <string name="by_studio_id">x</string>
+
+    <!--suppress XAndroidLintUnusedResources -->
+    <string name="studio_prefix_inside_a_word">x</string>
+
+    <!--suppress NotUnusedResources -->
+    <string name="id_inside_a_word">x</string>
+
+    <!--suppress UnusedResourcesToo -->
+    <string name="id_starts_a_word">x</string>
+
+    <!--suppress SmallSp, UnusedResources -->
+    <string name="second_in_list">x</string>
+
+    <!--suppress all -->
+    <string name="by_all">x</string>
+
+    <!--suppress SmallSp -->
+    <string name="all_inside_a_word">x</string>
+
+    <!--suppress Performance -->
+    <string name="by_category">x</string>
+
+    <!--suppress UnusedIds -->
+    <string name="other_issue">x</string>
+
+    <!--suppress UnusedResources -->
+
+    <string name="blank_line_between">x</string>
+
+    <!--suppress UnusedResources -->
+    <!-- another comment -->
+    <string name="comment_between">x</string>
+
+    <!--suppress UnusedResources --> <string name="same_line">x</string>
+
+    <!-- text first --> <!--suppress UnusedResources -->
+    <string name="prefix_later_on_line">x</string>
+
+    <!--suppress
+         UnusedResources -->
+    <string name="id_on_second_line">x</string>
+
+    <!-- suppress UnusedResources -->
+    <string name="space_after_comment_start">x</string>
+
+    <!--suppress UnusedResources -->
+    <string-array name="array_by_id">
+        <item>@string/kept_with_array</item>
+    </string-array>
+    <string name="kept_with_array">x</string>
+
+    <!--suppress UnusedResources -->
+    <string name="app_name_twin">x</string><string name="after_on_same_line">x</string>
+
+    <string name="by_attribute_lower_case" tools:ignore="unusedresources">x</string>
+    <string name="by_attribute_studio_id" tools:ignore="AndroidLintUnusedResources">x</string>
+    <string name="by_attribute_category" tools:ignore="Performance">x</string>
+    <string name="by_attribute_all_upper_case" tools:ignore="ALL">x</string>
+    <string name="by_attribute_other_issue" tools:ignore="UnusedIds">x</string>
+    <string name="by_attribute_second_in_list" tools:ignore="SmallSp, UnusedResources">x</string>
+    <string name="by_attribute_id_in_word" tools:ignore="UnusedResourcesToo">x</string>
+
+    <string name="unused">x</string>
+</resources>

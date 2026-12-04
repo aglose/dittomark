@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pages>
+    <page url="file:///android_res/drawable/from_url.png" />
+    <!-- and also in a comment: file:///android_res/raw/unused_raw -->
+    <page>content://android_res/drawable/from_url_unterminated</page>
+</pages>

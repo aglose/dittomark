@@ -1,0 +1,5 @@
+complexity:
+  StringLiteralDuplication:
+    active: true
+    allowedWithLengthLessThan: 0
+    ignoreStringsRegex: '(lorem|ipsum|[a-z]+-\d+)'

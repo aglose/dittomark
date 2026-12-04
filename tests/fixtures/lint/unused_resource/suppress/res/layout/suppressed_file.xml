@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--suppress UnusedResources -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!--suppress UnusedIds -->
+    <View
+        android:id="@+id/suppressed_id"
+        android:layout_width="1dp"
+        android:layout_height="1dp" />
+
+    <View
+        android:id="@+id/unused_id"
+        android:layout_width="1dp"
+        android:layout_height="1dp" />
+
+    <!--suppress UnusedIds -->
+    <LinearLayout
+        android:layout_width="1dp"
+        android:layout_height="1dp">
+        <View
+            android:id="@+id/id_under_suppressed_parent"
+            android:layout_width="1dp"
+            android:layout_height="1dp" />
+    </LinearLayout>
+</FrameLayout>

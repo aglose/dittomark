@@ -1,0 +1,1140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;plain&quot;>Please recieve teh message&lt;/string>"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;plain&quot;>Please recieve teh message&lt;/string>"
+        errorLine2="                                        ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Teh&quot; is a common misspelling; did you mean &quot;The&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;capital&quot;>Teh message&lt;/string>"
+        errorLine2="                           ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;gae&quot; is a common misspelling; did you mean &quot;game&quot; or &quot;Gael&quot; or &quot;gale&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_choices&quot;>I wich it was a gae&lt;/string>"
+        errorLine2="                                               ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="8"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;wich&quot; is a common misspelling; did you mean &quot;which&quot; or &quot;witch&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_choices&quot;>I wich it was a gae&lt;/string>"
+        errorLine2="                                 ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="8"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Wich&quot; is a common misspelling; did you mean &quot;Which&quot; or &quot;Witch&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_choices_capital&quot;>Wich one&lt;/string>"
+        errorLine2="                                       ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="9"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Enlish&quot; is a common misspelling; did you mean &quot;English&quot; or &quot;Enlist&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;entry_with_capital&quot;>Speak Enlish&lt;/string>"
+        errorLine2="                                            ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="10"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;ok&quot; is usually capitalized as &quot;OK&quot;"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;usually_capitalized&quot;>Press ok to go on&lt;/string>"
+        errorLine2="                                             ~~">
+        <location
+            file="res/values/strings.xml"
+            line="12"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Ok&quot; is usually capitalized as &quot;OK&quot;"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;usually_capitalized_first&quot;>Ok then&lt;/string>"
+        errorLine2="                                             ~~">
+        <location
+            file="res/values/strings.xml"
+            line="13"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;andriod&quot; is a common misspelling; did you mean &quot;android&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;android&quot;>An andriod app&lt;/string>"
+        errorLine2="                              ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="15"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_digit&quot;>teh2 and 2teh&lt;/string>"
+        errorLine2="                              ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="18"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_digit&quot;>teh2 and 2teh&lt;/string>"
+        errorLine2="                                        ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="18"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_underscore&quot;>teh_teh and _teh and teh_&lt;/string>"
+        errorLine2="                                                ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="19"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_hyphen&quot;>teh-teh&lt;/string>"
+        errorLine2="                               ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="20"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_hyphen&quot;>teh-teh&lt;/string>"
+        errorLine2="                                   ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="20"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_punctuation&quot;>(teh), &quot;teh&quot;; teh.&lt;/string>"
+        errorLine2="                                     ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="21"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_punctuation&quot;>(teh), &quot;teh&quot;; teh.&lt;/string>"
+        errorLine2="                                            ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="21"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_punctuation&quot;>(teh), &quot;teh&quot;; teh.&lt;/string>"
+        errorLine2="                                                  ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="21"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;alot&quot; is a common misspelling; did you mean &quot;a lot&quot; or &quot;allot&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_apostrophe&quot;>teh&apos;s and alot&apos;s&lt;/string>"
+        errorLine2="                                             ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;with_apostrophe&quot;>teh&apos;s and alot&apos;s&lt;/string>"
+        errorLine2="                                   ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;alot&quot; is a common misspelling; did you mean &quot;a lot&quot; or &quot;allot&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;replaced_by_two_words&quot;>alot of noone&lt;/string>"
+        errorLine2="                                         ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="23"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;noone&quot; is a common misspelling; did you mean &quot;no one&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;replaced_by_two_words&quot;>alot of noone&lt;/string>"
+        errorLine2="                                                 ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="23"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;escaped_newline&quot;>Please recieve\n teh message&lt;/string>"
+        errorLine2="                                                    ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="25"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;escaped_before&quot;>\nteh and \@teh&lt;/string>"
+        errorLine2="                                    ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="27"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;escaped_before&quot;>\nteh and \@teh&lt;/string>"
+        errorLine2="                                              ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="27"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;at_inside&quot;>teh @string/teh&lt;/string>"
+        errorLine2="                             ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="33"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;at_inside&quot;>teh @string/teh&lt;/string>"
+        errorLine2="                                         ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="33"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;translatable&quot; translatable=&quot;true&quot;>teh message&lt;/string>"
+        errorLine2="                                                    ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="35"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated&quot;>This is is a test&lt;/string>"
+        errorLine2="                                 ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="40"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_spaces&quot;>This is   is a test&lt;/string>"
+        errorLine2="                                        ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="41"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_lines&quot;>This is"
+        errorLine2="                                       ^">
+        <location
+            file="res/values/strings.xml"
+            line="42"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;very&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_three&quot;>It is very very very good&lt;/string>"
+        errorLine2="                                        ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="44"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;very&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_three&quot;>It is very very very good&lt;/string>"
+        errorLine2="                                             ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="44"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;go&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_two_letters&quot;>go go&lt;/string>"
+        errorLine2="                                        ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="50"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_typo&quot;>teh teh&lt;/string>"
+        errorLine2="                                 ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="52"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_typo&quot;>teh teh&lt;/string>"
+        errorLine2="                                     ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="52"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;teh&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_typo&quot;>teh teh&lt;/string>"
+        errorLine2="                                 ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="52"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_first&quot;>is is&lt;/string>"
+        errorLine2="                                  ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="53"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_tab&quot;>is is&lt;/string>"
+        errorLine2="                                ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="55"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!!&quot; instead of &quot;Wow!!1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bang_one&quot;>Wow!!1&lt;/string>"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="58"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!!&quot; instead of &quot;Wow!1!&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bang_one_bang&quot;>Wow!1!&lt;/string>"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="59"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!! &quot; instead of &quot;Wow!!1 &quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bang_then_capital&quot;>Wow!!1 Great&lt;/string>"
+        errorLine2="                                     ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="61"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!&quot; instead of &quot;Wow!1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bang_then_question&quot;>Wow!1? x&lt;/string>"
+        errorLine2="                                      ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="68"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!!   &quot; instead of &quot;Wow!!1   &quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bang_then_spaces&quot;>Wow!!1   &lt;/string>"
+        errorLine2="                                    ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="69"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!!&quot; instead of &quot;Wow!!1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bang_then_newline&quot;>Wow!!1"
+        errorLine2="                                     ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="70"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!&quot; instead of &quot;Step1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;word_one&quot;>Step1&lt;/string>"
+        errorLine2="                            ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="72"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step! &quot; instead of &quot;Step1 &quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;word_one_capital&quot;>Step1 Now&lt;/string>"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="73"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Step!!&quot; instead of &quot;Step11&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;word_eleven&quot;>Step11&lt;/string>"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="75"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;ab!&quot; instead of &quot;ab1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_letters_one&quot;>ab1&lt;/string>"
+        errorLine2="                                   ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="77"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;typo_and_one&quot;>teh1&lt;/string>"
+        errorLine2="                                ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="80"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;teh!&quot; instead of &quot;teh1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;typo_and_one&quot;>teh1&lt;/string>"
+        errorLine2="                                ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="80"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;a_!&quot; instead of &quot;a_1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;underscore_one&quot;>a_1&lt;/string>"
+        errorLine2="                                  ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="81"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;in_child&quot;>Please &lt;b>recieve&lt;/b> the &lt;xliff:g id=&quot;x&quot;>teh&lt;/xliff:g>&lt;/string>"
+        errorLine2="                                      ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="83"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;in_child&quot;>Please &lt;b>recieve&lt;/b> the &lt;xliff:g id=&quot;x&quot;>teh&lt;/xliff:g>&lt;/string>"
+        errorLine2="                                                                      ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="83"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;after_child&quot;>Please &lt;b>get&lt;/b> teh message&lt;/string>"
+        errorLine2="                                          ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="84"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;after_comment&quot;>Please &lt;!-- note --> recieve it&lt;/string>"
+        errorLine2="                                                      ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="85"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;cdata&quot;>&lt;![CDATA[Please recieve it]]&gt;&lt;/string>"
+        errorLine2="                                         ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="86"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;cdata_markup&quot;>&lt;![CDATA[&lt;b>Please&lt;/b> recieve it]]&gt;&lt;/string>"
+        errorLine2="                                                       ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="87"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;cdata_after_text&quot;>Please &lt;![CDATA[recieve it]]&gt;&lt;/string>"
+        errorLine2="                                    ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="88"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;after_entity&quot;>Tom &amp;amp; Jerry recieve it&lt;/string>"
+        errorLine2="                                            ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="89"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;after_two_entities&quot;>&amp;lt;b&amp;gt; recieve it&lt;/string>"
+        errorLine2="                                          ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="90"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;numeric_entity&quot;>rec&amp;#105;eve and &amp;#116;eh&lt;/string>"
+        errorLine2="                                  ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="91"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;numeric_entity&quot;>rec&amp;#105;eve and &amp;#116;eh&lt;/string>"
+        errorLine2="                                              ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="91"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        Please recieve"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="93"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        teh message"
+        errorLine2="        ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="94"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        recieve&lt;/string>"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="97"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item>recieve&lt;/item>"
+        errorLine2="              ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="99"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item>is is&lt;/item>"
+        errorLine2="              ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="101"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Did you mean &quot;Wow!!!&quot; instead of &quot;Wow!!1&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item>Wow!!1&lt;/item>"
+        errorLine2="              ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="102"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item>teh&lt;/item>"
+        errorLine2="              ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="110"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieved&quot; is a common misspelling; did you mean &quot;received&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item quantity=&quot;other&quot;>%d mesages recieved&lt;/item>"
+        errorLine2="                                          ~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="114"
+            column="43"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,2 @@
+@Suppress("private")
+class Other

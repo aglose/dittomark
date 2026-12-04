@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="The data class C contains a mutable property. The offending property is called s" source="detekt.DataClassShouldBeImmutable" />
+	<error line="5" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="12" severity="error" message="The file contains 6 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="5" severity="error" message="The data class C contains a mutable property. The offending property is called s" source="detekt.DataClassShouldBeImmutable" />
+	<error line="10" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="5" severity="error" message="The data class C contains a mutable property. The offending property is called s" source="detekt.DataClassShouldBeImmutable" />
+	<error line="16" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="16" column="18" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="13" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Extra.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="18" severity="error" message="Marker is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="12" severity="error" message="The file contains 13 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="6" column="12" severity="error" message="Parameters is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called plain" source="detekt.DataClassShouldBeImmutable" />
+	<error line="7" column="9" severity="error" message="The property plain is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="9" severity="error" message="The property readOnly is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called hidden" source="detekt.DataClassShouldBeImmutable" />
+	<error line="10" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called annotated" source="detekt.DataClassShouldBeImmutable" />
+	<error line="10" column="17" severity="error" message="The property annotated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called annotatedAbove" source="detekt.DataClassShouldBeImmutable" />
+	<error line="12" column="9" severity="error" message="The property annotatedAbove is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called both" source="detekt.DataClassShouldBeImmutable" />
+	<error line="14" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called many" source="detekt.DataClassShouldBeImmutable" />
+	<error line="14" column="16" severity="error" message="The property many is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called withDefault" source="detekt.DataClassShouldBeImmutable" />
+	<error line="15" column="9" severity="error" message="The property withDefault is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="16" column="5" severity="error" message="The data class Parameters contains a mutable property. The offending property is called back ticked" source="detekt.DataClassShouldBeImmutable" />
+	<error line="16" column="9" severity="error" message="The property back ticked is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="12" severity="error" message="CommentedParameters is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="5" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called documented" source="detekt.DataClassShouldBeImmutable" />
+	<error line="23" column="5" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called commented" source="detekt.DataClassShouldBeImmutable" />
+	<error line="23" column="9" severity="error" message="The property commented is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="5" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called afterTrailing" source="detekt.DataClassShouldBeImmutable" />
+	<error line="24" column="9" severity="error" message="The property afterTrailing is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="17" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called afterBlock" source="detekt.DataClassShouldBeImmutable" />
+	<error line="25" column="21" severity="error" message="The property afterBlock is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="5" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called separated" source="detekt.DataClassShouldBeImmutable" />
+	<error line="29" column="9" severity="error" message="The property separated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="5" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called documentedAndAnnotated" source="detekt.DataClassShouldBeImmutable" />
+	<error line="35" column="9" severity="error" message="The property fine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="20" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called sameLine" source="detekt.DataClassShouldBeImmutable" />
+	<error line="35" column="24" severity="error" message="The property sameLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="39" severity="error" message="The data class CommentedParameters contains a mutable property. The offending property is called sameLineDocumented" source="detekt.DataClassShouldBeImmutable" />
+	<error line="35" column="42" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="38" column="12" severity="error" message="Body is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called plain" source="detekt.DataClassShouldBeImmutable" />
+	<error line="39" column="9" severity="error" message="The property plain is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="9" severity="error" message="The property readOnly is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called late" source="detekt.DataClassShouldBeImmutable" />
+	<error line="41" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="41" column="18" severity="error" message="The property late is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called hidden" source="detekt.DataClassShouldBeImmutable" />
+	<error line="43" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called withSetter" source="detekt.DataClassShouldBeImmutable" />
+	<error line="43" column="9" severity="error" message="The property withSetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called withAccessors" source="detekt.DataClassShouldBeImmutable" />
+	<error line="45" column="9" severity="error" message="The property withAccessors is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called delegated" source="detekt.DataClassShouldBeImmutable" />
+	<error line="48" column="9" severity="error" message="The property delegated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called extension" source="detekt.DataClassShouldBeImmutable" />
+	<error line="49" column="16" severity="error" message="The property extension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called back ticked" source="detekt.DataClassShouldBeImmutable" />
+	<error line="52" column="9" severity="error" message="The property back ticked is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="54" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called documented" source="detekt.DataClassShouldBeImmutable" />
+	<error line="57" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called commented" source="detekt.DataClassShouldBeImmutable" />
+	<error line="58" column="9" severity="error" message="The property commented is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called separated" source="detekt.DataClassShouldBeImmutable" />
+	<error line="62" column="9" severity="error" message="The property separated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="9" severity="error" message="The property before is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called afterTrailing" source="detekt.DataClassShouldBeImmutable" />
+	<error line="65" column="9" severity="error" message="The property afterTrailing is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called annotated" source="detekt.DataClassShouldBeImmutable" />
+	<error line="67" column="17" severity="error" message="The property annotated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called annotatedAbove" source="detekt.DataClassShouldBeImmutable" />
+	<error line="71" column="9" severity="error" message="The property annotatedAbove is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="5" severity="error" message="The data class Body contains a mutable property. The offending property is called afterBlock" source="detekt.DataClassShouldBeImmutable" />
+	<error line="73" column="21" severity="error" message="The property afterBlock is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="9" severity="error" message="The data class Body contains functions which are not registered conversion functions. The offending method is called method" source="detekt.DataClassContainsFunctions" />
+	<error line="75" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="85" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="86" column="13" severity="error" message="The property inCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="12" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="90" column="13" severity="error" message="The property inObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="22" severity="error" message="The property parameter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="13" severity="error" message="The property inNested is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="16" severity="error" message="NestedData is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="27" severity="error" message="The data class NestedData contains a mutable property. The offending property is called parameter" source="detekt.DataClassShouldBeImmutable" />
+	<error line="97" column="31" severity="error" message="The property parameter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="98" column="9" severity="error" message="The data class NestedData contains a mutable property. The offending property is called inNestedData" source="detekt.DataClassShouldBeImmutable" />
+	<error line="98" column="13" severity="error" message="The property inNestedData is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="12" severity="error" message="Secondary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="26" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="106" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="106" column="12" severity="error" message="Back Ticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="106" column="26" severity="error" message="The data class Back Ticked contains a mutable property. The offending property is called x" source="detekt.DataClassShouldBeImmutable" />
+	<error line="106" column="30" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="12" severity="error" message="Generic is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="108" column="23" severity="error" message="The data class Generic contains a mutable property. The offending property is called x" source="detekt.DataClassShouldBeImmutable" />
+	<error line="108" column="27" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="37" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="109" column="5" severity="error" message="The data class Generic contains a mutable property. The offending property is called z" source="detekt.DataClassShouldBeImmutable" />
+	<error line="109" column="9" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="112" column="12" severity="error" message="WithConstructorKeyword is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="112" column="55" severity="error" message="The data class WithConstructorKeyword contains a mutable property. The offending property is called x" source="detekt.DataClassShouldBeImmutable" />
+	<error line="112" column="59" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="112" column="71" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="114" column="12" severity="error" message="WithAnnotatedConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="5" severity="error" message="The data class WithAnnotatedConstructor contains a mutable property. The offending property is called x" source="detekt.DataClassShouldBeImmutable" />
+	<error line="115" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="118" column="13" severity="error" message="Singleton is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="119" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="122" column="7" severity="error" message="NotData is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="122" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="123" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="126" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="127" column="22" severity="error" message="The data class Local contains a mutable property. The offending property is called x" source="detekt.DataClassShouldBeImmutable" />
+	<error line="128" column="9" severity="error" message="The data class Local contains a mutable property. The offending property is called y" source="detekt.DataClassShouldBeImmutable" />
+	<error line="133" column="12" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="133" column="27" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="134" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="137" column="12" severity="error" message="SuppressedMembers is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="137" column="74" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="137" column="82" severity="error" message="The data class SuppressedMembers contains a mutable property. The offending property is called reported" source="detekt.DataClassShouldBeImmutable" />
+	<error line="137" column="86" severity="error" message="The property reported is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="139" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="140" column="5" severity="error" message="The data class SuppressedMembers contains a mutable property. The offending property is called alsoReported" source="detekt.DataClassShouldBeImmutable" />
+	<error line="140" column="9" severity="error" message="The property alsoReported is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="US-ASCII: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;US-ASCII&quot;?>"
+        errorLine2="                              ~~~~~~~~">
+        <location
+            file="res/layout/ascii.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/crlf.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1&quot;?>&lt;!--: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>&lt;!--&quot;-->&lt;View xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/greedy_value.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="odd: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="    android:tag=&quot;1&quot; encoding=&quot;odd&quot; />"
+        errorLine2="                              ~~~">
+        <location
+            file="res/layout/later_match.xml"
+            line="3"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/latin1.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/latin1_bytes.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="windows-1252: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&apos;1.0&apos; encoding=&apos;windows-1252&apos;?>"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="res/layout/latin1_single_quotes.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="ISO-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;ISO-8859-1&quot; standalone=&quot;no&quot;?>"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/latin1_upper_standalone.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message=": Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;&quot;?>"
+        errorLine2="                              ^">
+        <location
+            file="res/menu/menu.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="none: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="    &lt;string name=&quot;b&quot; encoding=&quot;none&quot;>B&lt;/string>"
+        errorLine2="                               ~~~~">
+        <location
+            file="res/values/no_decl_encoding_word.xml"
+            line="2"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>&lt;View xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/one_line.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-15: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-15&quot;?>"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="res/xml/prefs.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="Latin1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;Latin1&quot;?>"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="res/drawable/shape.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="iso-8859-1: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;iso-8859-1&quot;?>&lt;!-- utf-8"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="res/layout/utf8_at_line_end.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="EnforceUTF8"
+        severity="Fatal"
+        message="UTF8: Not using UTF-8 as the file encoding. This can lead to subtle bugs with non-ascii characters"
+        category="Internationalization"
+        priority="5"
+        summary="Encoding used in resource files is not UTF-8"
+        explanation="XML supports encoding in a wide variety of character sets. However, not all tools handle the XML encoding attribute correctly, and nearly all Android apps use UTF-8, so by using UTF-8 you can protect yourself against subtle bugs when using non-ASCII characters.&#xA;&#xA;In particular, the Android Gradle build system will merge resource XML files assuming the resource files are using UTF-8 encoding."
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF8&quot;?>"
+        errorLine2="                              ~~~~">
+        <location
+            file="res/layout/utf8_no_dash.xml"
+            line="1"
+            column="31"/>
+    </issue>
+
+</issues>

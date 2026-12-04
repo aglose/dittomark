@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="26" severity="error" message="The property value is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="18" severity="error" message="The file contains 17 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="8" column="18" severity="error" message="Fn is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="25" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="11" severity="error" message="Shape is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="9" severity="error" message="The property Area is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="12" column="16" severity="error" message="The property Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="16" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="13" column="9" severity="error" message="The property Mutable is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="18" column="16" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="18" severity="error" message="The property Abstract_Name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="20" column="24" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="21" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="22" column="25" severity="error" message="The property Named_Private is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="25" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="23" column="26" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="24" column="39" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="26" column="9" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="28" column="9" severity="error" message="The property Private_Setter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="30" column="9" severity="error" message="The property _privateSetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="32" column="9" severity="error" message="The property Private_Getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="36" column="12" severity="error" message="Color is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="18" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="36" column="22" severity="error" message="The property Rgb is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="5" severity="error" message="The property RED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="13" severity="error" message="The property In_Entry is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="40" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="43" column="5" severity="error" message="The property GREEN is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="9" severity="error" message="The property In_Enum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="46" column="14" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="46" column="14" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="50" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="13" severity="error" message="In_Enum_Companion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="51" column="13" severity="error" message="The property In_Enum_Companion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="18" severity="error" message="WithBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="13" severity="error" message="In_Annotation_Companion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="57" column="13" severity="error" message="The property In_Annotation_Companion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="15" severity="error" message="Runner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="62" column="9" severity="error" message="The function run is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="65" column="13" severity="error" message="Singleton is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="66" column="9" severity="error" message="In_Data_Object can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="66" column="9" severity="error" message="The property In_Data_Object is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="13" severity="error" message="Wrapper is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="70" column="21" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="70" column="25" severity="error" message="The property Raw is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="71" column="9" severity="error" message="The property Derived_Value is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="71" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="74" column="18" severity="error" message="Node is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="75" column="9" severity="error" message="The property Node_Name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="77" column="11" severity="error" message="Leaf is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="79" column="13" severity="error" message="The property Leaf_Only is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="83" column="7" severity="error" message="Generic is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="15" severity="error" message="The property Generic_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="15" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="85" column="22" severity="error" message="The property Fn_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="22" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="86" column="18" severity="error" message="The property Paren_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="86" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="87" column="17" severity="error" message="The property Nullable_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="88" column="32" severity="error" message="The property Map_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="88" column="32" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="89" column="23" severity="error" message="The property Qualified_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="90" column="21" severity="error" message="The property Annotated_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="91" column="11" severity="error" message="The property T_Ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="91" column="11" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="92" column="9" severity="error" message="The property Observed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="92" column="55" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="92" column="60" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="95" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="96" column="9" severity="error" message="The property Late_Split is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="96" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="97" column="9" severity="error" message="The property &#xdc;n&#xef; code is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="98" column="9" severity="error" message="The property class is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="99" column="9" severity="error" message="The property Class is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="99" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="99" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="100" column="9" severity="error" message="The property ___ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="100" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="101" column="9" severity="error" message="The property __ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="101" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="102" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="103" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="106" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="107" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="9" severity="error" message="The property aB_ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="109" column="9" severity="error" message="The property &#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="109" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="110" column="9" severity="error" message="The property a&#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="110" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="111" column="9" severity="error" message="The property value is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="112" column="9" severity="error" message="The property field is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="113" column="9" severity="error" message="The property Data is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="113" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="114" column="9" severity="error" message="The property get is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="115" column="9" severity="error" message="The property Set is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="115" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="116" column="9" severity="error" message="The property Inner is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="116" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="116" column="24" severity="error" message="The property Second_On_Line is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="116" column="24" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="119" column="7" severity="error" message="Accessors is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="120" column="9" severity="error" message="The property Getter_Block is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="130" column="9" severity="error" message="The property Annotated_Prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="130" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="135" column="9" severity="error" message="The function withStrings is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="137" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="137" column="35" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="137" column="89" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="140" column="9" severity="error" message="The function labels is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="141" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="142" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="143" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="143" column="20" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="144" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="145" column="22" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="148" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="149" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="150" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="153" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="157" column="9" severity="error" message="The function control is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="159" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="161" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="163" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="165" column="9" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="165" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="167" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="169" column="31" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="172" column="19" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="172" column="28" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="174" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="174" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="175" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="175" column="24" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="181" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="181" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="188" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="190" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="190" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="191" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="194" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="198" column="9" severity="error" message="The function elvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="199" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="203" column="15" severity="error" message="The function extensionFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="204" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="207" column="15" severity="error" message="The function plusOther is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="208" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="212" column="18" severity="error" message="The function invoke is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="213" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="216" column="9" severity="error" message="The function anonymousFunctions is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="221" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="224" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="228" column="9" severity="error" message="The function objectLiterals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="240" column="9" severity="error" message="The function localDeclarations is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="242" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="244" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="249" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="252" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="253" column="42" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="263" column="41" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="265" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="266" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="267" column="27" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="269" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="270" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="271" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="272" column="13" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="273" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="275" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="276" column="25" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="276" column="37" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="280" column="9" severity="error" message="The function suppressedFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="285" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="285" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="286" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="289" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="289" column="50" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="290" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="293" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="294" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="295" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="299" column="7" severity="error" message="Defaults is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="300" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="300" column="9" severity="error" message="The property Ctor_Val is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="300" column="35" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="301" column="31" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="306" column="9" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="307" column="28" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="308" column="31" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="312" column="7" severity="error" message="SuperCall is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="312" column="32" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="313" column="9" severity="error" message="The property By_Call is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="313" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="316" column="7" severity="error" message="Delegating is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="316" column="59" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="319" column="7" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="320" column="9" severity="error" message="The property In_Suppressed_Class is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="321" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="321" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="327" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="328" column="17" severity="error" message="InnerClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="329" column="13" severity="error" message="The property In_Inner is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="329" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="332" column="11" severity="error" message="NestedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="333" column="13" severity="error" message="The property In_Nested is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="333" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="335" column="16" severity="error" message="DeepObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="336" column="17" severity="error" message="In_Deep_Object can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="336" column="17" severity="error" message="The property In_Deep_Object is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="339" column="26" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="340" column="17" severity="error" message="In_Named_Companion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="340" column="17" severity="error" message="The property In_Named_Companion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="341" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="341" column="17" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="347" column="15" severity="error" message="NestedInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="348" column="13" severity="error" message="The property In_Nested_Interface is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="348" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="349" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="349" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="350" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="355" column="5" severity="error" message="The function topLevelFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="356" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="365" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="365" column="44" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="367" column="5" severity="error" message="The property topLevelProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="372" column="5" severity="error" message="The property topLevelGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="5" column="9" severity="error" message="The property FIELD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="6" column="9" severity="error" message="The property camel_Case_Property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="9" column="7" severity="error" message="The file contains 13 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="7" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="9" severity="error" message="The property field is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="9" severity="error" message="The property camelCaseProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="7" severity="error" message="Impl is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="11" severity="error" message="I2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="37" severity="error" message="The property SHOULD_NOT_BE_FLAGGED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="5" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="5" severity="error" message="The function bar is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="12" severity="error" message="Data is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="21" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="33" severity="error" message="The property j is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="5" severity="error" message="The function doStuff is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="32" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="38" column="35" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="41" column="5" severity="error" message="The function underscore is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="5" severity="error" message="The function backtickUnderscore is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="49" column="7" severity="error" message="Bar is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="9" severity="error" message="The property MYVar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="53" column="8" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="9" severity="error" message="MYVar can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="54" column="9" severity="error" message="The property MYVar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="58" column="5" severity="error" message="TopLevel can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="58" column="5" severity="error" message="The property TopLevel is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="13" severity="error" message="_TopLevel can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="60" column="11" severity="error" message="The property TOP_LEVEL is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="62" column="15" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="62" column="19" severity="error" message="The property Parameter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="35" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="63" column="9" severity="error" message="The property Upper is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="64" column="9" severity="error" message="The property snake_case is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="65" column="9" severity="error" message="The property _leading is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="66" column="9" severity="error" message="The property trailing_ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="68" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="69" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="70" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="71" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="71" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="72" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="73" column="16" severity="error" message="_public is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="73" column="16" severity="error" message="The property _public is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="16" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="74" column="9" severity="error" message="The property Mutable is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="75" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="75" column="18" severity="error" message="The property Late is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="76" column="9" severity="error" message="The property Back Tick is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="77" column="9" severity="error" message="The property ticked is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="78" column="9" severity="error" message="The property &#xfc;n&#xef; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="79" column="9" severity="error" message="The property a1B2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="81" column="15" severity="error" message="The property CONSTANT is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="81" column="15" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="82" column="16" severity="error" message="The property Extension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="82" column="16" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="83" column="21" severity="error" message="The property GenericExtension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="84" column="18" severity="error" message="The property Abstract is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="85" column="14" severity="error" message="The property Open is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="14" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="89" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="93" column="9" severity="error" message="The property Annotated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="96" column="9" severity="error" message="The property Suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="99" column="9" severity="error" message="The property SuppressedByAlias is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="9" severity="error" message="The property SuppressedBySet is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="9" severity="error" message="The property initialised is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="111" column="9" severity="error" message="The property lazily is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="115" column="9" severity="error" message="The property getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="9" severity="error" message="The property setter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="125" column="9" severity="error" message="The property Outer is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="125" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="129" column="9" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="131" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="135" column="9" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="136" column="9" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="138" column="9" severity="error" message="The function function is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="138" column="18" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="139" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="140" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="141" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="142" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="149" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="153" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="155" column="33" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="156" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="158" column="21" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="162" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="165" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="166" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="166" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="167" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="170" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="173" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="176" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="188" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="192" column="9" severity="error" message="The function take is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="194" column="9" severity="error" message="The function expression is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="195" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="199" column="9" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="199" column="39" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="201" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="202" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="205" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="205" column="36" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="206" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="209" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="210" column="13" severity="error" message="InCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="210" column="13" severity="error" message="The property InCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="211" column="19" severity="error" message="The property IN_COMPANION is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="213" column="13" severity="error" message="The function companionFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="218" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="219" column="13" severity="error" message="InNestedObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="219" column="13" severity="error" message="The property InNestedObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="221" column="15" severity="error" message="Inside is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="222" column="17" severity="error" message="The property InClassInObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="224" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="224" column="17" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="230" column="11" severity="error" message="NestedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="231" column="13" severity="error" message="The property InNestedClass is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="231" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="234" column="17" severity="error" message="InnerClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="235" column="13" severity="error" message="The property InInnerClass is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="235" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="238" column="15" severity="error" message="NestedInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="239" column="13" severity="error" message="The property InInterface is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="239" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="243" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="244" column="5" severity="error" message="The property ENTRY is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="245" column="13" severity="error" message="The property InEntry is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="245" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="247" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="247" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="248" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="252" column="9" severity="error" message="The property InEnum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="252" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="256" column="7" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="257" column="9" severity="error" message="The property Suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="260" column="5" severity="error" message="The function topLevelFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="264" column="12" severity="error" message="The function extensionFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="265" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="268" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="268" column="22" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="268" column="26" severity="error" message="The property Value is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="270" column="13" severity="error" message="DataObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="271" column="9" severity="error" message="InDataObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="271" column="9" severity="error" message="The property InDataObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Columns.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Columns is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="16" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="4" column="6" severity="error" message="The property Tab_Indented is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="6" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="4" column="22" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="5" column="23" severity="error" message="The property After_Tab_Comment is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="6" column="17" severity="error" message="The property After_Accent is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="17" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="7" column="19" severity="error" message="The property After_Cjk is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="8" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="22" severity="error" message="The property After_Accent_String is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="22" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="9" column="5" severity="error" message="method `f&#xfc;n()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="9" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="9" column="9" severity="error" message="The function f&#xfc;n is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="9" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="10" column="9" severity="error" message="The property &#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="10" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="11" column="9" severity="error" message="The property &#xe9;&#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="11" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="11" column="23" severity="error" message="The property After_Ticked_Accent is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="23" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+</file>
+<file name="Crlf.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Crlf is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="9" severity="error" message="The property Crlf_Member is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="6" column="9" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="8" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="10" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="12" column="18" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+</file>
+</checkstyle>

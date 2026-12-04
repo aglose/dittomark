@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fixed" translatable="false">x</string>
+    <string name="normal">x</string>
+    <string name="google_app_id">x</string>
+    <string name="shown">x</string>
+    <plurals name="fixed_plural" translatable="false">
+        <item quantity="other">x</item>
+    </plurals>
+    <string-array name="fixed_array" translatable="false">
+        <item>x</item>
+    </string-array>
+</resources>

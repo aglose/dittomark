@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="i_grave_caps">Ìa</string>
+    <string name="i_grave">ìa</string>
+    <string name="plain_caps">IA</string>
+    <string name="plain">ia</string>
+    <string name="i_dot_grave">i̇̀a</string>
+    <string name="comb_caps">Ìb</string>
+    <string name="comb">ìb</string>
+    <string name="comb_dot">i̇̀b</string>
+    <string name="ogonek_caps">J̨̀c</string>
+    <string name="ogonek">j̨̇̀c</string>
+    <string name="ogonek_plain">j̨̀c</string>
+</resources>

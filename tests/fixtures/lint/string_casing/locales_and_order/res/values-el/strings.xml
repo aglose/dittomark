@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="street_caps">ΟΔΟΣ</string>
+    <string name="street">οδος</string>
+    <string name="street_mid">οδοσ</string>
+</resources>

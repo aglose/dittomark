@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/dynamic"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <TextView android:id="@+id/dynamic_one_line" android:layout_width="1dp" android:layout_height="1dp" />
+    <TextView
+        android:id="@+id/has_text"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:text="@string/s" />
+    <TextView
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <TextView
+        android:id="@+id/selectable"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:textIsSelectable="true" />
+    <TextView
+        android:id="@+id/not_selectable"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:textIsSelectable="false" />
+    <TextView
+        android:id="@+id/hidden"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:visibility="gone" />
+    <TextView
+        android:id="@+id/visible"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:visibility="visible" />
+    <TextView
+        android:id="@+id/clickable"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:onClick="onClick" />
+    <TextView
+        android:id="@+id/app_text"
+        android:layout_width="1dp" android:layout_height="1dp"
+        app:text="@string/s" />
+    <TextView
+        android:id="@+id/tools_text"
+        android:layout_width="1dp" android:layout_height="1dp"
+        tools:text="Sample" />
+    <TextView
+        android:id="@+id/app_selectable"
+        android:layout_width="1dp" android:layout_height="1dp"
+        app:textIsSelectable="true"
+        app:visibility="gone"
+        app:onClick="onClick" />
+    <TextView
+        app:id="@+id/app_id"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <TextView
+        android:id="@+id/hint_only"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="@string/s" />
+    <TextView
+        android:id="@+id/editable_too"
+        android:layout_width="1dp" android:layout_height="1dp"
+        android:inputType="text" />
+    <Button
+        android:id="@+id/button"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <CheckedTextView
+        android:id="@+id/checked"
+        android:layout_width="1dp" android:layout_height="1dp" />
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/compat"
+        android:layout_width="1dp" android:layout_height="1dp" />
+</LinearLayout>

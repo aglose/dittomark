@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="in_other">Other %1$d</string>
+    <string name="ignored_count">%2$s</string>
+    <string name="ignored_types">%1$s</string>
+    <string name="ignored_invalid">%1$ g</string>
+    <string name="ignored_default">%1$s</string>
+    <string name="tr_ignored" tools:ignore="StringFormatCount">%1$s</string>
+    <string name="tr_ignored_types" tools:ignore="StringFormatMatches">%1$d</string>
+    <string name="nf_then_f">jetzt %s %s</string>
+    <string name="f_then_nf">einfach %d</string>
+    <string name="xliff"><xliff:g xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" id="count">%1$s</xliff:g> x %2$s</string>
+    <string name="cdata"><![CDATA[%s items in cdata]]></string>
+    <string name="mixed">%2$s dann %s %s</string>
+</resources>

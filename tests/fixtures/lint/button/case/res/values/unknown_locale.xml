@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="klingon">
+    <!-- a locale lint cannot read is no locale: English is assumed -->
+    <string name="kl_cancel">CANCEL</string>
+</resources>

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `LinearLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;LinearLayout"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="7"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;FrameLayout"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="11"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `LinearLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;LinearLayout"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="47"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `RadioGroup` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;TableRow />&lt;RadioGroup>&lt;/RadioGroup>"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="63"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `TableRow` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;TableRow />&lt;RadioGroup>&lt;/RadioGroup>"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="63"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `GridView` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;GridView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="65"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `AbsoluteLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;AbsoluteLayout /> &lt;GridLayout /> &lt;HorizontalScrollView /> &lt;ImageSwitcher />"
+        errorLine2="     ~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="66"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `GridLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;AbsoluteLayout /> &lt;GridLayout /> &lt;HorizontalScrollView /> &lt;ImageSwitcher />"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="66"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `HorizontalScrollView` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;AbsoluteLayout /> &lt;GridLayout /> &lt;HorizontalScrollView /> &lt;ImageSwitcher />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="66"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `ImageSwitcher` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;AbsoluteLayout /> &lt;GridLayout /> &lt;HorizontalScrollView /> &lt;ImageSwitcher />"
+        errorLine2="                                                                ~~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="66"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `RelativeLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;RelativeLayout /> &lt;ScrollView /> &lt;SlidingDrawer /> &lt;StackView /> &lt;TableLayout />"
+        errorLine2="     ~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="67"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `ScrollView` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;RelativeLayout /> &lt;ScrollView /> &lt;SlidingDrawer /> &lt;StackView /> &lt;TableLayout />"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="67"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `SlidingDrawer` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;RelativeLayout /> &lt;ScrollView /> &lt;SlidingDrawer /> &lt;StackView /> &lt;TableLayout />"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="67"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `StackView` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;RelativeLayout /> &lt;ScrollView /> &lt;SlidingDrawer /> &lt;StackView /> &lt;TableLayout />"
+        errorLine2="                                                         ~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="67"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `TableLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;RelativeLayout /> &lt;ScrollView /> &lt;SlidingDrawer /> &lt;StackView /> &lt;TableLayout />"
+        errorLine2="                                                                       ~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="67"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `TextSwitcher` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;TextSwitcher /> &lt;ViewAnimator /> &lt;ViewFlipper /> &lt;ViewSwitcher />"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="68"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `ViewAnimator` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;TextSwitcher /> &lt;ViewAnimator /> &lt;ViewFlipper /> &lt;ViewSwitcher />"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="68"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `ViewFlipper` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;TextSwitcher /> &lt;ViewAnimator /> &lt;ViewFlipper /> &lt;ViewSwitcher />"
+        errorLine2="                                       ~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="68"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `ViewSwitcher` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="    &lt;TextSwitcher /> &lt;ViewAnimator /> &lt;ViewFlipper /> &lt;ViewSwitcher />"
+        errorLine2="                                                       ~~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="68"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="UselessLeaf"
+        severity="Warning"
+        message="This `FrameLayout` view is unnecessary (no children, no `background`, no `id`, no `style`)"
+        category="Performance"
+        priority="2"
+        summary="Unnecessary leaf layout"
+        explanation="A layout that has no children or no background can often be removed (since it is invisible) for a flatter and more efficient layout hierarchy."
+        errorLine1="        &lt;FrameLayout"
+        errorLine2="         ~~~~~~~~~~~">
+        <location
+            file="res/layout/leaves.xml"
+            line="89"
+            column="10"/>
+    </issue>
+
+</issues>

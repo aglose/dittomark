@@ -1,0 +1,7 @@
+style:
+  StringShouldBeRawString:
+    active: true
+    maxEscapedCharacterCount: 1
+    ignoredCharacters:
+      - '\n'
+      - '\"'

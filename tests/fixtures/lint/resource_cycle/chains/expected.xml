@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `self` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;self&quot;>@color/self&lt;/color>"
+        errorLine2="                       ~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="4"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color Resource definition cycle: ping => pong => ping"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;ping&quot;>@color/pong&lt;/color>"
+        errorLine2="                       ~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="6"
+            column="24"
+            message="Reference from @color/ping to color/ping here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="7"
+            column="24"
+            message="Reference from @color/pong to color/ping here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Dimension Resource definition cycle: outside => ring_a => ring_b => ring_c => ring_a"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;dimen name=&quot;ring_a&quot;>@dimen/ring_b&lt;/dimen>"
+        errorLine2="                         ~~~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="14"
+            column="26"
+            message="Reference from @dimen/ring_a to dimen/outside here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="16"
+            column="26"
+            message="Reference from @dimen/ring_c to dimen/ring_a here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="15"
+            column="26"
+            message="Reference from @dimen/ring_b to dimen/ring_c here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Dimension `self_dimen` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;dimen name=&quot;self_dimen&quot;>@dimen/self_dimen&lt;/dimen>"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="18"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="String `self_string` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;string name=&quot;self_string&quot;>@string/self_string&lt;/string>"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="19"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="String Resource definition cycle: s1 => s2 => s1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;string name=&quot;s1&quot;>@string/s2&lt;/string>"
+        errorLine2="                      ~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="20"
+            column="23"
+            message="Reference from @string/s1 to string/s1 here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="21"
+            column="23"
+            message="Reference from @string/s2 to string/s1 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="String Resource definition cycle: i1 => i2 => i1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item type=&quot;string&quot; name=&quot;i1&quot;>@string/i2&lt;/item>"
+        errorLine2="                                  ~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="24"
+            column="35"
+            message="Reference from @string/i1 to string/i1 here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="25"
+            column="35"
+            message="Reference from @string/i2 to string/i1 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Integer Resource definition cycle: n1 => n2 => n1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item type=&quot;integer&quot; name=&quot;n1&quot;>@integer/n2&lt;/item>"
+        errorLine2="                                   ~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="27"
+            column="36"
+            message="Reference from @integer/n1 to integer/n1 here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="28"
+            column="36"
+            message="Reference from @integer/n2 to integer/n1 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable Resource definition cycle: d3 => d4 => d3"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item type=&quot;drawable&quot; name=&quot;d3&quot;>@drawable/d4&lt;/item>"
+        errorLine2="                                    ~~~~~~~~~~~~">
+        <location
+            file="res/values/aliases.xml"
+            line="34"
+            column="37"
+            message="Reference from @drawable/d3 to drawable/d3 here"/>
+        <location
+            file="res/values/aliases.xml"
+            line="35"
+            column="37"
+            message="Reference from @drawable/d4 to drawable/d3 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style Resource definition cycle: A => B => C => A"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;A&quot; parent=&quot;B&quot; />"
+        errorLine2="                    ~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="4"
+            column="21"
+            message="Reference from @style/A to style/A here"/>
+        <location
+            file="res/values/styles.xml"
+            line="6"
+            column="21"
+            message="Reference from @style/C to style/A here"/>
+        <location
+            file="res/values/styles.xml"
+            line="5"
+            column="21"
+            message="Reference from @style/B to style/C here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style Resource definition cycle: Base => Deep.Base.Derived => Deep.Base => Base"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;Base&quot; parent=&quot;Deep.Base.Derived&quot; />"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="8"
+            column="24"
+            message="Reference from @style/Base to style/Base here"/>
+        <location
+            file="res/values/styles.xml"
+            line="10"
+            column="29"
+            message="Reference from @style/Deep.Base to style/Base here"/>
+        <location
+            file="res/values/styles.xml"
+            line="9"
+            column="12"
+            message="Reference from @style/Deep.Base.Derived to style/Deep.Base here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Invalid parent reference: expected a @style"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;Bad&quot; parent=&quot;@string/nope&quot; />"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="16"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Invalid parent reference: expected a @style"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;Bad&quot; parent=&quot;@string/nope&quot; />"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="16"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style Resource definition cycle: V1 => V2 => V1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;V1&quot; parent=&quot;Root&quot; />"
+        errorLine2="                     ~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="18"
+            column="22"
+            message="Reference from @style/V1 to style/V1 here"/>
+        <location
+            file="res/values/styles.xml"
+            line="19"
+            column="22"
+            message="Reference from @style/V2 to style/V1 here"/>
+    </issue>
+
+</issues>

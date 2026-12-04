@@ -1,0 +1,5 @@
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 0
+    ignoreSimpleWhenEntries: true

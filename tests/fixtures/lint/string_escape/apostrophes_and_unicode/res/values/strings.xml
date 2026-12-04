@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plain">It's bad</string>
+    <string name="escaped">It\'s fine</string>
+    <string name="quoted">"It's fine"</string>
+    <string name="entity_before">A &amp; B &lt; it's bad</string>
+    <string name="cdata"><![CDATA[It's cdata]]></string>
+    <string name="markup_first"><b>bold</b> it's after</string>
+    <string name="text_then_markup">ok <b>it's in b</b> it's after</string>
+    <string name="comment_first"><!-- c -->it's after comment</string>
+    <string name="ws_then_markup">
+        <b>x</b>it's after</string>
+    <string name="multi">
+        first line
+        it's on line two
+    </string>
+    <string name="unicode_bad">bad \u12G4 escape</string>
+    <string name="unicode_ok">ok \u12a4 escape</string>
+    <string name="unicode_short">short \u12</string>
+    <string name="apos_entity">it&apos;s entity</string>
+    <string name="num_entity">it&#39;s entity</string>
+    <string name="quote_then">"quoted" it's</string>
+    <string name="two">it's and it's</string>
+    <string-array name="arr">
+        <item>it's item</item>
+        <item>fine</item>
+        <item>"it's" ok</item>
+    </string-array>
+    <plurals name="pl">
+        <item quantity="one">it's one</item>
+        <item quantity="other">%d it\'s other</item>
+    </plurals>
+    <string name="trailing_backslash">abc \</string>
+    <string name="empty"></string>
+    <string name="unicode_upper">X \u00E9 \uABCD</string>
+    <string name="tab">a	'b</string>
+</resources>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="18" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="9" severity="error" message="The data class C contains functions which are not registered conversion functions. The offending method is called f" source="detekt.DataClassContainsFunctions" />
+	<error line="5" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="7" column="16" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="27" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="13" severity="error" message="The function toConversion is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="12" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="13" column="12" severity="error" message="Vector2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="24" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="38" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="18" severity="error" message="The data class Vector2 contains functions which are not registered conversion functions. The offending method is called plus" source="detekt.DataClassContainsFunctions" />
+	<error line="14" column="18" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="23" column="12" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="30" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="34" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="37" column="12" severity="error" message="C0 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="37" column="19" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Extra.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="12" severity="error" message="Class &apos;Names&apos; with &apos;13&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="4" column="12" severity="error" message="Names is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="22" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="9" severity="error" message="The function to is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="9" severity="error" message="The function toX is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="9" severity="error" message="The function tomato is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called To" source="detekt.DataClassContainsFunctions" />
+	<error line="8" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="8" column="9" severity="error" message="The function To is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called TO" source="detekt.DataClassContainsFunctions" />
+	<error line="9" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="9" column="9" severity="error" message="The function TO is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called asX" source="detekt.DataClassContainsFunctions" />
+	<error line="10" column="9" severity="error" message="The function asX is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="11" column="9" severity="error" message="The function to json is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called back ticked" source="detekt.DataClassContainsFunctions" />
+	<error line="12" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="12" column="9" severity="error" message="The function back ticked is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="16" severity="error" message="The function toExtension is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="16" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called extension" source="detekt.DataClassContainsFunctions" />
+	<error line="14" column="16" severity="error" message="The function extension is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="13" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called generic" source="detekt.DataClassContainsFunctions" />
+	<error line="15" column="13" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="15" severity="error" message="The function toGeneric is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="9" severity="error" message="The data class Names contains functions which are not registered conversion functions. The offending method is called fromX" source="detekt.DataClassContainsFunctions" />
+	<error line="17" column="9" severity="error" message="The function fromX is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="12" severity="error" message="The file contains 15 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="20" column="12" severity="error" message="Class &apos;Modifiers&apos; with &apos;14&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="20" column="12" severity="error" message="Modifiers is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="26" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="27" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="23" column="18" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called plus" source="detekt.DataClassContainsFunctions" />
+	<error line="23" column="18" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="18" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called invoke" source="detekt.DataClassContainsFunctions" />
+	<error line="24" column="18" severity="error" message="The function invoke is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="15" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called and" source="detekt.DataClassContainsFunctions" />
+	<error line="25" column="15" severity="error" message="The function and is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="17" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called hidden" source="detekt.DataClassContainsFunctions" />
+	<error line="27" column="18" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called module" source="detekt.DataClassContainsFunctions" />
+	<error line="28" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="28" column="19" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called shielded" source="detekt.DataClassContainsFunctions" />
+	<error line="29" column="16" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called open" source="detekt.DataClassContainsFunctions" />
+	<error line="29" column="16" severity="error" message="open is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="29" column="16" severity="error" message="The function open is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="17" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called later" source="detekt.DataClassContainsFunctions" />
+	<error line="30" column="17" severity="error" message="The function later is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="16" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called inlined" source="detekt.DataClassContainsFunctions" />
+	<error line="31" column="16" severity="error" message="The function inlined is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="17" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called loop" source="detekt.DataClassContainsFunctions" />
+	<error line="32" column="17" severity="error" message="The function loop is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="27" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called annotated" source="detekt.DataClassContainsFunctions" />
+	<error line="33" column="27" severity="error" message="The function annotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="9" severity="error" message="The data class Modifiers contains functions which are not registered conversion functions. The offending method is called multiLineAnnotated" source="detekt.DataClassContainsFunctions" />
+	<error line="35" column="9" severity="error" message="The function multiLineAnnotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="12" severity="error" message="Documented is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="27" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="9" severity="error" message="The data class Documented contains functions which are not registered conversion functions. The offending method is called documented" source="detekt.DataClassContainsFunctions" />
+	<error line="45" column="9" severity="error" message="The data class Documented contains functions which are not registered conversion functions. The offending method is called commented" source="detekt.DataClassContainsFunctions" />
+	<error line="45" column="9" severity="error" message="The function commented is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="48" column="9" severity="error" message="The data class Documented contains functions which are not registered conversion functions. The offending method is called splitAcrossLines" source="detekt.DataClassContainsFunctions" />
+	<error line="51" column="12" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="24" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="9" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="13" severity="error" message="inCompanion is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="56" column="13" severity="error" message="The function inCompanion is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="12" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="13" severity="error" message="inObject is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="59" column="13" severity="error" message="The function inObject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="62" column="13" severity="error" message="inNested is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="62" column="13" severity="error" message="The function inNested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="15" severity="error" message="Api is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="13" severity="error" message="The function inInterface is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="16" severity="error" message="NestedData is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="31" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="13" severity="error" message="The data class NestedData contains functions which are not registered conversion functions. The offending method is called inNestedData" source="detekt.DataClassContainsFunctions" />
+	<error line="68" column="13" severity="error" message="The function inNestedData is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="70" column="5" severity="error" message="property `lambda` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="70" column="9" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="24" severity="error" message="local is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="71" column="5" severity="error" message="method `withLocal()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="71" column="9" severity="error" message="The data class Members contains functions which are not registered conversion functions. The offending method is called withLocal" source="detekt.DataClassContainsFunctions" />
+	<error line="71" column="9" severity="error" message="The function withLocal is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="72" column="13" severity="error" message="local is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="74" column="17" severity="error" message="The data class Local contains functions which are not registered conversion functions. The offending method is called inLocal" source="detekt.DataClassContainsFunctions" />
+	<error line="79" column="12" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="79" column="12" severity="error" message="Back Ticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="79" column="30" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="9" severity="error" message="The data class Back Ticked contains functions which are not registered conversion functions. The offending method is called method" source="detekt.DataClassContainsFunctions" />
+	<error line="80" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="12" severity="error" message="Generic is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="33" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="9" severity="error" message="The data class Generic contains functions which are not registered conversion functions. The offending method is called method" source="detekt.DataClassContainsFunctions" />
+	<error line="84" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="89" column="9" severity="error" message="The data class Annotated contains functions which are not registered conversion functions. The offending method is called method" source="detekt.DataClassContainsFunctions" />
+	<error line="92" column="13" severity="error" message="Singleton is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="9" severity="error" message="method is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="93" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="96" column="7" severity="error" message="NotData is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="12" severity="error" message="Kind is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="19" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="100" column="26" severity="error" message="method is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="100" column="26" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="102" column="18" severity="error" message="Shape is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="103" column="16" severity="error" message="Circle is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="103" column="27" severity="error" message="The property r is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="13" severity="error" message="The data class Circle contains functions which are not registered conversion functions. The offending method is called area" source="detekt.DataClassContainsFunctions" />
+	<error line="104" column="13" severity="error" message="The function area is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="106" column="16" severity="error" message="Square is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="106" column="27" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="13" severity="error" message="The function toCircle is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="111" column="12" severity="error" message="Empty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="111" column="22" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="111" column="30" severity="error" message="The class or object Empty is empty." source="detekt.EmptyClassBlock" />
+	<error line="114" column="12" severity="error" message="NoBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="114" column="23" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="117" column="12" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="27" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="118" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="121" column="12" severity="error" message="SuppressedMethod is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="121" column="33" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="123" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="124" column="9" severity="error" message="The data class SuppressedMethod contains functions which are not registered conversion functions. The offending method is called other" source="detekt.DataClassContainsFunctions" />
+	<error line="124" column="9" severity="error" message="The function other is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

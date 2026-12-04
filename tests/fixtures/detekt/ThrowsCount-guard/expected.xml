@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="18" column="5" severity="error" message="Too many throw statements in the function f1. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="31" column="18" severity="error" message="Too many throw statements in the function f3. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="74" column="9" severity="error" message="Too many throw statements in the function bar. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="124" column="5" severity="error" message="Too many throw statements in the function tooComplicated. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="140" column="5" severity="error" message="Too many throw statements in the function ifGuardNotFirst. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="149" column="5" severity="error" message="Too many throw statements in the function elvisGuardNotFirst. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="172" column="5" severity="error" message="Too many throw statements in the function inLambdas. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="222" column="5" severity="error" message="Too many throw statements in the function returnsAreNotThrows. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="229" column="5" severity="error" message="Too many throw statements in the function guardWithElse. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="241" column="5" severity="error" message="Too many throw statements in the function guardDestructuring. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+</file>
+</checkstyle>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function whens appears to be too complex based on Cognitive Complexity (complexity: 19). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="3" column="5" severity="error" message="The function whens is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="5" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="7" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="8" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="9" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="13" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="14" column="13" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="15" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="15" column="21" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="15" column="41" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="16" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="19" column="20" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="20" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="20" column="8" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="21" column="9" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="22" column="12" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="25" column="5" severity="error" message="The function expression is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="26" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="27" column="5" severity="error" message="The property inLambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="28" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+</file>
+<file name="Common.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="Empty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyInitBlock" />
+	<error line="10" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="14" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="9" severity="error" message="The function stuff is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="21" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="21" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="21" column="32" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="23" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="23" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="25" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="25" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="33" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="36" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="38" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="41" column="9" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="44" column="22" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="44" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="47" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="50" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="56" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="56" column="7" severity="error" message="EmptyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="17" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="56" column="20" severity="error" message="The class or object EmptyClass is empty." source="detekt.EmptyClassBlock" />
+</file>
+</checkstyle>

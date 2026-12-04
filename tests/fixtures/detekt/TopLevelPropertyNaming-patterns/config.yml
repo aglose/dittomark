@@ -1,0 +1,6 @@
+naming:
+  TopLevelPropertyNaming:
+    active: true
+    constantPattern: '^lowerCaseConst$'
+    propertyPattern: '[a-z]+\d?'
+    privatePropertyPattern: '(?i)_{1,2}[a-z]\w*'

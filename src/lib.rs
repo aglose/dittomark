@@ -1,0 +1,22 @@
+//! lintel: detekt's and Android lint's rules as one fast check.
+//!
+//! One library, no dependencies. `kotlin` and `xml` turn files into flat syntax trees; `rules` are
+//! the checks, each reporting what the detekt rule or lint issue of the same id reports; `engine`
+//! runs every rule over every file in a single pass per file, on every core; `baseline` and
+//! `report` decide what is new and say so.
+
+pub mod baseline;
+pub mod config;
+pub mod custom;
+pub mod engine;
+pub mod glob;
+pub mod import;
+pub mod java;
+pub mod kotlin;
+pub mod oracle;
+pub mod project;
+pub mod regex;
+pub mod report;
+pub mod rules;
+pub mod xml;
+pub mod yaml;

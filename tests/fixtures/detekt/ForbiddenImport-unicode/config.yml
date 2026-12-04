@@ -1,0 +1,6 @@
+style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - 'ünï.*'
+      - 'u.?'

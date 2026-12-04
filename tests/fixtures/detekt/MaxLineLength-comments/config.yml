@@ -1,0 +1,5 @@
+style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 60
+    excludeCommentStatements: true

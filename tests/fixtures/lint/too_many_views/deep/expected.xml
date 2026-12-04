@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="TooDeepLayout"
+        severity="Warning"
+        message="`binding_wrapper.xml` has more than 10 levels, bad for performance"
+        category="Performance"
+        priority="1"
+        summary="Layout hierarchy is too deep"
+        explanation="Layouts with too much nesting is bad for performance. Consider using a flatter layout (such as `RelativeLayout` or `GridLayout`).The default maximum depth is 10 but can be configured with the environment variable `ANDROID_LINT_MAX_DEPTH`."
+        errorLine1="                  &lt;View />"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="res/layout/binding_wrapper.xml"
+            line="12"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="TooDeepLayout"
+        severity="Warning"
+        message="`depth10.xml` has more than 10 levels, bad for performance"
+        category="Performance"
+        priority="1"
+        summary="Layout hierarchy is too deep"
+        explanation="Layouts with too much nesting is bad for performance. Consider using a flatter layout (such as `RelativeLayout` or `GridLayout`).The default maximum depth is 10 but can be configured with the environment variable `ANDROID_LINT_MAX_DEPTH`."
+        errorLine1="                  &lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/depth10.xml"
+            line="11"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="TooDeepLayout"
+        severity="Warning"
+        message="`depth12.xml` has more than 10 levels, bad for performance"
+        category="Performance"
+        priority="1"
+        summary="Layout hierarchy is too deep"
+        explanation="Layouts with too much nesting is bad for performance. Consider using a flatter layout (such as `RelativeLayout` or `GridLayout`).The default maximum depth is 10 but can be configured with the environment variable `ANDROID_LINT_MAX_DEPTH`."
+        errorLine1="                  &lt;LinearLayout android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot;>"
+        errorLine2="                   ~~~~~~~~~~~~">
+        <location
+            file="res/layout/depth12.xml"
+            line="11"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="TooDeepLayout"
+        severity="Warning"
+        message="`two_branches.xml` has more than 10 levels, bad for performance"
+        category="Performance"
+        priority="1"
+        summary="Layout hierarchy is too deep"
+        explanation="Layouts with too much nesting is bad for performance. Consider using a flatter layout (such as `RelativeLayout` or `GridLayout`).The default maximum depth is 10 but can be configured with the environment variable `ANDROID_LINT_MAX_DEPTH`."
+        errorLine1="                  &lt;requestFocus />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/two_branches.xml"
+            line="11"
+            column="19"/>
+    </issue>
+
+</issues>

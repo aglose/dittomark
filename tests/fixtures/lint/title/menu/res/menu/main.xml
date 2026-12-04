@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+    <item android:id="@+id/missing" android:icon="@android:drawable/ic_menu_add" />
+    <item
+        android:id="@+id/titled"
+        android:title="@string/title" />
+    <item
+        android:id="@+id/hidden"
+        android:visible="false" />
+    <item
+        android:id="@+id/shown"
+        android:visible="true" />
+    <item
+        android:id="@+id/app_title"
+        app:title="@string/title" />
+    <item
+        android:id="@+id/tools_title"
+        tools:title="@string/title" />
+    <item
+        android:id="@+id/empty_title"
+        android:title="" />
+    <item
+        android:id="@+id/todo_title"
+        android:title="TODO" />
+    <item
+        android:id="@+id/app_hidden"
+        app:visible="false" />
+    <item
+        android:id="@+id/condensed"
+        android:titleCondensed="@string/title" />
+    <item android:id="@+id/sub" android:title="@string/title">
+        <menu>
+            <item android:id="@+id/nested" />
+            <item android:id="@+id/nested_titled" android:title="@string/title" />
+        </menu>
+    </item>
+    <group android:id="@+id/group">
+        <item android:id="@+id/grouped" />
+    </group>
+    <item />
+</menu>

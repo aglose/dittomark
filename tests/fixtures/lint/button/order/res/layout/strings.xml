@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- strings that say OK and Cancel, in the wrong order: shown by what they say -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ok" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- labels with a space are quoted, unless they hold a quote already; entities are text -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/save_all" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/save_exit" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/say" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Save &amp; go" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/unrecorded" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/marked_up" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/typed" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/empty" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/shout" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- stripped of its quotes, the string says ok -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/quoted_ok" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- CDATA; text after markup -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cdata_cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/after_markup" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- a string from another English folder -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/gb_cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- in a RelativeLayout -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" android:layout_alignParentRight="true" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" />
+    </RelativeLayout>
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ok" android:layout_alignParentLeft="true" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" />
+    </RelativeLayout>
+
+    <!-- Back buttons, wherever they are -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back" />
+        <Button
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/back" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back" tools:ignore="BackButton" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Back" />
+    </FrameLayout>
+
+    <!-- suppressed: the group is done -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ok" style="?android:attr/buttonBarButtonStyle" tools:ignore="ButtonOrder" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- not reported: the right order; vertical; alone -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ok" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ok" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" />
+    </LinearLayout>
+
+    <!-- not reported: the last English file read has another text for this name -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/overridden" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- not reported: the label is the first text of the string, which is not the word -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/first_text_wins" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- not reported: strings that start with the word; strings of files that are not English -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel_it" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/de_cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/fr_cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+</LinearLayout>

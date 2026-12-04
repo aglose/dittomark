@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.bound_unused` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;layout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="res/layout/bound_unused.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.custom_named_unused` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;layout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="res/layout/custom_named_unused.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.plain_view` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="res/layout/plain_view.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.after_letter` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;after_letter&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="6"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.x` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;x&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="11"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.ok` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;ok&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="12"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.only_in_unused_bound` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;only_in_unused_bound&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="13"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.expression_outside_layout` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;expression_outside_layout&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="14"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.unused` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;unused&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.plain_text` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="    android:id=&quot;@+id/plain_text&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/plain_view.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+</issues>

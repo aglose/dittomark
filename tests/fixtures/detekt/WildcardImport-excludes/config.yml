@@ -1,0 +1,7 @@
+style:
+  WildcardImport:
+    active: true
+    excludeImports:
+      - 'java.io.*'
+      - 'java.time'
+      - '*collections*'

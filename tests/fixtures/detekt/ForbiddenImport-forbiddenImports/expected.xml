@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="4" column="1" severity="error" message="The import `kotlin.jvm.JvmName` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="5" column="1" severity="error" message="The import `kotlin.SinceKotlin` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="6" column="1" severity="error" message="The import `kotlin.SinceKotlin` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="8" column="1" severity="error" message="The import `com.example.R.string` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="9" column="1" severity="error" message="The import `net.example.R.dimen` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="12" column="1" severity="error" message="The import `java.util.*` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="13" column="1" severity="error" message="The import `java.util.Date` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="14" column="1" severity="error" message="The import `java.util.UUID.*` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="19" column="1" severity="error" message="The import `a.b.C` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="20" column="1" severity="error" message="The import `a.b.*` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="23" column="1" severity="error" message="The import `a.allowedNot.F` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="24" column="1" severity="error" message="The import `a.`in`.G` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="25" column="1" severity="error" message="The import `a.`b c`.H` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="26" column="1" severity="error" message="The import `a.plain.I` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="27" column="1" severity="error" message="The import `a.`1x`.J` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="28" column="1" severity="error" message="The import `a.`x-y`.K` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="29" column="1" severity="error" message="The import `a.`fun`` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="30" column="1" severity="error" message="The import `a._ok.L` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="31" column="1" severity="error" message="The import `a.b.M` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="32" column="1" severity="error" message="The import `a.b.N` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="33" column="1" severity="error" message="The import `a.b.O` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="35" column="1" severity="error" message="The import `a.b.P` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="36" column="1" severity="error" message="The import `a.b.R` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="37" column="1" severity="error" message="The import `a.`when`.*` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="41" column="1" severity="error" message="The import `x.Exact` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="44" column="1" severity="error" message="The import `q.SinceKotlin` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="47" column="1" severity="error" message="The import `r.SinceKotlinX` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="49" column="1" severity="error" message="The import `z.A` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="50" column="1" severity="error" message="The import `z.B` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="52" column="1" severity="error" message="The import `w.Ax` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+	<error line="54" column="1" severity="error" message="The import `u.x` has been forbidden in the detekt config." source="detekt.ForbiddenImport" />
+</file>
+</checkstyle>

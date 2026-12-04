@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/b1&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/binding.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/included_mixed.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/included_none.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes *may* be missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~">
+        <location
+            file="res/layout-land/included_varied.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes *may* be missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2=" ~~~~~~~~">
+        <location
+            file="res/layout/included_varied.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_height` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/included_width.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/inflated_parent_kt.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;Button android:id=&quot;@+id/both&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_height` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;Button android:id=&quot;@+id/w&quot; android:layout_width=&quot;wrap_content&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;Button android:id=&quot;@+id/h&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_height` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;Button"
+        errorLine2="     ~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="11"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;Button android:id=&quot;@+id/nons&quot; layout_width=&quot;wrap_content&quot; app:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_height` or `layout_heightPercent` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="        &lt;TextView android:id=&quot;@+id/pct_w&quot; app:layout_widthPercent=&quot;50%&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="46"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` or `layout_widthPercent` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="        &lt;TextView android:id=&quot;@+id/pct_h&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` or `layout_widthPercent` and `layout_height` or `layout_heightPercent` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="        &lt;TextView android:id=&quot;@+id/pct_none&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` or `layout_widthPercent` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="        &lt;TextView android:id=&quot;@+id/pctf_h&quot; app:layout_heightPercent=&quot;50%&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="51"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_height` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/s_width&quot; style=&quot;@style/Width&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="55"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` attribute is missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/s_height&quot; style=&quot;@style/Height&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="56"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/s_none&quot; style=&quot;@style/None&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/s_unknown&quot; style=&quot;@style/Unknown.Both&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="61"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/s_fw4&quot; style=&quot;?android:attr/textViewStyle&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="65"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;TextView android:id=&quot;@+id/s_noprefix_item&quot; style=&quot;@style/NoPrefixItem&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="68"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;view class=&quot;foo.Bar&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="    &lt;fragment android:name=&quot;foo.Bar&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="        &lt;TextView android:id=&quot;@+id/m2&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/merged.xml"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RequiredSize"
+        severity="Error"
+        message="The required `layout_width` and `layout_height` attributes are missing"
+        category="Correctness"
+        priority="4"
+        summary="Missing `layout_width` or `layout_height` attributes"
+        explanation="All views must specify an explicit `layout_width` and `layout_height` attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.&#xA;&#xA;It&apos;s possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size."
+        errorLine1="&lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/not_included.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+</issues>

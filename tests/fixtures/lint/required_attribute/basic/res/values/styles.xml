@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Both">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="Width">
+        <item name="android:layout_width">wrap_content</item>
+    </style>
+    <style name="Height">
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="Derived" parent="@style/Both" />
+    <style name="Derived2" parent="Derived" />
+    <style name="None" parent="@android:style/Widget" />
+    <style name="NoPrefixItem">
+        <item name="layout_width">wrap_content</item>
+        <item name="layout_height">wrap_content</item>
+    </style>
+</resources>

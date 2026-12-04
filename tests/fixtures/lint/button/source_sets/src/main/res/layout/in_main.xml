@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two res directories, as a Gradle module with a `main` and a `debug` source set has. lint reads
+     main's layouts, main's values, then debug's layouts and values, and then everything again.
+     So, the first time round, a hard-coded OK in a debug layout is reported with the labels main's
+     strings gave ("Send it"), while one in a main layout is reported with the references as
+     written; and the second time round both use the labels as they stood at the end, where
+     debug's strings have replaced main's ("Debug send").
+
+     expected.xml comes from lint's command line with the two directories named, main first
+     (the "resources" option, once for src/main/res and once for src/debug/res).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+</LinearLayout>

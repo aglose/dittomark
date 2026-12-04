@@ -1,0 +1,2 @@
+class // why
+    Other

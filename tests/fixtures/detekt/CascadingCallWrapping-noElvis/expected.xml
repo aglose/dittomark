@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="5" column="20" severity="error" message="Chained call `plus(&quot;z&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="34" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="36" column="14" severity="error" message="Chained call `h()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="39" column="16" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="43" column="22" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="48" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="52" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="55" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="59" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="64" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="69" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="71" column="22" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="79" column="18" severity="error" message="Chained call `toString()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="83" column="20" severity="error" message="Chained call `plus(&quot;z&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="87" column="21" severity="error" message="Chained call `trim()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="92" column="12" severity="error" message="Chained call ``back tick`` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="94" column="12" severity="error" message="Chained call ``back tick fun`()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="96" column="14" severity="error" message="Chained call `g&lt;List&lt;Int&gt;&gt;(1 &lt; 2, &quot;a&amp;b&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="98" column="14" severity="error" message="Chained call `h { }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="100" column="14" severity="error" message="Chained call `h({ })` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="102" column="14" severity="error" message="Chained call `h() { }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="104" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="106" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="108" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="110" column="12" severity="error" message="Chained call `v` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="112" column="14" severity="error" message="Chained call `f(1, &quot;two&quot;, &apos;3&apos;, 4.0, null, true, c)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="114" column="14" severity="error" message="Chained call `f(&quot;${c
+            .f().f()}&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="115" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="117" column="17" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="119" column="15" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="121" column="15" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="123" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="125" column="17" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="127" column="14" severity="error" message="Chained call `q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="129" column="15" severity="error" message="Chained call `q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="131" column="14" severity="error" message="Chained call `toString()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="133" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="135" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="137" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="149" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="155" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="157" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="173" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="175" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="177" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="179" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="184" column="11" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="188" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="192" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="194" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="196" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="199" column="19" severity="error" message="Chained call `indices` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="201" column="14" severity="error" message="Chained call `v` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="203" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="204" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="206" column="14" severity="error" message="Chained call `h { return@h }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="208" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="252" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="255" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="274" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="285" column="14" severity="error" message="Chained call `q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="292" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="299" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="301" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="302" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="305" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="308" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="311" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="311" column="23" severity="error" message="Chained call `f(c
+            .f()
+            .f())` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="316" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="320" column="11" severity="error" message="Chained call `f(
+        )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="325" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="327" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="329" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="331" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="348" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="350" column="14" severity="error" message="Chained call `h {
+            @Suppress(&quot;CascadingCallWrapping&quot;)
+            val w = c
+                .f().f()
+            val e = @Suppress(&quot;CascadingCallWrapping&quot;) (d
+                ?.f() ?: c)
+            val g = d
+                ?.f() ?: @Suppress(&quot;CascadingCallWrapping&quot;) c
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="360" column="14" severity="error" message="Chained call `f(@Suppress(&quot;CascadingCallWrapping&quot;) c
+            .f().f())` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Cases.kt">
+	<error line="4" column="14" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="17" column="16" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="20" column="16" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="23" column="15" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="26" column="13" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="42" column="7" severity="error" message="Chained call `plus(
+        0
+    )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Directives.kt">
+	<error line="3" column="16" severity="error" message="Chained call `call` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="4" column="15" severity="error" message="Chained call `directives` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="7" column="18" severity="error" message="Chained call `List` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="9" column="18" severity="error" message="Chained call `Map` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="18" column="9" severity="error" message="Chained call `path` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="20" column="18" severity="error" message="Chained call `Regex` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="26" column="19" severity="error" message="Chained call ``Target`` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="33" column="18" severity="error" message="Chained call `emptyList()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Extra.kt">
+	<error line="19" column="17" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="21" column="15" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="23" column="24" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="25" column="19" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="27" column="17" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="29" column="17" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="88" column="24" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="93" column="17" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="95" column="34" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="105" column="11" severity="error" message="Chained call `next(
+            2
+        )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="109" column="18" severity="error" message="Chained call `let {
+            it
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="113" column="17" severity="error" message="Chained call `run { self }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="117" column="17" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="120" column="21" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="123" column="16" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="132" column="25" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="134" column="25" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="137" column="22" severity="error" message="Chained call `emptyList&lt;Int&gt;()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="140" column="27" severity="error" message="Chained call `size` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="151" column="17" severity="error" message="Chained call `run {
+            @Suppress(&quot;CascadingCallWrapping&quot;)
+            self
+                .next().next()
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+</checkstyle>

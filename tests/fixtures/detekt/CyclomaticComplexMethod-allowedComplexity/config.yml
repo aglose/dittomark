@@ -1,0 +1,4 @@
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 0

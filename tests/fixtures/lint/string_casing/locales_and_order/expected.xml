@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `Shared Text`, used in `az_in_values`, `b_in_values`, `land` and `v21`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;az_in_values&quot;>SHARED TEXT&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/a-z.xml"
+            line="3"
+            column="5"/>
+        <location
+            file="res/values/b.xml"
+            line="3"
+            column="5"
+            message="Duplicates value in `az_in_values` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="3"
+            column="5"
+            message="Duplicates value in `az_in_values` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+        <location
+            file="res/values-v21/strings.xml"
+            line="3"
+            column="5"
+            message="Duplicates value in `az_in_values` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `B only`, used in `b_only` and `land_b`"
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;b_only&quot;>B only&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/b.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/values-land/strings.xml"
+            line="4"
+            column="5"
+            message="Duplicates value in `b_only`"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `Hallo Welt`, used in `de_folder` and `de_tools`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;de_tools&quot;>hallo welt&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/de_by_tools.xml"
+            line="3"
+            column="5"/>
+        <location
+            file="res/values-de/strings.xml"
+            line="3"
+            column="5"
+            message="Duplicates value in `de_tools` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `zdravo`, used in `sr_a` and `sr_b`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;sr_a&quot;>Zdravo&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="3"
+            column="5"/>
+        <location
+            file="res/values-b+sr+Latn/strings.xml"
+            line="4"
+            column="5"
+            message="Duplicates value in `sr_a` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `école`, used in `ecole_caps` and `ecole`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;ecole_caps&quot;>ÉCOLE&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-fr/strings.xml"
+            line="3"
+            column="5"/>
+        <location
+            file="res/values-fr/strings.xml"
+            line="4"
+            column="5"
+            message="Duplicates value in `ecole_caps` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `οδος`, used in `street_caps` and `street`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;street_caps&quot;>ΟΔΟΣ&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-el/strings.xml"
+            line="3"
+            column="5"/>
+        <location
+            file="res/values-el/strings.xml"
+            line="4"
+            column="5"
+            message="Duplicates value in `street_caps` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `LIFT`, used in `gb_a` and `gb_b`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;gb_a&quot;>Lift&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-en-rGB/strings.xml"
+            line="4"
+            column="5"/>
+        <location
+            file="res/values-en-rGB/strings.xml"
+            line="5"
+            column="5"
+            message="Duplicates value in `gb_a` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `k`, used in `k` and `kelvin`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;kelvin&quot;>K&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-fr/strings.xml"
+            line="7"
+            column="5"/>
+        <location
+            file="res/values-fr/strings.xml"
+            line="8"
+            column="5"
+            message="Duplicates value in `kelvin` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+</issues>

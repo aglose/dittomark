@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="ellipsis">Loading...</string>
+    <string name="ellipsis_four">Loading....</string>
+    <string name="ellipsis_two">Loading..</string>
+    <string name="ellipsis_ok">Loading…</string>
+    <string name="range">Pages 1-2 of 10</string>
+    <string name="range_spaces">Pages 1 - 2</string>
+    <string name="negative">Values 1 2 -3</string>
+    <string name="not_range">foo-bar</string>
+    <string name="em">Wait -- what</string>
+    <string name="em_start">-- what</string>
+    <string name="em_triple">Wait --- what</string>
+    <string name="half">Add 1/2 cup</string>
+    <string name="quarter">1/4</string>
+    <string name="three_quarters">3 / 4 done</string>
+    <string name="third">1/3</string>
+    <string name="two_thirds">2/3</string>
+    <string name="not_fraction">11/22</string>
+    <string name="date">3/40</string>
+    <string name="copy">(c) 2024 Example</string>
+    <string name="copy_upper">Copyright (C) 2024</string>
+    <string name="copy_ok">© 2024</string>
+    <string name="multi">
+        Loading...
+    </string>
+    <string name="after_child">Hello <b>bold</b> and more...</string>
+    <string name="after_comment">Hello <!-- note --> more...</string>
+    <string name="cdata"><![CDATA[Loading...]]></string>
+    <string name="cdata_markup"><![CDATA[<b>Loading...</b>]]></string>
+    <string name="cdata_space">  <![CDATA[Wait...]]></string>
+    <string name="inside_child">Hello <b>bold...</b></string>
+    <string name="not_translatable" translatable="false">Loading...</string>
+    <string name="translatable_true" translatable="true">Loading...</string>
+    <string name="google_app_id">1-2...</string>
+    <string name="ga_trackingId">UA-1234-5</string>
+    <string name="ga_trackingID">UA-1234-5...</string>
+    <string name="entity">Tom &amp; Jerry 1-2</string>
+    <string name="both">1-2...</string>
+    <string-array name="arr">
+        <item>One...</item>
+        <item>3/4</item>
+        <item>fine</item>
+    </string-array>
+    <plurals name="pl">
+        <item quantity="one">%d item...</item>
+        <item quantity="other">%d items 1-2</item>
+    </plurals>
+    <array name="generic">
+        <item>Loading...</item>
+    </array>
+</resources>

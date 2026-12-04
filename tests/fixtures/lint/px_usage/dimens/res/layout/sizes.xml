@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:textSize="@dimen/text_dp" />
+    <TextView android:textSize="@dimen/text_sp" />
+    <TextView android:textSize="@dimen/text_px" />
+    <TextView android:textSize="@dimen/missing" />
+    <TextView android:textSize="@dimen/dp_in_land" />
+    <TextView android:textSize="@dimen/dp_in_two" />
+    <TextView android:textSize="@dimen/dp_in_default_and_land" />
+    <TextView android:textSize="@dimen/spaced" />
+    <TextView android:textSize="@dimen/as_item" />
+    <TextView android:textSize="@dimen/alias" />
+    <TextView android:textSize="@dimen/ignored" />
+    <TextView android:textSize="@dimen/ignored_in_land" />
+    <TextView android:textSize="@dimen/ignored_all" />
+    <TextView android:textSize="@dimen/ignored_parent" />
+    <TextView app:textSize="@dimen/text_dp" tools:textSize="@dimen/dp_in_land" />
+    <TextView textSize="@dimen/text_dp" android:layout_width="@dimen/text_dp" />
+    <TextView android:textSize="@dimen/text_dp" tools:ignore="SpUsage" />
+    <TextView android:textSize="@dimen/size_px" />
+    <TextView android:textSize="@dimen/a.b" />
+    <TextView android:textSize="@dimen/a_b" />
+    <TextView android:textSize="@dimen/dup" />
+    <TextView android:textSize="@dimen/dip" />
+    <TextView android:textSize="@dimen/commented" />
+    <TextView android:textSize="@dimen/zero" />
+    <TextView android:textSize=" @dimen/text_dp" />
+    <TextView android:textSize="@dimen/text_dp " />
+    <TextView android:textSize="@+dimen/text_dp" />
+    <TextView android:textSize="@*dimen/text_dp" />
+    <TextView android:textSize="@com.example:dimen/text_dp" />
+    <TextView android:textSize="@dimen/zz_other_file" />
+</LinearLayout>

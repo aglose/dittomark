@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;Merge>`; should be `&lt;merge>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="&lt;Merge xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2=" ~~~~~">
+        <location
+            file="res/layout/case.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;Fragment>`; should be `&lt;fragment>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;Fragment android:name=&quot;foo.bar.Fragment&quot; android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/case.xml"
+            line="3"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;Include>`; should be `&lt;include>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;Include layout=&quot;@layout/ok&quot; />"
+        errorLine2="     ~~~~~~~">
+        <location
+            file="res/layout/case.xml"
+            line="4"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;RequestFocus>`; should be `&lt;requestFocus>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="        &lt;RequestFocus />"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="res/layout/case.xml"
+            line="6"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;Merge>`; should be `&lt;merge>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="        android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;match_parent&quot; />&lt;Merge"
+        errorLine2="                                                                                    ~~~~~">
+        <location
+            file="res/layout/case.xml"
+            line="14"
+            column="85"/>
+    </issue>
+
+</issues>

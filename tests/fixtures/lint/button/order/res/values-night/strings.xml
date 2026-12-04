@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <!-- no locale in the folder name: tools:locale says it is not English -->
+    <string name="fr_cancel">Cancel</string>
+</resources>

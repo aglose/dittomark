@@ -1,0 +1,8 @@
+complexity:
+  TooManyFunctions:
+    active: true
+    allowedFunctionsPerFile: 1
+    allowedFunctionsPerClass: 2
+    allowedFunctionsPerInterface: 3
+    allowedFunctionsPerObject: 4
+    allowedFunctionsPerEnum: 5

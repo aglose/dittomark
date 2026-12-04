@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wearableApp package="test.pkg">
+    <versionCode>1</versionCode>
+    <rawPathResId>
+        early_raw
+    </rawPathResId>
+</wearableApp>

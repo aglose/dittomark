@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <Button android:id="@+id/button1" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@+id/button2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- defined a second and a third time -->
+    <Button android:id="@+id/button1" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@+id/button1" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- a reference to an existing id is not a definition -->
+    <Button android:id="@id/button2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@id/button2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- an id used in another attribute -->
+    <Button android:id="@+id/button3" android:labelFor="@+id/button2" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- an include's own id is not recorded, but is compared with those recorded -->
+    <include android:id="@+id/included" layout="@layout/other" />
+    <include android:id="@+id/included" layout="@layout/other" />
+    <include android:id="@+id/button3" layout="@layout/other" />
+    <!-- an id attribute in another namespace, or in none, counts as well -->
+    <View app:id="@+id/root" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <View id="@+id/plain" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <View id="@+id/plain" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- two id attributes on one element: lint meets android:id before app:id -->
+    <View app:id="@+id/twice" android:id="@+id/twice" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <View android:id="@+id/Button1" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</LinearLayout>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="back">Back</string>
+    <string name="shout">
+        CANCEL
+    </string>
+    <string name="quoted_ok">"ok"</string>
+    <string name="send">Send</string>
+    <string name="save_all">Save all</string>
+    <string name="save_exit">Save &amp; exit</string>
+    <string name="say">Say "hi" now</string>
+    <string name="cancel_it">Cancel it</string>
+    <string name="cdata_cancel"><![CDATA[Cancel]]></string>
+    <string name="marked_up">Go <b>now</b></string>
+    <string name="after_markup"><b>x</b>Cancel</string>
+    <string name="first_text_wins">No<b>x</b>Cancel</string>
+    <string name="overridden">OK</string>
+    <string name="empty" />
+    <integer name="send">7</integer>
+    <item name="typed" type="string">Typed</item>
+</resources>

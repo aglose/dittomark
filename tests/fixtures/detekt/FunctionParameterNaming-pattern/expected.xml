@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="30" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="33" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="36" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="37" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="38" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="59" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="110" column="42" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="117" column="5" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="122" column="57" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="123" column="57" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+	<error line="123" column="105" severity="error" message="Function parameter names should match the pattern: (?i)[a-z_]+|`.*`" source="detekt.FunctionParameterNaming" />
+</file>
+</checkstyle>

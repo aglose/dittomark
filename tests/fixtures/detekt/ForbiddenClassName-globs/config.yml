@@ -1,0 +1,4 @@
+naming:
+  ForbiddenClassName:
+    active: true
+    forbiddenName: ['Test*', '*Manager*', '*Provider*', '*Manager', '?code', 'A.B', 'Any?', '*?Holder', '*a*s*t', 'M*iss*ipp?', '']

@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="plain">
+        <item quantity="one">thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="with_d">
+        <item quantity="one">%d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="with_index">
+        <item quantity="one">%1$s thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="index_ten">
+        <item quantity="one">%10$s things</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="in_xliff">
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="in_cdata">
+        <item quantity="one"><![CDATA[%d thing]]></item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="expand_template">
+        <item quantity="one">^1 thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="caret_alone">
+        <item quantity="one">^ thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="caret_last">
+        <item quantity="one">thing^</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="caret_letter">
+        <item quantity="one">^a thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="percent_literal">
+        <item quantity="one">100%% sure</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="line_break">
+        <item quantity="one">thing%n</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="escaped">
+        <item quantity="one">\\%d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="argument_zero">
+        <item quantity="one">%0$s thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="character_reference">
+        <item quantity="one">&#37;d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="hex_reference">
+        <item quantity="one">&#x25;d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="split_by_comment">
+        <item quantity="one">%<!-- c -->d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="space_flag">
+        <item quantity="one">% d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="percent_off">
+        <item quantity="one">50% off</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="percent_last">
+        <item quantity="one">100%</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="percent_dot">
+        <item quantity="one">%.d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="date">
+        <item quantity="one">%tY year</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="bare_t">
+        <item quantity="one">it is %t now</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="markup_only">
+        <item quantity="one"><b>thing</b></item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="markup_with_d">
+        <item quantity="one"><b>%d</b> thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="width_precision">
+        <item quantity="one">%-5.2f thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="only_in_attribute">
+        <item quantity="one"><xliff:g example="%d">thing</xliff:g></item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="gt_in_attribute">
+        <item quantity="one"><xliff:g example="a>b">%d</xliff:g> thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="literal_then_d">
+        <item quantity="one">%%d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="d_then_literal">
+        <item quantity="one">%s%%</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="amp">
+        <item quantity="one">this &amp; that</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="upper">
+        <item quantity="one">%D thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="dollar_alone">
+        <item quantity="one">%1$ thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="flags_then_literal">
+        <item quantity="one">%-% thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="t_then_literal">
+        <item quantity="one">%t% thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="t_then_n">
+        <item quantity="one">%tn thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="two_plain">
+        <item quantity="one">%d thing</item>
+        <item quantity="two">two things</item>
+        <item quantity="few">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="few_plain">
+        <item quantity="one">%d thing</item>
+        <item quantity="two">%d things</item>
+        <item quantity="few">a few things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+</resources>

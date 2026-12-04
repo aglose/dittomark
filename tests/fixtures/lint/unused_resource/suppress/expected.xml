@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.reported_file` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="res/layout/reported_file.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.studio_prefix_inside_a_word` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;studio_prefix_inside_a_word&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.id_inside_a_word` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;id_inside_a_word&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.id_starts_a_word` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;id_starts_a_word&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.all_inside_a_word` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;all_inside_a_word&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.other_issue` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;other_issue&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.comment_between` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;comment_between&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="45"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.same_line` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;!--suppress UnusedResources --> &lt;string name=&quot;same_line&quot;>x&lt;/string>"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="47"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.id_on_second_line` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;id_on_second_line&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.space_after_comment_start` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;space_after_comment_start&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="57"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.by_attribute_other_issue` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;by_attribute_other_issue&quot; tools:ignore=&quot;UnusedIds&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="72"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.by_attribute_id_in_word` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;by_attribute_id_in_word&quot; tools:ignore=&quot;UnusedResourcesToo&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="74"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.unused` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;unused&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="76"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.id_under_other_issue` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/id_under_other_issue&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/reported_file.xml"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.unused_id` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/unused_id&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/suppressed_file.xml"
+            line="14"
+            column="9"/>
+    </issue>
+
+</issues>

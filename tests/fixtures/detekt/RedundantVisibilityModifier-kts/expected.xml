@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Script.kts">
+	<error line="1" column="12" severity="error" message="topLevelInScript is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="1" column="12" severity="error" message="The function topLevelInScript is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="1" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="3" column="12" severity="error" message="topLevelPropertyInScript is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="5" column="14" severity="error" message="PublicInScript is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="5" column="14" severity="error" message="PublicInScript is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="16" severity="error" message="member is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="6" column="16" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="9" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="11" column="1" severity="error" message="Private class PrivateInScript is unused." source="detekt.UnusedPrivateClass" />
+	<error line="12" column="5" severity="error" message="The `internal` modifier on internalMember is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="12" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="33" severity="error" message="The `internal` modifier on the constructor of InternalInScript is redundant because the class is already internal." source="detekt.RedundantVisibilityModifier" />
+	<error line="18" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="19" column="5" severity="error" message="The `internal` modifier on inLiteral is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="19" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="7" severity="error" message="Plain is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+</checkstyle>

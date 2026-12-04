@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a color that is itself -->
+    <color name="self">@color/self</color>
+    <!-- two colors that are each other -->
+    <color name="ping">@color/pong</color>
+    <color name="pong">@color/ping</color>
+    <!-- leading whitespace: lint does not look -->
+    <color name="spaced"> @color/spaced</color>
+    <color name="plain">#ff0000</color>
+    <color name="uses_plain">@color/plain</color>
+    <!-- three dimensions in a ring, entered from outside -->
+    <dimen name="outside">@dimen/ring_a</dimen>
+    <dimen name="ring_a">@dimen/ring_b</dimen>
+    <dimen name="ring_b">@dimen/ring_c</dimen>
+    <dimen name="ring_c">@dimen/ring_a</dimen>
+    <dimen name="fixed">4dp</dimen>
+    <dimen name="self_dimen">@dimen/self_dimen</dimen>
+    <string name="self_string">@string/self_string</string>
+    <string name="s1">@string/s2</string>
+    <string name="s2">@string/s1</string>
+    <string name="other_type">@color/ping</string>
+    <!-- aliases written as items -->
+    <item type="string" name="i1">@string/i2</item>
+    <item type="string" name="i2">@string/i1</item>
+    <item type="string" name="iself">@string/iself</item>
+    <item type="integer" name="n1">@integer/n2</item>
+    <item type="integer" name="n2">@integer/n1</item>
+    <item type="bool" name="b1">@bool/b2</item>
+    <item type="bool" name="b2">true</item>
+    <item type="id" name="plain_id" />
+    <drawable name="d1">@drawable/d2</drawable>
+    <drawable name="d2">@drawable/d1</drawable>
+    <item type="drawable" name="d3">@drawable/d4</item>
+    <item type="drawable" name="d4">@drawable/d3</item>
+</resources>

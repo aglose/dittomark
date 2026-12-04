@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `i̇̀a`, used in `i_dot_grave` and `i_grave_caps`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;i_grave_caps&quot;>Ìa&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-lt/strings.xml"
+            line="3"
+            column="5"/>
+        <location
+            file="res/values-lt/strings.xml"
+            line="7"
+            column="5"
+            message="Duplicates value in `i_grave_caps` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `ia`, used in `plain_caps` and `plain`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;plain_caps&quot;>IA&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-lt/strings.xml"
+            line="5"
+            column="5"/>
+        <location
+            file="res/values-lt/strings.xml"
+            line="6"
+            column="5"
+            message="Duplicates value in `plain_caps` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+    <issue
+        id="DuplicateStrings"
+        severity="Warning"
+        message="Duplicate string value `i̇̀b`, used in `comb_caps` and `comb_dot`. Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication."
+        category="Performance:Application Size"
+        priority="2"
+        summary="Duplicate Strings"
+        explanation="Duplicate strings can make applications larger unnecessarily.&#xA;&#xA;This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code."
+        url="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        urls="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType"
+        errorLine1="    &lt;string name=&quot;comb_caps&quot;>Ìb&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-lt/strings.xml"
+            line="8"
+            column="5"/>
+        <location
+            file="res/values-lt/strings.xml"
+            line="10"
+            column="5"
+            message="Duplicates value in `comb_caps` (case varies, but you can use `android:inputType` or `android:capitalize` in the presentation)"/>
+    </issue>
+
+</issues>

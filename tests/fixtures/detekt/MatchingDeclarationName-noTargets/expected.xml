@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="C.android.kt">
+	<error line="1" column="14" severity="error" message="The file name &apos;C.android&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C.jvm.kt">
+	<error line="1" column="14" severity="error" message="The file name &apos;C.jvm&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+</checkstyle>

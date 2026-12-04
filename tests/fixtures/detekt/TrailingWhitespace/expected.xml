@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="ClassDecl.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="9" severity="error" message="The file name &apos;ClassDecl&apos; does not match the name of the single top-level declaration &apos;TrailingWhitespacePositive&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="9" severity="error" message="TrailingWhitespacePositive is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="36" severity="error" message="The class or object TrailingWhitespacePositive is empty." source="detekt.EmptyClassBlock" />
+	<error line="1" column="37" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="4" severity="error" message="The file ClassDecl.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Clean.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Clean&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Code.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="11" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="11" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="11" severity="error" message="There should be exactly one empty line in between the list of imports and the declaration of A." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="4" column="1" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="1" severity="error" message="Line 5 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="6" column="1" severity="error" message="Line 6 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="7" column="4" severity="error" message="Line 7 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="7" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="8" column="8" severity="error" message="Line 8 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="9" column="3" severity="error" message="Line 9 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="10" column="4" severity="error" message="Line 10 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="11" column="7" severity="error" message="The file name &apos;Code&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="11" column="10" severity="error" message="Line 11 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="12" column="5" severity="error" message="method `f()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="12" column="13" severity="error" message="Line 12 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="13" column="15" severity="error" message="Line 13 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="14" column="7" severity="error" message="Line 14 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="15" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="35" severity="error" message="Line 15 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="16" column="20" severity="error" message="Line 16 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="18" column="21" severity="error" message="Line 18 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="18" column="21" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="19" column="19" severity="error" message="Line 19 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="22" column="15" severity="error" message="Line 22 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="23" column="14" severity="error" message="Line 23 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="24" column="10" severity="error" message="Line 24 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="25" column="6" severity="error" message="Line 25 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="27" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="15" severity="error" message="Line 27 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="28" column="36" severity="error" message="Line 28 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="29" column="9" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="14" severity="error" message="Line 29 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="30" column="2" severity="error" message="Line 30 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="31" column="1" severity="error" message="Line 31 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="31" column="4" severity="error" message="The file Code.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Comment.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="1" column="14" severity="error" message="The file Comment.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="Crlf.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Crlf&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="10" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="14" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="14" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="13" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="6" column="8" severity="error" message="Line 6 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="Empty.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Empty.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="EndsInComment.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;EndsInComment&apos; does not match the name of the single top-level declaration &apos;F&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="F is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="11" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="10" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="13" severity="error" message="The file EndsInComment.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="FormFeed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="G is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="2" column="7" severity="error" message="H is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="JustSpace.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file JustSpace.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="1" column="2" severity="error" message="The file JustSpace.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="NoTrailingNewline.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;NoTrailingNewline&apos; does not match the name of the single top-level declaration &apos;D&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="9" severity="error" message="The class or object D is empty." source="detekt.EmptyClassBlock" />
+	<error line="2" column="2" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="5" severity="error" message="The file NoTrailingNewline.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="OnlyNewline.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file OnlyNewline.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="RawString.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="multiLineStringWithIndents can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property multiLineStringWithIndents is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="34" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+</file>
+<file name="RawStringMore.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="7" column="8" severity="error" message="Line 7 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="8" column="5" severity="error" message="b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="8" column="5" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="23" severity="error" message="Line 8 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="9" column="5" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="22" column="8" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="27" column="5" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="16" severity="error" message="Line 28 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="29" column="5" severity="error" message="e can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="29" column="5" severity="error" message="The property e is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="18" severity="error" message="Line 29 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="30" column="5" severity="error" message="f can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="30" column="5" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="23" severity="error" message="Line 30 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="32" column="5" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="13" severity="error" message="Line 32 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="34" column="5" severity="error" message="The property h is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="13" severity="error" message="Line 34 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="36" column="5" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="13" severity="error" message="Line 36 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="38" column="5" severity="error" message="j can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="38" column="5" severity="error" message="The property j is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="12" severity="error" message="Line 38 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="39" column="5" severity="error" message="The property k is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="41" column="8" severity="error" message="Line 41 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="Suppressed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Suppressed&apos; does not match the name of the single top-level declaration &apos;B&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="B is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Tab.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="The function test is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="1" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="2" column="23" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="23" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="2" severity="error" message="The file Tab.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="TrailingNewlines.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;TrailingNewlines&apos; does not match the name of the single top-level declaration &apos;E&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="9" severity="error" message="The class or object E is empty." source="detekt.EmptyClassBlock" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="1" severity="error" message="Line 5 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="Unicode.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="s can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="1" column="22" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="5" severity="error" message="t can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="2" column="5" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="2" column="14" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="14" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="6" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+</checkstyle>

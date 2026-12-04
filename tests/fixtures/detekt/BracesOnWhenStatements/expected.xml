@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="4" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="1" severity="error" message="File &apos;Adversarial.kt&apos; with &apos;18&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="6" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="26" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="18" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="8" column="18" severity="error" message="S is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="12" severity="error" message="P is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="18" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="8" severity="error" message="Q is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="7" severity="error" message="Positions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="33" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="9" severity="error" message="The property p1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="14" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="13" column="27" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="14" column="9" severity="error" message="The property p2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="22" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="14" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="15" column="9" severity="error" message="The property p3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="17" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="16" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="17" column="9" severity="error" message="The property p4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="21" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="20" column="19" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="26" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="26" column="22" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="27" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="29" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="33" column="36" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="33" column="52" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="35" column="9" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="27" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="35" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="35" column="71" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="37" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="38" column="10" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="38" column="23" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="40" column="9" severity="error" message="The function template is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="27" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="40" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="40" column="70" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="42" column="9" severity="error" message="The function rawTemplate is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="25" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="43" column="11" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="43" column="24" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="44" column="11" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="45" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="50" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="51" column="13" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="45" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="51" column="60" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="54" column="16" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="22" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="11" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="55" column="23" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="56" column="38" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="56" column="51" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="58" column="9" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="60" column="18" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="35" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="60" column="58" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="63" column="5" severity="error" message="property `literal` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="63" column="9" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="35" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="64" column="48" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="67" column="5" severity="error" message="method `annotated()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="67" column="10" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="67" column="22" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="68" column="9" severity="error" message="The function annotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="71" column="5" severity="error" message="The function guards is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="25" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="78" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="86" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="86" column="41" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="89" column="5" severity="error" message="The function arrowsElsewhere appears to be too complex based on Cyclomatic Complexity (complexity: 15). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="89" column="5" severity="error" message="The function arrowsElsewhere is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="92" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="94" column="22" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="98" column="39" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="104" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="108" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="111" column="5" severity="error" message="The function lambdasInBlocks appears to be too complex based on Cyclomatic Complexity (complexity: 26). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="111" column="5" severity="error" message="The function lambdasInBlocks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="113" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="114" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="114" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="115" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="115" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="115" column="12" severity="error" message="Parentheses in ({ 1 }) are unnecessary and can be replaced with: { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="116" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="116" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="117" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="117" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="117" column="12" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="118" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="118" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="119" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="119" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="120" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="120" column="7" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="121" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="121" column="8" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="121" column="13" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="122" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="122" column="8" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="123" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="124" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="125" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="126" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="127" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="127" column="8" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="128" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="128" column="8" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="129" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="130" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="131" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="132" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="133" column="5" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="137" column="5" severity="error" message="The function lambdasOnly is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="138" column="5" severity="error" message="The function lambdasAndBare is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="139" column="5" severity="error" message="The function lambdasAndBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="139" column="65" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="140" column="5" severity="error" message="The function emptyAndBare is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="141" column="5" severity="error" message="The function emptyAndBraces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="141" column="51" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="142" column="5" severity="error" message="The function arrowLambdaAndBare is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="142" column="39" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="142" column="52" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="144" column="5" severity="error" message="The function bodies appears to be too complex based on Cognitive Complexity (complexity: 34). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="144" column="5" severity="error" message="The function bodies appears to be too complex based on Cyclomatic Complexity (complexity: 58). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="144" column="5" severity="error" message="Function bodies has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="144" column="5" severity="error" message="The function bodies is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="145" column="33" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="145" column="49" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="145" column="54" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="145" column="60" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="145" column="77" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="145" column="82" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="145" column="88" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="146" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="146" column="21" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="147" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="148" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="148" column="21" severity="error" message="Parentheses in (println()) are unnecessary and can be replaced with: println()" source="detekt.UnnecessaryParentheses" />
+	<error line="148" column="38" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="148" column="43" severity="error" message="Parentheses in (println()) are unnecessary and can be replaced with: println()" source="detekt.UnnecessaryParentheses" />
+	<error line="149" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="149" column="21" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="149" column="42" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="150" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="150" column="21" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="150" column="42" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="150" column="66" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="151" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="151" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="152" column="63" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="152" column="67" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="152" column="75" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="153" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="153" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="153" column="21" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="153" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="153" column="79" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="153" column="84" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="154" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="154" column="50" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="155" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="155" column="38" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="156" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="156" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="156" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="156" column="48" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="157" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="157" column="52" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="158" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="158" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="159" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="160" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="167" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="169" column="17" severity="error" message="local is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="179" column="5" severity="error" message="The function multiLineDetection appears to be too complex based on Cognitive Complexity (complexity: 16). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="179" column="5" severity="error" message="The function multiLineDetection appears to be too complex based on Cyclomatic Complexity (complexity: 37). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="179" column="5" severity="error" message="The function multiLineDetection is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="186" column="9" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="190" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="194" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="196" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="198" column="29" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="200" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="200" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="202" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="202" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="204" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="204" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="206" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="208" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="208" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="208" column="35" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="210" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="210" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="212" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="212" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="214" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="215" column="17" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="216" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="217" column="12" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="218" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="218" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="220" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="220" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="221" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="221" column="57" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="224" column="26" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="224" column="48" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="227" column="5" severity="error" message="The function layouts appears to be too complex based on Cognitive Complexity (complexity: 17). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="227" column="5" severity="error" message="The function layouts appears to be too complex based on Cyclomatic Complexity (complexity: 29). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="227" column="5" severity="error" message="The function layouts is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="227" column="22" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="228" column="3" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="228" column="16" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="228" column="52" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="229" column="2" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="229" column="27" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="229" column="32" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="229" column="33" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="229" column="35" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="230" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="230" column="18" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="230" column="31" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="231" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="231" column="38" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="232" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="232" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="233" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="233" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="234" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="234" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="234" column="56" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="234" column="87" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="235" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="235" column="21" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="235" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="235" column="76" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="236" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="237" column="14" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="237" column="27" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="240" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="240" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="241" column="14" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="249" column="5" severity="error" message="The function subjects appears to be too complex based on Cyclomatic Complexity (complexity: 17). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="249" column="5" severity="error" message="The function subjects is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="250" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="250" column="31" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="251" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="251" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="252" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="252" column="19" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="252" column="32" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="252" column="83" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="253" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="253" column="11" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="253" column="24" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="254" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="254" column="32" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="254" column="93" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="254" column="96" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="254" column="98" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="257" column="5" severity="error" message="The property topLevel is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="257" column="16" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="257" column="46" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="258" column="5" severity="error" message="The property topLevelLambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="258" column="34" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="258" column="57" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="259" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="259" column="30" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="259" column="43" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="260" column="9" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="260" column="17" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="260" column="33" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="261" column="15" severity="error" message="The function inf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="261" column="29" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="261" column="55" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="262" column="9" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="262" column="40" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="262" column="53" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="263" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="263" column="5" severity="error" message="The function back ticked is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="263" column="34" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="263" column="52" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="266" column="7" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="267" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="267" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="267" column="21" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="270" column="7" severity="error" message="PartlySuppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="272" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="272" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="273" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="273" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="273" column="26" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="274" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="274" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="276" column="17" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="277" column="45" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="278" column="53" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="279" column="17" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="280" column="17" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="280" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;49&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function case0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="6" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="6" column="15" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="6" column="17" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="7" column="16" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="8" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="8" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="8" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="8" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="8" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="9" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="13" column="5" severity="error" message="The function case1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="5" severity="error" message="The function case2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="27" column="15" severity="error" message="Line 27 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="28" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="28" column="45" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="35" column="5" severity="error" message="The function case3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="36" column="11" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="36" column="24" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="36" column="39" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="45" column="5" severity="error" message="The function case4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="9" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="48" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="48" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="48" column="52" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="48" column="65" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="51" column="29" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="51" column="45" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="51" column="60" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="57" column="5" severity="error" message="The function case5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="59" column="13" severity="error" message="Line 59 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="65" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="65" column="15" severity="error" message="Line 65 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="67" column="16" severity="error" message="Line 67 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="72" column="5" severity="error" message="The function case6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="79" column="5" severity="error" message="The function case7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="82" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="87" column="5" severity="error" message="The function case8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="95" column="5" severity="error" message="The function case9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="97" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="103" column="5" severity="error" message="The function case10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="111" column="5" severity="error" message="The function case11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="119" column="5" severity="error" message="The function case12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="127" column="5" severity="error" message="The function case13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="131" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="135" column="5" severity="error" message="The function case14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="138" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="143" column="5" severity="error" message="The function case15 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="148" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="149" column="29" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="154" column="5" severity="error" message="The function case16 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="156" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="163" column="5" severity="error" message="The function case17 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="165" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="166" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="167" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="172" column="5" severity="error" message="The function case18 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="180" column="5" severity="error" message="The function case19 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="182" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="183" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="184" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="188" column="5" severity="error" message="The function case20 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="190" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="196" column="5" severity="error" message="The function case21 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="199" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="200" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="204" column="5" severity="error" message="The function case22 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="206" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="207" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="212" column="5" severity="error" message="The function case23 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="214" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="216" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="220" column="5" severity="error" message="The function case24 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="222" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="229" column="5" severity="error" message="The function case25 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="231" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="233" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="238" column="5" severity="error" message="The function case26 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="239" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="240" column="13" severity="error" message="Line 240 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="250" column="5" severity="error" message="The function case27 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="252" column="15" severity="error" message="Line 252 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="263" column="5" severity="error" message="The function case28 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="264" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="265" column="15" severity="error" message="Line 265 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="276" column="5" severity="error" message="The function case29 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="277" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="278" column="15" severity="error" message="Line 278 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="285" column="16" severity="error" message="Line 285 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="290" column="5" severity="error" message="The function case30 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="291" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="292" column="15" severity="error" message="Line 292 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="297" column="18" severity="error" message="Line 297 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="304" column="5" severity="error" message="The function case31 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="315" column="5" severity="error" message="The function case32 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="329" column="5" severity="error" message="The function case33 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="330" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="342" column="5" severity="error" message="The function case34 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="343" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="355" column="5" severity="error" message="The function case35 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="356" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="370" column="5" severity="error" message="The function case36 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="373" column="22" severity="error" message="Line 373 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="377" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="380" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="385" column="5" severity="error" message="The function case37 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="387" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="398" column="5" severity="error" message="The function case38 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="400" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="411" column="5" severity="error" message="The function case39 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="427" column="5" severity="error" message="The function case40 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="443" column="5" severity="error" message="The function case41 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="444" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="458" column="5" severity="error" message="The function case42 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="475" column="5" severity="error" message="The function case43 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="476" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="488" column="5" severity="error" message="The function case44 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="489" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="500" column="5" severity="error" message="The function case45 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="501" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="512" column="5" severity="error" message="The function case46 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="515" column="22" severity="error" message="Line 515 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="519" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="521" column="20" severity="error" message="Line 521 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="522" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="527" column="5" severity="error" message="The function case47 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="529" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="530" column="22" severity="error" message="Line 530 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="539" column="5" severity="error" message="The function case48 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="541" column="28" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="541" column="28" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+</file>
+<file name="Extra.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function lineBreaks appears to be too complex based on Cyclomatic Complexity (complexity: 23). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="3" column="5" severity="error" message="The function lineBreaks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="8" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="11" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="11" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="16" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="16" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="22" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="24" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="27" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="29" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="31" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="34" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="38" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="38" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="39" column="14" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="44" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="44" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="50" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="52" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="55" column="5" severity="error" message="The function braces appears to be too complex based on Cyclomatic Complexity (complexity: 31). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="55" column="5" severity="error" message="The function braces is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="65" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="79" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="81" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="81" column="16" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="86" column="32" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="98" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="99" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="100" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="100" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="119" column="5" severity="error" message="The function shapes appears to be too complex based on Cyclomatic Complexity (complexity: 21). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="119" column="5" severity="error" message="The function shapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="120" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="121" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="123" column="21" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="126" column="16" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="131" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="133" column="47" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="133" column="61" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="134" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="142" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="142" column="42" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="144" column="12" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="152" column="5" severity="error" message="The function nested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="153" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="154" column="14" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="154" column="46" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="155" column="16" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="155" column="29" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="155" column="52" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="156" column="17" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="158" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="161" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="162" column="14" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="171" column="5" severity="error" message="The function suppressedWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="172" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="178" column="5" severity="error" message="The function suppressedBranch is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="180" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="186" column="5" severity="error" message="The function guards is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="188" column="21" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="194" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="196" column="28" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="199" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="199" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+</file>
+</checkstyle>

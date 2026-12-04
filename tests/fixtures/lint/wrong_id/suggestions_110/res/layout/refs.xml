@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <!-- ids no layout has, each one edit away from several that exist: lint suggests those it finds among the first 102 of a hash set -->
+    <View android:id="@+id/v0" android:layout_below="@+id/item_12" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v1" android:layout_below="@id/item_7" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v2" android:layout_below="@+id/item_99" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v3" android:layout_below="@id/itm_150" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v4" android:layout_below="@+id/item_2500" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v5" android:layout_below="@id/xitem_001" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v6" android:layout_below="@+id/item_30" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v7" android:layout_below="@id/item_0" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v8" android:layout_below="@+id/item_1" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v9" android:layout_below="@id/item_" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v10" android:layout_below="@+id/item_05" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v11" android:layout_below="@id/item_x40" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v12" android:layout_below="@+id/tem_077" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v13" android:layout_below="@id/item_20" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v14" android:layout_below="@+id/v" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v15" android:layout_below="@id/ref_003" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v16" android:layout_below="@+id/ref_01" android:layout_width="1dp" android:layout_height="1dp" />
+</RelativeLayout>

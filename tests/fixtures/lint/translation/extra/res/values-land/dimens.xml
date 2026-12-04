@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="gap">8dp</dimen>
+    <dimen name="land_only">8dp</dimen>
+    <string name="land_str">x</string>
+</resources>

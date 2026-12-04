@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- no size: every layout param is ignored -->
+    <include
+        layout="@layout/other"
+        android:layout_margin="4dp"
+        android:layout_weight="1" />
+
+    <!-- width only, and another param -->
+    <include
+        layout="@layout/other"
+        android:layout_width="match_parent"
+        android:layout_gravity="center" />
+
+    <!-- height only, and another param -->
+    <include
+        layout="@layout/other"
+        android:layout_marginTop="2dp"
+        android:layout_height="wrap_content" />
+
+    <!-- width only, nothing else -->
+    <include layout="@layout/other" android:layout_width="match_parent" />
+
+    <!-- height only, nothing else -->
+    <include layout="@layout/other" android:layout_height="match_parent" />
+
+    <!-- both: fine -->
+    <include
+        layout="@layout/other"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="4dp" />
+
+    <!-- nothing: fine -->
+    <include layout="@layout/other" android:id="@+id/inc" android:visibility="gone" />
+
+    <!-- params of other namespaces are not layout params lint flags -->
+    <include
+        layout="@layout/other"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:layout_margin="3dp" />
+
+    <!-- a tools width counts as a width -->
+    <include
+        layout="@layout/other"
+        tools:layout_width="match_parent"
+        android:layout_marginStart="3dp" />
+
+    <!-- a tools width alone -->
+    <include
+        layout="@layout/other"
+        tools:layout_width="match_parent" />
+
+    <!-- an app height with an android width -->
+    <include
+        layout="@layout/other"
+        app:layout_height="match_parent"
+        android:layout_width="match_parent" android:layout_marginEnd="1dp" />
+
+    <!-- other namespace param with android width only -->
+    <include
+        layout="@layout/other"
+        app:layout_anchor="@id/inc"
+        android:layout_width="match_parent" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <include layout="@layout/other" android:layout_x="1dp" android:layout_y="2dp" />
+    </FrameLayout>
+
+    <View android:layout_margin="4dp" />
+</LinearLayout>

@@ -1,0 +1,11 @@
+exceptions:
+  TooGenericExceptionThrown:
+    active: true
+    exceptionNames:
+      - 'MyException'
+      - 'Bar'
+      - 'Exception()'
+      - 'Exception[0]'
+      - '[Exception]'
+      - 'this'
+      - '`Exception`'

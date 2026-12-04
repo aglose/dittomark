@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="after_comment"><!-- c -->@color/after_comment</color>
+    <color name="before_comment">@color/before_comment<!-- c --></color>
+    <color name="entity">&#64;color/entity</color>
+    <color name="cdata"><![CDATA[@color/cdata]]></color>
+    <color name="trailing">@color/trailing
+    </color>
+    <color name="colorful">@colorful/x</color>
+    <color name="framework">@android:color/white</color>
+    <string name="attr">?attr/attr</string>
+    <string name="quoted">"@string/quoted"</string>
+    <string name="escaped">\@string/escaped</string>
+    <string name="two">@string/two <b>x</b></string>
+    <string name="ns">@string/pkg:ns</string>
+    <dimen name="e1">@dimen/e&#50;</dimen>
+    <dimen name="e2">@dimen/e1</dimen>
+    <!-- suppressed where the cycle is reported, and where it is not -->
+    <dimen name="q1" tools:ignore="ResourceCycle">@dimen/q2</dimen>
+    <dimen name="q2">@dimen/q1</dimen>
+    <dimen name="r1">@dimen/r2</dimen>
+    <dimen name="r2" tools:ignore="ResourceCycle">@dimen/r1</dimen>
+    <dimen name="t1" tools:ignore="ResourceCycle">@dimen/t1</dimen>
+</resources>

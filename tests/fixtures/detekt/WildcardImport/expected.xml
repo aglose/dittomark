@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="java.io.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="4" column="1" severity="error" message="java.time.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="9" column="1" severity="error" message="kotlin.collections.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="11" column="1" severity="error" message="kotlin.text.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="13" column="1" severity="error" message="kotlin.io.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="14" column="1" severity="error" message="kotlin.ranges.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="15" column="1" severity="error" message="kotlin.sequences.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="15" column="8" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="15" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="16" column="1" severity="error" message="kotlin.comparisons.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="18" column="1" severity="error" message="a.`b*c`.D is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="19" column="1" severity="error" message="a.`b*c`.E is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="21" column="1" severity="error" message="kotlin.jvm.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="22" column="1" severity="error" message="a.`in`.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="23" column="1" severity="error" message="a.`with space`.b.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="24" column="1" severity="error" message="a.`1digit`.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="25" column="1" severity="error" message="a.`dollar$`.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="26" column="8" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="26" column="15" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="29" column="7" severity="error" message="The file name &apos;Cases&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="29" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="12" severity="error" message="The class or object Test is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="NoPackage.kt">
+	<error line="1" column="1" severity="error" message="java.net.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;NoPackage&apos; does not match the name of the single top-level declaration &apos;Test3&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Test3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="NoWildcards.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;NoWildcards&apos; does not match the name of the single top-level declaration &apos;Test2&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Test2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="13" severity="error" message="The class or object Test2 is empty." source="detekt.EmptyClassBlock" />
+</file>
+</checkstyle>

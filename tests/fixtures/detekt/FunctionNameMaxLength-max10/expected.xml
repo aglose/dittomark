@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="7" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="9" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="11" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="13" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="15" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="17" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="18" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="19" column="9" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="20" column="11" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="21" column="12" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="22" column="18" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="23" column="19" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="24" column="15" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="28" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="29" column="14" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="30" column="12" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="31" column="10" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="34" column="36" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="36" column="20" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="37" column="29" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="38" column="28" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="38" column="62" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="39" column="12" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="41" column="12" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="47" column="41" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="48" column="9" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="51" column="28" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="52" column="16" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="53" column="36" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="55" column="24" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="55" column="88" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="56" column="25" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+</file>
+<file name="Cases.kt">
+	<error line="3" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="10" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="20" column="9" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="21" column="15" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="25" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="26" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="28" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="31" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="32" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="33" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="35" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="38" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="39" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="41" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="43" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="54" column="39" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="56" column="1" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="73" column="5" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="77" column="9" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="80" column="9" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="84" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="87" column="36" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="89" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="92" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="95" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="98" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="102" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="110" column="13" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="114" column="9" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="115" column="16" severity="error" message="Function names should be at most 10 characters long." source="detekt.FunctionNameMaxLength" />
+</file>
+</checkstyle>

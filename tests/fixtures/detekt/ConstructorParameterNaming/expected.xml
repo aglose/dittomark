@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="26" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="11" severity="error" message="The file contains 37 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="11" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="22" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="22" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="6" column="7" severity="error" message="A1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="7" column="7" severity="error" message="A2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="7" column="14" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="24" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="7" column="28" severity="error" message="The property ALSO is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="7" severity="error" message="A3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="10" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="8" column="34" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="9" column="7" severity="error" message="A4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="7" severity="error" message="A5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="10" column="21" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="7" severity="error" message="A6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="11" column="19" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="29" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="11" column="51" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="11" column="68" severity="error" message="The property BAD3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="7" severity="error" message="A7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="13" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="15" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="15" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="17" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="17" column="9" severity="error" message="The property BAD3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="18" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="19" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="19" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="20" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="21" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="21" column="14" severity="error" message="The property BAD7 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="22" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="26" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="26" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="27" column="9" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="37" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="27" column="41" severity="error" message="The property BAD10 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="25" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="28" column="29" severity="error" message="The property BAD11 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="29" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="35" column="7" severity="error" message="A8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="30" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="35" column="34" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="7" severity="error" message="A9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="27" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="36" column="31" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="37" column="23" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="37" column="27" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="7" severity="error" message="A11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="11" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="38" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="39" column="7" severity="error" message="A12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="41" column="17" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="42" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="42" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="43" column="25" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="45" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="15" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="45" column="19" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="10" severity="error" message="The class or object A is empty." source="detekt.EmptyClassBlock" />
+	<error line="46" column="15" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="49" column="18" severity="error" message="Ann2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="49" column="23" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="49" column="27" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="12" severity="error" message="Dc is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="15" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="50" column="19" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="19" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="50" column="35" severity="error" message="The property good is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="35" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="50" column="48" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="50" column="52" severity="error" message="The property is bad is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="71" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="71" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="51" column="7" severity="error" message="K1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="14" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="64" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="51" column="68" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="7" severity="error" message="K2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="14" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="7" severity="error" message="K3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="14" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="17" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="19" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="54" column="23" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="55" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="27" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="56" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="30" severity="error" message="InCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="42" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="57" column="5" severity="error" message="property `p` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="57" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="44" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="58" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="58" column="25" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="60" column="5" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="32" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="61" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="61" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="63" column="30" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="64" column="49" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="65" column="35" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="66" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="66" column="20" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="66" column="20" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="66" column="50" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="67" column="41" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="69" column="5" severity="error" message="The property prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="71" column="29" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="7" severity="error" message="Q1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="72" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="21" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="25" severity="error" message="The property _ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="35" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="39" severity="error" message="The property __ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="48" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="52" severity="error" message="The property a_b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="62" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="66" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="78" severity="error" message="The property aB9 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="88" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="92" severity="error" message="The property &#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="100" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="72" column="104" severity="error" message="The property a&#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="7" severity="error" message="Q2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="10" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="74" column="7" severity="error" message="Q3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="74" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="74" column="33" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="74" column="58" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="74" column="69" severity="error" message="The property BAD3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="7" severity="error" message="Q4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="75" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="75" column="36" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="76" column="7" severity="error" message="Q5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="13" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="76" column="17" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="25" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="76" column="29" severity="error" message="The property ALSO is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="7" severity="error" message="Q6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="77" column="14" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="7" severity="error" message="Q7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="79" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="80" column="5" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="81" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="82" column="9" severity="error" message="The property BAD2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="55" severity="error" message="The property ok is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="14" severity="error" message="Q8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="85" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="86" column="11" severity="error" message="I1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="86" column="14" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="86" column="18" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="87" column="7" severity="error" message="Q9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="87" column="14" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="42" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="88" column="7" severity="error" message="Q10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="88" column="55" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="88" column="65" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="88" column="69" severity="error" message="The property BAD2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="7" severity="error" message="Q11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="67" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="47" severity="error" message="Q12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="90" column="55" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="91" column="7" severity="error" message="Q13 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="88" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="92" column="7" severity="error" message="Q14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="92" column="15" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="7" severity="error" message="Q15 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="41" severity="error" message="The property private is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="41" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="93" column="57" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="94" column="7" severity="error" message="Q16 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="94" column="15" severity="error" message="The property value is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="31" severity="error" message="The property data is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="42" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="94" column="46" severity="error" message="The property Open is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="61" severity="error" message="The property field is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="73" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="94" column="77" severity="error" message="The property Get is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="C1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="14" severity="error" message="The property param is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="7" severity="error" message="The file contains 28 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="5" column="7" severity="error" message="D1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="7" column="54" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="10" column="7" severity="error" message="C2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="10" column="14" severity="error" message="The property PARAM is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="29" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="12" column="7" severity="error" message="D2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="13" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="14" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="14" column="32" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="14" column="55" severity="error" message="This empty block of code can be removed." source="detekt.EmptySecondaryConstructor" />
+	<error line="17" column="7" severity="error" message="C3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="10" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="17" column="14" severity="error" message="The property PARAM is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="7" severity="error" message="C4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="19" severity="error" message="The property PARAM is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="19" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="23" column="7" severity="error" message="Foo1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="16" severity="error" message="The property is is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="7" severity="error" message="Foo2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="27" column="7" severity="error" message="Foo3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="27" column="12" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="27" column="24" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="30" column="13" severity="error" message="A1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="30" column="16" severity="error" message="The `constructor` keyword on A1 is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="30" column="32" severity="error" message="The property is is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="7" severity="error" message="Where is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="37" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="37" column="9" severity="error" message="The property VAL is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="38" column="9" severity="error" message="The property VAR is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="40" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="41" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="42" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="42" column="16" severity="error" message="The property PUBLIC_VAL is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="44" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="44" column="26" severity="error" message="The property ANNOTATED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="46" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="48" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="50" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="50" column="9" severity="error" message="The property LINE_COMMENTED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="26" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="51" column="30" severity="error" message="The property BLOCK_COMMENTED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="53" column="9" severity="error" message="The property BLOCK_COMMENTED_ABOVE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="9" severity="error" message="The property ok is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="55" column="9" severity="error" message="The property AFTER_TRAILING is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="58" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="58" column="9" severity="error" message="The property AFTER_BLANK is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="61" column="9" severity="error" message="The property TWO_LINES is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="64" column="9" severity="error" message="The property DETACHED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="66" column="5" severity="error" message="The property NEXT_LINE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="67" column="9" severity="error" message="The property WITH_DEFAULT is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="71" column="7" severity="error" message="Names is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="72" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="73" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="9" severity="error" message="The property aB1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="75" column="9" severity="error" message="The property a_b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="76" column="9" severity="error" message="The property _a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="77" column="9" severity="error" message="The property a b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="78" column="9" severity="error" message="The property &#xfc;nicode is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="79" column="9" severity="error" message="The property nameWith&#xdc; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="80" column="9" severity="error" message="The property $a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="81" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="82" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="85" column="49" severity="error" message="The property Suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="7" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="89" column="27" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="91" column="7" severity="error" message="SuppressedConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="85" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="7" severity="error" message="Secondary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="21" severity="error" message="The property good is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="97" column="25" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="98" column="17" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="101" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="18" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="102" column="22" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="105" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="105" column="14" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="105" column="18" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="105" column="32" severity="error" message="The property good is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="106" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="21" severity="error" message="InEntry is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="107" column="29" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="107" column="33" severity="error" message="The property BAD_IN_ENTRY is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="111" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="111" column="22" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="111" column="26" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="113" column="12" severity="error" message="Data is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="113" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="113" column="21" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="113" column="31" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="115" column="7" severity="error" message="Generic is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="18" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="115" column="22" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="117" column="7" severity="error" message="WithKeywordCtor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="43" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="117" column="47" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="119" column="5" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="120" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="122" column="31" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="127" column="5" severity="error" message="The function function is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="127" column="14" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="127" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="128" column="5" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="128" column="16" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="129" column="5" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="129" column="21" severity="error" message="Function parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.FunctionParameterNaming" />
+	<error line="129" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="130" column="7" severity="error" message="Setter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="130" column="20" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="132" column="5" severity="error" message="The function catching is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="132" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="132" column="32" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="132" column="32" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="132" column="48" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="132" column="71" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="135" column="7" severity="error" message="DefaultValue is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="136" column="9" severity="error" message="The property good is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="139" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="139" column="9" severity="error" message="The property BAD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="142" column="9" severity="error" message="The property fn is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="146" column="5" severity="error" message="The function defaultOfFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="146" column="76" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="147" column="5" severity="error" message="The property inLambdaBody is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="147" column="44" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="148" column="5" severity="error" message="The property inLambdaDefault is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="149" column="18" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="151" column="5" severity="error" message="The function body is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="152" column="35" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="153" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="153" column="19" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="153" column="19" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="153" column="49" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="155" column="7" severity="error" message="InSetter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="155" column="22" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="155" column="59" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="157" column="7" severity="error" message="DocEdges is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="158" column="9" severity="error" message="The property ok1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="158" column="19" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="160" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="163" column="5" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="166" column="19" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="167" column="9" severity="error" message="The property ok2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="167" column="43" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="167" column="47" severity="error" message="The property AFTER_COMMA_DOC is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="168" column="17" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="168" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="169" column="5" severity="error" message="Constructor private parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="176" column="7" severity="error" message="FirstDoc is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="176" column="16" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="178" column="7" severity="error" message="FirstComment is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="178" column="28" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="178" column="32" severity="error" message="The property FIRST_COMMENT is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

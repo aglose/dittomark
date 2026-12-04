@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="26" severity="error" message="The property value is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="11" severity="error" message="The file contains 11 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="11" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="9" severity="error" message="The property _name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="13" column="8" severity="error" message="TopObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="16" column="9" severity="error" message="_public can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="16" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="16" column="9" severity="error" message="The property _public is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="9" severity="error" message="__public can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="17" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="17" column="9" severity="error" message="The property __public is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="17" severity="error" message="_private can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="19" column="17" severity="error" message="__private can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="19" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="20" column="17" severity="error" message="_1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="20" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="21" column="17" severity="error" message="_ can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="21" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="22" column="17" severity="error" message="_ can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="22" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="23" column="9" severity="error" message="_ can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="23" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="23" column="9" severity="error" message="The property _ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="9" severity="error" message="_ can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="24" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="24" column="9" severity="error" message="The property _ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="19" severity="error" message="_protected can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="25" column="19" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="26" column="18" severity="error" message="_internal can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="26" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="27" column="15" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="27" column="15" severity="error" message="The property _CONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="23" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="29" column="5" severity="error" message="Modifier order should be: private const" source="detekt.ModifierOrder" />
+	<error line="29" column="23" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="30" column="19" severity="error" message="_jvmField can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="30" column="19" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="30" column="19" severity="error" message="The property _jvmField is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="27" severity="error" message="_privateJvmField can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="32" column="25" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="32" column="25" severity="error" message="The property _annotatedPrivate is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="23" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="33" column="23" severity="error" message="The property _annotatedConst is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="9" severity="error" message="_splitModifier can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="37" column="16" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="37" column="16" severity="error" message="The property _extension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="15" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="39" column="15" severity="error" message="The property _genericExtension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="40" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="40" column="18" severity="error" message="The property _late is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="41" column="9" severity="error" message="The property _observed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="42" column="9" severity="error" message="The property _privateSetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="44" column="9" severity="error" message="The property _getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="9" severity="error" message="&#xe9; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="46" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="46" column="9" severity="error" message="The property &#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="9" severity="error" message="a&#xe9; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="47" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="47" column="9" severity="error" message="The property a&#xe9; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="9" severity="error" message="a b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="48" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="48" column="9" severity="error" message="The property a b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="9" severity="error" message="ok can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="49" column="9" severity="error" message="The property ok is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="50" column="9" severity="error" message="a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="50" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="9" severity="error" message="A can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="51" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="9" severity="error" message="a_ can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="52" column="9" severity="error" message="The property a_ is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="9" severity="error" message="a1_B2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="53" column="9" severity="error" message="The property a1_B2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="9" severity="error" message="1a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="54" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="54" column="9" severity="error" message="The property 1a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="9" severity="error" message="Inner can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="55" column="9" severity="error" message="The property Inner is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="24" severity="error" message="_second can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="55" column="24" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="55" column="24" severity="error" message="The property _second is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="49" severity="error" message="_third can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="58" column="9" severity="error" message="_documented can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="58" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="62" column="21" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="62" column="21" severity="error" message="The property _commented is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="43" severity="error" message="The property _suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="41" severity="error" message="The property _suppressedAlias is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="29" severity="error" message="The property _suppressedSet is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="37" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="67" column="37" severity="error" message="The property _suppressedOther is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="35" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="68" column="35" severity="error" message="The property _suppressedOtherAlias is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="9" severity="error" message="The property inInitializer is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="9" severity="error" message="The property inGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="9" severity="error" message="The property inDelegate is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="82" column="9" severity="error" message="The property inLambdaProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="88" column="9" severity="error" message="The function inFunction is too long (63). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="88" column="9" severity="error" message="The function inFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="95" column="26" severity="error" message="component1 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="96" column="26" severity="error" message="component2 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="100" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="103" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="106" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="110" column="21" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="113" column="9" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="114" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="115" column="11" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="116" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="118" column="9" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="119" column="31" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="120" column="34" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="125" column="39" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="125" column="60" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="128" column="26" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="129" column="18" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="129" column="18" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="130" column="26" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="132" column="26" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="135" column="42" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="136" column="9" severity="error" message="Parentheses in (object { val _inParens = 1 }) are unnecessary and can be replaced with: object { val _inParens = 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="136" column="23" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="137" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="137" column="25" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="138" column="27" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="139" column="22" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="139" column="53" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="140" column="22" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="141" column="22" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="142" column="42" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="144" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="146" column="25" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="147" column="23" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="154" column="21" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="159" column="9" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="160" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="163" column="9" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="163" column="42" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="165" column="9" severity="error" message="The function take is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="167" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="169" column="27" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="172" column="12" severity="error" message="NestedObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="173" column="13" severity="error" message="_nestedObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="173" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="173" column="13" severity="error" message="The property _nestedObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="175" column="16" severity="error" message="Deeper is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="176" column="17" severity="error" message="_deeper can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="176" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="176" column="17" severity="error" message="The property _deeper is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="180" column="11" severity="error" message="NestedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="181" column="13" severity="error" message="The property _nestedClass is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="183" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="184" column="17" severity="error" message="_nestedClassCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="184" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="184" column="17" severity="error" message="The property _nestedClassCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="187" column="16" severity="error" message="Inside is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="188" column="17" severity="error" message="_objectInClassInObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="188" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="188" column="17" severity="error" message="The property _objectInClassInObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="192" column="15" severity="error" message="NestedInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="193" column="13" severity="error" message="The property _nestedInterface is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="195" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="196" column="17" severity="error" message="_interfaceCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="196" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="196" column="17" severity="error" message="The property _interfaceCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="200" column="16" severity="error" message="NestedEnum is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="201" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="202" column="17" severity="error" message="The property _inEntry is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="203" column="17" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="204" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="204" column="17" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="204" column="36" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="206" column="9" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="208" column="13" severity="error" message="The property _inEnum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="210" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="211" column="17" severity="error" message="_enumCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="211" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="211" column="17" severity="error" message="The property _enumCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="215" column="17" severity="error" message="DataObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="216" column="13" severity="error" message="_dataObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="216" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="216" column="13" severity="error" message="The property _dataObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="219" column="22" severity="error" message="NestedAnnotation is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="220" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="221" column="17" severity="error" message="_annotationCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="221" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="221" column="17" severity="error" message="The property _annotationCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="226" column="7" severity="error" message="Host is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="226" column="12" severity="error" message="Constructor parameter names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.ConstructorParameterNaming" />
+	<error line="226" column="16" severity="error" message="The property _ctor is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="226" column="66" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="227" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="228" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="230" column="9" severity="error" message="The property _member is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="230" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="232" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="232" column="22" severity="error" message="Factory is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="233" column="22" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="234" column="19" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="234" column="19" severity="error" message="The property _CONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="235" column="27" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="236" column="13" severity="error" message="_companion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="236" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="236" column="13" severity="error" message="The property _companion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="237" column="21" severity="error" message="__companion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="237" column="21" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="238" column="24" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="238" column="24" severity="error" message="The property _static is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="240" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="240" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="245" column="44" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="246" column="27" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="249" column="5" severity="error" message="initializer blocks should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="250" column="27" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="253" column="9" severity="error" message="The function take is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="256" column="7" severity="error" message="SuperArg is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="257" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="258" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="262" column="8" severity="error" message="SuppressedObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="263" column="9" severity="error" message="_inSuppressedObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="263" column="9" severity="error" message="The property _inSuppressedObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="266" column="1" severity="error" message="The class SuppressedHost only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="267" column="7" severity="error" message="SuppressedHost is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="268" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="269" column="13" severity="error" message="_inSuppressedHost can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="269" column="13" severity="error" message="The property _inSuppressedHost is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="273" column="5" severity="error" message="The function topLevelFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="275" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="279" column="5" severity="error" message="The function anonymous is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="280" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="283" column="5" severity="error" message="The property topLevelProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="288" column="9" severity="error" message="_inPrivateObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="288" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="289" column="17" severity="error" message="_privateInPrivateObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="292" column="8" severity="error" message="Singleton is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="292" column="24" severity="error" message="_oneLine can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="292" column="24" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="292" column="24" severity="error" message="The property _oneLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="292" column="50" severity="error" message="__oneLine can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="292" column="50" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="292" column="75" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="292" column="75" severity="error" message="The property _ONE_LINE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="294" column="8" severity="error" message="Empty is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="296" column="8" severity="error" message="WithBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="296" column="17" severity="error" message="The class or object WithBody is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="Broken.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="8" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="5" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="6" column="5" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="6" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="7" column="5" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="8" column="5" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="8" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="5" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="10" column="5" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="10" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="11" column="5" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="11" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="12" column="5" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="12" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="9" severity="error" message="_nextLine can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="14" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="14" column="9" severity="error" message="The property _nextLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="9" severity="error" message="__nextLineTyped can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="16" column="9" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="17" column="9" severity="error" message="_afterBroken can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="17" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="17" column="9" severity="error" message="The property _afterBroken is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="20" column="7" severity="error" message="Member is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="29" column="9" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="29" column="9" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="8" severity="error" message="PublicConst is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="15" severity="error" message="The property MY_NAME_8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="27" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="5" column="15" severity="error" message="The property MYNAME is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="15" severity="error" message="The property MyNAME is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="15" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="15" severity="error" message="The property nAme is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="15" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="15" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="10" column="15" severity="error" message="The property _nAme is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="8" severity="error" message="The file contains 15 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="13" column="8" severity="error" message="PrivateConst is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="23" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="23" column="1" severity="error" message="The class CompanionConst only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="23" column="7" severity="error" message="CompanionConst is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="19" severity="error" message="The property MY_NAME_8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="19" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="19" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="27" column="19" severity="error" message="The property _nAme is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="27" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="32" column="8" severity="error" message="PublicVal is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="9" severity="error" message="MY_NAME_8 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="33" column="9" severity="error" message="The property MY_NAME_8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="9" severity="error" message="MYNAME can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="34" column="9" severity="error" message="The property MYNAME is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="9" severity="error" message="MyNAME can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="35" column="9" severity="error" message="The property MyNAME is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="9" severity="error" message="name can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="36" column="9" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="9" severity="error" message="nAme can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="37" column="9" severity="error" message="The property nAme is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="9" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="38" column="9" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="9" severity="error" message="_nAme can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="39" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="39" column="9" severity="error" message="The property _nAme is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="8" severity="error" message="PrivateVal is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="17" severity="error" message="MY_NAME_8 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="44" column="17" severity="error" message="MYNAME can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="45" column="17" severity="error" message="MyNAME can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="46" column="17" severity="error" message="name can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="47" column="17" severity="error" message="nAme can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="48" column="17" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="49" column="17" severity="error" message="_nAme can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="50" column="17" severity="error" message="__NAME can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="50" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="51" column="17" severity="error" message="_1234 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="51" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="52" column="17" severity="error" message="_ can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="52" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="55" column="8" severity="error" message="Local is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="9" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="5" severity="error" message="_invalidNaming can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="61" column="5" severity="error" message="Top level property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="61" column="5" severity="error" message="The property _invalidNaming is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="7" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="64" column="9" severity="error" message="The property _invalidNaming is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="67" column="8" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="11" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="69" column="13" severity="error" message="The property _invalidNaming is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="12" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="13" severity="error" message="_inner can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="73" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="73" column="13" severity="error" message="The property _inner is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="19" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="74" column="19" severity="error" message="The property _INNER is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="15" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="13" severity="error" message="The property _i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="11" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="84" column="9" severity="error" message="The property _overridden is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="87" column="8" severity="error" message="Quirks is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="88" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="89" column="9" severity="error" message="my name can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="89" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="89" column="9" severity="error" message="The property my name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="9" severity="error" message="fine can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="90" column="9" severity="error" message="The property fine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="91" column="9" severity="error" message="&#xfc;n&#xef; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="91" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="91" column="9" severity="error" message="The property &#xfc;n&#xef; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="9" severity="error" message="a_b_1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="92" column="9" severity="error" message="The property a_b_1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="9" severity="error" message="1a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="93" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="93" column="9" severity="error" message="The property 1a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="94" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="94" column="9" severity="error" message="The property _mutable is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="95" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="95" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="95" column="18" severity="error" message="The property _late is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="96" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="96" column="9" severity="error" message="The property _getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="16" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="97" column="16" severity="error" message="The property _extension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="98" column="21" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="98" column="21" severity="error" message="The property _generic is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="99" column="19" severity="error" message="_protected can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="99" column="19" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="100" column="18" severity="error" message="_internal can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="100" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="102" column="17" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="103" column="22" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="103" column="22" severity="error" message="_publicConst is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="103" column="22" severity="error" message="The property _publicConst is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="24" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="107" column="9" severity="error" message="_documented can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="107" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="111" column="9" severity="error" message="_annotated can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="111" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="111" column="9" severity="error" message="The property _annotated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="114" column="9" severity="error" message="The property _suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="117" column="9" severity="error" message="The property _suppressedByAlias is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="9" severity="error" message="The property _suppressedBySet is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="126" column="8" severity="error" message="SuppressedObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="127" column="9" severity="error" message="_x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="127" column="9" severity="error" message="The property _x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="130" column="13" severity="error" message="DataObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="131" column="9" severity="error" message="_data can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="131" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="131" column="9" severity="error" message="The property _data is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="134" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="135" column="5" severity="error" message="The property ENTRY is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="136" column="13" severity="error" message="The property _entry is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="136" column="13" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="139" column="9" severity="error" message="The property _enum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="139" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="141" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="142" column="13" severity="error" message="_companion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="142" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="142" column="13" severity="error" message="The property _companion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="146" column="7" severity="error" message="Literals is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="148" column="9" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="152" column="9" severity="error" message="The property lazily is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="157" column="9" severity="error" message="The property getter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="161" column="9" severity="error" message="The property setter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="168" column="9" severity="error" message="The function expression is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="169" column="13" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="170" column="21" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="173" column="9" severity="error" message="The function block is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="178" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="182" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="185" column="21" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="190" column="9" severity="error" message="The function take is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="192" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="194" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="198" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="199" column="13" severity="error" message="The property holder is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="202" column="13" severity="error" message="The function make is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="203" column="17" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="208" column="5" severity="error" message="The property topLevelLiteral is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="212" column="5" severity="error" message="The function topLevelFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="213" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="216" column="5" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="216" column="38" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="218" column="7" severity="error" message="Delegating is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="218" column="42" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="219" column="18" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="220" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+</file>
+</checkstyle>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">a</string>
+    <dimen name="gap">4dp</dimen>
+    <color name="c_base">#fff</color>
+    <string name="dotted.base">x</string>
+</resources>

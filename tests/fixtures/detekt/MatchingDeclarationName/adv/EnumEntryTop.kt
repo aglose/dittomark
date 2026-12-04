@@ -1,0 +1,3 @@
+A, B
+
+class Other

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plain">x</string>
+    <string name="qualified">x</string>
+    <string name="other_package">x</string>
+    <string name="in_template">x</string>
+    <string name="in_string_literal">x</string>
+    <string name="in_comment">x</string>
+    <string name="in_kdoc">x</string>
+    <string name="backticked">x</string>
+    <string name="object">x</string>
+    <string name="receiver">x</string>
+    <string name="spread">x</string>
+    <string name="in_annotation">x</string>
+    <string name="in_default_argument">x</string>
+    <string name="in_test">x</string>
+    <string name="callable">x</string>
+    <string name="safe">x</string>
+    <string name="spaced">x</string>
+    <string name="ok">Same name as a framework string</string>
+    <string name="cancel">Same name as a framework string</string>
+    <string name="dotted.name">x</string>
+    <string name="not_r">x</string>
+    <string name="wrong_class">x</string>
+    <string name="open">A soft keyword</string>
+    <string name="value">A soft keyword</string>
+    <color name="plain">#fff</color>
+    <dimen name="plain">1dp</dimen>
+    <integer name="plain">1</integer>
+    <bool name="plain">true</bool>
+    <string-array name="plain" />
+    <plurals name="plain">
+        <item quantity="other">x</item>
+    </plurals>
+    <fraction name="plain">5%</fraction>
+    <style name="Plain" />
+    <style name="Plain.Dotted" />
+    <style name="Only_Underscore" />
+    <string name="unused">x</string>
+</resources>

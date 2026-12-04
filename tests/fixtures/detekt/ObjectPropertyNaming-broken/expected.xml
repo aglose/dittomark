@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Broken.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="8" severity="error" message="NameOnNextLine is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="5" severity="error" message="Private object property names should match the pattern: (_)?[A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="8" column="5" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="8" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="9" severity="error" message="_afterBroken can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="9" column="9" severity="error" message="The property _afterBroken is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="8" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="12" column="8" severity="error" message="EmptyBackticks is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="5" severity="error" message="&lt;no name provided&gt; can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="13" column="5" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="13" column="5" severity="error" message="The property &lt;no name provided&gt; is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="AaptCrash"
+        severity="Fatal"
+        message="This construct can potentially crash `aapt` during a build. Change `@+id/titlebar` to `@id/titlebar` and define the id explicitly using `&lt;item type=&quot;id&quot; name=&quot;titlebar&quot;/>` instead."
+        category="Correctness"
+        priority="8"
+        summary="Potential AAPT crash"
+        explanation="Defining a style which sets `android:id` to a dynamically generated id can cause many versions of `aapt`, the resource packaging tool, to crash. To work around this, declare the id explicitly with `&lt;item type=&quot;id&quot; name=&quot;...&quot; />` instead."
+        errorLine1="        &lt;item name=&quot;android:id&quot;>@+id/titlebar&lt;/item>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="4"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AaptCrash"
+        severity="Fatal"
+        message="This construct can potentially crash `aapt` during a build. Change `@+id/trailing` to `@id/trailing` and define the id explicitly using `&lt;item type=&quot;id&quot; name=&quot;trailing&quot;/>` instead."
+        category="Correctness"
+        priority="8"
+        summary="Potential AAPT crash"
+        explanation="Defining a style which sets `android:id` to a dynamically generated id can cause many versions of `aapt`, the resource packaging tool, to crash. To work around this, declare the id explicitly with `&lt;item type=&quot;id&quot; name=&quot;...&quot; />` instead."
+        errorLine1="        &lt;item name=&quot;android:id&quot;>@+id/trailing"
+        errorLine2="        ^">
+        <location
+            file="res/values/styles.xml"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AaptCrash"
+        severity="Fatal"
+        message="This construct can potentially crash `aapt` during a build. Change `@+id/child` to `@id/child` and define the id explicitly using `&lt;item type=&quot;id&quot; name=&quot;child&quot;/>` instead."
+        category="Correctness"
+        priority="8"
+        summary="Potential AAPT crash"
+        explanation="Defining a style which sets `android:id` to a dynamically generated id can cause many versions of `aapt`, the resource packaging tool, to crash. To work around this, declare the id explicitly with `&lt;item type=&quot;id&quot; name=&quot;...&quot; />` instead."
+        errorLine1="        &lt;item name=&quot;android:id&quot;>@+id/child&lt;/item>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AaptCrash"
+        severity="Fatal"
+        message="This construct can potentially crash `aapt` during a build. Change `@+id/after_comment` to `@id/after_comment` and define the id explicitly using `&lt;item type=&quot;id&quot; name=&quot;after_comment&quot;/>` instead."
+        category="Correctness"
+        priority="8"
+        summary="Potential AAPT crash"
+        explanation="Defining a style which sets `android:id` to a dynamically generated id can cause many versions of `aapt`, the resource packaging tool, to crash. To work around this, declare the id explicitly with `&lt;item type=&quot;id&quot; name=&quot;...&quot; />` instead."
+        errorLine1="        &lt;item name=&quot;android:id&quot;>&lt;!-- c -->@+id/after_comment&lt;/item>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AaptCrash"
+        severity="Fatal"
+        message="This construct can potentially crash `aapt` during a build. Change `@+id/entity` to `@id/entity` and define the id explicitly using `&lt;item type=&quot;id&quot; name=&quot;entity&quot;/>` instead."
+        category="Correctness"
+        priority="8"
+        summary="Potential AAPT crash"
+        explanation="Defining a style which sets `android:id` to a dynamically generated id can cause many versions of `aapt`, the resource packaging tool, to crash. To work around this, declare the id explicitly with `&lt;item type=&quot;id&quot; name=&quot;...&quot; />` instead."
+        errorLine1="        &lt;item name=&quot;android:id&quot;>&amp;#64;+id/entity&lt;/item>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Potential cycle: `Loop` is the implied parent of `Loop.Inner` and this defines the opposite"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;Loop&quot; parent=&quot;@style/Loop.Inner&quot;>"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="31"
+            column="24"/>
+    </issue>
+
+</issues>

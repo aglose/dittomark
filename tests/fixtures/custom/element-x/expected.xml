@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/Cases.kt">
+	<error line="7" column="15" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="8" column="15" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="9" column="28" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="10" column="22" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="15" column="17" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="16" column="25" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="20" column="20" severity="error" message="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead." source="detekt.RunCatchingNotAllowed" />
+	<error line="24" column="27" severity="error" message="Use `PreferenceDataStoreFactory.create(name)` instead of `by preferencesDataStore(...)`." source="detekt.ByPreferencesDataStoreNotAllowed" />
+	<error line="27" column="5" severity="error" message="Use `PreferenceDataStoreFactory.create(name)` instead of `by preferencesDataStore(...)`." source="detekt.ByPreferencesDataStoreNotAllowed" />
+</file>
+</checkstyle>

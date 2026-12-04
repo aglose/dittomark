@@ -1,0 +1,3 @@
+class User {
+    companion object
+}

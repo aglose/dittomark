@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button android:id="@+id/before" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+    <!-- a barrier without a direction is a view like any other -->
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/undirected"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="before" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="end"
+        app:constraint_referenced_ids="before" />
+
+    <!-- lint stops at a barrier that has a direction: nothing after it is looked at -->
+    <Button android:id="@+id/after" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</androidx.constraintlayout.widget.ConstraintLayout>

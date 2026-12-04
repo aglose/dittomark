@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <!-- Decided where they are met -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/a" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/b" tools:ignore="TextFields" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="text" tools:ignore="TextFields" />
+    <!-- Decided at the end, from the style -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/c" style="@style/NoInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/d" style="@style/NoInput" tools:ignore="TextFields" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/WithInput" tools:ignore="TextFields" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/WithInput" tools:ignore="LabelFor,TextFields" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/WithInput" tools:ignore="LabelFor" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp" tools:ignore="TextFields">
+        <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/e" style="@style/NoInput" />
+        <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/f" />
+    </FrameLayout>
+</LinearLayout>

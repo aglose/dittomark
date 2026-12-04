@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="example_without_number">
+        <item quantity="two">%d things</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    orientation="vertical"
+    style="@style/x">
+
+    <Button
+        android:id="@+id/b"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        text="Button" class="x" layout="@layout/binding" package="p" split="s" coreApp="true" />
+
+    <view class="foo.Bar" custom="x" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <com.example.Custom custom="x" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <android.widget.Button text="x" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <android.support.v7.widget.Foo text="x" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <androidx.appcompat.widget.Foo text="x" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <androidx.constraintlayout.widget.ConstraintLayout layout_width="wrap_content" android:layout_height="wrap_content">
+        <androidx.constraintlayout.widget.Guideline orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <android.support.constraint.Guideline orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <android.support.constraint.ConstraintLayout layout_width="wrap_content" android:layout_height="wrap_content" />
+    <androidx.constraintlayout.widget.Barrier orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <fragment name="x.Y" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <include layout="@layout/binding" foo="bar" />
+    <TextView app:srcCompat="@drawable/d" tools:text="x" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        Text="x"   layout_width  =  "1dp" />
+    <View android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</LinearLayout>

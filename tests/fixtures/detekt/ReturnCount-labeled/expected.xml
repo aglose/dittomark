@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="18" column="12" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="24" column="21" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="36" column="21" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="42" column="18" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="49" column="8" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="54" column="19" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="63" column="5" severity="error" message="Function nestedOwners has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="86" column="5" severity="error" message="Function localClassCtor has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="114" column="5" severity="error" message="Function inTemplate has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="119" column="5" severity="error" message="Function inOperators has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="126" column="5" severity="error" message="Function inTry has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="136" column="5" severity="error" message="Function inWhen has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="148" column="5" severity="error" message="Function inLoops has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="155" column="5" severity="error" message="Function oneLine has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="177" column="13" severity="error" message="Function inner has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="193" column="13" severity="error" message="Function inInit has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="266" column="5" severity="error" message="Function guardAnnotated has 5 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="275" column="5" severity="error" message="Function guardLabeled has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="281" column="5" severity="error" message="Function guardParen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="287" column="5" severity="error" message="Function guardParenElvis has 6 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="296" column="5" severity="error" message="Function guardElvisChain has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="303" column="5" severity="error" message="Function guardElvisTwo has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="309" column="5" severity="error" message="Function guardElvisRun has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="315" column="5" severity="error" message="Function guardElvisParenReturn has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="321" column="5" severity="error" message="Function guardReturnElvis has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="327" column="5" severity="error" message="Function guardConditionReturn has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="333" column="5" severity="error" message="Function guardConditionElvis has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="339" column="5" severity="error" message="Function guardBlockLast has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="352" column="5" severity="error" message="Function guardNestedIf has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="360" column="5" severity="error" message="Function guardElse has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="366" column="5" severity="error" message="Function guardEmptyElse has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="372" column="5" severity="error" message="Function guardElseIf has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="378" column="5" severity="error" message="Function guardThrow has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="385" column="5" severity="error" message="Function guardThenLocal has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="394" column="5" severity="error" message="Function guardLocalFun has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="404" column="5" severity="error" message="Function guardLocalFunNoElvis has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="413" column="5" severity="error" message="Function guardLambdaStatement has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="420" column="5" severity="error" message="Function guardWhen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="428" column="5" severity="error" message="Function guardEmptyThen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="435" column="5" severity="error" message="Function guardSemicolonThen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="450" column="5" severity="error" message="Function guardComment has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="461" column="18" severity="error" message="Function foo has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="471" column="9" severity="error" message="Function chained has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="478" column="9" severity="error" message="Function safe has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="485" column="9" severity="error" message="Function thisCall has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="492" column="9" severity="error" message="Function superAssign has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="499" column="9" severity="error" message="Function superLabeled has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="518" column="9" severity="error" message="Function equalsNot has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="524" column="9" severity="error" message="Function test has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="530" column="31" severity="error" message="Function plus has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="544" column="13" severity="error" message="Function in companion has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="553" column="9" severity="error" message="Function withDefault has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="562" column="22" severity="error" message="Function f has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+</file>
+<file name="Cases.kt">
+	<error line="9" column="5" severity="error" message="Function ifGuard has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="18" column="5" severity="error" message="Function ifGuardWithBody has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="30" column="5" severity="error" message="Function tooComplicatedGuard has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="46" column="5" severity="error" message="Function elvisGuard has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="55" column="5" severity="error" message="Function ifGuardNotFirst has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="64" column="5" severity="error" message="Function elvisGuardNotFirst has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="73" column="5" severity="error" message="Function interleaved has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="81" column="5" severity="error" message="Function annotatedGuard has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="90" column="5" severity="error" message="Function multipleGuards has 6 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="110" column="18" severity="error" message="Function a has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="121" column="18" severity="error" message="Function a has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="131" column="18" severity="error" message="Function a has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="141" column="5" severity="error" message="Function threeReturns has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="158" column="5" severity="error" message="Function test has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="167" column="5" severity="error" message="Function factorial has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="176" column="5" severity="error" message="Function fac has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="185" column="5" severity="error" message="Function fansOfFactorial has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="211" column="5" severity="error" message="Function withTwoInnerObjectsExceeded has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="258" column="9" severity="error" message="Function scoped has 5 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="274" column="9" severity="error" message="Function back ticked has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="304" column="12" severity="error" message="Function unlabeledInLambda has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="325" column="9" severity="error" message="Function inner has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="334" column="13" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="343" column="25" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="349" column="5" severity="error" message="Function accessorInLocalObject has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="366" column="13" severity="error" message="Function local has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="376" column="5" severity="error" message="Function returnsInExpressions has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="383" column="5" severity="error" message="Function guardVariants has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="389" column="5" severity="error" message="Function guardWithElse has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="395" column="5" severity="error" message="Function guardLabeledStatement has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="401" column="5" severity="error" message="Function guardReturnInCondition has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="407" column="5" severity="error" message="Function guardNestedLambdaFirst has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="416" column="5" severity="error" message="Function guardParenthesizedElvis has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="422" column="5" severity="error" message="Function guardElvisInArgument has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="428" column="5" severity="error" message="Function guardSafeSuper has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="435" column="5" severity="error" message="Function guardEmptyThen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="443" column="5" severity="error" message="Function guardMultiAnnotated has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="451" column="5" severity="error" message="Function guardElseIf has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="457" column="5" severity="error" message="Function guardBlockNotLast has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="466" column="5" severity="error" message="Function guardWhen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="474" column="5" severity="error" message="Function guardAssignment has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="481" column="5" severity="error" message="Function guardOnlyGuards has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="488" column="5" severity="error" message="Function guardThrowIsNotReturn has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="512" column="9" severity="error" message="Function m has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="523" column="47" severity="error" message="Function complex has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+</file>
+</checkstyle>

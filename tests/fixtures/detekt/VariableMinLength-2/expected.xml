@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="106" column="17" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="107" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="109" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="136" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="273" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="357" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+</file>
+<file name="Cases.kt">
+	<error line="3" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="14" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="39" column="5" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="41" column="5" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="42" column="5" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="47" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="48" column="11" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="58" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="63" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="64" column="17" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="65" column="18" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="69" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="93" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="99" column="17" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="103" column="17" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="105" column="19" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="116" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="120" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="121" column="19" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="126" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="131" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="134" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+</file>
+<file name="Columns.kt">
+	<error line="8" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+	<error line="10" column="9" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+</file>
+<file name="Crlf.kt">
+	<error line="10" column="13" severity="error" message="Variable names should be at least 2 characters long." source="detekt.VariableMinLength" />
+</file>
+</checkstyle>

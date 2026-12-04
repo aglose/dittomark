@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@+id/outside" android:layout_width="1dp" android:layout_height="1dp" />
+    <android.support.constraint.ConstraintLayout android:id="@+id/old" android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/o1" app:layout_constraintTop_toTopOf="@id/outside" android:layout_width="1dp" android:layout_height="1dp" />
+        <android.support.constraint.Group android:id="@+id/og" app:constraint_referenced_ids="o1,outside" android:layout_width="1dp" android:layout_height="1dp" />
+    </android.support.constraint.ConstraintLayout>
+    <android.support.percent.PercentRelativeLayout android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/p1" android:layout_below="@id/outside" android:layout_width="1dp" android:layout_height="1dp" />
+        <View android:id="@+id/p2" android:layout_below="@id/p1" app:constraint_referenced_ids="outside" android:layout_width="1dp" android:layout_height="1dp" />
+    </android.support.percent.PercentRelativeLayout>
+    <!-- not one of the layouts lint knows to have constraints between children -->
+    <androidx.percentlayout.widget.PercentRelativeLayout android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/q1" android:layout_below="@id/outside" android:layout_width="1dp" android:layout_height="1dp" />
+    </androidx.percentlayout.widget.PercentRelativeLayout>
+    <androidx.coordinatorlayout.widget.CoordinatorLayout android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/k1" app:layout_anchor="@id/outside" android:layout_width="1dp" android:layout_height="1dp" />
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</FrameLayout>

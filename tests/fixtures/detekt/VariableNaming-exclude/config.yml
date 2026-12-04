@@ -1,0 +1,4 @@
+naming:
+  VariableNaming:
+    active: true
+    excludeClassPattern: 'Foo|Bar'

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_markup">x</string>
+    <string name="app_plain"><b>x</b></string>
+    <string name="lib_only"><b>x</b></string>
+</resources>

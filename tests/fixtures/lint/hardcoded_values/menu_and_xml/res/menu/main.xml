@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/hard"
+        android:title="Settings" />
+    <item
+        android:id="@+id/soft"
+        android:title="@string/hello" />
+    <item
+        android:id="@+id/condensed"
+        android:title="@string/hello"
+        android:titleCondensed="Not looked at"
+        android:contentDescription="Described"
+        app:title="app title" />
+    <item android:id="@+id/sub" android:title="@string/hello">
+        <menu>
+            <item android:id="@+id/nested" android:title="Nested" />
+        </menu>
+    </item>
+</menu>

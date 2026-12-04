@@ -1,0 +1,414 @@
+//! Rules: what one is, how it reports, and the list of all of them.
+//!
+//! A detekt rule (`KtRule`) names the node kinds it wants and is called once per such node, during
+//! the one walk every Kotlin file gets; all rules share that walk. A lint check (`LintCheck`) is
+//! lint's detector: it owns one or more issues, and can look at Kotlin nodes, XML elements and
+//! attributes, Gradle scripts, and, once every file has been seen, at facts gathered across the
+//! whole project. Rules hold no per-file state, so one instance serves every thread.
+
+use crate::config::RuleConfig;
+use crate::kotlin::{KtFile, K};
+use crate::project::{Project, ProjectSink};
+use crate::xml::{Attr, XmlFile};
+
+pub mod android;
+pub mod detekt;
+pub mod lint;
+pub mod prelude;
+pub mod psi;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Origin {
+    /// A rule that reports what detekt's rule of the same id reports.
+    Detekt,
+    /// A check that reports what Android lint's issue of the same id reports.
+    Lint,
+    /// A project's own rule, from a rule pack (`custom`) or a Rust rule crate.
+    Custom,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, PartialOrd, Ord)]
+pub enum Severity {
+    Info,
+    Warning,
+    Error,
+}
+
+pub struct RuleMeta {
+    pub id: &'static str,
+    pub origin: Origin,
+    /// detekt's rule set (`style`, `complexity`, …) or lint's category.
+    pub set: &'static str,
+    pub default_active: bool,
+    pub severity: Severity,
+    /// Path globs the rule skips unless its configuration says otherwise (detekt's default
+    /// `excludes`, mostly test source sets).
+    pub default_excludes: &'static [&'static str],
+    /// Other names `@Suppress` accepts for this rule.
+    pub aliases: &'static [&'static str],
+}
+
+/// What kind of Android resource file an XML document is, from the directory it is in.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum XmlKind {
+    Manifest,
+    Layout,
+    Values,
+    Drawable,
+    Mipmap,
+    Menu,
+    Xml,
+    Navigation,
+    Color,
+    Anim,
+    Animator,
+    Transition,
+    Font,
+    Raw,
+    Other,
+}
+
+/// Every kind of XML file, for a check that looks at all of them.
+pub const ALL_XML: &[XmlKind] = &[
+    XmlKind::Manifest,
+    XmlKind::Layout,
+    XmlKind::Values,
+    XmlKind::Drawable,
+    XmlKind::Mipmap,
+    XmlKind::Menu,
+    XmlKind::Xml,
+    XmlKind::Navigation,
+    XmlKind::Color,
+    XmlKind::Anim,
+    XmlKind::Animator,
+    XmlKind::Transition,
+    XmlKind::Font,
+    XmlKind::Raw,
+    XmlKind::Other,
+];
+
+/// Every resource file, but not the manifest.
+pub const ALL_RESOURCES: &[XmlKind] = &[
+    XmlKind::Layout,
+    XmlKind::Values,
+    XmlKind::Drawable,
+    XmlKind::Mipmap,
+    XmlKind::Menu,
+    XmlKind::Xml,
+    XmlKind::Navigation,
+    XmlKind::Color,
+    XmlKind::Anim,
+    XmlKind::Animator,
+    XmlKind::Transition,
+    XmlKind::Font,
+    XmlKind::Raw,
+    XmlKind::Other,
+];
+
+/// For `LintCheck::elements` / `attributes`: every element, or every attribute.
+pub const ALL: &[&str] = &["*"];
+
+pub trait KtRule: Send + Sync {
+    fn meta(&self) -> &'static RuleMeta;
+    /// Read this rule's options. Called once, before any file.
+    fn configure(&mut self, _cfg: &RuleConfig) {}
+    /// The node kinds `node` should be called for.
+    fn kinds(&self) -> &'static [K] {
+        &[]
+    }
+    fn node(&self, _f: &KtFile, _n: u32, _out: &mut Sink) {}
+    /// Called once per file, before its nodes; for rules about lines, comments or the file itself.
+    fn file(&self, _f: &KtFile, _out: &mut Sink) {}
+}
+
+/// A lint detector: one piece of logic reporting one or more issues.
+///
+/// It says which files it looks at by which hooks it asks for, exactly as a lint `Detector` does
+/// with `getApplicableElements`, `getApplicableAttributes` and its scanners. A finding names the
+/// issue it is for: `out.report(&ISSUE, …)`.
+pub trait LintCheck: Send + Sync {
+    /// The issues this check can report. A check runs if any of them is on.
+    fn issues(&self) -> &'static [&'static RuleMeta];
+    fn configure(&mut self, _cfg: &RuleConfig) {}
+
+    // Kotlin sources.
+    /// The node kinds `node` should be called for, in `.kt` files.
+    fn kinds(&self) -> &'static [K] {
+        &[]
+    }
+    fn node(&self, _f: &KtFile, _n: u32, _out: &mut Sink) {}
+    /// Whether `kt_file` should be called, once per `.kt` file before its nodes.
+    fn wants_kt_file(&self) -> bool {
+        false
+    }
+    fn kt_file(&self, _f: &KtFile, _out: &mut Sink) {}
+
+    // Gradle Kotlin scripts (`*.gradle.kts`), parsed as Kotlin.
+    fn gradle_kinds(&self) -> &'static [K] {
+        &[]
+    }
+    fn gradle_node(&self, _f: &KtFile, _n: u32, _out: &mut Sink) {}
+
+    // XML: resource files and manifests.
+    /// The kinds of XML file this check looks at. Empty: none.
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        &[]
+    }
+    /// Element names `element` should be called for (`ALL` for every element).
+    fn elements(&self) -> &'static [&'static str] {
+        &[]
+    }
+    /// Attribute names, without namespace prefix, `attribute` should be called for (`ALL` for
+    /// every attribute). The check tests the prefix itself (`f.is_android(a)`).
+    fn attributes(&self) -> &'static [&'static str] {
+        &[]
+    }
+    fn element(&self, _f: &XmlFile, _e: u32, _out: &mut Sink) {}
+    fn attribute(&self, _f: &XmlFile, _e: u32, _a: &Attr, _out: &mut Sink) {}
+    /// Whether `xml_file` should be called, once per XML file before its elements.
+    fn wants_xml_file(&self) -> bool {
+        false
+    }
+    fn xml_file(&self, _f: &XmlFile, _out: &mut Sink) {}
+
+    // The project as a whole.
+    /// Whether `finish` should be called. Such a check may record facts while files go by
+    /// (`out.fact(…)`) and reads them, and the facts every project check shares (resources
+    /// defined and used, classes declared), in `finish`.
+    fn wants_project(&self) -> bool {
+        false
+    }
+    fn finish(&self, _p: &Project, _out: &mut ProjectSink) {}
+}
+
+/// A finding before it has a file: where in the file, and what to say.
+pub struct Raw {
+    pub rule: u16,
+    pub off: u32,
+    /// The node (Kotlin) or element (XML) it is about, for suppression. `u32::MAX` for none.
+    pub node: u32,
+    pub msg: String,
+}
+
+/// A range of the fact store's bytes: a name, a value, whatever a fact needs to carry.
+#[derive(Clone, Copy, Default, Debug)]
+pub struct Str {
+    pub start: u32,
+    pub len: u32,
+}
+
+/// Something a check noted about one place in one file, to be read when all files have been seen.
+#[derive(Clone, Copy, Debug)]
+pub struct Fact {
+    /// The check that recorded it (`CORE` for the shared ones).
+    pub owner: u16,
+    /// What kind of fact, in the owner's own numbering.
+    pub tag: u16,
+    pub file: u32,
+    pub off: u32,
+    /// The node or element it is about (`u32::MAX` for none); meaningless once its file is gone,
+    /// kept only until the engine has read the suppressions around it.
+    pub node: u32,
+    pub line: u32,
+    pub col: u32,
+    pub anchor: u32,
+    pub a: Str,
+    pub b: Str,
+    pub c: Str,
+    /// Issue ids suppressed at this place (`tools:ignore`, `@Suppress`), comma-separated.
+    pub ignore: Str,
+    pub n: u64,
+}
+
+/// The owner of the facts every project check may read.
+pub const CORE: u16 = u16::MAX;
+
+/// Facts recorded by one thread: the facts and the bytes their strings point into.
+#[derive(Default)]
+pub struct FactBuf {
+    pub facts: Vec<Fact>,
+    pub bytes: Vec<u8>,
+    /// Hashes of names mentioned in code (see `Sink::mention`).
+    pub mentions: std::collections::HashSet<u64, IdHash>,
+}
+
+impl FactBuf {
+    pub fn put(&mut self, s: &[u8]) -> Str {
+        let start = self.bytes.len() as u32;
+        self.bytes.extend_from_slice(s);
+        Str { start, len: s.len() as u32 }
+    }
+}
+
+/// A hasher for keys that are already hashes.
+#[derive(Default, Clone, Copy)]
+pub struct IdHash;
+
+impl std::hash::BuildHasher for IdHash {
+    type Hasher = IdHasher;
+    fn build_hasher(&self) -> IdHasher {
+        IdHasher(0)
+    }
+}
+
+pub struct IdHasher(u64);
+
+impl std::hash::Hasher for IdHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0 << 8) | b as u64;
+        }
+    }
+    fn write_u64(&mut self, n: u64) {
+        self.0 = n;
+    }
+}
+
+/// FNV-1a, 64 bits: the hash of a name wherever lintel compares names across files.
+#[inline]
+pub fn name_hash(s: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for &b in s {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+/// Where a rule reports. The engine sets it up before calling each rule.
+pub struct Sink {
+    /// The rule being run, for a `KtRule`.
+    pub rule: u16,
+    pub raw: Vec<Raw>,
+    /// The issues of the lint check being run, and the index of the first of them.
+    pub issues: &'static [&'static RuleMeta],
+    pub base: u16,
+    /// The lint check being run: the owner of the facts it records.
+    pub owner: u16,
+    pub facts: FactBuf,
+}
+
+impl Sink {
+    pub fn new() -> Sink {
+        Sink { rule: 0, raw: Vec::new(), issues: &[], base: 0, owner: 0, facts: FactBuf::default() }
+    }
+
+    // --- detekt rules: one rule, one id -----------------------------------------------------
+
+    /// Report at a byte offset, about a node (which decides what `@Suppress` applies).
+    #[inline]
+    pub fn at(&mut self, node: u32, off: u32, msg: impl Into<String>) {
+        self.raw.push(Raw { rule: self.rule, off, node, msg: msg.into() });
+    }
+
+    /// Report at the start of a node.
+    pub fn node(&mut self, f: &KtFile, n: u32, msg: impl Into<String>) {
+        let off = f.span(n).0;
+        self.at(n, off, msg);
+    }
+
+    /// Report at a declaration's name (or at its start, if it has none).
+    pub fn name(&mut self, f: &KtFile, decl: u32, msg: impl Into<String>) {
+        let at = f.name_node(decl).unwrap_or(decl);
+        let off = f.span(at).0;
+        self.at(decl, off, msg);
+    }
+
+    /// Report at a token of a node.
+    pub fn tok(&mut self, f: &KtFile, n: u32, tok: u32, msg: impl Into<String>) {
+        self.at(n, f.tok(tok).start, msg);
+    }
+
+    // --- lint checks: the finding names its issue -------------------------------------------
+
+    #[inline]
+    fn issue_index(&self, issue: &'static RuleMeta) -> u16 {
+        let i = self.issues.iter().position(|m| std::ptr::eq(*m, issue)).expect("a check reports only the issues it lists in issues()");
+        self.base + i as u16
+    }
+
+    /// Report an issue at a byte offset, about a Kotlin node or an XML element (which decides
+    /// what `@Suppress` or `tools:ignore` applies; `u32::MAX` for neither).
+    pub fn report(&mut self, issue: &'static RuleMeta, node: u32, off: u32, msg: impl Into<String>) {
+        let rule = self.issue_index(issue);
+        self.raw.push(Raw { rule, off, node, msg: msg.into() });
+    }
+
+    /// Report an issue at the start of a Kotlin node.
+    pub fn report_node(&mut self, issue: &'static RuleMeta, f: &KtFile, n: u32, msg: impl Into<String>) {
+        self.report(issue, n, f.span(n).0, msg);
+    }
+
+    /// Report an issue at a declaration's name.
+    pub fn report_name(&mut self, issue: &'static RuleMeta, f: &KtFile, decl: u32, msg: impl Into<String>) {
+        let at = f.name_node(decl).unwrap_or(decl);
+        self.report(issue, decl, f.span(at).0, msg);
+    }
+
+    /// Report an issue at an XML element (its `<`).
+    pub fn report_elem(&mut self, issue: &'static RuleMeta, f: &XmlFile, e: u32, msg: impl Into<String>) {
+        self.report(issue, e, f.doc.elems[e as usize].start, msg);
+    }
+
+    /// Report an issue at an XML attribute (the start of its name), as lint does for
+    /// `context.getLocation(attribute)`.
+    pub fn report_attr(&mut self, issue: &'static RuleMeta, e: u32, a: &Attr, msg: impl Into<String>) {
+        self.report(issue, e, a.name_start, msg);
+    }
+
+    /// Report an issue at an XML attribute's value, as lint does for `getValueLocation`.
+    pub fn report_value(&mut self, issue: &'static RuleMeta, e: u32, a: &Attr, msg: impl Into<String>) {
+        self.report(issue, e, a.value_start, msg);
+    }
+
+    // --- facts ------------------------------------------------------------------------------
+
+    /// Note something about this place for `finish` to read: a tag of the check's own choosing,
+    /// up to three strings and a number. `node` is the Kotlin node or XML element it is about.
+    pub fn fact(&mut self, tag: u16, node: u32, off: u32, a: &[u8], b: &[u8], c: &[u8], n: u64) {
+        self.fact_as(self.owner, tag, node, off, a, b, c, n);
+    }
+
+    pub(crate) fn fact_as(&mut self, owner: u16, tag: u16, node: u32, off: u32, a: &[u8], b: &[u8], c: &[u8], n: u64) {
+        let a = self.facts.put(a);
+        let b = self.facts.put(b);
+        let c = self.facts.put(c);
+        self.facts.facts.push(Fact { owner, tag, file: 0, off, node, line: 0, col: 0, anchor: 0, a, b, c, ignore: Str::default(), n });
+    }
+
+    /// Note that code mentions a name, for checks that ask whether anything in the project does
+    /// (`Project::mentioned`).
+    #[inline]
+    pub fn mention(&mut self, name: &[u8]) {
+        self.facts.mentions.insert(name_hash(name));
+    }
+}
+
+impl Default for Sink {
+    fn default() -> Sink {
+        Sink::new()
+    }
+}
+
+pub struct Registry {
+    pub kt: Vec<Box<dyn KtRule>>,
+    pub checks: Vec<Box<dyn LintCheck>>,
+}
+
+impl Registry {
+    pub fn all() -> Registry {
+        let mut r = Registry { kt: Vec::new(), checks: Vec::new() };
+        detekt::register(&mut r);
+        lint::register(&mut r);
+        r
+    }
+
+    /// Every rule's metadata: detekt rules first, then each lint check's issues in turn. A rule's
+    /// index here is its id everywhere else in the engine.
+    pub fn metas(&self) -> Vec<&'static RuleMeta> {
+        self.kt.iter().map(|r| r.meta()).chain(self.checks.iter().flat_map(|c| c.issues().iter().copied())).collect()
+    }
+}

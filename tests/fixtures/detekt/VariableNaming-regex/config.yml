@@ -1,0 +1,7 @@
+# Patterns where lintel's regex matcher and java.util.regex disagree (see Regex.kt for each).
+naming:
+  VariableNaming:
+    active: true
+    aliases: ['PropertyName']
+    variablePattern: '\p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\Bé'
+    privateVariablePattern: '(?i)[a-z]+'

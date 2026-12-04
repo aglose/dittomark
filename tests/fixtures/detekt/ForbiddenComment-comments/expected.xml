@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="5" column="1" severity="error" message="This comment contains &apos;STOPSHIP&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="6" column="1" severity="error" message="This comment contains &apos;Banana&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="7" column="1" severity="error" message="This comment contains &apos;(?i)bAnAnA split&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="8" column="1" severity="error" message="This comment contains &apos;(?i)bAnAnA split&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="10" column="1" severity="error" message="This comment contains &apos;STOPSHIP&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="11" column="1" severity="error" message="This comment contains &apos;^(?i)REVIEW\b&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="12" column="1" severity="error" message="This comment contains &apos;^(?i)REVIEW\b&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="13" column="1" severity="error" message="This comment contains &apos;^(?i)REVIEW\b&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="14" column="1" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="15" column="1" severity="error" message="This comment contains &apos;STOPSHIP&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="15" column="1" severity="error" message="This comment contains &apos;^(?i)REVIEW\b&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="16" column="1" severity="error" message="This comment contains &apos;STOPSHIP&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="16" column="1" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="18" column="1" severity="error" message="This comment contains &apos;to do&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="20" column="1" severity="error" message="This comment contains &apos;a/b&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="23" column="1" severity="error" message="This comment contains &apos; $&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="23" column="1" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="24" column="1" severity="error" message="This comment contains &apos;^\t&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="25" column="1" severity="error" message="This comment contains &apos;^\t&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="27" column="1" severity="error" message="This comment contains &apos;BUG:(?! https://github\.com/company/repo/issues/\d+).*&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="28" column="1" severity="error" message="This comment contains &apos;@author&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="29" column="1" severity="error" message="This comment contains &apos; $&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="30" column="1" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="32" column="1" severity="error" message="This comment contains &apos;qux\Z&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="36" column="5" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="45" column="5" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="53" column="5" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="57" column="5" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="61" column="5" severity="error" message="This comment contains &apos; $&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="61" column="5" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="67" column="14" severity="error" message="This comment contains &apos;^: .+$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="71" column="17" severity="error" message="This comment contains &apos;^: .+$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="76" column="1" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="76" column="1" severity="error" message="This comment contains &apos;qux\Z&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="81" column="1" severity="error" message="This comment contains &apos;(?-m)^baz&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="91" column="1" severity="error" message="This comment contains &apos;^one.*three$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="96" column="1" severity="error" message="This comment contains &apos;(?-s)^one.*two$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="98" column="1" severity="error" message="This comment contains &apos;\n\n\n&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="98" column="1" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="106" column="1" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="115" column="1" severity="error" message="This comment contains &apos; $&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="115" column="1" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="117" column="1" severity="error" message="This comment contains &apos; $&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="128" column="1" severity="error" message="This comment contains &apos;to do&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="129" column="1" severity="error" message="This comment contains &apos;^    code&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="129" column="1" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="134" column="2" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="134" column="2" severity="error" message="This comment contains &apos;qux\Z&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="145" column="4" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="149" column="2" severity="error" message="This comment contains &apos;\n\n\n&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="149" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="158" column="2" severity="error" message="This comment contains &apos;\n\n\n&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="158" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="171" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="194" column="2" severity="error" message="This comment contains &apos; $&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="200" column="2" severity="error" message="This comment contains &apos;^    code&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="200" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="200" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="211" column="2" severity="error" message="This comment contains &apos;^    code&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="211" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="217" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="223" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="231" column="2" severity="error" message="This comment contains &apos;\n\n\n&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="231" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="243" column="2" severity="error" message="This comment contains &apos;^    code&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="243" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="250" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="255" column="2" severity="error" message="This comment contains &apos;(?i)bAnAnA split&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="255" column="2" severity="error" message="This comment contains &apos;Banana&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="261" column="2" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="262" column="4" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="263" column="4" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="263" column="4" severity="error" message="This comment contains &apos;qux\Z&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="275" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="281" column="2" severity="error" message="This comment contains &apos;^(?i)REVIEW\b&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="289" column="2" severity="error" message="This comment contains &apos;\Afoo&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="306" column="2" severity="error" message="This comment contains &apos;BUG:(?! https://github\.com/company/repo/issues/\d+).*&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="312" column="2" severity="error" message="This comment contains &apos;^    code&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="312" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="322" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="328" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="334" column="2" severity="error" message="This comment contains &apos;^ &apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="334" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+	<error line="341" column="2" severity="error" message="This comment contains &apos;^$&apos; that has been defined as forbidden." source="detekt.ForbiddenComment" />
+</file>
+</checkstyle>

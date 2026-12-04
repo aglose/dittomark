@@ -1,0 +1,599 @@
+//! The `lintel` command.
+
+use lintel::baseline::Baseline;
+use lintel::config::Config;
+use lintel::engine::{Engine, Run};
+use lintel::kotlin::{KtFile, KtWorkspace, K};
+use lintel::oracle;
+use lintel::report::{self, Format};
+use lintel::rules::{Origin, Severity};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+
+const USAGE: &str = "\
+lintel: detekt's and Android lint's rules as one fast check.
+
+Usage:
+  lintel check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
+  lintel baseline [ROOT] [options]   Write the baseline from the current findings
+  lintel rules                       List every rule, and whether it is implemented
+  lintel parity [ROOT] [options]     Compare with detekt's / lint's own reports
+  lintel dump FILE                   Print a Kotlin file's syntax tree
+  lintel parse-check PATH...         Parse Kotlin files and report syntax errors
+  lintel test-rules PACK...          Run the examples in custom rule packs
+
+Options:
+  --config FILE          lintel.toml (default: ROOT/lintel.toml, if there is one)
+  --detekt-config FILE   A detekt configuration file to read rules' settings from
+  --all-rules            Turn on every detekt rule, as detekt's --all-rules does
+  --no-default-config    Only rules the detekt configuration turns on are active
+  --include GLOB         Check only files matching (may repeat)
+  --exclude GLOB         Skip files matching (may repeat)
+  --baseline FILE        The baseline file (default: from lintel.toml)
+  --no-baseline          Report every finding
+  --strict               Also fail if the baseline holds findings that are gone
+  --only RULE[,RULE]     Run only these rules
+  --min-sdk N            minSdkVersion, for the lint checks that need it
+  --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
+  --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
+  --import-lint FILE     Also take findings from a real lint XML report (may repeat)
+  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
+  --format FORMAT        text (default), github, json, sarif
+  --output FILE          Write the report there instead of to standard output
+  --threads N            Worker threads (default: one per core)
+  --stats                Print timings and counts to standard error
+  --quiet                Print nothing but the report
+Parity options:
+  --detekt-report FILE   detekt's checkstyle (XML) report
+  --lint-report FILE     A lint XML report or lint baseline
+  --lint-base DIR        The module the lint report's relative paths start from
+  --all                  List rules lintel doesn't implement too
+  --examples             Show a few of the findings that differ
+";
+
+struct Args {
+    root: PathBuf,
+    config: Option<PathBuf>,
+    detekt_config: Option<PathBuf>,
+    all_rules: bool,
+    no_default_config: bool,
+    include: Vec<String>,
+    exclude: Vec<String>,
+    baseline: Option<PathBuf>,
+    no_baseline: bool,
+    strict: bool,
+    only: Vec<String>,
+    min_sdk: Option<u32>,
+    lint_config: Option<PathBuf>,
+    rule_packs: Vec<PathBuf>,
+    import_lint: Vec<PathBuf>,
+    import_detekt: Vec<PathBuf>,
+    format: Format,
+    output: Option<PathBuf>,
+    threads: usize,
+    stats: bool,
+    quiet: bool,
+    detekt_report: Option<PathBuf>,
+    lint_report: Option<PathBuf>,
+    lint_base: String,
+    all: bool,
+    examples: bool,
+    rest: Vec<String>,
+}
+
+fn parse_args(args: &[String]) -> Result<Args, String> {
+    let mut a = Args {
+        root: PathBuf::from("."),
+        config: None,
+        detekt_config: None,
+        all_rules: false,
+        no_default_config: false,
+        include: Vec::new(),
+        exclude: Vec::new(),
+        baseline: None,
+        no_baseline: false,
+        strict: false,
+        only: Vec::new(),
+        min_sdk: None,
+        lint_config: None,
+        rule_packs: Vec::new(),
+        import_lint: Vec::new(),
+        import_detekt: Vec::new(),
+        format: Format::Text,
+        output: None,
+        threads: 0,
+        stats: false,
+        quiet: false,
+        detekt_report: None,
+        lint_report: None,
+        lint_base: String::new(),
+        all: false,
+        examples: false,
+        rest: Vec::new(),
+    };
+    let mut i = 0;
+    let mut root_set = false;
+    while i < args.len() {
+        let arg = args[i].as_str();
+        let mut value = || -> Result<String, String> {
+            i += 1;
+            args.get(i).cloned().ok_or_else(|| format!("{arg} needs a value"))
+        };
+        match arg {
+            "--config" => a.config = Some(PathBuf::from(value()?)),
+            "--detekt-config" => a.detekt_config = Some(PathBuf::from(value()?)),
+            "--all-rules" => a.all_rules = true,
+            "--no-default-config" => a.no_default_config = true,
+            "--include" => a.include.extend(split_globs(&value()?)),
+            "--exclude" => a.exclude.extend(split_globs(&value()?)),
+            "--baseline" => a.baseline = Some(PathBuf::from(value()?)),
+            "--no-baseline" => a.no_baseline = true,
+            "--strict" => a.strict = true,
+            "--only" => a.only = value()?.split(',').map(|s| s.trim().to_string()).collect(),
+            "--min-sdk" => a.min_sdk = value()?.parse().ok(),
+            "--lint-config" => a.lint_config = Some(PathBuf::from(value()?)),
+            "--rules" => a.rule_packs.push(PathBuf::from(value()?)),
+            "--import-lint" => a.import_lint.push(PathBuf::from(value()?)),
+            "--import-detekt" => a.import_detekt.push(PathBuf::from(value()?)),
+            "--format" => {
+                let v = value()?;
+                a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
+            }
+            "--output" => a.output = Some(PathBuf::from(value()?)),
+            "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
+            "--stats" => a.stats = true,
+            "--quiet" => a.quiet = true,
+            "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
+            "--lint-report" => a.lint_report = Some(PathBuf::from(value()?)),
+            "--lint-base" => a.lint_base = value()?,
+            "--all" => a.all = true,
+            "--examples" => a.examples = true,
+            _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
+            _ => {
+                if !root_set {
+                    a.root = PathBuf::from(arg);
+                    root_set = true;
+                }
+                a.rest.push(arg.to_string());
+            }
+        }
+        i += 1;
+    }
+    Ok(a)
+}
+
+fn build_config(a: &Args) -> Result<Config, String> {
+    let root = a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?;
+    let toml = a.config.clone().or_else(|| {
+        let p = root.join("lintel.toml");
+        p.exists().then_some(p)
+    });
+    let mut cfg = match toml {
+        Some(p) => Config::load(root, &p)?,
+        None => Config::new(root),
+    };
+    if let Some(p) = &a.detekt_config {
+        let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
+        cfg.detekt = lintel::yaml::parse(&text);
+    }
+    if a.all_rules {
+        cfg.detekt_all_rules = true;
+    }
+    if let Some(p) = &a.lint_config {
+        cfg.load_lint_xml(p)?;
+    }
+    if a.no_default_config {
+        cfg.detekt_defaults = false;
+    }
+    cfg.include.extend(a.include.iter().cloned());
+    cfg.exclude.extend(a.exclude.iter().cloned());
+    if let Some(b) = &a.baseline {
+        cfg.baseline = Some(b.clone());
+    }
+    if a.no_baseline {
+        cfg.baseline = None;
+    }
+    if !a.only.is_empty() {
+        cfg.only = a.only.clone();
+    }
+    if let Some(m) = a.min_sdk {
+        cfg.min_sdk = m;
+    }
+    if a.threads > 0 {
+        cfg.threads = a.threads;
+    }
+    cfg.rule_packs.extend(a.rule_packs.iter().cloned());
+    for p in &cfg.rule_packs {
+        lintel::custom::load(p)?;
+    }
+    cfg.import_lint.extend(a.import_lint.iter().cloned());
+    cfg.import_detekt.extend(a.import_detekt.iter().cloned());
+    Ok(cfg)
+}
+
+fn emit(a: &Args, text: &str) -> Result<(), String> {
+    match &a.output {
+        Some(p) => std::fs::write(p, text).map_err(|e| format!("{}: {e}", p.display())),
+        None => {
+            let out = std::io::stdout();
+            let mut lock = out.lock();
+            lock.write_all(text.as_bytes()).map_err(|e| e.to_string())
+        }
+    }
+}
+
+/// Split a comma-separated list of globs, leaving the commas of `{a,b}` alone.
+fn split_globs(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut depth = 0;
+    let mut cur = String::new();
+    for c in s.chars() {
+        match c {
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            ',' if depth == 0 => {
+                if !cur.trim().is_empty() {
+                    out.push(cur.trim().to_string());
+                }
+                cur.clear();
+                continue;
+            }
+            _ => {}
+        }
+        cur.push(c);
+    }
+    if !cur.trim().is_empty() {
+        out.push(cur.trim().to_string());
+    }
+    out
+}
+
+fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration) {
+    let s = run.stats;
+    eprintln!(
+        "lintel: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
+        s.kotlin_files,
+        s.xml_files,
+        s.gradle_files,
+        s.lines,
+        s.bytes as f64 / 1e6,
+        total.as_secs_f64() * 1e3,
+        setup.as_secs_f64() * 1e3,
+        engine.states.iter().filter(|st| st.active).count(),
+        run.findings.len(),
+    );
+    if s.syntax_errors > 0 {
+        eprintln!("lintel: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
+    }
+}
+
+fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
+    let t0 = Instant::now();
+    let cfg = build_config(a)?;
+    let baseline_path = cfg.baseline.clone();
+    let engine = Engine::new(cfg);
+    let t1 = Instant::now();
+    let mut run = engine.run();
+    let t2 = Instant::now();
+    if a.stats {
+        print_stats(&run, &engine, t1 - t0, t2 - t0);
+    }
+    for w in &engine.cfg.warnings {
+        eprintln!("lintel: warning: {w}");
+    }
+    // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
+    let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+    let root = engine.cfg.root.clone();
+    for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint)] {
+        for p in paths.iter().filter(|p| p.is_file()) {
+            let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, "")? };
+            let n = lintel::import::merge(&mut run, &root, found, origin, &native);
+            if !a.quiet {
+                eprintln!("lintel: {n} findings taken from {}", p.display());
+            }
+        }
+    }
+    if write_baseline {
+        let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in lintel.toml")?;
+        let n = Baseline::write(&run, &path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if !a.quiet {
+            eprintln!("lintel: wrote {} findings to {}", n, path.display());
+        }
+        return Ok(0);
+    }
+    let (fresh, stale): (Vec<usize>, usize) = match &baseline_path {
+        Some(p) if p.exists() => Baseline::load(p)?.diff(&run),
+        _ => ((0..run.findings.len()).collect(), 0),
+    };
+    let format = if a.format == Format::Text && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
+        Format::Github
+    } else {
+        a.format
+    };
+    emit(a, &report::render(&run, Some(&fresh), format))?;
+    let errors = fresh.iter().filter(|&&i| run.severities[run.findings[i].rule as usize] == Severity::Error).count();
+    if !a.quiet {
+        let held = run.findings.len() - fresh.len();
+        eprintln!(
+            "lintel: {} new finding{} ({} error{}), {} in the baseline{}",
+            fresh.len(),
+            if fresh.len() == 1 { "" } else { "s" },
+            errors,
+            if errors == 1 { "" } else { "s" },
+            held,
+            if stale > 0 { format!(", {stale} baseline entries no longer found (run `lintel baseline` to drop them)") } else { String::new() },
+        );
+    }
+    if errors > 0 || (a.strict && stale > 0) {
+        return Ok(1);
+    }
+    Ok(0)
+}
+
+fn cmd_rules() -> Result<i32, String> {
+    let mut known = lintel::rules::detekt::known();
+    known.extend(lintel::rules::lint::known());
+    let implemented = known.iter().filter(|(_, i)| *i).count();
+    let mut out = String::new();
+    for (m, imp) in &known {
+        out.push_str(&format!(
+            "{:<8} {:<16} {:<48} {} {}\n",
+            match m.origin { Origin::Detekt => "detekt", Origin::Lint => "lint", Origin::Custom => "custom" },
+            m.set,
+            m.id,
+            if *imp { "implemented" } else { "-          " },
+            if m.default_active { "on by default" } else { "" },
+        ));
+    }
+    out.push_str(&format!("{} rules known, {} implemented\n", known.len(), implemented));
+    print!("{out}");
+    Ok(0)
+}
+
+fn cmd_test_rules(a: &Args) -> Result<i32, String> {
+    let mut paths: Vec<PathBuf> = a.rest.iter().map(PathBuf::from).collect();
+    if a.root != Path::new(".") {
+        paths.insert(0, a.root.clone());
+    }
+    paths.extend(a.rule_packs.iter().cloned());
+    paths.dedup();
+    if paths.is_empty() {
+        return Err("test-rules needs one or more rule packs".into());
+    }
+    let mut failed = 0;
+    for p in &paths {
+        let pack = lintel::custom::load(p)?;
+        let examples: usize = pack.tests.iter().map(|(_, t)| t.matching.len() + t.not_matching.len()).sum();
+        let failures = lintel::custom::run_tests(&pack);
+        println!("{}: {} rules, {} examples, {} failed", p.display(), pack.tests.len(), examples, failures.len());
+        for f in &failures {
+            println!("  {f}");
+        }
+        failed += failures.len();
+    }
+    Ok(if failed == 0 { 0 } else { 1 })
+}
+
+fn cmd_parity(a: &Args) -> Result<i32, String> {
+    let mut cfg = build_config(a)?;
+    // Compare only the rules of the tool whose report is given.
+    if a.detekt_report.is_none() {
+        cfg.detekt_enabled = false;
+    }
+    if a.lint_report.is_none() {
+        cfg.lint_enabled = false;
+    }
+    let root = cfg.root.clone();
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    let mut expected = Vec::new();
+    if let Some(p) = &a.detekt_report {
+        expected.extend(oracle::read_detekt(p, &root)?);
+    }
+    if let Some(p) = &a.lint_report {
+        expected.extend(oracle::read_lint(p, &root, &a.lint_base)?);
+    }
+    let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+    let table = oracle::compare(&run, &expected, &active, a.all);
+    let mut out = String::new();
+    out.push_str(&format!("{:<44} {:>8} {:>8} {:>8} {:>8} {:>8}\n", "rule", "both", "missed", "extra", "col ok", "msg ok"));
+    let (mut both, mut missed, mut extra) = (0u32, 0u32, 0u32);
+    let mut exact = 0;
+    let mut compared = 0;
+    for (rule, p) in &table {
+        let implemented = active(rule);
+        if implemented {
+            both += p.both;
+            missed += p.missed;
+            extra += p.extra;
+            compared += 1;
+            if p.missed == 0 && p.extra == 0 {
+                exact += 1;
+            }
+        }
+        out.push_str(&format!(
+            "{:<44} {:>8} {:>8} {:>8} {:>8} {:>8}  {}\n",
+            rule,
+            p.both,
+            p.missed,
+            p.extra,
+            p.same_col,
+            p.same_msg,
+            if !implemented {
+                "not implemented"
+            } else if p.missed == 0 && p.extra == 0 {
+                "exact"
+            } else {
+                "DIFFERS"
+            }
+        ));
+        if a.examples {
+            for e in &p.missed_examples {
+                out.push_str(&format!("    missed  {e}\n"));
+            }
+            for e in &p.extra_examples {
+                out.push_str(&format!("    extra   {e}\n"));
+            }
+            for e in &p.msg_examples {
+                out.push_str(&format!("    message {e}\n"));
+            }
+        }
+    }
+    out.push_str(&format!(
+        "\n{} rules compared, {} exact. Findings: {} matched, {} missed, {} extra ({:.2}% of the other tool's findings reproduced)\n",
+        compared,
+        exact,
+        both,
+        missed,
+        extra,
+        if both + missed > 0 { 100.0 * both as f64 / (both + missed) as f64 } else { 100.0 }
+    ));
+    emit(a, &out)?;
+    Ok(if missed + extra == 0 { 0 } else { 1 })
+}
+
+fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let p = e.path();
+        let name = e.file_name();
+        let name = name.to_string_lossy();
+        let Ok(ft) = e.file_type() else { continue };
+        if ft.is_dir() {
+            if name == "build" || name.starts_with('.') || name == "node_modules" {
+                continue;
+            }
+            walk(&p, out);
+        } else if name.ends_with(".kt") || name.ends_with(".kts") {
+            out.push(p);
+        }
+    }
+}
+
+fn dump(f: &KtFile, n: u32, depth: usize, out: &mut String) {
+    for _ in 0..depth {
+        out.push_str("  ");
+    }
+    let t = f.text_str(n);
+    let short: String = t.chars().take(60).map(|c| if c == '\n' { ' ' } else { c }).collect();
+    let (line, col) = f.lexed.line_col(f.src, f.span(n).0);
+    out.push_str(&format!("{:?} {}:{} {:?}\n", f.tree.k(n), line, col, short));
+    for c in f.tree.children(n) {
+        dump(f, c, depth + 1, out);
+    }
+}
+
+fn cmd_dump(a: &Args) -> Result<i32, String> {
+    let path = a.rest.first().ok_or("dump needs a file")?;
+    let src = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+    let mut ws = KtWorkspace::default();
+    ws.parse(&src);
+    let f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
+    let mut out = String::new();
+    dump(&f, 0, 0, &mut out);
+    print!("{out}");
+    eprintln!("syntax errors: {}", ws.syntax_errors);
+    Ok(0)
+}
+
+fn cmd_parse_check(a: &Args) -> Result<i32, String> {
+    let t0 = Instant::now();
+    let mut files = Vec::new();
+    for p in &a.rest {
+        let p = Path::new(p);
+        if p.is_dir() {
+            walk(p, &mut files);
+        } else {
+            files.push(p.to_path_buf());
+        }
+    }
+    files.sort();
+    let t1 = Instant::now();
+    let mut ws = KtWorkspace::default();
+    let (mut bytes, mut toks, mut nodes, mut bad, mut errs) = (0usize, 0usize, 0usize, 0u32, 0u32);
+    let zero = std::time::Duration::ZERO;
+    let (mut d_read, mut d_lex, mut d_parse, mut d_build) = (zero, zero, zero, zero);
+    for p in &files {
+        let t = Instant::now();
+        let Ok(src) = std::fs::read(p) else { continue };
+        let t_read = Instant::now();
+        lintel::kotlin::lex(&src, &mut ws.lexed);
+        let t_lex = Instant::now();
+        ws.syntax_errors = lintel::kotlin::parser::parse(&ws.lexed.toks, &mut ws.pnodes);
+        let t_parse = Instant::now();
+        ws.tree.build(&ws.pnodes);
+        let t_build = Instant::now();
+        d_read += t_read - t;
+        d_lex += t_lex - t_read;
+        d_parse += t_parse - t_lex;
+        d_build += t_build - t_parse;
+        bytes += src.len();
+        toks += ws.lexed.toks.len();
+        nodes += ws.tree.len() as usize;
+        if ws.syntax_errors > 0 {
+            bad += 1;
+            errs += ws.syntax_errors;
+            if bad <= 60 {
+                let f = KtFile::new("", &src, &ws.lexed, &ws.tree);
+                let first = (0..ws.tree.len()).find(|&n| ws.tree.k(n) == K::Error).unwrap();
+                let (off, _) = f.span(first);
+                let (line, col) = ws.lexed.line_col(&src, off);
+                let ls = ws.lexed.line_starts[(line - 1) as usize] as usize;
+                let le = src[ls..].iter().position(|&b| b == b'\n').map(|x| ls + x).unwrap_or(src.len());
+                println!("{}:{}:{}: {} errors\n    {}", p.display(), line, col, ws.syntax_errors, String::from_utf8_lossy(&src[ls..le]).trim());
+            }
+        }
+    }
+    let t2 = Instant::now();
+    println!("read {d_read:?}, lex {d_lex:?}, parse {d_parse:?}, build {d_build:?}");
+    println!(
+        "{} files, {} bytes, {} tokens, {} nodes; {} files with errors ({} errors); walk {:?}, read+parse {:?} ({:.0} MB/s)",
+        files.len(),
+        bytes,
+        toks,
+        nodes,
+        bad,
+        errs,
+        t1 - t0,
+        t2 - t1,
+        bytes as f64 / 1e6 / (t2 - t1).as_secs_f64()
+    );
+    Ok(if bad > 0 { 1 } else { 0 })
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let Some(cmd) = args.first().cloned() else {
+        eprint!("{USAGE}");
+        std::process::exit(2);
+    };
+    let parsed = match parse_args(&args[1..]) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("lintel: {e}");
+            std::process::exit(2);
+        }
+    };
+    let result = match cmd.as_str() {
+        "check" => cmd_check(&parsed, false),
+        "baseline" => cmd_check(&parsed, true),
+        "rules" => cmd_rules(),
+        "parity" => cmd_parity(&parsed),
+        "dump" => cmd_dump(&parsed),
+        "parse-check" => cmd_parse_check(&parsed),
+        "test-rules" => cmd_test_rules(&parsed),
+        "help" | "--help" | "-h" => {
+            print!("{USAGE}");
+            Ok(0)
+        }
+        other => Err(format!("unknown command `{other}`; try `lintel help`")),
+    };
+    match result {
+        Ok(code) => std::process::exit(code),
+        Err(e) => {
+            eprintln!("lintel: {e}");
+            std::process::exit(2);
+        }
+    }
+}

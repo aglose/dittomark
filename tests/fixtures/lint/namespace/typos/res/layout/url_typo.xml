@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:f1="http://schemas.android.com/apps/res/com.example"
+    xmlns:f2="http://schemas.andriod.com/apk/res/com.example"
+    xmlns:f3="http://schemas.android.com/apk/rse/com.example"
+    xmlns:f4="http://schemas.android.com/apk/res/com.example"
+    xmlns:f5="http://sch.android.com/apk/res/com.example"
+    xmlns:f6="http://schemas.android.com/apk/res/res/com.example"
+    xmlns:f7="http://schemas.android.cmo/apk/res/"
+    xmlns:f8="http://schemas.androi.com/ap/res/x/res/y"
+    f1:a="1" f2:a="1" f3:a="1" f4:a="1" f5:a="1" f6:a="1" f7:a="1" f8:a="1"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:layout_width="match_parent" android:layout_height="match_parent" />
+</LinearLayout>

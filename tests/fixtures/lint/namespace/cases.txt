@@ -1,0 +1,7 @@
+# case    issues given to lint's --check and lintel's --only    lintel's --min-sdk
+# `redundant` needs MissingPrefix on: lint makes the "already declared on the root element"
+# findings of UnusedNamespace only while that issue's detector runs.
+typos NamespaceTypo,ResAuto,UnusedNamespace,RedundantNamespace -
+redundant UnusedNamespace,RedundantNamespace,MissingPrefix -
+unused UnusedNamespace -
+manifest_first ResAuto,UnusedNamespace,NamespaceTypo,RedundantNamespace -

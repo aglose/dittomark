@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="7" column="11" severity="error" message="The interface Members is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="15" column="15" severity="error" message="The interface Nested is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="32" column="11" severity="error" message="The interface PrivateFunction is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="39" column="11" severity="error" message="The interface PrivateProperty is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="47" column="11" severity="error" message="The interface Overloaded is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="54" column="11" severity="error" message="The interface OverloadedOtherReceiver is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="61" column="11" severity="error" message="The interface OverloadedSameReceiver is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="108" column="11" severity="error" message="The interface PropertyShapes is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="115" column="15" severity="error" message="The interface FunInterface is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="122" column="18" severity="error" message="The interface SealedInterface is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="129" column="19" severity="error" message="The interface Quoted Name is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="138" column="20" severity="error" message="The interface Documented is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="183" column="11" severity="error" message="The interface Visibilities is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="193" column="11" severity="error" message="The interface AllPrivate is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="251" column="11" severity="error" message="The interface OverloadKeys is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="265" column="11" severity="error" message="The interface OverloadKeyCollision is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="273" column="11" severity="error" message="The interface OverloadedProperties is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+</file>
+</checkstyle>

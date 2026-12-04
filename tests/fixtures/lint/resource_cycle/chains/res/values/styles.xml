@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- a ring through explicit parents -->
+    <style name="A" parent="B" />
+    <style name="B" parent="@style/C" />
+    <style name="C" parent="A" />
+    <!-- a ring through an implied parent: Base.Derived extends Base, Base extends Base.Derived by name -->
+    <style name="Base" parent="Deep.Base.Derived" />
+    <style name="Deep.Base.Derived" />
+    <style name="Deep.Base" parent="Base" />
+    <style name="Deep" />
+    <!-- no ring -->
+    <style name="Leaf" parent="Trunk" />
+    <style name="Trunk" parent="Root" />
+    <style name="Root" />
+    <style name="Bad" parent="@string/nope" />
+    <!-- defined again in values-v21, where the ring is -->
+    <style name="V1" parent="Root" />
+    <style name="V2" parent="V1" />
+</resources>

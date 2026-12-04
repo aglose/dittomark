@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- the last candidate is the one looked at -->
+    <string name="range_then_negative">1-2 or 3 -4</string>
+    <string name="negative_then_range">3 -4 or 1-2</string>
+    <string name="half_then_other">1/2 or 3/3</string>
+    <string name="other_then_half">3/3 or 1/2</string>
+    <string name="three_halves">3/2</string>
+    <string name="two_ellipses">Wait.... and then...</string>
+    <string name="two_dashes">a -- b --- c</string>
+    <string name="triple_then_double">ab --- c -- d</string>
+    <string name="em_at_one">a-- b</string>
+    <string name="em_at_two">ab-- b</string>
+    <!-- a line break outside the whitespace next to the hyphen -->
+    <string name="wrapped_range">Pages 1-2
+        of the book</string>
+    <string name="own_line_close">Pages 1-2
+    </string>
+    <string name="range_over_lines">Pages 1 -
+        2</string>
+    <string name="range_after_break">
+        Pages 1-2</string>
+    <string name="range_second_line">Pages
+        1-2</string>
+    <string name="wrapped_fraction">Add 1/2
+        cup</string>
+    <string name="fraction_over_lines">Add 1 /
+        2</string>
+    <string name="wrapped_ellipsis">Loading
+        still...
+    </string>
+    <string name="wrapped_copy">Hello
+        (c) me</string>
+    <!-- word boundaries -->
+    <string name="letters_around">a1/2b</string>
+    <string name="letter_before">a1/2</string>
+    <string name="underscore_before">_1/2</string>
+    <string name="accent_before">é1/2</string>
+    <string name="punct_around">(1/2)</string>
+    <string name="tab_fraction">1	/	4</string>
+    <string name="digit_run">Call 555-1234 or 12 - 34</string>
+    <string name="digit_run_newline">12 -34</string>
+    <string name="spaces_both">12 - 34</string>
+    <string name="space_after_only">12- 34</string>
+    <string name="letters_range">a-b 1-b a-2</string>
+    <!-- references -->
+    <string name="entity_hyphen">1&#45;2</string>
+    <string name="entity_dots">Wait&#46;&#46;&#46;</string>
+    <string name="entity_first">&amp; so on... 1-2</string>
+    <string name="entity_space">&#32;&#32;so on...</string>
+    <string name="hex_entity">&#x28;c&#x29; me</string>
+    <string name="nbsp_first"> Loading...</string>
+    <string name="non_ascii">Привет... 1-2 ½</string>
+    <string name="emoji">😀 Loading... 1-2</string>
+    <!-- nodes -->
+    <string name="comment_first"><!-- c -->Loading...</string>
+    <string name="comment_with_lt"><!-- a < b -->Loading...</string>
+    <string name="comment_with_gt"><!-- a > b -->  Loading...</string>
+    <string name="two_comments">A<!-- c --><!-- d -->Loading...</string>
+    <string name="pi">Load<?keep me?>ing...</string>
+    <string name="two_nodes">Wait...<b>and</b>1-2</string>
+    <string name="xliff">Page <xliff:g id="n" example="1 > 0">%d</xliff:g> of 1-2</string>
+    <string name="self_closing">Line<br/> more...</string>
+    <string name="quote_attr">Go <a href="x>y">here</a>...</string>
+    <string name="apos_attr">Go <a href='x>y'>here</a>...</string>
+    <string name="cdata_after_text">See <![CDATA[more...]]></string>
+    <string name="cdata_after_elem"><b>x</b><![CDATA[more...]]></string>
+    <string name="cdata_newline">
+        <![CDATA[more...]]>
+    </string>
+    <string name="cdata_then_text"><![CDATA[x]]> 1-2</string>
+    <string name="empty"></string>
+    <string name="blank">   </string>
+    <string name="translatable_FALSE" translatable="FALSE">Loading...</string>
+    <string name="translatable_empty" translatable="">Loading...</string>
+    <string name="tools_ignored" tools:ignore="TypographyEllipsis">Loading... 1-2</string>
+    <string name="gcm_defaultSenderId">1-2</string>
+    <string name="google_api_key">1-2</string>
+    <string name="google_storage_bucket">1-2</string>
+    <string name="default_web_client_id">1-2</string>
+    <string name="firebase_database_url">1-2</string>
+    <string name="google_crash_reporting_api_key">1-2</string>
+    <string name="google_maps_key">1-2</string>
+    <string-array name="not_translated" translatable="false">
+        <item>One...</item>
+    </string-array>
+    <string-array name="google_app_id">
+        <item>One...</item>
+    </string-array>
+    <string-array name="ga_trackingId">
+        <item>UA-1-2</item>
+        <item name="ga_trackingId">UA-1-2</item>
+    </string-array>
+    <string-array name="texts">Stray... text
+        <item>One <b>two...</b> three...</item>
+        <item><![CDATA[Four...]]></item>
+        <item tools:ignore="TypographyDashes">1-2...</item>
+        <other>Five...</other>
+    </string-array>
+    <plurals name="counts">
+        <item quantity="one">
+            %d page 1-2
+        </item>
+        <item quantity="other">%d pages (C)<!-- x --> 3/4</item>
+    </plurals>
+    <integer-array name="ints">
+        <item>1-2</item>
+    </integer-array>
+    <item name="typed" type="string">Loading...</item>
+    <style name="S"><item name="x">Loading...</item></style>
+	<string name="tabbed">	Loading...</string>
+</resources>

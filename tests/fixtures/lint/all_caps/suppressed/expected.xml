@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="AllCaps"
+        severity="Warning"
+        message="Using `textAllCaps` with a string (`bold`) that contains markup; the markup will be dropped by the caps conversion"
+        category="Usability:Typography"
+        priority="8"
+        summary="Combining textAllCaps and markup"
+        explanation="The textAllCaps text transform will end up calling `toString` on the `CharSequence`, which has the net effect of removing any markup such as `&lt;b>`. This check looks for usages of strings containing markup that also specify `textAllCaps=true`."
+        errorLine1="    &lt;TextView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; android:text=&quot;@string/bold&quot; android:textAllCaps=&quot;true&quot; />"
+        errorLine2="                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="6"
+            column="98"/>
+    </issue>
+
+    <issue
+        id="AllCaps"
+        severity="Warning"
+        message="Using `textAllCaps` with a string (`bold`) that contains markup; the markup will be dropped by the caps conversion"
+        category="Usability:Typography"
+        priority="8"
+        summary="Combining textAllCaps and markup"
+        explanation="The textAllCaps text transform will end up calling `toString` on the `CharSequence`, which has the net effect of removing any markup such as `&lt;b>`. This check looks for usages of strings containing markup that also specify `textAllCaps=true`."
+        errorLine1="    &lt;TextView android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; android:text=&quot;@string/bold&quot; android:textAllCaps=&quot;true&quot; tools:ignore=&quot;HardcodedText&quot; />"
+        errorLine2="                                                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="8"
+            column="98"/>
+    </issue>
+
+</issues>

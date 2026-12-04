@@ -1,0 +1,3 @@
+package αβγ
+
+class A

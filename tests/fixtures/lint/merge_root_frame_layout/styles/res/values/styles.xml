@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Fits">
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+    <style name="Plain">
+        <item name="android:clipChildren">true</item>
+    </style>
+    <style name="FitsFalse">
+        <item name="android:fitsSystemWindows">false</item>
+    </style>
+    <style name="AppFits">
+        <item name="fitsSystemWindows">true</item>
+    </style>
+    <style name="Spaced">
+        <item name="android:fitsSystemWindows">
+            true
+        </item>
+    </style>
+    <style name="TypedItem">
+        <item name="android:fitsSystemWindows" type="bool">@bool/yes</item>
+    </style>
+    <!-- parents written in the ways people write them -->
+    <style name="ChildAt" parent="@style/Fits" />
+    <style name="ChildAtPlus" parent="@+style/Fits" />
+    <style name="ChildStar" parent="@*android:style/Theme" >
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+    <style name="ChildPlain" parent="Fits" />
+    <style name="ChildOfPlainAt" parent="@style/ChildPlain" />
+    <style name="ChildAndroid" parent="android:Widget">
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+    <style name="Grand" parent="@style/ChildAt" />
+    <!-- parents by name -->
+    <style name="Fits.Dotted" />
+    <style name="Fits.Dotted.Deep" />
+    <style name="Plain.Dotted" />
+    <style name="ExplicitNone" >
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+    <style name="ExplicitNone.Dotted" parent="" />
+    <!-- a parent that is nowhere -->
+    <style name="Missing.Fits">
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+    <style name="ChildOfMissing" parent="@style/NoSuchStyle">
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+    <style name="Loop.A" parent="@style/Loop.B" />
+    <style name="Loop.B" parent="@style/Loop.A" />
+    <style name="NightOnly" />
+    <bool name="yes">true</bool>
+</resources>

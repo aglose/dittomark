@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App</string>
+    <string name="all">All</string>
+    <string name="only_fr">Only French</string>
+    <string name="nowhere">Nowhere</string>
+    <string name="fixed" translatable="false">Fixed</string>
+    <string name="fixed_caps" translatable="FALSE">Fixed</string>
+    <string name="fixed_other" translatable="no">Fixed</string>
+    <string name="yes" translatable="TRUE">Yes</string>
+    <string name="google_app_id">id</string>
+    <string name="google_maps_key">key</string>
+    <string name="google_maps_key_instructions">key</string>
+    <string name="project_id">not a service key</string>
+    <string name="dotted.name">Dotted</string>
+    <string
+        name="multi_line">Multi</string>
+    <plurals name="count">
+        <item quantity="one">One</item>
+        <item quantity="other">Other</item>
+    </plurals>
+    <plurals name="count_fr">
+        <item quantity="other">Other</item>
+    </plurals>
+    <string-array name="list">
+        <item>One</item>
+    </string-array>
+    <dimen name="gap">4dp</dimen>
+    <item type="string" name="as_item">Item</item>
+    <item name="untyped">Item</item>
+</resources>

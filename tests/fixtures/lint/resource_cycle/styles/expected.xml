@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Potential cycle: `ButtonStyle` is the implied parent of `ButtonStyle.Base` and this defines the opposite"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;ButtonStyle&quot; parent=&quot;@style/ButtonStyle.Base&quot;>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="4"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style `Self` should not extend itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;Self&quot; parent=&quot;@style/Self&quot; />"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="16"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style `SelfPlain` should not extend itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;SelfPlain&quot; parent=&quot;SelfPlain&quot; />"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="17"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Invalid parent reference: expected a @style"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;WrongType&quot; parent=&quot;@string/app_name&quot; />"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="20"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Invalid parent reference: expected a @style"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;WrongType2&quot; parent=&quot;@dimen/Other&quot; />"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="21"
+            column="30"/>
+    </issue>
+
+</issues>

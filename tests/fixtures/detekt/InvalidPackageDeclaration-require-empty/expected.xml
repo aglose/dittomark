@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/a.b/Dotted.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/a.b/c/Dotted2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/bar/incorrect.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/Shorter.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/example/Exact.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/example/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/example/foo/bar/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/example/sub/OnlySub.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/example_extra/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/examplex/Longer.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/com/examplex/LongerWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/data/value/open/SoftOk.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/deep/a/b/c/Suffix1.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/deep/a/b/c/Suffix2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/deep/a/b/c/Suffix3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/deep/a/b/c/Suffix4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/deep/a/b/c/Suffix5.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/foo/bar/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/foo/bar/MismatchedDeclaration.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/foo/bar/correct.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/foo/bar/rootPackageMissing.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/partial/bar/Partial3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/partial/xbar/Partial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/partial/xbar/Partial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/upper/Foo/Case.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/upper/Foo/CaseOk.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/with space/Space.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Annotated.kt">
+	<error line="3" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Backtick.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/BacktickWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Commented.kt">
+	<error line="5" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Indented.kt">
+	<error line="2" column="3" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Semicolon.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/SemicolonWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Soft.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/Spaced.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/x/y/SpacedWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration is missing the root package" source="detekt.InvalidPackageDeclaration" />
+</file>
+</checkstyle>

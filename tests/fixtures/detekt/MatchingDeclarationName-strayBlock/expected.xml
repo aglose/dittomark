@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="BlockAfter.kt">
+	<error line="1" column="7" severity="error" message="The file name &apos;BlockAfter&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="TemplateFirst.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;TemplateFirst&apos; does not match the name of the single top-level declaration &apos;Other&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+</checkstyle>

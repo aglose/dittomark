@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ListView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </ListView>
+
+    <ListView android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <ListView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <requestFocus />
+    </ListView>
+
+    <GridView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <View />
+        <View />
+    </GridView>
+
+    <GridView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <!-- nothing -->
+    </GridView>
+
+    <Spinner android:layout_width="match_parent" android:layout_height="wrap_content">
+        <View />
+    </Spinner>
+
+    <ExpandableListView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <View />
+    </ExpandableListView>
+</LinearLayout>

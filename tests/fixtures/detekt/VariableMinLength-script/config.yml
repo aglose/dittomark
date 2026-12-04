@@ -1,0 +1,4 @@
+naming:
+  VariableMinLength:
+    active: true
+    minimumVariableNameLength: 2

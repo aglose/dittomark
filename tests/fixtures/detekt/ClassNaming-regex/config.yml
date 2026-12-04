@@ -1,0 +1,5 @@
+naming:
+  ClassNaming:
+    active: true
+    classPattern: '[A-Z]\w+(Impl|Test)?|_?[a-z]+\d{0,2}'
+    aliases: ['ClassName']

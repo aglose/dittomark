@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="WithInput"><item name="android:inputType">text</item></style>
+    <style name="NoInput"><item name="android:textSize">12sp</item></style>
+    <style name="OnlyInLand"><item name="android:textSize">12sp</item></style>
+    <!-- A parent that is not written as a reference is not followed -->
+    <style name="Child" parent="WithInput" />
+    <style name="ChildRef" parent="@style/WithInput" />
+    <style name="ChildPlus" parent="@+style/WithInput" />
+    <style name="GrandChild" parent="@style/ChildRef" />
+    <!-- The name says what it inherits from, unless there is a parent attribute -->
+    <style name="WithInput.Dotted" />
+    <style name="WithInput.Dotted.Twice" />
+    <style name="NoInput.Dotted" />
+    <style name="WithInput.Cut" parent="" />
+    <style name="WithInput.Elsewhere" parent="@style/NoInput" />
+    <!-- Framework parents -->
+    <style name="FrameworkParent" parent="android:Widget.EditText" />
+    <style name="FrameworkParentRef" parent="@android:style/Widget.EditText" />
+    <style name="FrameworkParentStar" parent="@*android:style/Widget.EditText" />
+    <style name="FrameworkParentTheme" parent="?android:attr/editTextStyle" />
+    <!-- Unresolved -->
+    <style name="ChildOfMissing" parent="@style/DoesNotExist" />
+    <style name="Missing.Sub" />
+    <style name="InputThenMissing" parent="@style/DoesNotExist"><item name="android:inputType">text</item></style>
+    <!-- Items -->
+    <style name="PlainItem"><item name="inputType">text</item></style>
+    <style name="Todo"><item name="android:inputType">TODO</item></style>
+    <style name="SpacedTodo"><item name="android:inputType"> TODO </item></style>
+    <style name="Spaced"><item name="android:inputType">
+        phone
+    </item></style>
+    <style name="TwoItems"><item name="android:inputType">text</item><item name="android:inputType">phone</item></style>
+    <style name="TwoItemsReversed"><item name="android:inputType">phone</item><item name="android:inputType">text</item></style>
+    <style name="Override" parent="@style/WithInput"><item name="android:inputType">phone</item></style>
+    <style name="ParentOverride" parent="@style/Override"><item name="android:textSize">12sp</item></style>
+    <style name="Loop1" parent="@style/Loop2" />
+    <style name="Loop2" parent="@style/Loop1" />
+    <style name="LoopWithInput" parent="@style/LoopWithInput2" />
+    <style name="LoopWithInput2" parent="@style/LoopWithInput"><item name="android:inputType">text</item></style>
+    <!-- Not styles -->
+    <attr name="myStyle" format="reference" />
+    <declare-styleable name="MyView">
+        <attr name="styleInStyleable" format="reference" />
+    </declare-styleable>
+    <style name="ThemeParent" parent="?attr/myStyle" />
+    <style name="AttrParent" parent="@attr/myStyle" />
+    <style name="ThemeParentIsStyle" parent="?attr/WithInput" />
+    <string name="s">S</string>
+</resources>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_width=&quot;0dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="14"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, probably intended for `layout_width`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_height=&quot;0dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_height=&quot;0px&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_width=&quot;0.5dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="28"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_height=&quot;0dp&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="61"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, probably intended for `layout_height`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_width=&quot;0dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="64"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_width=&quot;0dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="69"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="        &lt;TextView android:layout_height=&quot;0dp&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="94"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="        &lt;TextView android:layout_width=&quot;0dp&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="95"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="Suspicious0dp"
+        severity="Error"
+        message="Suspicious size: this will make the view invisible, should be used with `layout_weight`"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious 0dp dimension"
+        explanation="Using 0dp as the width in a horizontal `LinearLayout` with weights is a useful trick to ensure that only the weights (and not the intrinsic sizes) are used when sizing the children.&#xA;&#xA;However, if you use 0dp for the opposite dimension, the view will be invisible. This can happen if you change the orientation of a layout without also flipping the `0dp` dimension in all the children."
+        errorLine1="            android:layout_width=&quot;0dp&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/zero.xml"
+            line="149"
+            column="13"/>
+    </issue>
+
+</issues>

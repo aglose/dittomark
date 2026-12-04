@@ -1,0 +1,6 @@
+naming:
+  InvalidPackageDeclaration:
+    active: true
+    aliases: ['PackageDirectoryMismatch']
+    rootPackage: 'com.example'
+    requireRootInDeclaration: true

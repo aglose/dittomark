@@ -1,0 +1,10 @@
+style:
+  ReturnCount:
+    active: true
+    max: 1
+    excludeGuardClauses: true
+    excludedFunctions:
+      - 'fa*ctorial'
+      - 'test'
+      - 'guard?hen'
+      - 'back ticked'

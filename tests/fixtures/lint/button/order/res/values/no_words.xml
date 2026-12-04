@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- no string here says OK, Cancel or Back, so this file's strings are not recorded -->
+    <string name="unrecorded">Leave now</string>
+</resources>

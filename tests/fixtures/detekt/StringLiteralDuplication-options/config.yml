@@ -1,0 +1,5 @@
+complexity:
+  StringLiteralDuplication:
+    active: true
+    ignoreAnnotation: false
+    allowedWithLengthLessThan: 4

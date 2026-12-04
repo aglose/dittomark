@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <include layout="@layout/included" />
+    <include layout="@layout/included_twice" />
+    <include layout="@layout/included_twice" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <include layout="@layout/with_background" />
+    <include layout="@layout/with_foreground" />
+    <include layout="@layout/with_padding" />
+    <include layout="@layout/with_padding_left" />
+    <include layout="@layout/with_padding_right" />
+    <include layout="@layout/with_padding_top" />
+    <include layout="@layout/with_padding_bottom" />
+    <include layout="@layout/with_padding_start" />
+    <include layout="@layout/fits" />
+    <include layout="@layout/fits_false" />
+    <include layout="@layout/gravity_wrap" />
+    <include layout="@layout/gravity_fill" />
+    <include layout="@layout/gravity_width_only" />
+    <include layout="@layout/wrap_no_gravity" />
+    <include layout="@layout/tools_background" />
+    <include layout="@layout/not_frame" />
+    <include layout="@layout/multiline" />
+    <include layout="@layout/ignored" />
+    <include android:layout="@layout/wrong_ns_include" />
+    <include layout="@android:layout/android_include" />
+    <include layout="@layout/missing_layout" />
+    <include layout=" @layout/unreferenced" />
+    <ViewStub android:layout="@layout/unreferenced" />
+</LinearLayout>

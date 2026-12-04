@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;23&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="4" column="5" severity="error" message="Function fiveIfs is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="4" column="5" severity="error" message="The function fiveIfs is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="6" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="7" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="8" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="9" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="18" column="5" severity="error" message="The function fourIfs is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="20" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="21" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="22" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="30" column="5" severity="error" message="The function elseIfChain is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="32" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="33" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="34" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="35" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="36" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="44" column="5" severity="error" message="The function elseIfChainDeep appears to be too complex based on Cognitive Complexity (complexity: 17). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="44" column="5" severity="error" message="Function elseIfChainDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="44" column="5" severity="error" message="The function elseIfChainDeep is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="46" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="47" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="48" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="49" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="50" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="51" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="60" column="5" severity="error" message="Function mixed is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="60" column="5" severity="error" message="The function mixed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="30" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="67" column="30" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="67" column="44" severity="error" message="Empty catch block detected. If the exception can be safely ignored, name the exception according to one of the exemptions as per the configuration of this rule." source="detekt.EmptyCatchBlock" />
+	<error line="68" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="77" column="5" severity="error" message="The function mixedOk is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="5" severity="error" message="Function scopeFunctions is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="90" column="5" severity="error" message="The function scopeFunctions is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="103" column="5" severity="error" message="Function scopeFunctionsUse is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="103" column="5" severity="error" message="The function scopeFunctionsUse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="108" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="117" column="5" severity="error" message="The function otherCalls appears to be too complex based on Cognitive Complexity (complexity: 27). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="117" column="5" severity="error" message="The function otherCalls is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="119" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="120" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="121" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="122" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="123" column="25" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="124" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="135" column="5" severity="error" message="The function otherCallArguments appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="135" column="5" severity="error" message="The function otherCallArguments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="142" column="23" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="142" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="143" column="19" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="143" column="24" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="144" column="15" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="144" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="145" column="11" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="145" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="150" column="5" severity="error" message="The function withoutTrailingLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="153" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="154" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="155" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="156" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="164" column="5" severity="error" message="The function withoutTrailingLambdaDeep appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="164" column="5" severity="error" message="Function withoutTrailingLambdaDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="164" column="5" severity="error" message="The function withoutTrailingLambdaDeep is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="166" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="167" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="168" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="169" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="170" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="180" column="5" severity="error" message="The function backticked appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="180" column="5" severity="error" message="The function backticked is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="181" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="182" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="183" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="184" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="185" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="186" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="196" column="5" severity="error" message="Function typeArgumentsAndLabels is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="196" column="5" severity="error" message="The function typeArgumentsAndLabels is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="198" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="200" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="201" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="210" column="5" severity="error" message="The function plainLambda appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="210" column="5" severity="error" message="Function plainLambda is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="210" column="5" severity="error" message="The function plainLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="212" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="213" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="214" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="215" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="216" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="226" column="5" severity="error" message="The function ifAsBody appears to be too complex based on Cognitive Complexity (complexity: 28). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="226" column="5" severity="error" message="The function ifAsBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="229" column="13" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="229" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="229" column="32" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="230" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="230" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="237" column="5" severity="error" message="The function ifAsBodyDeep appears to be too complex based on Cognitive Complexity (complexity: 36). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="237" column="5" severity="error" message="Function ifAsBodyDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="237" column="5" severity="error" message="The function ifAsBodyDeep is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="240" column="13" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="240" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="240" column="32" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="241" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="241" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="242" column="29" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="242" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="251" column="5" severity="error" message="The function ifInParentheses appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="251" column="5" severity="error" message="Function ifInParentheses is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="251" column="5" severity="error" message="The function ifInParentheses is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="252" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="252" column="30" severity="error" message="Parentheses in (if (a &gt; 1) 2 else (if (a &gt; 2) 3 else (if (a &gt; 3) 4 else (if (a &gt; 4) 5 else 6)))) are unnecessary and can be replaced with: if (a &gt; 1) 2 else (if (a &gt; 2) 3 else (if (a &gt; 3) 4 else (if (a &gt; 4) 5 else 6)))" source="detekt.UnnecessaryParentheses" />
+	<error line="252" column="49" severity="error" message="Parentheses in (if (a &gt; 2) 3 else (if (a &gt; 3) 4 else (if (a &gt; 4) 5 else 6))) are unnecessary and can be replaced with: if (a &gt; 2) 3 else (if (a &gt; 3) 4 else (if (a &gt; 4) 5 else 6))" source="detekt.UnnecessaryParentheses" />
+	<error line="252" column="61" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="252" column="68" severity="error" message="Parentheses in (if (a &gt; 3) 4 else (if (a &gt; 4) 5 else 6)) are unnecessary and can be replaced with: if (a &gt; 3) 4 else (if (a &gt; 4) 5 else 6)" source="detekt.UnnecessaryParentheses" />
+	<error line="252" column="77" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="252" column="80" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="252" column="87" severity="error" message="Parentheses in (if (a &gt; 4) 5 else 6) are unnecessary and can be replaced with: if (a &gt; 4) 5 else 6" source="detekt.UnnecessaryParentheses" />
+	<error line="252" column="96" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="252" column="99" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="252" column="106" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="255" column="5" severity="error" message="Function ifInWhen is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="255" column="5" severity="error" message="The function ifInWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="270" column="5" severity="error" message="Function ifInCondition is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="270" column="5" severity="error" message="The function ifInCondition is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="271" column="100" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="276" column="5" severity="error" message="The function expressionBody appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="276" column="5" severity="error" message="Function expressionBody is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="276" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="279" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="280" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="281" column="15" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="281" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="282" column="11" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="282" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="283" column="7" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="283" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="284" column="3" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="284" column="8" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="287" column="5" severity="error" message="Function defaultArgument is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="287" column="5" severity="error" message="The function defaultArgument is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="289" column="3" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="293" column="5" severity="error" message="The function template appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="293" column="5" severity="error" message="Function template is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="293" column="5" severity="error" message="The function template is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="294" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="294" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="294" column="27" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="294" column="39" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="294" column="51" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="294" column="89" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="294" column="98" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="294" column="107" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="294" column="116" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+</file>
+<file name="Nested.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="The function outer appears to be too complex based on Cognitive Complexity (complexity: 18). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="5" column="5" severity="error" message="Function outer is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="5" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="9" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="10" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="11" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="22" column="5" severity="error" message="The function outerOfHidden appears to be too complex based on Cognitive Complexity (complexity: 25). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="22" column="5" severity="error" message="The function outerOfHidden is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="26" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="27" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="28" column="25" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="29" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="40" column="5" severity="error" message="The function outerOfLocalClass appears to be too complex based on Cognitive Complexity (complexity: 19). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="40" column="5" severity="error" message="Function outerOfLocalClass is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="40" column="5" severity="error" message="The function outerOfLocalClass is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="45" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="46" column="25" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="47" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="57" column="5" severity="error" message="Function outerOfLiteral is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="57" column="5" severity="error" message="The function outerOfLiteral is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="61" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="62" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="63" column="25" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="64" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="75" column="5" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="18" severity="error" message="Function run is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="77" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="78" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="79" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="80" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="81" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="91" column="5" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="9" severity="error" message="Function inLambda is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="93" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="94" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="95" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="96" column="21" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="97" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="107" column="5" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="17" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="108" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="109" column="9" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="110" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="111" column="17" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="112" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="120" column="5" severity="error" message="The property anonymousWithComment is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="121" column="5" severity="error" message="Function null is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="126" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="127" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="127" column="9" severity="error" message="Function back ticks is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="127" column="9" severity="error" message="The function back ticks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="132" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="133" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="135" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="137" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="139" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="141" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="145" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="147" column="13" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="151" column="13" severity="error" message="Function inCompanion is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="151" column="13" severity="error" message="The function inCompanion is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="156" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="157" column="13" severity="error" message="Function inInit is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="162" column="5" severity="error" message="property `property` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="162" column="9" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="165" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="165" column="13" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="165" column="25" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="165" column="25" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="165" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="165" column="37" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="165" column="49" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="165" column="49" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="165" column="61" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="165" column="71" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="171" column="5" severity="error" message="The function chain is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="176" column="5" severity="error" message="Function chainDeep is nested too deeply." source="detekt.NestedBlockDepth" />
+	<error line="176" column="5" severity="error" message="The function chainDeep is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

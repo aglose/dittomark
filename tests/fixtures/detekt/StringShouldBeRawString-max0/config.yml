@@ -1,0 +1,4 @@
+style:
+  StringShouldBeRawString:
+    active: true
+    maxEscapedCharacterCount: 0

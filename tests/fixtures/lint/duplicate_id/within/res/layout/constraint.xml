@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@+id/a" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <View android:id="@+id/b" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- tags inside these helpers name other views -->
+    <androidx.constraintlayout.widget.Barrier android:id="@+id/barrier" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/a" android:value="x" />
+    </androidx.constraintlayout.widget.Barrier>
+    <androidx.constraintlayout.widget.Group android:id="@+id/group" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/a" android:value="x" />
+    </androidx.constraintlayout.widget.Group>
+    <androidx.constraintlayout.helper.widget.Layer android:id="@+id/layer" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/b" android:value="x" />
+    </androidx.constraintlayout.helper.widget.Layer>
+    <androidx.constraintlayout.Chain android:id="@+id/chain" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/b" android:value="x" />
+    </androidx.constraintlayout.Chain>
+    <android.support.constraint.Barrier android:id="@+id/old_barrier" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/a" android:value="x" />
+    </android.support.constraint.Barrier>
+    <!-- a tag anywhere else is a view like any other -->
+    <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/a" android:value="x" />
+    </FrameLayout>
+    <!-- the widget package of Chain is not the one lint knows -->
+    <androidx.constraintlayout.widget.Chain android:id="@+id/chain2" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <tag android:id="@+id/b" android:value="x" />
+    </androidx.constraintlayout.widget.Chain>
+    <androidx.constraintlayout.Constraints android:id="@+id/constraints" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <androidx.constraintlayout.Reference android:id="@+id/a" />
+        <android.support.constraint.Reference android:id="@+id/a" />
+        <View android:id="@+id/b" />
+    </androidx.constraintlayout.Constraints>
+    <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <androidx.constraintlayout.Reference android:id="@+id/a" />
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

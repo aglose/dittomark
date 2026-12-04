@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- from the first letter beyond ASCII the text is read as UTF-8 bytes -->
+    <string name="first_word">Café teh recieve</string>
+    <string name="second_word">teh café recieve</string>
+    <string name="third_word">recieve teh naïve wich</string>
+    <string name="inside_word">teh recieève adn</string>
+    <string name="not_a_letter">teh — recieve … adn</string>
+    <string name="cjk">日本語 teh 日本語</string>
+    <string name="from_reference">caf&#233; teh</string>
+    <string name="astral_after">teh recieve 😀</string>
+    <!-- case: there the entry's capital decides, not the word's -->
+    <string name="bytes_upper">café TEH</string>
+    <string name="bytes_capital">café Teh</string>
+    <string name="bytes_mixed">café tEh</string>
+    <string name="bytes_entry_capital">café enlish</string>
+    <string name="bytes_entry_capital_same">café Enlish</string>
+    <string name="bytes_usually_capitalized">café ok</string>
+    <string name="bytes_capitalized_right">café OK</string>
+    <string name="bytes_two_choices">café Wich</string>
+    <!-- words end differently there -->
+    <string name="bytes_underscore">café teh_teh and _teh_</string>
+    <string name="bytes_digit">café teh2 and 2teh</string>
+    <string name="bytes_backslash">café recieve\n teh</string>
+    <string name="bytes_backslash_before">café \nteh \'teh\'</string>
+    <string name="bytes_backslash_last">café teh\</string>
+    <string name="bytes_one">café Wow!!1 and Step1</string>
+    <!-- repeated words -->
+    <string name="repeated_bytes">café café is here</string>
+    <string name="repeated_after">café is is here</string>
+    <string name="repeated_before">is is café</string>
+    <string name="repeated_across">is is café is is</string>
+    <string name="repeated_capital">café Pago Pago</string>
+    <string name="repeated_allowed">café bye bye</string>
+    <string name="repeated_accent">très très bien</string>
+    <string name="repeated_cjk">日本 日本</string>
+    <string name="repeated_one_char">é é</string>
+    <string name="repeated_newline">café is
+        is here</string>
+    <string name="repeated_comma">café is, is</string>
+    <string name="repeated_backslash">café the\n the\n</string>
+    <string-array name="items">
+        <item>café teh</item>
+        <item>teh café</item>
+    </string-array>
+    <string name="not_translatable" translatable="false">café teh</string>
+    <string name="reference">@string/café</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <Fragment android:name="foo.bar.Fragment" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <Include layout="@layout/ok" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <RequestFocus />
+    </FrameLayout>
+    <fragment android:name="foo.bar.Fragment" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <include layout="@layout/ok" />
+    <requestFocus />
+    <FRAGMENT />
+    <MERGE />
+    <View
+        android:layout_width="match_parent" android:layout_height="match_parent" /><Merge
+        />
+</Merge>

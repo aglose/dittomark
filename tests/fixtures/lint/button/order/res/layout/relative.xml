@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Cancel to the right of a button; no list of buttons in the message -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/ok1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_toRightOf="@id/ok1" />
+    </RelativeLayout>
+
+    <!-- the same id written with @+id both times, and @id against @+id the other way round -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/ok2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_toRightOf="@+id/ok2" />
+    </RelativeLayout>
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@id/ok2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@android:string/cancel" android:layout_toRightOf="@+id/ok2" />
+    </RelativeLayout>
+
+    <!-- Cancel pinned to the right edge -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_alignParentRight="true" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+    </RelativeLayout>
+
+    <!-- OK pinned to the left edge -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" android:layout_alignParentLeft="true" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+    </RelativeLayout>
+
+    <!-- OK left of something: lint looks the button up by layout_toRightOf, so this is reported... -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/c3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" android:layout_toLeftOf="@id/nothing" android:layout_toRightOf="@id/c3" />
+    </RelativeLayout>
+
+    <!-- ...and this, the case it means, is not -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/c4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" android:layout_toLeftOf="@id/c4" />
+    </RelativeLayout>
+
+    <!-- not reported: right of something that is not a button; the first element with the id decides -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/label5" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/label5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_toRightOf="@id/label5" />
+    </RelativeLayout>
+
+    <!-- not reported: an id nobody has; stretched across; not "true"; a button alone -->
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Send" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_toRightOf="@id/nobody" />
+    </RelativeLayout>
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_alignParentRight="true" android:layout_alignParentLeft="true" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" android:layout_alignParentRight="true" android:layout_alignParentLeft="true" />
+    </RelativeLayout>
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_alignParentRight="@bool/yes" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" android:layout_alignParentRight="true" />
+    </RelativeLayout>
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:layout_alignParentRight="true" />
+    </RelativeLayout>
+</LinearLayout>

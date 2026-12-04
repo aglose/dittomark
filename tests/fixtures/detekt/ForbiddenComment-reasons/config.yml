@@ -1,0 +1,10 @@
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'Forbidden FIXME todo marker in comment, please fix the problem.'
+        value: 'FIXME:'
+      - reason: 'Authors are not recorded in KDoc.'
+        value: '@author'
+      - value: 'STOPSHIP:'
+      - 'TODO:'

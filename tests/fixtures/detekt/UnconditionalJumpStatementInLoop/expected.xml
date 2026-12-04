@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;33&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="15" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="5" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="23" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="5" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="27" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="5" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="31" column="5" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="35" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="35" column="5" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="39" column="5" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="47" column="5" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="55" column="5" severity="error" message="The function f12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="63" column="5" severity="error" message="The function f13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="72" column="5" severity="error" message="The function f14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="81" column="5" severity="error" message="The function f15 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="82" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="90" column="5" severity="error" message="The function main16 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="91" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="92" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="92" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="93" column="9" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="96" column="5" severity="error" message="The function f17 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="97" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="98" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="104" column="5" severity="error" message="The function f18 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="105" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="106" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="112" column="5" severity="error" message="Function f19 has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="112" column="5" severity="error" message="The function f19 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="113" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="114" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="121" column="5" severity="error" message="The function f20 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="122" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="123" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="130" column="5" severity="error" message="The function f21 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="131" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="132" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="139" column="5" severity="error" message="The function f22 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="140" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="141" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="146" column="5" severity="error" message="The function f23 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="147" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="148" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="153" column="5" severity="error" message="The function f24 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="154" column="9" severity="error" message="compute is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="155" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="160" column="5" severity="error" message="The function f25 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="164" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="169" column="5" severity="error" message="The function f26 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="170" column="23" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="172" column="17" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="178" column="5" severity="error" message="The function g26 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="179" column="23" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="182" column="17" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="190" column="26" severity="error" message="The function pollEach is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="194" column="5" severity="error" message="The function main28 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="197" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="200" column="25" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="208" column="5" severity="error" message="The function main29 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="211" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="214" column="25" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="223" column="5" severity="error" message="The function main30 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="226" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="226" column="12" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="237" column="5" severity="error" message="The function main31 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="240" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="240" column="12" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="244" column="25" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="251" column="5" severity="error" message="The function main32 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="254" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="254" column="12" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="255" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="257" column="25" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;More.kt&apos; with &apos;56&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function j1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="12" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="3" column="41" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function j2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="12" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function j3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="12" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="5" column="15" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="5" column="51" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function j4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="12" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="6" column="15" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="6" column="61" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function j5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="40" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function j6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="55" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="8" column="55" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function j7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="49" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="The function j9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="The function j10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="12" column="5" severity="error" message="The function j11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="13" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="13" column="5" severity="error" message="The function j12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="26" severity="error" message="Parentheses in (break) are unnecessary and can be replaced with: break" source="detekt.UnnecessaryParentheses" />
+	<error line="14" column="5" severity="error" message="The function j13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="The function j14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="16" column="5" severity="error" message="The function j16 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="34" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="17" column="5" severity="error" message="The function j17 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="17" column="39" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="18" column="5" severity="error" message="The function j18 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="19" column="5" severity="error" message="The function j19 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="19" column="38" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="19" column="64" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="20" column="5" severity="error" message="The function j20 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="20" column="20" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="20" column="45" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="20" column="71" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="21" column="5" severity="error" message="The function j21 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="21" column="31" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="21" column="34" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="21" column="57" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="22" column="5" severity="error" message="The function j22 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="22" column="39" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="23" column="5" severity="error" message="The function j23 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="23" column="16" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="23" column="37" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="24" column="5" severity="error" message="The function j24 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="25" column="5" severity="error" message="The function j25 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="26" column="5" severity="error" message="The function j26 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="47" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="27" column="5" severity="error" message="The function j27 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="5" severity="error" message="The function j28 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="5" severity="error" message="The function j29 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="5" severity="error" message="The function j30 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="32" column="5" severity="error" message="Function j31 has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="32" column="5" severity="error" message="The function j31 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="33" column="5" severity="error" message="The function j32 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="5" severity="error" message="Function j33 has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="34" column="5" severity="error" message="The function j33 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="5" severity="error" message="The function j34 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="5" severity="error" message="Function j35 has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="36" column="5" severity="error" message="The function j35 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="5" severity="error" message="Function j36 has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="37" column="5" severity="error" message="The function j36 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="31" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="37" column="31" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="37" column="40" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="37" column="76" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="38" column="5" severity="error" message="The function j37 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="31" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="38" column="31" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="38" column="40" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="38" column="73" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="39" column="5" severity="error" message="The function j38 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="74" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="40" column="5" severity="error" message="The function j39 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="57" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="40" column="70" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="41" column="5" severity="error" message="The function j40 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="42" column="5" severity="error" message="The function j41 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="44" column="5" severity="error" message="The function j42 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="44" column="16" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="45" column="5" severity="error" message="The function j43 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="45" column="16" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="46" column="5" severity="error" message="The function j44 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="13" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="46" column="31" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="47" column="5" severity="error" message="The function j45 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="54" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="48" column="5" severity="error" message="The function j46 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="48" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="48" column="37" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="49" column="5" severity="error" message="The function j47 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="5" severity="error" message="The function j48 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="13" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="51" column="5" severity="error" message="The function j49 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="31" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="51" column="49" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="52" column="5" severity="error" message="The function j50 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="28" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="53" column="5" severity="error" message="The function j51 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="53" column="16" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="53" column="19" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="53" column="34" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="53" column="49" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="54" column="5" severity="error" message="The function j52 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="54" column="16" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="54" column="19" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="54" column="19" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="54" column="34" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="54" column="49" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="55" column="5" severity="error" message="The function j53 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="21" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="55" column="24" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="55" column="39" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="55" column="54" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="56" column="5" severity="error" message="The function j54 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="17" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="56" column="20" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="56" column="35" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="56" column="50" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="57" column="5" severity="error" message="The function j55 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="57" column="16" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="57" column="46" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="58" column="5" severity="error" message="The function j56 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="58" column="16" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="58" column="16" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="58" column="53" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="59" column="5" severity="error" message="The function j57 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="59" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="59" column="16" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="59" column="31" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="59" column="45" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="59" column="60" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="60" column="5" severity="error" message="The function j58 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="60" column="31" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+</file>
+<file name="Quirks.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function emptyBodies is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="7" column="8" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="10" column="5" severity="error" message="Function notDirect has 5 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="10" column="5" severity="error" message="The function notDirect is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="13" column="23" severity="error" message="Parentheses in (return) are unnecessary and can be replaced with: return" source="detekt.UnnecessaryParentheses" />
+	<error line="15" column="23" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="15" column="29" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="16" column="21" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="20" column="5" severity="error" message="Function direct has 5 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="20" column="5" severity="error" message="The function direct is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="22" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="23" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="24" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="25" column="5" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="25" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="27" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="31" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="32" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="32" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="35" column="5" severity="error" message="The function elvis appears to be too complex based on Cyclomatic Complexity (complexity: 32). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="35" column="5" severity="error" message="Function elvis has 12 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="35" column="5" severity="error" message="The function elvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="39" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="39" column="28" severity="error" message="Parentheses in (x ?: break) are unnecessary and can be replaced with: x ?: break" source="detekt.UnnecessaryParentheses" />
+	<error line="40" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="40" column="33" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="40" column="39" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="41" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="41" column="35" severity="error" message="Parentheses in (break) are unnecessary and can be replaced with: break" source="detekt.UnnecessaryParentheses" />
+	<error line="42" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="44" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="45" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="49" column="5" severity="error" message="The function afterConditional appears to be too complex based on Cognitive Complexity (complexity: 40). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="49" column="5" severity="error" message="The function afterConditional appears to be too complex based on Cyclomatic Complexity (complexity: 57). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="49" column="5" severity="error" message="The function afterConditional is too long (91). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="49" column="5" severity="error" message="Function afterConditional has 34 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="49" column="5" severity="error" message="The function afterConditional is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="35" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="64" column="23" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="68" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="72" column="5" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="72" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="80" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="82" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="87" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="89" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="94" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="98" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="102" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="104" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="106" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="107" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="111" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="115" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="119" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="121" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="125" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="127" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="131" column="42" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="133" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="137" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="140" column="34" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="140" column="34" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="140" column="70" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFinallyBlock" />
+	<error line="141" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="146" column="5" severity="error" message="The function labels appears to be too complex based on Cognitive Complexity (complexity: 72). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="146" column="5" severity="error" message="The function labels appears to be too complex based on Cyclomatic Complexity (complexity: 72). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="146" column="5" severity="error" message="The function labels is too long (74). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="146" column="5" severity="error" message="The function labels is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="147" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="147" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="148" column="17" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="151" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="151" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="151" column="8" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="153" column="17" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="155" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="155" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="156" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="159" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="159" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="159" column="8" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="160" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="163" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="163" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="163" column="8" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="168" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="168" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="168" column="8" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="169" column="42" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="172" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="172" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="173" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="176" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="176" column="8" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="176" column="11" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="176" column="11" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="177" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="180" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="180" column="8" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="180" column="11" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="181" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="184" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="184" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="184" column="10" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="185" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="188" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="188" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="189" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="189" column="29" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="192" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="192" column="8" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="192" column="32" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="193" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="193" column="34" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="194" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="195" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="195" column="32" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="198" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="200" column="42" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="204" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="204" column="8" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="205" column="27" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="208" column="13" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="208" column="16" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="209" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="212" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="212" column="8" severity="error" message="Parentheses in (for (i in 1..2) {
+        if (i &gt; 1) continue@a
+        break
+    }) are unnecessary and can be replaced with: for (i in 1..2) {
+        if (i &gt; 1) continue@a
+        break
+    }" source="detekt.UnnecessaryParentheses" />
+	<error line="212" column="9" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="212" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="213" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="216" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="216" column="23" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="216" column="23" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="217" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="222" column="5" severity="error" message="The function nesting is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="224" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="225" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="228" column="9" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="228" column="31" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="230" column="15" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="230" column="39" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="234" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="238" column="5" severity="error" message="The function suppressedInside is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

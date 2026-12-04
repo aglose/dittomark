@@ -1,0 +1,4 @@
+naming:
+  VariableMaxLength:
+    active: true
+    maximumVariableNameLength: 10

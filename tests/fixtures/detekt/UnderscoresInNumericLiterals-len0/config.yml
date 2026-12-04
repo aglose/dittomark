@@ -1,0 +1,5 @@
+style:
+  UnderscoresInNumericLiterals:
+    active: true
+    acceptableLength: 0
+    allowNonStandardGrouping: true

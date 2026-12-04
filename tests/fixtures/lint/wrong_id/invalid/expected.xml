@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id: missing value"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@+id/&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id: missing value"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@id/&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="11"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="ID definitions **must** be of the form `@+id/name`; try using `@+id/foo_bar`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@+foo/bar&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="13"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="ID definitions **must** be of the form `@+id/name`; try using `@+id/a_b`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@+id/a/b&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="14"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="ID definitions **must** be of the form `@+id/name`; try using `@+id/string_a_b_c`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@+string/a/b/c&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="15"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/x`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@+android:id/x&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="16"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="ID definitions **must** be of the form `@+id/name`; try using `@+id/`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@+&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="17"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;foo&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="19"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/foo`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@string/foo&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="20"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@foo/bar&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="21"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/x`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;?attr/x&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/x`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;?x&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="23"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="24"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@{viewModel.id}&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="25"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/named`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@pkg:id/named&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="26"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/named`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@dimen/pkg:named&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="27"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@id&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="28"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@android:id&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="29"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@:id/x&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="30"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@string/&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="31"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@declare-styleable/x&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="32"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`; did you mean `@+id/x`?"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@macro/x&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="33"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidId"
+        severity="Fatal"
+        message="Invalid id; ID definitions **must** be of the form `@+id/name`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid ID declaration"
+        explanation="An id definition **must** be of the form `@+id/yourname`. The tools have not rejected strings of the form `@+foo/bar` in the past, but that was an error, and could lead to tricky errors because of the way the id integers are assigned.&#xA;&#xA;If you really want to have different &quot;scopes&quot; for your id&apos;s, use prefixes instead, such as `login_button1` and `login_button2`."
+        errorLine1="    &lt;View android:id=&quot;@ id/spaced&quot; android:layout_width=&quot;1dp&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="34"
+            column="11"/>
+    </issue>
+
+</issues>

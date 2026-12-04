@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="9"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained vertically: at runtime it will jump to the top unless you add a vertical constraint"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="17"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained horizontally: at runtime it will jump to the left unless you add a horizontal constraint"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="24"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained vertically: at runtime it will jump to the top unless you add a vertical constraint"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="38"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained horizontally: at runtime it will jump to the left unless you add a horizontal constraint"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;match_parent&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="39"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained vertically: at runtime it will jump to the top unless you add a vertical constraint"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;0dp&quot; app:layout_constraintLeft_toRightOf=&quot;@id/both&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="43"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;0dp&quot; tools:layout_constraintTop_creator=&quot;1&quot; app:layout_constraintLeft_creator=&quot;1&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="49"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView android:layout_width=&quot;0dp&quot; android:layout_height=&quot;0dp&quot; app:layout_constraintCircle=&quot;@id/both&quot; app:layout_constraintCircleRadius=&quot;10dp&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="51"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView layout_constraintTop_toTopOf=&quot;parent&quot; layout_width=&quot;match_parent&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;0dp&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="55"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;TextView android:layout_width=&quot;fill_parent&quot; android:layout_height=&quot;fill_parent&quot; />"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="56"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;merge />"
+        errorLine2="     ~~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="65"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="    &lt;view class=&quot;com.example.V&quot; android:layout_width=&quot;0dp&quot; android:layout_height=&quot;0dp&quot; />"
+        errorLine2="     ~~~~">
+        <location
+            file="res/layout/constraints.xml"
+            line="66"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="        &lt;Button android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/other.xml"
+            line="8"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="        &lt;Button android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/other.xml"
+            line="21"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained horizontally: at runtime it will jump to the left unless you add a horizontal constraint"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="        &lt;Button"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/other.xml"
+            line="27"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MissingConstraints"
+        severity="Error"
+        message="This view is not constrained. It only has designtime positions, so it will jump to (0,0) at runtime unless you add the constraints"
+        category="Correctness"
+        priority="6"
+        summary="Missing Constraints in ConstraintLayout"
+        explanation="The layout editor allows you to place widgets anywhere on the canvas, and it records the current position with designtime attributes (such as `layout_editor_absoluteX`). These attributes are **not** applied at runtime, so if you push your layout on a device, the widgets may appear in a different location than shown in the editor. To fix this, make sure a widget has both horizontal and vertical constraints by dragging from the edge connections."
+        errorLine1="        &lt;Button android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/layout/other.xml"
+            line="37"
+            column="10"/>
+    </issue>
+
+</issues>

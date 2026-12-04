@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="7" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="4" column="7" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="6" column="7" severity="error" message="Class name Baz is forbidden as it matches: ^Baz$" source="detekt.ForbiddenClassName" />
+	<error line="7" column="7" severity="error" message="Class name Abc1 is forbidden as it matches: Ab(c)." source="detekt.ForbiddenClassName" />
+	<error line="8" column="7" severity="error" message="Class name ABC is forbidden as it matches: [A-Z]+" source="detekt.ForbiddenClassName" />
+	<error line="11" column="7" severity="error" message="Class name X9 is forbidden as it matches: X\d" source="detekt.ForbiddenClassName" />
+	<error line="12" column="7" severity="error" message="Class name X is forbidden as it matches: [A-Z]+" source="detekt.ForbiddenClassName" />
+</file>
+</checkstyle>

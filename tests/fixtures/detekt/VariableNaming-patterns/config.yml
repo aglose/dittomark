@@ -1,0 +1,6 @@
+naming:
+  VariableNaming:
+    active: true
+    aliases: ['PropertyName']
+    variablePattern: '[A-Z][A-Za-z]*'
+    privateVariablePattern: '_{2}\w+'

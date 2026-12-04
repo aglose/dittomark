@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tr_i">TITLE</string>
+    <string name="tr_i2">title</string>
+    <string name="tr_dotless">TITLE X</string>
+    <string name="tr_dotless2">tıtle x</string>
+    <string name="tr_dot">İYİ</string>
+    <string name="tr_dot2">iyi</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="fixed">x</string>
+    <string name="fixed_here" translatable="false">x</string>
+    <string name="fixed_caps" translatable="False">x</string>
+    <string name="not_fixed" translatable="true">x</string>
+    <string name="normal">x</string>
+    <string name="google_app_id">x</string>
+    <string name="google_api_key" translatable="false">x</string>
+    <string name="late">x</string>
+    <string name="shown" tools:ignore="ExtraTranslation" translatable="false">x</string>
+    <plurals name="fixed_plural">
+        <item quantity="other">x</item>
+    </plurals>
+    <plurals name="plural_here" translatable="false">
+        <item quantity="other">x</item>
+    </plurals>
+    <string-array name="fixed_array">
+        <item>x</item>
+    </string-array>
+    <string-array name="array_here" translatable="false">
+        <item>x</item>
+    </string-array>
+</resources>

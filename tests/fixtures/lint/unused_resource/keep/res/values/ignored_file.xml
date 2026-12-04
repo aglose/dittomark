@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedResources">
+    <string name="in_ignored_file">x</string>
+    <color name="color_in_ignored_file">#fff</color>
+</resources>

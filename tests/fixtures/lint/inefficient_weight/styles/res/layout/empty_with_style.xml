@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- found, sets no orientation: reported -->
+    <LinearLayout android:id="@+id/l0" style="@style/NoOrientation" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- sets it -->
+    <LinearLayout android:id="@+id/l1" style="@style/WithOrientation" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- no parent attribute: the dotted prefix is the parent, and sets it -->
+    <LinearLayout android:id="@+id/l2" style="@style/WithOrientation.Dotted" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="@style/WithOrientation" is followed -->
+    <LinearLayout android:id="@+id/l3" style="@style/ExplicitRef" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="WithOrientation" is not a reference to lint, so not followed: reported -->
+    <LinearLayout android:id="@+id/l4" style="@style/ExplicitBare" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="android:Widget": not followed either: reported -->
+    <LinearLayout android:id="@+id/l5" style="@style/FrameworkBare" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="@android:style/Widget": skipped: reported -->
+    <LinearLayout android:id="@+id/l6" style="@style/FrameworkRef" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="@*android:style/Widget": a framework reference, lint gives up -->
+    <LinearLayout android:id="@+id/l7" style="@style/FrameworkStar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="" is a parent attribute, so the dotted prefix is not used: reported -->
+    <LinearLayout android:id="@+id/l8" style="@style/WithOrientation.EmptyParent" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- the dotted prefix names no style: gives up -->
+    <LinearLayout android:id="@+id/l9" style="@style/Undefined.Child" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- an item named orientation without android: does not count: reported -->
+    <LinearLayout android:id="@+id/l10" style="@style/Unprefixed" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="@style/NoSuchStyle": gives up -->
+    <LinearLayout android:id="@+id/l11" style="@style/MissingParentRef" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- reported -->
+    <LinearLayout android:id="@+id/l12" style="@style/Foo.Bar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- the name as R spells it is not the name: not found -->
+    <LinearLayout android:id="@+id/l13" style="@style/Foo_Bar" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- one of its two configurations sets it -->
+    <LinearLayout android:id="@+id/l14" style="@style/Both" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- reported -->
+    <LinearLayout android:id="@+id/l15" style="@style/V21Only" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- not found -->
+    <LinearLayout android:id="@+id/l16" style="@style/Missing" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- the framework's -->
+    <LinearLayout android:id="@+id/l17" style="@android:style/Widget" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- an attribute the project declares is found, and is no style: reported -->
+    <LinearLayout android:id="@+id/l18" style="?attr/myAttr" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- the same, short form: reported -->
+    <LinearLayout android:id="@+id/l19" style="?myAttr" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- declared in a declare-styleable: reported -->
+    <LinearLayout android:id="@+id/l20" style="?attr/fancyStyle" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- not declared here -->
+    <LinearLayout android:id="@+id/l21" style="?attr/unknown" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- the framework's -->
+    <LinearLayout android:id="@+id/l22" style="?android:attr/buttonBarStyle" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- the framework's -->
+    <LinearLayout android:id="@+id/l23" style="?android:buttonBarStyle" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- parent="?attr/myAttr": lint looks for a style of that name, finds none -->
+    <LinearLayout android:id="@+id/l24" style="@style/ViaThemeParent" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- a layout exists by that name and is no style: reported -->
+    <LinearLayout android:id="@+id/l25" style="@layout/weighted_with_style" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- likewise a dimension: reported -->
+    <LinearLayout android:id="@+id/l26" style="@dimen/w" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- not a reference -->
+    <LinearLayout android:id="@+id/l27" style="NoOrientation" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- empty -->
+    <LinearLayout android:id="@+id/l28" style="" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <!-- suppressed -->
+    <LinearLayout android:id="@+id/s" style="@style/NoOrientation" android:layout_width="match_parent" android:layout_height="wrap_content" tools:ignore="Orientation" />
+    <!-- with an orientation, with a child, or without an id, the style is not asked -->
+    <LinearLayout android:id="@+id/o" style="@style/NoOrientation" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <LinearLayout style="@style/NoOrientation" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <LinearLayout android:id="@+id/c" style="@style/NoOrientation" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:layout_width="wrap_content" android:layout_height="wrap_content" /></LinearLayout>
+</FrameLayout>

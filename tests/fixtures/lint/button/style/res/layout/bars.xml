@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- a horizontal row of nothing but buttons is a button bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <Button
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/first" />
+
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/second" />
+    </LinearLayout>
+
+    <TableRow android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </TableRow>
+
+    <!-- the parent's style says it is one, whatever it is and however many buttons it has -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" style="@style/buttonBarStyle.Mine">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@android:color/white" />
+    </LinearLayout>
+
+    <!-- one of the buttons has a style, one is suppressed: the third is reported -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" tools:ignore="ButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- not reported: a selectable background on the button, or on anything around it -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="?android:attr/selectableItemBackground" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" style="" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?android:attr/selectableItemBackground">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- not reported: vertical; a single button; something that is not a button in the row; not a row -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <ImageButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" />
+    </LinearLayout>
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </RelativeLayout>
+    <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </RadioGroup>
+
+    <!-- not reported: other buttons -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.button.MaterialButton android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <com.google.android.material.button.MaterialButton android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

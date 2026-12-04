@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `ScrollView` should not contain another vertically scrolling widget (`ListView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="    &lt;ListView"
+        errorLine2="     ~~~~~~~~">
+        <location
+            file="res/layout/mixed.xml"
+            line="7"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `ScrollView` should not contain another vertically scrolling widget (`ListView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="            &lt;ListView"
+        errorLine2="             ~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `ScrollView` should not contain another vertically scrolling widget (`GridView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="            &lt;GridView android:layout_width=&quot;match_parent&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `ScrollView` should not contain another vertically scrolling widget (`ScrollView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="            &lt;ScrollView"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="25"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The horizontally scrolling `HorizontalScrollView` should not contain another horizontally scrolling widget (`Gallery`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="            &lt;Gallery"
+        errorLine2="             ~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="44"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The horizontally scrolling `HorizontalScrollView` should not contain another horizontally scrolling widget (`HorizontalScrollView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="            &lt;HorizontalScrollView"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="48"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `ListView` should not contain another vertically scrolling widget (`GridView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="        &lt;GridView"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="62"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `GridView` should not contain another vertically scrolling widget (`ScrollView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="            &lt;ScrollView"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="66"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `ScrollView` should not contain another vertically scrolling widget (`ListView`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="        &lt;ListView"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="78"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NestedScrolling"
+        severity="Warning"
+        message="The vertically scrolling `HorizontalScrollView` should not contain another vertically scrolling widget (`Gallery`)"
+        category="Correctness"
+        priority="7"
+        summary="Nested scrolling widgets"
+        explanation="A scrolling widget such as a `ScrollView` should not contain any nested scrolling widgets since this has various usability issues"
+        errorLine1="                &lt;Gallery"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="res/layout/reports.xml"
+            line="86"
+            column="18"/>
+    </issue>
+
+</issues>

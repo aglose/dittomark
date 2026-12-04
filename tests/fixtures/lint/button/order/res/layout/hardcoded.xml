@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- OK before Cancel: the OK button is met first and reported; the group is then done -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- the framework's strings; the button spans lines, so lint points at its name -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" style="?android:attr/buttonBarStyle">
+        <Button
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@android:string/ok"
+            style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@android:string/cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- Cancel not first -->
+    <TableRow android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Help" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+    </TableRow>
+
+    <!-- lint's one sweep of sorting: OK goes last, then Cancel first... -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Help me" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- ...but a Cancel swapped into a place already passed stays there -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Help" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@android:string/cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@android:string/copy" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- anything after an OK button puts it in the wrong place; only buttons are listed -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" />
+    </LinearLayout>
+
+    <!-- buttons without text: one at the start of the row leaves no trace in the list, later ones an empty place -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- a project string next to a hard-coded button is shown as written: lint has not read the values yet -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/send" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- reported for the hard-coded OK; the @string/cancel beside it is then part of a reported group -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- suppressed on the button that would be reported: the group is done all the same -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" tools:ignore="ButtonOrder" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+    <!-- not reported: the right order; a vertical row; a button alone; a layout lint has no opinion on -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="OK" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" />
+    </FrameLayout>
+
+    <!-- not reported: other words, other case, other widgets -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ok" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="cancel" style="?android:attr/buttonBarButtonStyle" />
+        <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Okay" style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="OK" />
+        <ToggleButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" />
+    </LinearLayout>
+</LinearLayout>

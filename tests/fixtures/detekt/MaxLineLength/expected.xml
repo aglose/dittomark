@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Binding.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function withDoc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="17" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="6" column="3" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="7" column="5" severity="error" message="The function withComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="10" column="3" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="11" column="5" severity="error" message="The function withBlockComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="14" column="3" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="5" severity="error" message="The function without is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="17" column="3" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="7" severity="error" message="Binding is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="9" severity="error" message="f1 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="23" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="25" column="9" severity="error" message="f2 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="25" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="26" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="26" column="9" severity="error" message="f3 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="26" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="9" severity="error" message="The function locals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="34" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="39" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="43" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="43" column="13" severity="error" message="i is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="45" column="5" severity="error" message="property `p` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="45" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="48" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="49" column="5" severity="error" message="property `q` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="49" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="5" severity="error" message="property `r` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="52" column="9" severity="error" message="The property r is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="55" column="8" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="55" column="8" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="9" severity="error" message="two can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="58" column="9" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="9" severity="error" message="before can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="59" column="9" severity="error" message="The property before is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="60" column="9" severity="error" message="after can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="60" column="9" severity="error" message="The property after is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="65" column="9" severity="error" message="docThenBlank can be a `const val`." source="detekt.MayBeConstant" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="5" severity="error" message="a1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="6" column="5" severity="error" message="The property a1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="10" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="7" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="a2 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="7" column="5" severity="error" message="The function a2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function a3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="10" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="11" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="15" column="5" severity="error" message="b1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="15" column="5" severity="error" message="The property b1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="5" severity="error" message="The property b2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="19" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="21" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="21" column="5" severity="error" message="b3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="21" column="5" severity="error" message="The property b3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="24" column="5" severity="error" message="The property b4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="26" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="27" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="31" column="5" severity="error" message="c1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="33" column="5" severity="error" message="c2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="33" column="5" severity="error" message="The property c2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="37" column="5" severity="error" message="c3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="37" column="5" severity="error" message="The property c3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="5" severity="error" message="The property c4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="9" severity="error" message="The property m2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="45" column="9" severity="error" message="The property m3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="46" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="48" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="50" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="51" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="56" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="58" column="13" severity="error" message="l3 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="60" column="5" severity="error" message="property `g` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="60" column="9" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="5" severity="error" message="d1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="66" column="5" severity="error" message="The property d1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="5" severity="error" message="The property d2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="10" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="72" column="5" severity="error" message="The property d3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="1" severity="error" message="The indentation should be 0 but it is 4." source="detekt.MultilineRawStringIndentation" />
+	<error line="75" column="5" severity="error" message="d4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="75" column="5" severity="error" message="The property d4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="10" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="77" column="5" severity="error" message="d5 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="77" column="5" severity="error" message="The property d5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="10" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="79" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="79" column="5" severity="error" message="The property d6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="82" column="5" severity="error" message="The property e1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="5" severity="error" message="The property e2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="5" severity="error" message="The property f1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="93" column="5" severity="error" message="The property f2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="96" column="5" severity="error" message="The property f3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="100" column="5" severity="error" message="The property f4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="101" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="103" column="5" severity="error" message="f5 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="103" column="5" severity="error" message="The property f5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="105" column="5" severity="error" message="The property f6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="106" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="110" column="5" severity="error" message="The property g1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="111" column="5" severity="error" message="The property g2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="113" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="114" column="5" severity="error" message="The property g4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="117" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="118" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="119" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="122" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="125" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="127" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="129" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="135" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="136" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="137" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="138" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="139" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="142" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="143" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="144" column="5" severity="error" message="h1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="144" column="5" severity="error" message="The property h1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="145" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="145" column="5" severity="error" message="The property h2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="146" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="146" column="5" severity="error" message="h3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="146" column="5" severity="error" message="The property h3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="147" column="11" severity="error" message="The property H4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="150" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="152" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="152" column="274" severity="error" message="Line 152 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="155" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="155" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="155" column="274" severity="error" message="Line 155 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="158" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="159" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="159" column="278" severity="error" message="Line 159 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="160" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="160" column="284" severity="error" message="Line 160 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="161" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="161" column="284" severity="error" message="Line 161 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="162" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="163" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="163" column="308" severity="error" message="Line 163 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="168" column="5" severity="error" message="j1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="168" column="5" severity="error" message="The property j1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="169" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="169" column="5" severity="error" message="j2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="169" column="5" severity="error" message="The property j2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="170" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="170" column="5" severity="error" message="j3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="170" column="5" severity="error" message="The property j3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="171" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="171" column="5" severity="error" message="j4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="171" column="5" severity="error" message="The property j4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="171" column="122" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="172" column="6" severity="error" message="j5 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="172" column="6" severity="error" message="The property j5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="172" column="121" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="173" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="173" column="6" severity="error" message="j6 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="173" column="6" severity="error" message="The property j6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="174" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="174" column="5" severity="error" message="The property j7 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="175" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="175" column="1" severity="error" message="Line 175 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="176" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="176" column="15" severity="error" message="j8 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="176" column="15" severity="error" message="The property j8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="176" column="21" severity="error" message="Line 176 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="179" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="179" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="179" column="7" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="179" column="7" severity="error" message="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="180" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="180" column="5" severity="error" message="method `xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="180" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="180" column="9" severity="error" message="The function xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="180" column="232" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="181" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="181" column="9" severity="error" message="The property xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="181" column="9" severity="error" message="Variable names should be at most 64 characters long." source="detekt.VariableMaxLength" />
+	<error line="182" column="5" severity="error" message="method `suppressedxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="183" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="183" column="9" severity="error" message="The function suppressedxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="183" column="242" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="185" column="9" severity="error" message="The property suppressedString is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="186" column="36" severity="error" message="The property suppressedOnTheLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="187" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="187" column="9" severity="error" message="The property notSuppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="188" column="9" severity="error" message="The property notSuppressedEither is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="189" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="192" column="9" severity="error" message="The property inside is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="196" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="196" column="278" severity="error" message="Line 196 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="199" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="200" column="278" severity="error" message="Line 200 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="202" column="9" severity="error" message="The function suppressedWithComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="202" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="204" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="204" column="278" severity="error" message="Line 204 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="207" column="9" severity="error" message="The function notBoundComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="207" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="209" column="9" severity="error" message="The function body is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="210" column="282" severity="error" message="Line 210 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="212" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="212" column="146" severity="error" message="Line 212 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="215" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="215" column="9" severity="error" message="The function params is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="215" column="204" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="216" column="9" severity="error" message="The function params2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="218" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="219" column="7" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="223" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="224" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="225" column="278" severity="error" message="Line 225 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="227" column="278" severity="error" message="Line 227 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="234" column="5" severity="error" message="The property suppressedRuleSet is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="236" column="5" severity="error" message="The property suppressedPrefixed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="238" column="5" severity="error" message="The property suppressedWarnings is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="239" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="240" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="240" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="242" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="243" column="5" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="244" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="248" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="248" column="5" severity="error" message="last can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="248" column="5" severity="error" message="The property last is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="248" column="149" severity="error" message="The file Cases.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="CommentFirst.kt">
+	<error line="1" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="274" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="2" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="2" column="4" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="3" column="7" severity="error" message="The file name &apos;CommentFirst&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+</file>
+<file name="CrLf.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="5" severity="error" message="b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="5" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="c can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="DocFirst.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="2" column="274" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="5" column="7" severity="error" message="The file name &apos;DocFirst&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="FileSuppressed.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="274" severity="error" message="Line 6 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="Spec01.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec01&apos; does not match the name of the single top-level declaration &apos;MaxLineLength&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="MaxLineLength is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="2" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="3" column="13" severity="error" message="LOREM_IPSUM can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="13" severity="error" message="The property LOREM_IPSUM is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="27" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="5" column="13" severity="error" message="The property A_VERY_LONG_MULTI_LINE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="10" column="9" severity="error" message="The property loremIpsumField is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="9" severity="error" message="The property longMultiLineField is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="9" severity="error" message="The indentation should be 8 but it is 12." source="detekt.MultilineRawStringIndentation" />
+	<error line="16" column="5" severity="error" message="The indentation should be 4 but it is 8." source="detekt.MultilineRawStringIndentation" />
+	<error line="18" column="9" severity="error" message="The property longMultiLineFieldWithLineBreaks is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="9" severity="error" message="The property longMultiLineFieldWithLeadingQuote is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="46" column="9" severity="error" message="anIncrediblyLongAndComplexMethodNameThatProbablyShouldBeMuchShorterButForTheSakeOfTheTestItsNot is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="46" column="9" severity="error" message="The function anIncrediblyLongAndComplexMethodNameThatProbablyShouldBeMuchShorterButForTheSakeOfTheTestItsNot is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="50" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="50" column="9" severity="error" message="getLoremIpsum is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="50" column="9" severity="error" message="The function getLoremIpsum is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Spec02.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec02&apos; does not match the name of the single top-level declaration &apos;MaxLineLength&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="MaxLineLength is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The property longSingleLineRawString1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="9" severity="error" message="The property longSingleLineRawString2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="9" column="9" severity="error" message="The property longSingleLineRawString3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="14" column="9" severity="error" message="The property longSingleLineRawString4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="20" column="9" severity="error" message="The property longSingleLineRawString2WithTrimIndent is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="9" severity="error" message="A multiline raw string should start with a break line and should end with another" source="detekt.MultilineRawStringIndentation" />
+</file>
+<file name="Spec03.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="MaxLineLengthSuppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="2" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="13" severity="error" message="The property LOREM_IPSUM is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="27" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="7" column="13" severity="error" message="The property A_VERY_LONG_MULTI_LINE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="9" severity="error" message="The property loremIpsumField is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="9" severity="error" message="The property longMultiLineField is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="9" severity="error" message="The indentation should be 8 but it is 12." source="detekt.MultilineRawStringIndentation" />
+	<error line="20" column="5" severity="error" message="The indentation should be 4 but it is 8." source="detekt.MultilineRawStringIndentation" />
+	<error line="23" column="9" severity="error" message="The property longMultiLineFieldWithLineBreaks is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="45" column="9" severity="error" message="anIncrediblyLongAndComplexMethodNameThatProbablyShouldBeMuchShorterButForTheSakeOfTheTestItsNot is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="45" column="9" severity="error" message="The function anIncrediblyLongAndComplexMethodNameThatProbablyShouldBeMuchShorterButForTheSakeOfTheTestItsNot is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="46" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="50" column="9" severity="error" message="getLoremIpsum is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="50" column="9" severity="error" message="The function getLoremIpsum is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="54" column="7" severity="error" message="AClassWithSuperLongNameItIsSooooLongThatIHaveTroubleThinkingAboutAVeryLongNameManThisIsReallyHardToFillAllTheNecessaryCharacters is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="7" severity="error" message="AClassWithReallyLongCommentsInside is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Spec04.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+</file>
+<file name="Spec05.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec05&apos; does not match the name of the single top-level declaration &apos;MaxLineLengthWithLongComments&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="MaxLineLengthWithLongComments is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="3" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="5" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="5" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="9" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="9" column="13" severity="error" message="LOREM_IPSUM can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="13" severity="error" message="The property LOREM_IPSUM is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="27" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="12" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="12" column="9" severity="error" message="The property loremIpsumField is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="9" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="27" column="9" severity="error" message="getLoremIpsum is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="27" column="9" severity="error" message="The function getLoremIpsum is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Spec06.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="5" column="7" severity="error" message="The file name &apos;Spec06&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+	<error line="6" column="9" severity="error" message="The function anIncrediblyLongAndComplexMethodNameThatProbablyShouldBeMuchShorterButForTheSakeOfTheTestItsNot is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="107" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Spec07.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec08.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec09.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="11" severity="error" message="TaskContainer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The function register is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="11" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="11" severity="error" message="Project is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="The property tasks is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="The function repros is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Spec10.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="135" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="7" column="7" severity="error" message="The file name &apos;Spec10&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="Spec11.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="136" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="3" column="149" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="7" severity="error" message="The file name &apos;Spec11&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Spec12.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="2" column="1" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="3" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="3" column="134" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="4" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="4" column="147" severity="error" message="Line 4 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="6" column="7" severity="error" message="The file name &apos;Spec12&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="Spec13.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec13&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="9" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+</file>
+<file name="Spec14.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec14&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="5" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="6" column="9" severity="error" message="Function names should be at most 30 characters long." source="detekt.FunctionNameMaxLength" />
+</file>
+</checkstyle>

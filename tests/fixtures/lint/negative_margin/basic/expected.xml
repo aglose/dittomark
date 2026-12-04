@@ -1,0 +1,516 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;-5dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="8"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginLeft=&quot;-1px&quot; android:layout_marginTop=&quot;-2dp&quot; android:layout_marginRight=&quot;-3dp&quot; android:layout_marginBottom=&quot;-4dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="9"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginLeft=&quot;-1px&quot; android:layout_marginTop=&quot;-2dp&quot; android:layout_marginRight=&quot;-3dp&quot; android:layout_marginBottom=&quot;-4dp&quot; />"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="9"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginLeft=&quot;-1px&quot; android:layout_marginTop=&quot;-2dp&quot; android:layout_marginRight=&quot;-3dp&quot; android:layout_marginBottom=&quot;-4dp&quot; />"
+        errorLine2="                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="9"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginLeft=&quot;-1px&quot; android:layout_marginTop=&quot;-2dp&quot; android:layout_marginRight=&quot;-3dp&quot; android:layout_marginBottom=&quot;-4dp&quot; />"
+        errorLine2="                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="9"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginStart=&quot;-1dp&quot; android:layout_marginEnd=&quot;-0dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginStart=&quot;-1dp&quot; android:layout_marginEnd=&quot;-0dp&quot; />"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="10"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginTop=&quot; -3dp&quot; android:layout_marginBottom=&quot;- 3dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="12"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginTop=&quot; -3dp&quot; android:layout_marginBottom=&quot;- 3dp&quot; />"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="12"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View tools:layout_margin=&quot;-2dp&quot; app:layout_marginTop=&quot;-2dp&quot; layout_marginLeft=&quot;-2dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="15"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View tools:layout_margin=&quot;-2dp&quot; app:layout_marginTop=&quot;-2dp&quot; layout_marginLeft=&quot;-2dp&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="15"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View tools:layout_margin=&quot;-2dp&quot; app:layout_marginTop=&quot;-2dp&quot; layout_marginLeft=&quot;-2dp&quot; />"
+        errorLine2="                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="15"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;-&quot; android:layout_marginTop=&quot;--&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="16"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;-&quot; android:layout_marginTop=&quot;--&quot; />"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="16"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/negative` is defined as `-8dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        android:layout_margin=&quot;@dimen/negative&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/negative_in_land` is defined as `-2dp` in `values-land/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;@dimen/negative_in_land&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="21"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/negative_everywhere` is defined as `-1dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;@dimen/negative_everywhere&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/spaced` is defined as `-6dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;@dimen/spaced&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="23"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/ignored` is defined as `-7dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;@dimen/ignored&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="25"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/item_dimen` is defined as `-9dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;@dimen/item_dimen&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="26"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/quoted` is defined as `-10dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_margin=&quot;@dimen/quoted&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="27"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/negative` is defined as `-8dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginEnd=&quot;@dimen/negative&quot; app:layout_marginStart=&quot;@dimen/negative&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="33"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/negative` is defined as `-8dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="    &lt;View android:layout_marginEnd=&quot;@dimen/negative&quot; app:layout_marginStart=&quot;@dimen/negative&quot; />"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/margins.xml"
+            line="33"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_margin&quot;>-5dp&lt;/item>"
+        errorLine2="                                           ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="4"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="            -4dp"
+        errorLine2="            ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="7"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginLeft&quot;> -3dp&lt;/item>"
+        errorLine2="                                                ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="9"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginHorizontal&quot;>-3dp&lt;/item>"
+        errorLine2="                                                     ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="10"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginFoo&quot;>-2dp&lt;/item>"
+        errorLine2="                                              ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="11"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative (`@dimen/negative` is defined as `-8dp` in `values/dimens.xml`"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginStart&quot;>@dimen/negative&lt;/item>"
+        errorLine2="                                                ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="15"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginTop&quot;>-5dp&lt;!-- after -->&lt;/item>"
+        errorLine2="                                              ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="30"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginTop&quot; type=&quot;dimen&quot;>-6dp&lt;/item>"
+        errorLine2="                                                           ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="35"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="NegativeMargin"
+        severity="Warning"
+        message="Margin values should not be negative"
+        category="Usability"
+        priority="4"
+        summary="Negative Margins"
+        explanation="Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems."
+        errorLine1="        &lt;item name=&quot;android:layout_marginBottom&quot;>&amp;#45;1dp&lt;/item>"
+        errorLine2="                                                 ~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="38"
+            column="50"/>
+    </issue>
+
+</issues>

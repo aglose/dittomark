@@ -1,0 +1,21 @@
+style:
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - 'kotlin.*'
+      - '*.R.*'
+      - 'java.util.*'
+      - 'a.*'
+      - 'x.Exact'
+      - 'q.SinceKotli?'
+      - 'r.SinceKotlin?'
+      - 'kotlin\.Escaped'
+      - 'z.(A|B)'
+      - 'w.[A-C]x'
+      - '  '
+      - 'u.?'
+    allowedImports:
+      - 'net.example.R.dimension'
+      - 'a.allowed.*'
+      - 'java.util.UUID'
+      - 'kotlin.jvm.Jvm?????'

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="A">
+        <item name="android:layout_margin">-5dp</item>
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:layout_marginBottom">
+            -4dp
+        </item>
+        <item name="android:layout_marginLeft"> -3dp</item>
+        <item name="android:layout_marginHorizontal">-3dp</item>
+        <item name="android:layout_marginFoo">-2dp</item>
+        <item name="layout_margin">-3dp</item>
+        <item name="app:layout_margin">-3dp</item>
+        <item name="android:padding">-3dp</item>
+        <item name="android:layout_marginStart">@dimen/negative</item>
+        <item name="android:layout_marginEnd">@dimen/positive</item>
+        <item name="android:layout_marginRight">
+            @dimen/negative
+        </item>
+        <item name="android:layout_marginTop"></item>
+    </style>
+
+    <style name="B">
+        <item name="android:layout_margin"><!-- inside -->-5dp</item>
+        <item name="android:layout_marginTop">-5dp</item>
+    </style>
+
+    <style name="C">
+        <item name="android:padding"><!-- inside, but not a margin: the style goes on -->1dp</item>
+        <item name="android:layout_marginTop">-5dp<!-- after --></item>
+        <item name="android:layout_marginBottom">-5dp</item>
+    </style>
+
+    <style name="D">
+        <item name="android:layout_marginTop" type="dimen">-6dp</item>
+        <thing name="android:layout_marginTop">-6dp</thing>
+        <item name="android:layout_marginBottom">1&#48;dp</item>
+        <item name="android:layout_marginBottom">&#45;1dp</item>
+    </style>
+
+    <declare-styleable name="S">
+        <item name="android:layout_margin">-7dp</item>
+    </declare-styleable>
+    <item name="android:layout_margin">-8dp</item>
+    <item name="android:layout_margin" type="dimen">-8dp</item>
+</resources>

@@ -1,0 +1,7 @@
+naming:
+  ObjectPropertyNaming:
+    active: true
+    aliases: ['ObjectPropertyName']
+    constantPattern: '_[A-Za-z]*'
+    propertyPattern: 'valid|name'
+    privatePropertyPattern: '.*'

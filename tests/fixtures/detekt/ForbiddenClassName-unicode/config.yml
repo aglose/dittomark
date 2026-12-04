@@ -1,0 +1,4 @@
+naming:
+  ForbiddenClassName:
+    active: true
+    forbiddenName: ['?code', '*?Holder', 'Gr??e', 'Größ*', '*ö*']

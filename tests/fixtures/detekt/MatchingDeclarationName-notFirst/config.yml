@@ -1,0 +1,4 @@
+naming:
+  MatchingDeclarationName:
+    active: true
+    mustBeFirst: false

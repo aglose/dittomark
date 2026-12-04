@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="3" column="7" severity="error" message="A1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="7" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="7" column="7" severity="error" message="The file contains 15 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="7" severity="error" message="A2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="49" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="11" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="11" column="7" severity="error" message="A3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="48" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="13" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="16" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="16" column="7" severity="error" message="A4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="49" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="18" column="9" severity="error" message="The function hashCode is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="33" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="21" column="11" severity="error" message="I5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="25" column="7" severity="error" message="A5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="57" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="27" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="30" column="11" severity="error" message="I6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="9" severity="error" message="The function hashCode is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="34" column="7" severity="error" message="A6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="49" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="36" column="42" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="39" column="7" severity="error" message="A7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="49" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="41" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="44" column="7" severity="error" message="A8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="56" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="46" column="36" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="49" column="12" severity="error" message="Base1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="20" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="54" column="7" severity="error" message="B1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="60" column="12" severity="error" message="Base2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="20" severity="error" message="The function hashCode is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="65" column="7" severity="error" message="B2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="71" column="12" severity="error" message="EqualsData is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="71" column="27" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="3" column="7" severity="error" message="Q1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="25" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="4" column="7" severity="error" message="The file contains 29 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="Q2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="5" column="7" severity="error" message="Q3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="6" column="7" severity="error" message="Q4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="16" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="7" severity="error" message="Q5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="24" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="7" column="24" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="11" severity="error" message="Q6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="22" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="8" column="22" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="8" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="9" column="8" severity="error" message="Q7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="20" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="9" column="20" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="74" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="10" column="13" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="10" column="13" severity="error" message="Q8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="13" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="11" column="13" severity="error" message="Q9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="20" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="7" severity="error" message="Q10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="12" column="17" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="32" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="13" column="7" severity="error" message="Q11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="17" severity="error" message="The property l is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="23" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="14" column="1" severity="error" message="The class Q12 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="14" column="7" severity="error" message="Q12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="21" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="14" column="21" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="1" severity="error" message="The class Q13 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="15" column="7" severity="error" message="Q13 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="17" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="20" column="1" severity="error" message="The class Q14 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="20" column="7" severity="error" message="Q14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="13" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="20" column="13" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="7" severity="error" message="Q15 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="24" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="25" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="27" column="7" severity="error" message="Q16 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="32" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="1" severity="error" message="The class Q17 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="34" column="7" severity="error" message="Q17 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="17" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="35" column="20" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="38" column="7" severity="error" message="Q18 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="17" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="33" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="39" column="7" severity="error" message="Q19 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="9" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="9" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="44" column="7" severity="error" message="Q20 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="9" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="9" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="50" column="5" severity="error" message="The function q21 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="5" severity="error" message="The property q22 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="17" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="52" column="7" severity="error" message="Q23 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="13" severity="error" message="Private class D is unused." source="detekt.UnusedPrivateClass" />
+	<error line="53" column="12" severity="error" message="Q24 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="18" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="53" column="21" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="53" column="21" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="54" column="7" severity="error" message="Q25 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="55" column="7" severity="error" message="Q26 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="51" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="55" column="51" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="51" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="56" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="56" column="7" severity="error" message="Q27 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="56" column="26" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="56" column="26" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="57" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="57" column="7" severity="error" message="Q28 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="57" column="26" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="57" column="89" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="57" column="89" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="1" severity="error" message="The class Q29 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="58" column="7" severity="error" message="Q29 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="39" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="59" column="7" severity="error" message="Q30 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="12" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="61" column="12" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="63" column="16" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="63" column="16" severity="error" message="Q31 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Quirks.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="14" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="5" column="8" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="5" column="8" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="9" column="11" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="9" column="11" severity="error" message="The file contains 30 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="17" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="22" column="11" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="22" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="26" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="30" column="1" severity="error" message="The class NamedCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="30" column="7" severity="error" message="NamedCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="30" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="38" column="1" severity="error" message="The class PlainCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="38" column="7" severity="error" message="PlainCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="39" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="1" severity="error" message="The class AnnotatedCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="45" column="7" severity="error" message="AnnotatedCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="46" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="46" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="51" column="7" severity="error" message="OuterOnlyInNested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="58" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="58" column="7" severity="error" message="OuterViolatesNestedFine is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="60" column="11" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="60" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="65" column="12" severity="error" message="DataOuter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="26" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="70" column="12" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="75" column="7" severity="error" message="InFunction is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="76" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="76" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="87" column="7" severity="error" message="WithObjectLiteral is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="88" column="9" severity="error" message="The property o is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="88" column="13" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="92" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="21" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="93" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="96" column="9" severity="error" message="The property fine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="102" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="11" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="103" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="106" column="5" severity="error" message="The property topLambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="112" column="12" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="112" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="113" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="113" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="116" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="117" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="120" column="5" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="122" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="125" column="12" severity="error" message="E2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="126" column="5" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="126" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="127" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="130" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="134" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="134" column="7" severity="error" message="Twice is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="135" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="136" column="18" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="139" column="7" severity="error" message="NotOverride is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="140" column="9" severity="error" message="equals is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="140" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="143" column="7" severity="error" message="WrongParam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="144" column="18" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="147" column="7" severity="error" message="HashWithParam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="151" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="151" column="7" severity="error" message="Backticks is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="152" column="18" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="155" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="155" column="7" severity="error" message="InInitializerLambda is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="157" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="162" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="162" column="7" severity="error" message="InInit is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="164" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="168" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="168" column="7" severity="error" message="InAccessor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="169" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="171" column="26" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="176" column="7" severity="error" message="AnonymousFunctionHolder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="177" column="9" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="184" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="186" column="14" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="186" column="14" severity="error" message="Sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="188" column="17" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="188" column="17" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="189" column="22" severity="error" message="This equals function always returns the same result regardless of the input parameters." source="detekt.EqualsAlwaysReturnsTrueOrFalse" />
+	<error line="194" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="198" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="198" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="198" column="7" severity="error" message="Back Ticked is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="202" column="7" severity="error" message="WithSecondary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="204" column="17" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="208" column="26" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="213" column="7" severity="error" message="SuperArg is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="213" column="24" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="217" column="12" severity="error" message="Base3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="217" column="22" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="219" column="7" severity="error" message="DefaultParam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="219" column="24" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="219" column="33" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+</file>
+</checkstyle>

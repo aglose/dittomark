@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="InvalidResourceFolder"
+        severity="Error"
+        message="Multiple locale folders for language `ff` map to a single folder in versions &lt; API 21: values-b+ff+Latn, values-b+ff+Adlm"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Resource Folder"
+        explanation="This lint check looks for a folder name that is not a valid resource folder name; these will be ignored and not packaged by the Android Gradle build plugin.&#xA;&#xA;Note that the order of resources is very important; for example, you can&apos;t specify a language before a network code.&#xA;&#xA;Similarly, note that to use 3 letter region codes, you have to use a special BCP 47 syntax: the prefix b+ followed by the BCP 47 language tag but with `+` as the individual separators instead of `-`. Therefore, for the BCP 47 language tag `nl-ABW` you have to use `b+nl+ABW`."
+        url="https://developer.android.com/guide/topics/resources/providing-resources.html"
+        urls="https://developer.android.com/guide/topics/resources/providing-resources.html,https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+ff+Adlm"/>
+        <location
+            file="res/values-b+ff+Latn"/>
+    </issue>
+
+    <issue
+        id="InvalidResourceFolder"
+        severity="Error"
+        message="Multiple locale folders for language `ms` map to a single folder in versions &lt; API 21: values-b+ms, values-b+ms+Latn"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Resource Folder"
+        explanation="This lint check looks for a folder name that is not a valid resource folder name; these will be ignored and not packaged by the Android Gradle build plugin.&#xA;&#xA;Note that the order of resources is very important; for example, you can&apos;t specify a language before a network code.&#xA;&#xA;Similarly, note that to use 3 letter region codes, you have to use a special BCP 47 syntax: the prefix b+ followed by the BCP 47 language tag but with `+` as the individual separators instead of `-`. Therefore, for the BCP 47 language tag `nl-ABW` you have to use `b+nl+ABW`."
+        url="https://developer.android.com/guide/topics/resources/providing-resources.html"
+        urls="https://developer.android.com/guide/topics/resources/providing-resources.html,https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+ms+Latn"/>
+        <location
+            file="res/values-b+ms"/>
+    </issue>
+
+    <issue
+        id="InvalidResourceFolder"
+        severity="Error"
+        message="Multiple locale folders for language `sr` map to a single folder in versions &lt; API 21: values-b+sr+Latn, values-b+sr+Cyrl"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Resource Folder"
+        explanation="This lint check looks for a folder name that is not a valid resource folder name; these will be ignored and not packaged by the Android Gradle build plugin.&#xA;&#xA;Note that the order of resources is very important; for example, you can&apos;t specify a language before a network code.&#xA;&#xA;Similarly, note that to use 3 letter region codes, you have to use a special BCP 47 syntax: the prefix b+ followed by the BCP 47 language tag but with `+` as the individual separators instead of `-`. Therefore, for the BCP 47 language tag `nl-ABW` you have to use `b+nl+ABW`."
+        url="https://developer.android.com/guide/topics/resources/providing-resources.html"
+        urls="https://developer.android.com/guide/topics/resources/providing-resources.html,https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+sr+Cyrl"/>
+        <location
+            file="res/values-b+sr+Latn"/>
+    </issue>
+
+    <issue
+        id="InvalidResourceFolder"
+        severity="Error"
+        message="Multiple locale folders for language `zh_CN` map to a single folder in versions &lt; API 21: values-b+zh+Hant+CN, values-b+zh+Hans+CN"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Resource Folder"
+        explanation="This lint check looks for a folder name that is not a valid resource folder name; these will be ignored and not packaged by the Android Gradle build plugin.&#xA;&#xA;Note that the order of resources is very important; for example, you can&apos;t specify a language before a network code.&#xA;&#xA;Similarly, note that to use 3 letter region codes, you have to use a special BCP 47 syntax: the prefix b+ followed by the BCP 47 language tag but with `+` as the individual separators instead of `-`. Therefore, for the BCP 47 language tag `nl-ABW` you have to use `b+nl+ABW`."
+        url="https://developer.android.com/guide/topics/resources/providing-resources.html"
+        urls="https://developer.android.com/guide/topics/resources/providing-resources.html,https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-b+zh+Hans+CN"/>
+        <location
+            file="res/values-b+zh+Hant+CN"/>
+    </issue>
+
+</issues>

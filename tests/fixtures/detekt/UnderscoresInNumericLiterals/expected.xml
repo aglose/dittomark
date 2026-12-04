@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="int1000 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property int1000 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="5" severity="error" message="int1_000_000 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="6" column="5" severity="error" message="The property int1_000_000 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="int1000000 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="7" column="5" severity="error" message="The property int1000000 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="18" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="8" column="5" severity="error" message="float1000f can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="8" column="5" severity="error" message="The property float1000f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="5" severity="error" message="The property negFloat1000f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="5" severity="error" message="The property negFloat1_000f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="5" severity="error" message="long1000000L can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="11" column="5" severity="error" message="The property long1000000L is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="20" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="12" column="5" severity="error" message="doubleWithDecimals can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="12" column="5" severity="error" message="The property doubleWithDecimals is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="5" severity="error" message="The function testFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="5" severity="error" message="The function testFunctionLong is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="39" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="15" column="48" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="17" column="18" severity="error" message="IntRange is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="31" severity="error" message="The property from is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="46" severity="error" message="The property to is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="5" severity="error" message="The function setCustomDimension is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="81" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="20" column="5" severity="error" message="The function setCustomDimension2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="50" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="20" column="87" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="5" severity="error" message="nonStandard can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="22" column="5" severity="error" message="The property nonStandard is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="19" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="23" column="5" severity="error" message="binary can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="23" column="5" severity="error" message="The property binary is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="5" severity="error" message="binaryLong can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="24" column="5" severity="error" message="The property binaryLong is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="5" severity="error" message="binaryUpper can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="25" column="5" severity="error" message="The property binaryUpper is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="5" severity="error" message="hex can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="26" column="5" severity="error" message="The property hex is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="5" severity="error" message="hexUpper can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="27" column="5" severity="error" message="The property hexUpper is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="5" severity="error" message="hexPrefixUpper can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="28" column="5" severity="error" message="The property hexPrefixUpper is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="5" severity="error" message="hexLong can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="29" column="5" severity="error" message="The property hexLong is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="5" severity="error" message="hexEndsInD can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="30" column="5" severity="error" message="The property hexEndsInD is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="31" column="5" severity="error" message="hexEndsInF can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="31" column="5" severity="error" message="The property hexEndsInF is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="5" severity="error" message="hexUnderscores can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="32" column="5" severity="error" message="The property hexUnderscores is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="5" severity="error" message="hexOddUnderscores can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="33" column="5" severity="error" message="The property hexOddUnderscores is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="8" severity="error" message="The file contains 18 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="35" column="8" severity="error" message="TestSerializable is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="17" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="36" column="17" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="39" column="8" severity="error" message="NotSerializable is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="40" column="17" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="40" column="36" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="43" column="8" severity="error" message="NotSerializableUnderscores is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="17" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="47" column="7" severity="error" message="InCompanionNegative is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="53" column="7" severity="error" message="InCompanionPositive is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="7" severity="error" message="The class InClassNegative implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="59" column="7" severity="error" message="InClassNegative is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="63" column="7" severity="error" message="The class InClassPositive implements the `Serializable` interface and should thus define a `serialVersionUID`." source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="63" column="7" severity="error" message="InClassPositive is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="5" severity="error" message="int10000 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="67" column="5" severity="error" message="The property int10000 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="16" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="68" column="5" severity="error" message="floatWithDecimals can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="68" column="5" severity="error" message="The property floatWithDecimals is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="5" severity="error" message="pi can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="69" column="5" severity="error" message="The property pi is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="5" severity="error" message="double3000 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="70" column="5" severity="error" message="The property double3000 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="71" column="5" severity="error" message="float1000000 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="71" column="5" severity="error" message="The property float1000000 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="71" column="20" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="72" column="5" severity="error" message="string can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="72" column="5" severity="error" message="The property string is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="7" severity="error" message="QualifiedSerializable is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="78" column="46" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="82" column="7" severity="error" message="SerializableWithOthers is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="82" column="7" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="85" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="43" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="88" column="44" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="89" column="13" severity="error" message="serialVersionUIDSum can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="89" column="13" severity="error" message="The property serialVersionUIDSum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="35" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="89" column="56" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="93" column="7" severity="error" message="SerialUidShapes is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="94" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="36" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="99" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="46" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="103" column="12" severity="error" message="NestedSerializable is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="104" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="107" column="5" severity="error" message="method `local()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="107" column="9" severity="error" message="The function local is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="108" column="32" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="111" column="5" severity="error" message="property `serialVersionUID` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="111" column="9" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="112" column="17" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="115" column="1" severity="error" message="The class CompanionIsSerializable only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="115" column="7" severity="error" message="CompanionIsSerializable is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="116" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="46" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="121" column="7" severity="error" message="ParenthesizedUid is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="122" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="123" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="123" column="46" severity="error" message="Parentheses in (43857148126114372L) are unnecessary and can be replaced with: 43857148126114372L" source="detekt.UnnecessaryParentheses" />
+	<error line="123" column="47" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="127" column="7" severity="error" message="DoubleNegUid is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="128" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="129" column="27" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="129" column="49" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="133" column="7" severity="error" message="DelegatedUid is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="134" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="135" column="21" severity="error" message="The property `serialVersionUID` signature is not correct. `serialVersionUID` should be `private` and `constant` and its type should be `Long`" source="detekt.SerialVersionUIDInSerializableClass" />
+	<error line="135" column="48" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="139" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="139" column="7" severity="error" message="serialVersionUID in back ticks is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="140" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="141" column="27" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="145" column="5" severity="error" message="serialVersionUID can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="145" column="5" severity="error" message="The property serialVersionUID is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="145" column="24" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="147" column="5" severity="error" message="The property suffixes is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="148" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="149" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="150" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="157" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="158" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="159" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="161" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="162" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="163" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="166" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="167" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="168" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="174" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="175" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="176" column="5" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="183" column="5" severity="error" message="The property grouping is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="188" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="189" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="190" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="191" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="192" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="193" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="194" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="195" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="196" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="197" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="199" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="201" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="203" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="204" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="209" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="211" column="5" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="5" severity="error" message="The property negatives is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="214" column="25" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="34" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="42" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="51" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="60" severity="error" message="Parentheses in (100000) are unnecessary and can be replaced with: 100000" source="detekt.UnnecessaryParentheses" />
+	<error line="214" column="61" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="71" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="214" column="81" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="216" column="5" severity="error" message="Function usage has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="216" column="5" severity="error" message="The function usage is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="217" column="24" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="218" column="20" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="219" column="25" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="220" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="220" column="14" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="220" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="220" column="28" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="220" column="42" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="222" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="222" column="9" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="223" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="223" column="12" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="223" column="19" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="223" column="19" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="225" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="225" column="16" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="228" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="228" column="18" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="229" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="229" column="7" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="229" column="7" severity="error" message="This number should be separated by underscores in order to increase readability." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="230" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="230" column="7" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="230" column="7" severity="error" message="The number contains a non standard grouping." source="detekt.UnderscoresInNumericLiterals" />
+	<error line="233" column="11" severity="error" message="The property CHAR is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="234" column="11" severity="error" message="The property BOOL is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="235" column="5" severity="error" message="The property NULL is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="238" column="5" severity="error" message="The property suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="240" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="242" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="242" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="242" column="15" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="242" column="24" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+</file>
+</checkstyle>

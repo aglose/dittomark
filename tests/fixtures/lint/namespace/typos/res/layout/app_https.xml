@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="https://schemas.android.com/apk/res-auto"
+    xmlns:ftp="ftp://x"
+    xmlns:rel="foo"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:layout_width="match_parent" android:layout_height="match_parent" />
+</LinearLayout>

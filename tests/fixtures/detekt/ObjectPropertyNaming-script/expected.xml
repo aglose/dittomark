@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Script.kts">
+	<error line="1" column="5" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="3" column="8" severity="error" message="ScriptObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="9" severity="error" message="_inScriptObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="4" column="9" severity="error" message="The property _inScriptObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="15" severity="error" message="Object constant names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+	<error line="5" column="15" severity="error" message="The property _CONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="5" severity="error" message="The function scriptFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="9" severity="error" message="Object property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.ObjectPropertyNaming" />
+</file>
+</checkstyle>

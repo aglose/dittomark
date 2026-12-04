@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/shared" android:layout_width="1dp" android:layout_height="1dp" />
+        <View android:id="@+id/bare_elsewhere" android:layout_width="1dp" android:layout_height="1dp" />
+        <View android:id="@id/only_ref" android:layout_width="1dp" android:layout_height="1dp" />
+    </FrameLayout>
+    <View android:id="@+id/d1" android:layout_below="@id/shared" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/selfy" android:layout_below="@+id/selfy" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@id/selfy2" android:layout_below="@id/selfy2" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/sibling_there" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/d2" android:layout_below="@id/sibling_there" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/d3" android:layout_below="@id/not_kept" android:layout_width="1dp" android:layout_height="1dp" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/not_kept" android:layout_width="1dp" android:layout_height="1dp" />
+    </FrameLayout>
+</RelativeLayout>

@@ -1,0 +1,4 @@
+naming:
+  ForbiddenClassName:
+    active: true
+    forbiddenName: ['Foo|Bar', '[A-Z]+', 'Ab(c)?', 'X\d', '*Utils?', '^Baz$']

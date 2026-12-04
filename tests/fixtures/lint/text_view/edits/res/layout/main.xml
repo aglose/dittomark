@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:inputType="text" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:autoText="true"
+        android:bufferType="editable"
+        android:password="true"
+        android:phoneNumber="true"
+        android:privateImeOptions="x"
+        android:capitalize="words"
+        android:cursorVisible="true"
+        android:digits="0123"
+        android:editable="true"
+        android:editorExtras="@xml/extras"
+        android:imeOptions="actionDone"
+        android:imeActionLabel="@string/s"
+        android:imeActionId="1"
+        android:inputMethod="x.Y"
+        android:numeric="integer" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:bufferType="spannable"
+        android:editable="false"
+        android:inputType=""
+        android:autoLink="web"
+        android:autoSizeTextType="uniform"
+        android:breakStrategy="simple"
+        android:paddingStart="1dp"
+        android:clickable="true"
+        android:drawablePadding="1dp"
+        android:ellipsize="end"
+        android:enabled="true"
+        android:importantForAccessibility="no"
+        android:id="@+id/with_text"
+        android:nextFocusDown="@id/with_text"
+        android:maxLines="2" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:inputType="none" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:inputType="none|text" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:cursorVisible="false"
+        android:password="false" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        app:inputType="text"
+        tools:inputType="text"
+        inputType="text"
+        app:editable="true" />
+    <Button android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:password="true" />
+    <ToggleButton android:layout_width="1dp" android:layout_height="1dp"
+        android:editable="true" />
+    <CheckBox android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:inputType="textCapWords" />
+    <RadioButton android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:numeric="decimal" />
+    <CheckedTextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:imeOptions="actionNext" />
+    <Switch android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:digits="01" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:hint="@string/s"
+        android:inputType="text"
+        android:imeOptions="actionDone" />
+    <androidx.appcompat.widget.AppCompatTextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s"
+        android:inputType="text" />
+    <ImageButton android:layout_width="1dp" android:layout_height="1dp" android:contentDescription="@string/s"
+        android:inputType="text" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/s" android:inputType="text" android:digits="1" />
+</LinearLayout>

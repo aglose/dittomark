@@ -1,0 +1,4 @@
+style:
+  UnderscoresInNumericLiterals:
+    active: true
+    acceptableLength: 3

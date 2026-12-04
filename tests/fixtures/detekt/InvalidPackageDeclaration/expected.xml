@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;File&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/NoPackage.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="NoPackage is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/a.b/Dotted.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Dotted&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/a.b/c/Dotted2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Dotted2&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/adv/a.b/DottedBacktickDir.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/a.b/DottedBacktickDir2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v2b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v2b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/a/b/DottedBacktick.kt">
+	<error line="3" column="5" severity="error" message="v1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/a/b/DottedBacktick2.kt">
+	<error line="3" column="5" severity="error" message="v2c can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v2c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/a|b/Pipe.kt">
+	<error line="3" column="5" severity="error" message="v11 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v11 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/in/Kw.kt">
+	<error line="3" column="5" severity="error" message="v6 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/BarePackage.kt">
+	<error line="3" column="5" severity="error" message="v17 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v17 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/CaseDir.kt">
+	<error line="3" column="5" severity="error" message="v14 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v14 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/CommentInside.kt">
+	<error line="3" column="5" severity="error" message="v8 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/CommentInsideWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v9 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v9 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/Crlf.kt">
+	<error line="3" column="5" severity="error" message="v20 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v20 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/CrlfWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v21 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v21 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/CrlfWrong2.kt">
+	<error line="3" column="1" severity="error" message="The empty Kotlin file CrlfWrong2.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="src/adv/x/Empty.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Empty.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="src/adv/x/FileAnn.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="v3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="5" severity="error" message="The property v3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/FileAnnOk.kt">
+	<error line="5" column="5" severity="error" message="v4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property v4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/Indented.kt">
+	<error line="3" column="5" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="39" severity="error" message="v18 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="39" severity="error" message="The property v18 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/Kw2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v7 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v7 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/LongPackage.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v5 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/OnlyComment.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="src/adv/x/y/x/Repeat.kt">
+	<error line="3" column="5" severity="error" message="v15 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v15 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/adv/x/y/x/RepeatWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="v16 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property v16 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="src/bar/incorrect.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;incorrect&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/Shorter.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Shorter&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/example/Exact.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Exact&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/example/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;File&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/example/foo/bar/File.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;File&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/example/sub/OnlySub.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;OnlySub&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/example_extra/File.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="7" severity="error" message="The file name &apos;File&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/examplex/Longer.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Longer&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/com/examplex/LongerWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;LongerWrong&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/data/value/open/SoftOk.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;SoftOk&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/deep/a/b/c/Suffix1.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Suffix1&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/deep/a/b/c/Suffix2.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Suffix2&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/deep/a/b/c/Suffix3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Suffix3&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/deep/a/b/c/Suffix4.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Suffix4&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/deep/a/b/c/Suffix5.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Suffix5&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/foo/bar/File.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;File&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/foo/bar/MismatchedDeclaration.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;MismatchedDeclaration&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/foo/bar/correct.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;correct&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/foo/bar/rootPackageMissing.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;rootPackageMissing&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/partial/bar/Partial3.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Partial3&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/partial/xbar/Partial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Partial&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/partial/xbar/Partial2.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Partial2&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/upper/Foo/Case.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Case&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/upper/Foo/CaseOk.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="7" severity="error" message="The file name &apos;CaseOk&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/with space/Space.kt">
+	<error line="1" column="1" severity="error" message="Package name should match the pattern: [a-z]+(\.[a-z][A-Za-z0-9]*)*" source="detekt.PackageNaming" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Space&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Annotated.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;Annotated&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Backtick.kt">
+	<error line="1" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="1" column="13" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Backtick&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/BacktickWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="1" column="13" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="3" column="7" severity="error" message="The file name &apos;BacktickWrong&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Commented.kt">
+	<error line="5" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="7" severity="error" message="The file name &apos;Commented&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="7" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Indented.kt">
+	<error line="2" column="3" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;Indented&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Semicolon.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Semicolon&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/SemicolonWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="13" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+	<error line="3" column="7" severity="error" message="The file name &apos;SemicolonWrong&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Soft.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Soft&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Spaced.kt">
+	<error line="3" column="7" severity="error" message="The file name &apos;Spaced&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/SpacedWrong.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;SpacedWrong&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/Suppressed.kt">
+	<error line="5" column="7" severity="error" message="The file name &apos;Suppressed&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="src/x/y/SuppressedAlias.kt">
+	<error line="5" column="7" severity="error" message="The file name &apos;SuppressedAlias&apos; does not match the name of the single top-level declaration &apos;C&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+</checkstyle>

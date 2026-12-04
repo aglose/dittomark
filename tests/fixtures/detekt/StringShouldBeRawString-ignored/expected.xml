@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="12" column="14" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="56" column="14" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="57" column="14" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="122" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="123" column="32" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="126" column="39" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="147" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="148" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="154" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="156" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+	<error line="157" column="13" severity="error" message="String with escape characters should be converted to raw string" source="detekt.StringShouldBeRawString" />
+</file>
+</checkstyle>

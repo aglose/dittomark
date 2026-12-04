@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="u_ok_then_apos">x \u00e9'</string>
+    <string name="u_bad_early">ab \u12G4</string>
+    <string name="u_bad_late">a\nb long text here \u12G4 end</string>
+    <string name="u_bad_after_quote">"q" \u12G4</string>
+    <string name="u_bad_third">\u12G</string>
+    <string name="u_three">\u123</string>
+    <string name="comment_gt"><!-- a > b -->it's</string>
+    <string name="comment_lt"><!-- a <b> c -->it's</string>
+    <string name="comment_quote"><!-- say "hi -->it's</string>
+    <string name="xliff_first"><xliff:g id="a">x</xliff:g> it's</string>
+    <string name="cdata_after_text">a <![CDATA[it's]]></string>
+    <string name="ws_cdata"> <![CDATA[it's]]></string>
+    <string name="cdata_multi"><![CDATA[line
+  it's]]></string>
+    <string name="emoji">😀 it's</string>
+    <string name="accent">é it's</string>
+    <string
+        name="multi_tag">it's</string>
+    <string name="sq_attr" tools:x='a"b'>it's</string>
+    <string name="pi">a<?pi x?>b's</string>
+    <string name="nbsp">it 's</string>
+    <string name="nbsp_lead_u">   \u12G</string>
+    <string name="space_lead_u">   \u12G</string>
+    <string name="x_lead_u">xxx\u12G</string>
+    <string name="emsp"> it's</string>
+    <string name="trail_bs">abc \ </string>
+    <string name="quoted_ws">"a  'b"</string>
+    <string name="esc_bs">a\\'b</string>
+    <string name="quote_close">"don't" won't</string>
+    <string name="quot_entity">&quot;it's&quot;</string>
+    <string name="esc_quote">\"it's\"</string>
+    <string name="ignored" tools:ignore="StringEscaping">it's</string>
+    <string name="two_spaces">a  it's</string>
+    <string name="newline_text">a
+it's</string>
+    <string name="at">\@ it's</string>
+    <string name="lf_ref">a&#10;it's</string>
+    <string-array name="arr">
+        <item><b>x</b>it's</item>
+        <item>
+            it's
+        </item>
+        <item tools:ignore="StringEscaping">it's</item>
+    </string-array>
+    <plurals name="pl">
+        <item quantity="one">\u00e9 it's</item>
+    </plurals>
+    <array name="generic">
+        <item>it's not checked</item>
+    </array>
+    <item name="it" type="string">it's not checked</item>
+</resources>

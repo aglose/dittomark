@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;39&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="The function t01 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="5" severity="error" message="The function t02 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="The function t03 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="6" column="5" severity="error" message="The function t04 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="7" column="5" severity="error" message="The function t05 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="8" column="5" severity="error" message="The function t06 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="9" column="5" severity="error" message="The function t07 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="9" column="33" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="10" column="5" severity="error" message="The function t08 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="10" column="33" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="11" column="5" severity="error" message="The function t09 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="12" column="5" severity="error" message="The function t10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="13" column="5" severity="error" message="The function t11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="13" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="14" column="5" severity="error" message="The function t12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="14" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="15" column="5" severity="error" message="The function t13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="15" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="16" column="5" severity="error" message="The function t14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="16" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="17" column="5" severity="error" message="The function t15 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="17" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="17" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="18" column="5" severity="error" message="The function t16 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="18" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="18" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="20" column="5" severity="error" message="The function u01 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="The function u02 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="22" column="5" severity="error" message="The function u03 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="22" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="22" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="23" column="5" severity="error" message="The function u04 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="5" severity="error" message="The function u05 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="24" column="34" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="25" column="5" severity="error" message="The function u06 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="26" column="5" severity="error" message="The function u07 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="5" severity="error" message="The function v01 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="5" severity="error" message="The function v02 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="30" column="5" severity="error" message="The function v03 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="31" column="5" severity="error" message="The function v04 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="31" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="32" column="5" severity="error" message="The function v05 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="5" severity="error" message="The function v06 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="34" column="5" severity="error" message="The function v07 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="34" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="35" column="5" severity="error" message="The function v08 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="35" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="35" column="37" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="36" column="5" severity="error" message="The function v09 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="37" column="5" severity="error" message="The function v10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="5" severity="error" message="The function v11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="5" severity="error" message="The function v12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="40" column="5" severity="error" message="The function v13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="5" severity="error" message="The function multipleExpressions is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="5" severity="error" message="The function allowed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="58" column="5" severity="error" message="The function shapes appears to be too complex based on Cognitive Complexity (complexity: 64). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="58" column="5" severity="error" message="The function shapes appears to be too complex based on Cyclomatic Complexity (complexity: 37). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="58" column="5" severity="error" message="The function shapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="5" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="61" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="61" column="5" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="64" column="28" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="65" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="65" column="30" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="66" column="35" severity="error" message="Parentheses in ((null)) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="66" column="36" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="67" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="67" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="67" column="37" severity="error" message="Parentheses in ((null)) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="67" column="38" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="69" column="17" severity="error" message="Parentheses in (x == null) are unnecessary and can be replaced with: x == null" source="detekt.UnnecessaryParentheses" />
+	<error line="70" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="70" column="17" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="71" column="22" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="83" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="83" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="85" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="87" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="87" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="87" column="30" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="88" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="90" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="90" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="91" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="93" column="35" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="94" column="35" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="96" column="13" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="102" column="9" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="102" column="9" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="111" column="17" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file name &apos;More&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="9" severity="error" message="The function bar is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="8" column="9" severity="error" message="The function baz is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="9" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="5" severity="error" message="The function mixes appears to be too complex based on Cognitive Complexity (complexity: 41). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="13" column="5" severity="error" message="The function mixes appears to be too complex based on Cyclomatic Complexity (complexity: 24). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="13" column="5" severity="error" message="The function mixes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="22" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="15" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="16" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="16" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="17" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="17" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="18" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="18" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="20" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="20" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="21" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="22" column="18" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="22" column="22" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="22" column="48" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="23" column="15" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="23" column="19" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="23" column="45" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="24" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="24" column="42" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="25" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="28" column="32" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="28" column="38" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="29" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="29" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="30" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="30" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="30" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="30" column="47" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="31" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="33" column="15" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="33" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="36" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+</file>
+</checkstyle>

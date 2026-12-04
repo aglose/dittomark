@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- the list -->
+    <string name="plain">Please recieve teh message</string>
+    <string name="capital">Teh message</string>
+    <string name="upper">TEH message</string>
+    <string name="mixed">tEh message</string>
+    <string name="two_choices">I wich it was a gae</string>
+    <string name="two_choices_capital">Wich one</string>
+    <string name="entry_with_capital">Speak Enlish</string>
+    <string name="entry_with_capital_lower">speak enlish</string>
+    <string name="usually_capitalized">Press ok to go on</string>
+    <string name="usually_capitalized_first">Ok then</string>
+    <string name="capitalized_right">OK then</string>
+    <string name="android">An andriod app</string>
+    <string name="correct">Please receive the message</string>
+    <string name="inside_word">teher and ateh</string>
+    <string name="with_digit">teh2 and 2teh</string>
+    <string name="with_underscore">teh_teh and _teh and teh_</string>
+    <string name="with_hyphen">teh-teh</string>
+    <string name="with_punctuation">(teh), "teh"; teh.</string>
+    <string name="with_apostrophe">teh's and alot's</string>
+    <string name="replaced_by_two_words">alot of noone</string>
+    <!-- backslashes go with the word -->
+    <string name="escaped_newline">Please recieve\n teh message</string>
+    <string name="escaped_quote">Say \'teh\' or \"teh\"</string>
+    <string name="escaped_before">\nteh and \@teh</string>
+    <string name="escaped_last">teh\</string>
+    <!-- not text -->
+    <string name="reference">@string/teh</string>
+    <string name="reference_spaces">   @string/teh</string>
+    <string name="theme_reference">?attr/teh</string>
+    <string name="at_inside">teh @string/teh</string>
+    <string name="not_translatable" translatable="false">teh message</string>
+    <string name="translatable" translatable="true">teh message</string>
+    <string name="ignored" tools:ignore="Typos">teh message</string>
+    <string name="blank">   </string>
+    <string name="empty"></string>
+    <!-- repeated words -->
+    <string name="repeated">This is is a test</string>
+    <string name="repeated_spaces">This is   is a test</string>
+    <string name="repeated_lines">This is
+        is a test</string>
+    <string name="repeated_three">It is very very very good</string>
+    <string name="repeated_case">The the end</string>
+    <string name="repeated_capital">Go to Pago Pago now</string>
+    <string name="repeated_allowed">bye bye and no no and that that and night night</string>
+    <string name="repeated_allowed_die">die die and dot dot and tsk tsk and choo choo and yadda yadda</string>
+    <string name="repeated_one_letter">a a b b</string>
+    <string name="repeated_two_letters">go go</string>
+    <string name="repeated_comma">is, is</string>
+    <string name="repeated_typo">teh teh</string>
+    <string name="repeated_first">is is</string>
+    <string name="repeated_across_element">is <b>is</b> is</string>
+    <string name="repeated_tab">is	is</string>
+    <string name="repeated_other_length">is iss is</string>
+    <!-- 1 for ! -->
+    <string name="bang_one">Wow!!1</string>
+    <string name="bang_one_bang">Wow!1!</string>
+    <string name="bang_only">Wow!!!</string>
+    <string name="bang_then_capital">Wow!!1 Great</string>
+    <string name="bang_then_lower">Wow!!1 great</string>
+    <string name="bang_then_digit">Wow!!1 2</string>
+    <string name="bang_then_comma">Wow!1, great</string>
+    <string name="bang_then_period">Wow!1.</string>
+    <string name="bang_then_colon">Wow!1: x</string>
+    <string name="bang_then_semicolon">Wow!1; x</string>
+    <string name="bang_then_question">Wow!1? x</string>
+    <string name="bang_then_spaces">Wow!!1   </string>
+    <string name="bang_then_newline">Wow!!1
+        great</string>
+    <string name="word_one">Step1</string>
+    <string name="word_one_capital">Step1 Now</string>
+    <string name="word_one_lower">Step1 now</string>
+    <string name="word_eleven">Step11</string>
+    <string name="word_twelve">Step12</string>
+    <string name="two_letters_one">ab1</string>
+    <string name="one_letter_one">a1</string>
+    <string name="one_letter_bang">a!1</string>
+    <string name="typo_and_one">teh1</string>
+    <string name="underscore_one">a_1</string>
+    <!-- nodes -->
+    <string name="in_child">Please <b>recieve</b> the <xliff:g id="x">teh</xliff:g></string>
+    <string name="after_child">Please <b>get</b> teh message</string>
+    <string name="after_comment">Please <!-- note --> recieve it</string>
+    <string name="cdata"><![CDATA[Please recieve it]]></string>
+    <string name="cdata_markup"><![CDATA[<b>Please</b> recieve it]]></string>
+    <string name="cdata_after_text">Please <![CDATA[recieve it]]></string>
+    <string name="after_entity">Tom &amp; Jerry recieve it</string>
+    <string name="after_two_entities">&lt;b&gt; recieve it</string>
+    <string name="numeric_entity">rec&#105;eve and &#116;eh</string>
+    <string name="multi_line">
+        Please recieve
+        teh message
+    </string>
+    <string name="multi_line_first">Please
+        recieve</string>
+    <string-array name="items">
+        <item>recieve</item>
+        <item>fine</item>
+        <item>is is</item>
+        <item>Wow!!1</item>
+        <item>@string/teh</item>
+    </string-array>
+    <string-array name="items_not_translatable" translatable="false">
+        <item>recieve</item>
+    </string-array>
+    <string-array name="items_ignored">
+        <item tools:ignore="Typos">recieve</item>
+        <item>teh</item>
+    </string-array>
+    <plurals name="counts">
+        <item quantity="one">%d mesage</item>
+        <item quantity="other">%d mesages recieved</item>
+    </plurals>
+    <array name="generic">
+        <item>recieve</item>
+    </array>
+    <item name="typed" type="string">recieve</item>
+</resources>

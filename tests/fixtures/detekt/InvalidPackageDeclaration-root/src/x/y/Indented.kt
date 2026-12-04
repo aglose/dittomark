@@ -1,0 +1,4 @@
+
+  package wrong
+
+class C

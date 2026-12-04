@@ -1,0 +1,8 @@
+style:
+  DataClassContainsFunctions:
+    active: true
+    conversionFunctionPrefix:
+      - 'as'
+      - 'from'
+      - 'To'
+      - 'back '

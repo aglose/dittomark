@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable Resource definition cycle: d1 => d_main => d2 => d_main"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item app:aaa=&quot;@drawable/d1&quot; android:drawable=&quot;@drawable/d2&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d_main.xml"
+            line="5"
+            column="5"
+            message="Reference from @drawable/d_main to drawable/d1 here"/>
+        <location
+            file="res/drawable/d2.xml"
+            line="2"
+            column="67"
+            message="Reference from @drawable/d2 to drawable/d_main here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout Resource definition cycle: b1 => main => b2 => main"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="        android:layout=&quot;@layout/b2&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="13"
+            column="9"
+            message="Reference from @layout/main to layout/b1 here"/>
+        <location
+            file="res/layout/b2.xml"
+            line="3"
+            column="14"
+            message="Reference from @layout/b2 to layout/main here"/>
+    </issue>
+
+</issues>

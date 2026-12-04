@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<data>
+		<variable name="row" type="test.pkg.Row" />
+	</data>
+
+	<RelativeLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clickable="true">
+
+		<ImageButton
+			android:id="@+id/avatar"
+			android:layout_width="40dp"
+			android:layout_height="40dp"
+			android:contentDescription="" />
+
+		<TextView
+			android:id="@+id/title"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:ellipsize="start"
+			android:lines="1"
+			android:text="@{row.title}" />
+
+		<TextView
+			android:id="@+id/subtitle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="Sub	title"
+			android:editable="true" />
+
+		<EditText
+			android:id="@+id/note"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/logo"
+			android:hint="" />
+
+		<AutoCompleteTextView
+			android:id="@+id/search"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" />
+	</RelativeLayout>
+</layout>

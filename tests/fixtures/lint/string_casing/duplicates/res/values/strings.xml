@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="save">Save</string>
+    <string name="save_caps">SAVE</string>
+    <string name="save_again">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="cancel2">Cancel</string>
+    <string name="unique">Unique</string>
+    <string name="markup">Mark <b>up</b></string>
+    <string name="markup2">Mark <b>up</b></string>
+    <string name="no_tr" translatable="false">Fixed</string>
+    <string name="no_tr2" translatable="false">Fixed</string>
+    <string name="tr_one">Fixed</string>
+    <string name="quoted">"Quoted"</string>
+    <string name="unquoted">Quoted</string>
+    <string name="apos">Don\'t</string>
+    <string name="apos2">"Don't"</string>
+    <string name="entity">A &amp; B</string>
+    <string name="entity2">a &amp; b</string>
+    <string name="cdata"><![CDATA[In cdata]]></string>
+    <string name="cdata2">In cdata</string>
+    <string name="empty"></string>
+    <string name="empty2"></string>
+    <string name="ws"> pad </string>
+    <string name="ws2">pad</string>
+    <string name="ignored" tools:ignore="DuplicateStrings">Ignore me</string>
+    <string name="ignored2">Ignore me</string>
+    <string name="ignored_second">Second ignored</string>
+    <string name="ignored_second2" tools:ignore="DuplicateStrings">Second ignored</string>
+    <string name="night_dup">Night dup</string>
+    <string name="z_first">Order</string>
+    <string name="a_second">ORDER</string>
+    <string name="m_third">order</string>
+    <string name="sharp">STRASSE</string>
+    <string name="sharp2">straße</string>
+    <string name="en_dup">English dup</string>
+    <string name="comment">With<!-- c --> comment</string>
+    <string name="comment2">With comment</string>
+    <string name="eq_quotes">""</string>
+    <string name="eq_quotes2">""</string>
+</resources>

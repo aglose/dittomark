@@ -1,0 +1,4 @@
+naming:
+  LambdaParameterNaming:
+    active: true
+    parameterPattern: '[A-Z][A-Z_]*'

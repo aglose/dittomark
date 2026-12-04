@@ -1,0 +1,150 @@
+//! Every fixture under `tests/fixtures` is a small project with the real tool's report beside it
+//! (`expected.xml`, made by detekt's or lint's own command line). lintel must report exactly the
+//! same findings: same rule, file, line, column and message.
+//!
+//! - `tests/fixtures/detekt/<RuleId>[-<variant>]/`: Kotlin files, an optional `config.yml`.
+//! - `tests/fixtures/lint/<module>/<case>/`: a project in lint's command-line layout.
+
+use lintel::config::Config;
+use lintel::engine::Engine;
+use lintel::oracle;
+use std::path::{Path, PathBuf};
+
+fn dirs(p: &Path) -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = match std::fs::read_dir(p) {
+        Ok(rd) => rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect(),
+        Err(_) => Vec::new(),
+    };
+    v.sort();
+    v
+}
+
+/// Run one fixture; the differences, if any, as text.
+fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> Option<String> {
+    let mut cfg = Config::new(root.to_path_buf());
+    cfg.only = only;
+    cfg.exclude = vec!["expected.xml".into()];
+    if detekt {
+        cfg.detekt_all_rules = true;
+        let yml = root.join("config.yml");
+        if yml.is_file() {
+            cfg.detekt = lintel::yaml::parse(&std::fs::read_to_string(yml).unwrap());
+        }
+    }
+    if let Some(sdk) = min_sdk {
+        cfg.min_sdk = sdk;
+    }
+    let expected_path = root.join("expected.xml");
+    let expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, "") }.ok()?;
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+    let table = oracle::compare(&run, &expected, &active, false);
+    let mut out = String::new();
+    for (rule, p) in &table {
+        if p.missed != 0 || p.extra != 0 || p.same_col != p.both || p.same_msg != p.both {
+            out.push_str(&format!(
+                "  {rule}: both {} missed {} extra {} col ok {} msg ok {}\n",
+                p.both, p.missed, p.extra, p.same_col, p.same_msg
+            ));
+            for e in &p.missed_examples {
+                out.push_str(&format!("    missed  {e}\n"));
+            }
+            for e in &p.extra_examples {
+                out.push_str(&format!("    extra   {e}\n"));
+            }
+            for e in &p.msg_examples {
+                out.push_str(&format!("    message {e}\n"));
+            }
+        }
+    }
+    if out.is_empty() {
+        None
+    } else {
+        Some(out)
+    }
+}
+
+/// Custom rule packs: `tests/fixtures/custom/<name>/` holds `rules.yml`, sources, and the report
+/// of the tool the pack reproduces (detekt with the original plugin), `expected.xml`.
+#[test]
+fn custom_packs_match_their_originals() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/custom");
+    let mut failures = Vec::new();
+    for dir in dirs(&base) {
+        let pack = dir.join("rules.yml");
+        let loaded = lintel::custom::load(&pack).unwrap();
+        let examples = lintel::custom::run_tests(&loaded);
+        if !examples.is_empty() {
+            failures.push(format!("{}: examples\n  {}", dir.display(), examples.join("\n  ")));
+        }
+        let ids: Vec<String> = loaded.tests.iter().map(|(id, _)| id.clone()).collect();
+        let mut cfg = Config::new(dir.clone());
+        cfg.only = ids;
+        cfg.exclude = vec!["expected.xml".into(), "rules.yml".into()];
+        cfg.rule_packs = vec![pack];
+        let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+        for (rule, p) in oracle::compare(&run, &expected, &active, false) {
+            if p.missed != 0 || p.extra != 0 || p.same_col != p.both || p.same_msg != p.both {
+                failures.push(format!("{}: {rule} both {} missed {} extra {}", dir.display(), p.both, p.missed, p.extra));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// `android:minSdkVersion` of the fixture's manifest, if it has one.
+fn manifest_min_sdk(root: &Path) -> Option<u32> {
+    let text = std::fs::read_to_string(root.join("AndroidManifest.xml")).ok()?;
+    let at = text.find("minSdkVersion=\"")? + "minSdkVersion=\"".len();
+    text[at..].split('"').next()?.parse().ok()
+}
+
+#[test]
+fn detekt_fixtures_match_detekt() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/detekt");
+    let known: Vec<&str> = lintel::rules::detekt::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let (mut ran, mut failures) = (0, Vec::new());
+    for dir in dirs(&base) {
+        if !dir.join("expected.xml").is_file() {
+            continue;
+        }
+        let name = dir.file_name().unwrap().to_string_lossy().to_string();
+        let rule = name.split('-').next().unwrap().to_string();
+        if !known.contains(&rule.as_str()) {
+            continue;
+        }
+        ran += 1;
+        if let Some(diff) = check(&dir, vec![rule], true, None) {
+            failures.push(format!("{name}\n{diff}"));
+        }
+    }
+    eprintln!("detekt fixtures: {ran} run, {} differ", failures.len());
+    assert!(failures.is_empty(), "fixtures that differ from detekt:\n{}", failures.join("\n"));
+}
+
+#[test]
+fn lint_fixtures_match_lint() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint");
+    let modules = lintel::rules::lint::modules();
+    let (mut ran, mut failures) = (0, Vec::new());
+    for module_dir in dirs(&base) {
+        let module = module_dir.file_name().unwrap().to_string_lossy().to_string();
+        let Some((_, issues, true)) = modules.iter().find(|(m, _, _)| *m == module) else { continue };
+        let only: Vec<String> = issues.iter().map(|m| m.id.to_string()).collect();
+        for case in dirs(&module_dir) {
+            if !case.join("expected.xml").is_file() {
+                continue;
+            }
+            ran += 1;
+            if let Some(diff) = check(&case, only.clone(), false, manifest_min_sdk(&case)) {
+                failures.push(format!("{module}/{}\n{diff}", case.file_name().unwrap().to_string_lossy()));
+            }
+        }
+    }
+    eprintln!("lint fixtures: {ran} run, {} differ", failures.len());
+    assert!(failures.is_empty(), "fixtures that differ from lint:\n{}", failures.join("\n"));
+}

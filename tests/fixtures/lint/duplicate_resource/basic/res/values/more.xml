@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hello">Hello twice</string>
+    <string name="a.b">x</string>
+    <string name="a_b">y</string>
+</resources>

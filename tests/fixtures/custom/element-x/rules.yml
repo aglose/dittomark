@@ -1,0 +1,15 @@
+# Element X's two custom detekt rules (tests/detekt-rules in element-x-android), as a lintel pack.
+pack: ElementXRules
+version: 1.0.0
+rules:
+  - id: RunCatchingNotAllowed
+    message: Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapCatching`, use `mapCatchingExceptions` instead.
+    any: ["runCatching($$$)", "mapCatching($$$)"]
+    tests:
+      match: ["fun f() { runCatching { x() } }", "fun f() { r.mapCatching { 1 } }"]
+      no-match: ["fun f() { runCatchingExceptions { x() } }"]
+  - id: ByPreferencesDataStoreNotAllowed
+    message: Use `PreferenceDataStoreFactory.create(name)` instead of `by preferencesDataStore(...)`.
+    kind: [PropertyDelegate]
+    regex: "^by preferencesDataStore"
+    excludes: ["**/DefaultPreferencesDataStoreFactory.kt"]

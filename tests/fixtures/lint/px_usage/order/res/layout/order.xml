@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView android:textSize="@dimen/s0" />
+    <TextView android:textSize="@dimen/s1" />
+    <TextView android:textSize="@dimen/s2" />
+    <TextView android:textSize="@dimen/s3" />
+    <TextView android:textSize="@dimen/s4" />
+    <TextView android:textSize="@dimen/s5" />
+    <TextView android:textSize="@dimen/s6" />
+    <TextView android:textSize="@dimen/s7" />
+    <TextView android:textSize="@dimen/s8" />
+    <TextView android:textSize="@dimen/s9" />
+    <TextView android:textSize="@dimen/s10" />
+    <TextView android:textSize="@dimen/s11" />
+    <TextView android:textSize="@dimen/split" />
+    <TextView android:textSize="@dimen/cdata" />
+    <TextView android:textSize="@dimen/ent" />
+    <TextView android:textSize="@dimen/tabbed" />
+    <TextView android:textSize="@dimen/inner_space" />
+    <TextView android:textSize="@dimen/quoted" />
+    <TextView android:textSize="@dimen/escaped" />
+    <TextView android:textSize="@dimen/with_tag" />
+    <TextView android:textSize="@dimen/ignored_first" />
+    <TextView android:textSize="@dimen/nested_only" />
+    <TextView android:textSize="@dimen/not_dimen" />
+    <TextView android:textSize="@dimen/not_dimen_item" />
+    <TextView android:textSize="@dimen/item_dimen" />
+    <TextView android:textSize="@dimen/two_files" />
+    <TextView android:textSize="@dimen/two_files_b" />
+</LinearLayout>

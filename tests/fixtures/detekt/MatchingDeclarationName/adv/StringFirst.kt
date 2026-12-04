@@ -1,0 +1,3 @@
+"text"
+
+class Other

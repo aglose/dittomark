@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/a" />
+    <EditText
+        android:id="@+id/b"
+        android:layout_width="1dp"
+        android:layout_height="1dp" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/c" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/d" android:inputType="TODO" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/e" android:inputType="todo" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/f" android:inputMethod="x.Y" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/g" android:inputType="TODO" android:inputMethod="x.Y" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/h" android:inputType="" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/i" app:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/j" tools:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/k" inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/l" app:inputMethod="x.Y" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/m" android:numeric="integer" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/n" android:hint="@string/s" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/o" style="" />
+    <AutoCompleteTextView android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/p" />
+    <MultiAutoCompleteTextView android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/q" />
+    <androidx.appcompat.widget.AppCompatEditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/r" />
+    <com.google.android.material.textfield.TextInputEditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/s" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/t" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp">
+        <EditText
+            android:id="@+id/u"
+            android:layout_width="1dp"
+            android:layout_height="1dp"></EditText>
+    </FrameLayout>
+</LinearLayout>

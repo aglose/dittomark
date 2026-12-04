@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <com.example.Textéé android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignBaseline="@id/z" android:layout_alignBottom="com.example.Textñ-3" android:layout_alignParentRight="true" />
+    <com.example.Textñ android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignTop="@id/z" android:layout_alignBottom="com.example.Textéé-1" android:layout_alignParentRight="true" />
+    <ImageView android:id="@+id/z" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentBottom="true" />
+    <TextView android:id="@+id/y" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</RelativeLayout>

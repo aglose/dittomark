@@ -1,0 +1,3 @@
+fun f() {
+    class Local
+}

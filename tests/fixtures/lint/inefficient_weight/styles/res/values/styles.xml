@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="myAttr" format="reference" />
+    <declare-styleable name="Fancy"><attr name="fancyStyle" format="reference" /></declare-styleable>
+    <style name="NoOrientation"><item name="android:padding">4dp</item></style>
+    <style name="WithOrientation"><item name="android:orientation">vertical</item></style>
+    <style name="WithOrientation.Dotted" />
+    <style name="ExplicitRef" parent="@style/WithOrientation" />
+    <style name="ExplicitBare" parent="WithOrientation" />
+    <style name="FrameworkBare" parent="android:Widget" />
+    <style name="FrameworkRef" parent="@android:style/Widget" />
+    <style name="FrameworkStar" parent="@*android:style/Widget" />
+    <style name="WithOrientation.EmptyParent" parent="" />
+    <style name="Undefined.Child" />
+    <style name="Unprefixed"><item name="orientation">vertical</item></style>
+    <style name="MissingParentRef" parent="@style/NoSuchStyle" />
+    <style name="Foo.Bar" parent="" />
+    <style name="Both"><item name="android:padding">4dp</item></style>
+    <style name="ViaThemeParent" parent="?attr/myAttr" />
+    <style name="W0"><item name="android:layout_width">0dp</item></style>
+    <style name="W100"><item name="android:layout_width">100dp</item><item name="android:layout_height">  7dp </item></style>
+    <style name="W100.Child" />
+    <style name="WMulti"><item name="android:layout_width">10dp</item></style>
+    <style name="WMulti2"><item name="android:layout_width">10dp</item></style>
+    <style name="WDup"><item name="android:layout_width">10dp</item><item name="android:layout_width">30dp</item></style>
+    <style name="WChain" parent="@style/W100"><item name="android:layout_width">55dp</item></style>
+    <style name="WChain0" parent="@style/W0"><item name="android:layout_width">55dp</item></style>
+    <style name="WRef"><item name="android:layout_width">@dimen/w</item></style>
+    <dimen name="w">0dp</dimen>
+</resources>

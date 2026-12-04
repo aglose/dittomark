@@ -1,0 +1,10 @@
+complexity:
+  LabeledExpression:
+    active: true
+    ignoredLabels:
+      - "*LOOP*"
+      - "other"
+      - "*Each"
+      - "inner*"
+      - "**ted lab**"
+      - "th"

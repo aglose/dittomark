@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- not a layout or values file: not looked at -->
+    <stroke android:width="3px" />
+    <size android:width="2mm" android:height="2in" />
+</shape>

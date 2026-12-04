@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_root"
+    app:startDestination="@id/first">
+    <fragment
+        android:id="@+id/first"
+        android:name="test.pkg.F">
+        <!-- An action's id is used by generated code. -->
+        <action
+            android:id="@+id/action_first_to_second"
+            app:destination="@id/second" />
+    </fragment>
+    <fragment
+        android:id="@+id/second"
+        android:name="test.pkg.F" />
+    <activity
+        android:id="@+id/unused_destination"
+        android:name="test.pkg.MainActivity" />
+    <dialog
+        android:id="@+id/dialog_destination"
+        android:name="test.pkg.F">
+        <argument
+            android:id="@+id/argument_id"
+            android:name="x" />
+    </dialog>
+</navigation>

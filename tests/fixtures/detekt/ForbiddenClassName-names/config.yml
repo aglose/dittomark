@@ -1,0 +1,4 @@
+naming:
+  ForbiddenClassName:
+    active: true
+    forbiddenName: ['Manager', 'Provider', 'Companion']

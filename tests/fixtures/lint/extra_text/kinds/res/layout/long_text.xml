@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    This   text is	spread over
+    several lines   and it is long enough that lint cuts it short after one hundred characters of it,
+    which is about here or a little before.
+    <View android:layout_width="1dp" android:layout_height="1dp" />
+</LinearLayout>

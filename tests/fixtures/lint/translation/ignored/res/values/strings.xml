@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="a" tools:ignore="MissingTranslation">a</string>
+    <string name="b" tools:ignore="all">b</string>
+    <string name="c" tools:ignore="ExtraTranslation">c</string>
+    <string name="d" tools:ignore="UnusedResources, MissingTranslation">d</string>
+</resources>

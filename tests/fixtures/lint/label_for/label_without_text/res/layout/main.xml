@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:labelFor="@+id/a" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:text=""
+        android:labelFor="@+id/b" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:text=""
+        android:contentDescription=""
+        android:labelFor="@+id/c" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:text="@string/s"
+        android:labelFor="@+id/d" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:contentDescription="@string/s"
+        android:labelFor="@+id/e" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:text=""
+        android:contentDescription="@string/s"
+        android:labelFor="@+id/f" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        app:text="@string/s"
+        android:labelFor="@+id/g" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" app:labelFor="@+id/h" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        app:labelFor="@+id/i" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        app:labelFor="@+id/j"
+        android:labelFor="@+id/j" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        tools:labelFor="@+id/k" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" app:labelFor="@+id/l"></TextView>
+    <TextView android:layout_width="1dp" android:layout_height="1dp" app:labelFor="@+id/m">
+    </TextView>
+    <Button android:layout_width="1dp" android:layout_height="1dp"
+        android:labelFor="@+id/n" />
+    <androidx.appcompat.widget.AppCompatTextView android:layout_width="1dp" android:layout_height="1dp"
+        android:labelFor="@+id/o" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:hint="@string/s"
+        android:labelFor="@+id/p" />
+</LinearLayout>

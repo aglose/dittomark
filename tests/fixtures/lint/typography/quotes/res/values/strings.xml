@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- single quotes -->
+    <string name="single">Say 'hello' now</string>
+    <string name="single_only">'hello'</string>
+    <string name="single_start">'hello' now</string>
+    <string name="single_end">Say 'hello'</string>
+    <string name="single_empty">Say '' now</string>
+    <string name="single_word_after">Say 'hello'now</string>
+    <string name="single_word_before">Say x'hello' now</string>
+    <string name="single_punct_before">Say ('hello') now</string>
+    <string name="single_escaped">Say \'hello\' now</string>
+    <string name="single_wrapped">Say
+        'hello' now</string>
+    <string name="single_wrapped_word">Say this
+        and 'hello' now</string>
+    <string name="single_then_break">Say 'hello'
+        now</string>
+    <string name="single_then_two_breaks">Say 'hello' now
+        and
+        then</string>
+    <string name="single_spanning">Say 'hello
+        there' now</string>
+    <string name="single_indented">
+        Say 'hello' now
+    </string>
+    <string name="single_three">Mind 'a' and 'b' ok</string>
+    <string name="ps_and_qs">Mind Your P's and Q's</string>
+    <string name="single_accent">Dis é'hello' now</string>
+    <!-- apostrophes -->
+    <string name="apostrophe">Don't stop</string>
+    <string name="apostrophe_escaped">Don\'t stop</string>
+    <string name="apostrophe_digit">The 90's</string>
+    <string name="apostrophe_space">Rock ' roll</string>
+    <string name="apostrophe_first">'tis the season</string>
+    <string name="apostrophe_two">Don't stop, can't stop</string>
+    <string name="apostrophe_wrapped">Please
+        don't stop</string>
+    <string name="apostrophe_wrapped_two">Please
+        go on and
+          don't stop</string>
+    <string name="apostrophe_indented">
+        Please don't stop
+    </string>
+    <string name="apostrophe_entity">Don&apos;t stop</string>
+    <string name="apostrophe_after_entity">Tom &amp; Jerry don't stop</string>
+    <string name="apostrophe_after_child">Please <b>really</b> don't stop</string>
+    <string name="apostrophe_accent">L'été d'été</string>
+    <string name="apostrophe_one_accent">Aujourd'hui</string>
+    <string name="apostrophe_backslash_only">\'s</string>
+    <string name="apostrophe_adjacent">it''s</string>
+    <!-- double quotes -->
+    <string name="double">Say "hello" now</string>
+    <string name="double_only">"hello"</string>
+    <string name="double_start">"hello" now</string>
+    <string name="double_end">Say "hello"</string>
+    <string name="double_empty">Say "" now</string>
+    <string name="double_one">5" screen</string>
+    <string name="double_entity">Say &quot;hello&quot; now</string>
+    <string name="double_escaped">Say \"hello\" now</string>
+    <string name="double_wrapped">"Say
+        hello" now</string>
+    <string name="single_inside_double">"Say 'hello' now"</string>
+    <string name="apostrophe_and_double">Don't say "hello" now</string>
+    <!-- grave accents -->
+    <string name="grave">Say `hello' now</string>
+    <string name="grave_double">Say ``hello'' now</string>
+    <string name="grave_only">Type Option-` then press</string>
+    <string name="grave_then_two">Type Option-` then 'Escape'.</string>
+    <string name="grave_pair">Say `hello` now</string>
+    <string name="grave_empty">Say `' now</string>
+    <string name="grave_double_single">Say ``hello' now</string>
+    <string name="grave_double_three">Say ``hello''' now</string>
+    <string name="grave_second">Say `a' and `b now</string>
+    <!-- not prose -->
+    <string name="not_translatable" translatable="false">Don't</string>
+    <string name="google_app_id">Don't</string>
+    <string-array name="items">
+        <item>Don't</item>
+        <item>Say "hello" now</item>
+        <item>fine</item>
+    </string-array>
+    <plurals name="counts">
+        <item quantity="one">%d 'thing' here</item>
+        <item quantity="other"><![CDATA[%d thing's]]></item>
+    </plurals>
+</resources>

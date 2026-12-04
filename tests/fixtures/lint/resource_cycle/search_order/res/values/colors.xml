@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a reference to nothing leads nowhere, but it is the first place lint has for `p1`, and so where the cycle of values-v21 is reported -->
+    <color name="p1">@color/</color>
+    <item type="color" name="q1">@color/</item>
+    <style name="FrameworkOdd" parent="@android:foo" />
+</resources>

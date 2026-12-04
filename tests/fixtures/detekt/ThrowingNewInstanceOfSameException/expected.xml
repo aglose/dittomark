@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function x1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="6" column="9" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="The function x2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="17" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="5" severity="error" message="The function x3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="19" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="20" column="15" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="24" column="5" severity="error" message="The function variants appears to be too complex based on Cognitive Complexity (complexity: 21). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="24" column="5" severity="error" message="The function variants appears to be too complex based on Cyclomatic Complexity (complexity: 23). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="24" column="5" severity="error" message="The function variants is too long (86). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="24" column="5" severity="error" message="Too many throw statements in the function variants. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="24" column="5" severity="error" message="The function variants is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="29" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="33" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="34" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="37" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="38" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="41" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="43" column="9" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="45" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="47" column="37" severity="error" message="Parentheses in (e) are unnecessary and can be replaced with: e" source="detekt.UnnecessaryParentheses" />
+	<error line="49" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="53" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="57" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="59" column="9" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="61" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="63" column="15" severity="error" message="Parentheses in (IllegalStateException(e)) are unnecessary and can be replaced with: IllegalStateException(e)" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="69" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="73" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="77" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="78" column="14" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="79" column="9" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="81" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="82" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="83" column="37" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="85" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="86" column="17" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="87" column="9" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="87" column="15" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="89" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="93" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="97" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="101" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="105" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="111" column="5" severity="error" message="Too many throw statements in the function deeper. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="111" column="5" severity="error" message="The function deeper is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="112" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="115" column="33" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="119" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="122" column="46" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="124" column="9" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="126" column="9" severity="error" message="Do not throw an exception within a finally statement. This can discard exceptions and is confusing." source="detekt.ThrowingExceptionFromFinally" />
+	<error line="130" column="5" severity="error" message="Too many throw statements in the function nested. The maximum number of allowed throw statements is 2." source="detekt.ThrowsCount" />
+	<error line="130" column="5" severity="error" message="The function nested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="132" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="133" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="134" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="140" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="142" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="144" column="13" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="148" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="150" column="13" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="155" column="13" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="157" column="13" severity="error" message="Do not throw an exception within a finally statement. This can discard exceptions and is confusing." source="detekt.ThrowingExceptionFromFinally" />
+	<error line="157" column="13" severity="error" message="Avoid catch blocks that rethrow a caught exception wrapped inside a new instance of the same exception." source="detekt.ThrowingNewInstanceOfSameException" />
+	<error line="160" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="161" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="163" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+	<error line="172" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="173" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyTryBlock" />
+</file>
+</checkstyle>

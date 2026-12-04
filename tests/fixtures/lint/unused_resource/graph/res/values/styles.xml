@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Used by the manifest; its parent, its items' values. -->
+    <style name="AppTheme" parent="@style/BaseTheme">
+        <item name="android:windowBackground">@color/window_bg</item>
+        <item name="android:textColor">?attr/customColor</item>
+        <item name="customColor">  @color/padded_ref  </item>
+    </style>
+    <style name="BaseTheme" parent="android:Theme.Material" />
+
+    <!-- A parent named without @style/. -->
+    <style name="Plain.Child" parent="PlainBase" />
+    <style name="PlainBase" />
+    <style name="SlashChild" parent="style/SlashBase" />
+    <style name="SlashBase" />
+    <style name="FrameworkChild" parent="@android:style/Widget" />
+
+    <!-- Nothing uses these two, nor the color only the first of them uses. -->
+    <style name="Unused" parent="@style/UnusedParent">
+        <item name="android:textColor">@color/only_unused_style</item>
+    </style>
+    <style name="UnusedParent" />
+
+    <!-- Parents by name. -->
+    <style name="Widget" />
+    <style name="Widget.Button" />
+    <style name="Widget.Button.Big" />
+    <style name="Under_Score" />
+    <style name="Under_Score.Dotted" />
+    <style name="Under" />
+
+    <!-- An empty parent attribute: no parent at all, not even by name. -->
+    <style name="Other" />
+    <style name="Other.Child" parent="" />
+
+    <!-- A style without a name: lint stops there, and never sees what its item refers to. -->
+    <style>
+        <item name="android:textColor">@color/in_nameless_style</item>
+    </style>
+</resources>

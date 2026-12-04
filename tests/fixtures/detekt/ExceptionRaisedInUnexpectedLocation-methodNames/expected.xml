@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="5" severity="error" message="This method is not expected to throw exceptions. This can cause weird behavior." source="detekt.ExceptionRaisedInUnexpectedLocation" />
+	<error line="7" column="5" severity="error" message="This method is not expected to throw exceptions. This can cause weird behavior." source="detekt.ExceptionRaisedInUnexpectedLocation" />
+</file>
+</checkstyle>

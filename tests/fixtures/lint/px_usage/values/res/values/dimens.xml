@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <dimen name="a">10px</dimen>
+    <dimen name="b">1px</dimen>
+    <dimen name="c">0px</dimen>
+    <dimen name="d">
+        2.5px
+    </dimen>
+    <dimen name="e">5mm</dimen>
+    <dimen name="f">2in</dimen>
+    <dimen name="g">0mm</dimen>
+    <dimen name="h">0.0in</dimen>
+    <dimen name="i">16dp</dimen>
+    <dimen name="textSize">16dp</dimen>
+    <dimen name="android:textSize">16dip</dimen>
+    <dimen name="j">8sp</dimen>
+    <dimen name="layout_height">8sp</dimen>
+    <dimen name="k"><!-- c -->10px</dimen>
+    <dimen name="l">10px<!-- c --></dimen>
+    <dimen name="m"><![CDATA[10px]]></dimen>
+    <dimen name="n">10px<![CDATA[]]></dimen>
+    <dimen name="o">@dimen/a</dimen>
+    <dimen name="p">x</dimen>
+    <dimen name="q">px</dimen>
+    <dimen name="r"> 3 px</dimen>
+    <dimen name="s">  4px  </dimen>
+    <dimen name="t">7px<b/></dimen>
+    <dimen name="u"><b/>7px</dimen>
+    <dimen name="v"></dimen>
+    <dimen name="w">1&#48;px</dimen>
+    <dimen name="x">p</dimen>
+    <dimen name="y">3p&#120;</dimen>
+    <item name="ia" type="dimen">12px</item>
+    <item name="ib" type="dimen">3in</item>
+    <item name="ic" type="dimen">1px</item>
+    <item name="id" type="integer">12px</item>
+    <item name="textSize" type="dimen">12dp</item>
+    <item name="ie" format="float" type="dimen">1.5</item>
+    <string name="str">10px</string>
+    <integer name="int">10px</integer>
+    <dimen name="ig" tools:ignore="PxUsage">10px</dimen>
+</resources>

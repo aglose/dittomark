@@ -1,0 +1,50 @@
+name: Release
+
+# A tag `v*` builds the binaries the action downloads and attaches them, with their checksums,
+# to a release of that name.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          # glibc, not a static musl build: plugins are loaded with dlopen.
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          # Built on the Apple Silicon runner for Intel Macs.
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          rustup target add ${{ matrix.target }}
+          cargo build --release --target ${{ matrix.target }}
+          tar -czf lintel-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release lintel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lintel-${{ matrix.target }}
+          path: lintel-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Checksums and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum lintel-*.tar.gz > checksums.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes lintel-*.tar.gz checksums.txt

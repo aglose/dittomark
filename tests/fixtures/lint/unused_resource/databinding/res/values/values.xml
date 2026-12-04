@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_r">x</string>
+    <string name="by_r_twice">x</string>
+    <string name="after_dot">x</string>
+    <string name="after_letter">x</string>
+    <string name="yes">x</string>
+    <string name="no">x</string>
+    <string name="two_way">x</string>
+    <string name="in_quotes">x</string>
+    <string name="x">x</string>
+    <string name="ok">x</string>
+    <string name="only_in_unused_bound">x</string>
+    <string name="expression_outside_layout">x</string>
+    <string name="unused">x</string>
+    <plurals name="in_call">
+        <item quantity="other">x</item>
+    </plurals>
+    <dimen name="big">2sp</dimen>
+    <dimen name="small">1sp</dimen>
+</resources>

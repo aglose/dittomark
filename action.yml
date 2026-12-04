@@ -1,0 +1,55 @@
+name: lintel
+description: detekt's and Android lint's rules as one fast check, with one baseline.
+branding:
+  icon: zap
+  color: yellow
+
+inputs:
+  version:
+    description: The lintel release to run (a tag of the lintel repository, such as v0.1.0).
+    required: true
+  args:
+    description: Arguments for `lintel` (default `check`).
+    default: check
+  working-directory:
+    description: Where to run (the project root).
+    default: .
+  token:
+    description: >
+      A token that can read the lintel repository's releases. The lintel repository is private,
+      so the calling workflow's own GITHUB_TOKEN cannot: pass a fine-grained personal access token
+      with read access to its contents (for example `secrets.LINTEL_TOKEN`).
+    required: true
+  repository:
+    description: The repository lintel is released from.
+    default: aglose/lintel
+
+runs:
+  using: composite
+  steps:
+    - name: Fetch lintel
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        LINTEL_VERSION: ${{ inputs.version }}
+        LINTEL_REPO: ${{ inputs.repository }}
+      run: |
+        set -euo pipefail
+        case "$(uname -s)-$(uname -m)" in
+          Linux-x86_64) target=x86_64-unknown-linux-gnu ;;
+          Darwin-arm64) target=aarch64-apple-darwin ;;
+          Darwin-x86_64) target=x86_64-apple-darwin ;;
+          *) echo "lintel has no binary for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+        esac
+        dir="${RUNNER_TEMP}/lintel-${LINTEL_VERSION}"
+        mkdir -p "$dir"
+        gh release download "$LINTEL_VERSION" --repo "$LINTEL_REPO" --dir "$dir" --clobber \
+          --pattern "lintel-${target}.tar.gz" --pattern checksums.txt
+        (cd "$dir" && grep " lintel-${target}.tar.gz\$" checksums.txt | sha256sum -c - 2>/dev/null \
+          || grep " lintel-${target}.tar.gz\$" checksums.txt | shasum -a 256 -c -)
+        tar -xzf "$dir/lintel-${target}.tar.gz" -C "$dir"
+        echo "$dir" >> "$GITHUB_PATH"
+    - name: Run lintel
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: lintel ${{ inputs.args }}

@@ -1,0 +1,5 @@
+naming:
+  ClassNaming:
+    active: true
+    classPattern: '^aBbD$'
+    aliases: ['ClassName']

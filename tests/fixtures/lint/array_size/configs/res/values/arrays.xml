@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string-array name="consistent">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="fewer_in_de">
+        <item>a</item>
+        <item>b</item>
+        <item>c</item>
+    </string-array>
+    <string-array name="more_in_fr">
+        <item>a</item>
+    </string-array>
+    <string-array name="three_sizes">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <integer-array name="ints">
+        <item>1</item>
+        <item>2</item>
+    </integer-array>
+    <array name="mixed_kinds">
+        <item>@string/a</item>
+    </array>
+    <string-array name="only_land">
+        <item>a</item>
+    </string-array>
+    <string-array name="ignored_here" tools:ignore="InconsistentArrays">
+        <item>a</item>
+    </string-array>
+    <string-array name="ignored_there">
+        <item>a</item>
+    </string-array>
+    <string-array name="counts_elements">
+        <!-- a comment is not an item -->
+        <item>a</item>
+        text is not an item
+        <item>b</item>
+    </string-array>
+    <string-array name="empty_here" />
+    <string-array>
+        <item>no name</item>
+    </string-array>
+    <integer-array name="">
+        <item>1</item>
+    </integer-array>
+    <array>
+        <item>no name either</item>
+    </array>
+    <string-array tools:ignore="InconsistentArrays">
+        <item>no name, ignored</item>
+    </string-array>
+    <string name="a">A</string>
+    <plurals name="not_an_array">
+        <item quantity="other">x</item>
+    </plurals>
+</resources>

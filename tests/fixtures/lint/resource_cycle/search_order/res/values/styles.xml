@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a ring of two -->
+    <style name="M1" parent="M2" />
+    <style name="M2" parent="M1" />
+    <!-- these lead into the ring but are not on it: lint's search still calls the longer one a cycle -->
+    <style name="N" parent="M1" />
+    <style name="P" parent="Q" />
+    <style name="Q" parent="M1" />
+    <style name="R" parent="P" />
+    <!-- a diamond is no cycle -->
+    <style name="Top" parent="Left" />
+    <style name="Left" parent="Bottom" />
+    <style name="Right" parent="Bottom" />
+    <style name="Bottom" />
+    <!-- one name, three parents, depending on the configuration: the ring is through the last folder -->
+    <style name="Multi" parent="Bottom" />
+    <style name="MultiTarget" parent="Multi" />
+    <!-- two rings sharing a member: the second is found from a member the first did not cover -->
+    <style name="S1" parent="S2" />
+    <style name="S2" parent="S1" />
+    <style name="S3" parent="S2" />
+    <style name="S4" parent="S3" />
+    <style name="S0.Child" />
+    <style name="S0" parent="S0.Child.Grand" />
+    <style name="S0.Child.Grand" />
+</resources>

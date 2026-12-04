@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="    android:layout_width=&quot;match_parent&quot;"
+        errorLine2="^">
+        <location
+            file="res/layout/after_blank_lines.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?>"
+        errorLine2="                                       ~">
+        <location
+            file="res/layout/all_mangled.xml"
+            line="1"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1=""
+        errorLine2="^">
+        <location
+            file="res/layout/blank_first_lines.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="    android:layout_width=&quot;1dp&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/indented_line.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="&lt;/LinearLayout>"
+        errorLine2="~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/last_line.xml"
+            line="6"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="    &lt;View android:layout_width=&quot;1dp&quot; android:tag=&quot;ab&quot; android:layout_height=&quot;1dp&quot; />"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/mid_line.xml"
+            line="5"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="    android:layout_width=&quot;match_parent&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/third_line_mangled.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="    android:layout_width=&quot;match_parent&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/third_line_mangled_lf.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="MangledCRLF"
+        severity="Error"
+        message="Incorrect line ending: found carriage return (`\r`) without corresponding newline (`\n`)"
+        category="Correctness"
+        priority="2"
+        summary="Mangled file line endings"
+        explanation="On Windows, line endings are typically recorded as carriage return plus newline: \\r\\n.&#xA;&#xA;This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts."
+        url="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        urls="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421"
+        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/three_in_a_row.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+</issues>

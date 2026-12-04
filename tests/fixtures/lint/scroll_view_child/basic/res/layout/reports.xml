@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- vertical: the height must wrap -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="fill_parent" />
+    </ScrollView>
+
+    <!-- horizontal: the width must wrap -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- every child is looked at, as long as each has the attribute -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:layout_width="wrap_content" android:layout_height="match_parent" />
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" />
+    </ScrollView>
+
+    <!-- a WebView deeper than a direct child of the child does not excuse it -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <WebView android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </FrameLayout>
+        </FrameLayout>
+    </ScrollView>
+
+    <!-- suppressed on the child -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="match_parent" tools:ignore="ScrollViewSize" />
+    </ScrollView>
+</LinearLayout>

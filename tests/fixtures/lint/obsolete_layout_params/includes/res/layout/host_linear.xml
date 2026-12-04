@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include layout="@layout/part_relative_params" />
+
+    <include layout="@layout/part_both" />
+
+    <include layout="@layout/part_merge" />
+
+    <include layout="@layout/part_column" />
+
+    <include layout="@layout/part_twice" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <include layout="@layout/part_twice" />
+    </FrameLayout>
+
+    <!-- the include's own parameters are checked like any element's -->
+    <include
+        layout="@layout/part_plain"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true" />
+
+    <!-- a framework layout is nobody's file -->
+    <include layout="@android:layout/simple_list_item_1" />
+
+    <!-- included only from a custom view and from under a merge: those are not noted -->
+    <com.example.fixture.FancyLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <include layout="@layout/part_custom_only" />
+    </com.example.fixture.FancyLayout>
+</LinearLayout>

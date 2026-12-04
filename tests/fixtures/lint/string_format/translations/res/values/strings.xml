@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plain">Hello</string>
+    <string name="one_arg">Hello %s</string>
+    <string name="two_args">Hello %1$s and %2$s</string>
+    <string name="skip_arg">Hello %2$s</string>
+    <string name="skip_two">Hello %4$s and %1$s</string>
+    <string name="type_conflict">Count %1$d of %2$s</string>
+    <string name="missing_conv">Weight=%1$ g</string>
+    <string name="missing_conv_ok">Weight=%1$ d</string>
+    <string name="percent">Battery 100% remaining</string>
+    <string name="percent2">Battery 100%</string>
+    <string name="escaped_percent">Battery 100%% of %s</string>
+    <string name="date">%tY</string>
+    <string name="plural">%d items found</string>
+    <string name="plural_unit">%d ms taken</string>
+    <string name="plural_kb">%d KiB taken</string>
+    <string name="plural_min">%d min</string>
+    <string name="plural_punct">%d, items</string>
+    <string name="plural_two">%1$d files and %2$d folders</string>
+    <string name="count_differs">A %1$s B %2$s</string>
+    <string name="nf_default">No format</string>
+    <string name="fmt_default">Format %s</string>
+    <string name="unformatted" formatted="false">100% and %s</string>
+    <string name="ref">@string/plain</string>
+    <string name="entity">A &amp; %1$s and %2$d</string>
+    <string name="quoted">"It's %d apples"</string>
+    <string name="markup"><b>%d</b> files</string>
+    <string name="float_int">%1$d</string>
+    <string name="str_char">%1$s</string>
+    <string name="dup">dup %s</string>
+    <string name="dup">dup %s %s</string>
+    <string name="nbsp_ref"> @string/plain</string>
+    <string name="space_ref"> @string/plain</string>
+    <string name="x_ref">x @string/plain</string>
+</resources>

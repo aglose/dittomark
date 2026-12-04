@@ -1,0 +1,2 @@
+# case    issues given to lint's --check and lintel's --only    lintel's --min-sdk
+resources MissingPrefix -

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View android:layout_width="10px" android:layout_height="2.5px" />
+    <View android:layout_width="0px" android:layout_height="1px" />
+    <View android:layout_width="0.0px" android:layout_height="00px" />
+    <View android:layout_width="0.5px" android:layout_height="1.0px" />
+    <View android:layout_width="05px" android:layout_height="10 px" />
+    <View android:layout_width="-5px" android:layout_height=".5px" />
+    <View android:layout_width="5.px" android:layout_height="5PX" />
+    <View android:paddingLeft="3px" app:customSize="4px" tools:layout_width="6px" plain="7px" />
+
+    <View android:layout_width="5mm" android:layout_height="2in" />
+    <View android:layout_width="0mm" android:layout_height="0in" />
+    <View android:layout_width="0.0mm" android:layout_height="0.00in" />
+    <View android:layout_width="1.5mm" android:layout_height="0.25in" />
+    <View android:tag="main" android:contentDescription="5min" />
+    <View android:tag="5 mm" android:contentDescription="login" />
+
+    <TextView android:textSize="9sp" android:layout_height="8sp" />
+    <TextView android:textSize="11sp" android:layout_height="10.9sp" />
+    <TextView android:textSize="0sp" android:layout_height="0.9sp" />
+    <TextView android:textSize="10sp" android:layout_width="5sp" />
+    <TextView app:textSize="1sp" tools:textSize="2sp" textSize="3sp" />
+    <TextView android:textSize="2147483647sp" android:lineSpacingExtra="3sp" />
+
+    <TextView android:textSize="14dp" />
+    <TextView android:textSize="14dip" />
+    <TextView android:textSize="14.5dp" app:textSize="12dp" />
+    <TextView android:textSize="0dp" tools:textSize="1dip" />
+    <TextView textSize="14dp" android:layout_width="14dp" />
+    <TextView android:textSize="14 dp" android:layout_height="14DP" />
+    <TextView android:textSize="14sp" android:textSize2="14dp" />
+    <TextView android:textSize="14pt" />
+    <TextView android:textSize="?attr/textSizeDp" />
+    <TextView android:textSize="@android:dimen/app_icon_size" />
+    <TextView android:textSize="12px" />
+    <TextView android:textSize="3mm" />
+</LinearLayout>

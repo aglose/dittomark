@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="13" column="14" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="14" column="22" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="16" column="17" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="19" column="21" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="26" column="9" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="27" column="9" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="33" column="36" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="35" column="27" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="35" column="71" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="38" column="10" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="40" column="27" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="43" column="11" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="44" column="11" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="55" column="11" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="56" column="38" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="60" column="35" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="64" column="35" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="67" column="10" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="72" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="82" column="13" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="84" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="86" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="91" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="97" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="111" column="36" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="142" column="39" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="145" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="148" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="150" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="153" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="153" column="21" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="154" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="155" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="156" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="158" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="160" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="164" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="168" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="171" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="181" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="190" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="196" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="201" column="24" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="202" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="204" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="208" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="210" column="30" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="212" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="214" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="216" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="218" column="36" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="220" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="221" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="223" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="228" column="3" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="229" column="2" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="230" column="18" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="231" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="232" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="233" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="234" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="234" column="56" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="235" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="235" column="21" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="237" column="14" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="245" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="250" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="251" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="252" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="252" column="19" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="253" column="11" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="254" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="257" column="16" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="258" column="34" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="259" column="30" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="260" column="17" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="261" column="29" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="262" column="40" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="263" column="34" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="273" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="280" column="17" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+</file>
+<file name="Cases.kt">
+	<error line="27" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="28" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="31" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="37" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="41" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="48" column="67" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="52" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="59" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="63" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="65" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="67" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="73" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="88" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="96" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="104" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="120" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="128" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="136" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="173" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="189" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="197" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="205" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="213" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="231" column="28" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="242" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="252" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="255" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="265" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="278" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="292" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="317" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="320" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="323" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="331" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="401" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="404" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="413" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="437" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="449" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="477" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="480" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="490" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="502" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="506" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="544" column="18" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+</file>
+<file name="Extra.kt">
+	<error line="5" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="14" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="19" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="22" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="27" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="31" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="42" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="48" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="50" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="51" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="63" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="77" column="27" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="88" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="97" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="108" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="111" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="125" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="133" column="13" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="136" column="19" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="142" column="9" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="154" column="14" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="155" column="11" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+	<error line="156" column="17" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="187" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="194" column="5" severity="error" message="Inconsistent braces, make sure all branches either have or don&apos;t have braces." source="detekt.BracesOnWhenStatements" />
+	<error line="202" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnWhenStatements" />
+</file>
+</checkstyle>

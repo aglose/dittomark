@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <Button android:id="@+id/b" />
+    <Button android:id="@+id/s1" style="@style/Switch" />
+    <Button android:id="@+id/s2" style="@style/Switch2" />
+    <Button android:id="@+id/s3" style="@style/Sized" />
+    <Button android:id="@+id/s4" style="@style/AppTheme" />
+</LinearLayout>

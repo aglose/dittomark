@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+    <application
+        android:icon="@drawable/inline"
+        android:label="  @string/not_trimmed_in_attribute"
+        android:roundIcon="@mipmap/ic_round"
+        android:networkSecurityConfig="@xml/web"
+        android:theme="?attr/themeFromAttr">
+        <activity android:name=".MainActivity">
+            <meta-data
+                android:name="com.google.android.wearable.beta.app"
+                android:resource="@xml/wear" />
+            <meta-data
+                android:name="text"
+                android:value="@string/dotted.in.manifest" />
+        </activity>
+        <meta-data android:name="t">
+            @string/manifest_text
+        </meta-data>
+        <meta-data android:name="c"><![CDATA[@string/manifest_cdata]]></meta-data>
+    </application>
+</manifest>

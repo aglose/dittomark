@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView android:id="@+id/top_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentTop="true" android:layout_alignParentLeft="true" android:text="@string/a" />
+    <TextView android:id="@+id/bottom_right" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentBottom="true" android:layout_alignParentRight="true" android:text="@string/b" />
+    <TextView android:id="@+id/bottom_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentBottom="true" android:text="@string/c" />
+    <TextView android:id="@+id/below" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_below="@id/top_left" android:layout_alignParentRight="true" android:text="@string/d" />
+    <TextView android:id="@+id/above" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_above="@id/bottom_left" android:layout_alignParentRight="true" android:text="@string/e" />
+    <TextView android:id="@+id/baseline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignBaseline="@id/bottom_left" android:layout_alignParentRight="true" android:text="@string/f" />
+    <TextView android:id="@+id/align_top" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignTop="@+id/top_left" android:layout_alignParentEnd="true" android:text="@string/g" />
+    <TextView android:id="@+id/align_bottom_unknown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignBottom="@id/nowhere" android:layout_alignParentEnd="true" android:text="@string/h" />
+</RelativeLayout>

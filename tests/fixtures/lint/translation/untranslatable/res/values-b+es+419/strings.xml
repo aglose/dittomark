@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fixed">x</string>
+    <string name="late" translatable="false">x</string>
+    <string name="normal">x</string>
+</resources>

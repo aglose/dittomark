@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="p1">@color/p2</color>
+    <color name="p2">@color/p1</color>
+    <color name="q1">@color/q2</color>
+    <color name="q2">@color/q1</color>
+</resources>

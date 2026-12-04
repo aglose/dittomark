@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="7" severity="error" message="Class name TestProvider is forbidden as it matches: Test.*, .*Provider.*" source="detekt.ForbiddenClassName" />
+	<error line="4" column="7" severity="error" message="Class name TestManagerUtil is forbidden as it matches: Test.*, .*Manager.*" source="detekt.ForbiddenClassName" />
+	<error line="5" column="7" severity="error" message="Class name Provider is forbidden as it matches: .*Provider.*" source="detekt.ForbiddenClassName" />
+	<error line="6" column="7" severity="error" message="Class name TestHolderUtil is forbidden as it matches: Test.*" source="detekt.ForbiddenClassName" />
+	<error line="7" column="7" severity="error" message="Class name TestManager is forbidden as it matches: Test.*, .*Manager.*, .*Manager" source="detekt.ForbiddenClassName" />
+	<error line="8" column="7" severity="error" message="Class name Test is forbidden as it matches: Test.*" source="detekt.ForbiddenClassName" />
+	<error line="11" column="7" severity="error" message="Class name Manager is forbidden as it matches: .*Manager.*, .*Manager" source="detekt.ForbiddenClassName" />
+	<error line="12" column="7" severity="error" message="Class name AManagerB is forbidden as it matches: .*Manager.*" source="detekt.ForbiddenClassName" />
+	<error line="13" column="7" severity="error" message="Class name MyManager is forbidden as it matches: .*Manager.*, .*Manager" source="detekt.ForbiddenClassName" />
+	<error line="14" column="7" severity="error" message="Class name Test with space is forbidden as it matches: Test.*" source="detekt.ForbiddenClassName" />
+	<error line="15" column="7" severity="error" message="Class name Xcode is forbidden as it matches: .code" source="detekt.ForbiddenClassName" />
+	<error line="19" column="7" severity="error" message="Class name Any1 is forbidden as it matches: Any." source="detekt.ForbiddenClassName" />
+	<error line="22" column="7" severity="error" message="Class name AHolder is forbidden as it matches: .*.Holder" source="detekt.ForbiddenClassName" />
+	<error line="24" column="7" severity="error" message="Class name aXsYt is forbidden as it matches: .*a.*s.*t" source="detekt.ForbiddenClassName" />
+	<error line="25" column="7" severity="error" message="Class name ast is forbidden as it matches: .*a.*s.*t" source="detekt.ForbiddenClassName" />
+	<error line="27" column="7" severity="error" message="Class name Mississippi is forbidden as it matches: M.*iss.*ipp." source="detekt.ForbiddenClassName" />
+	<error line="28" column="7" severity="error" message="Class name Missippi is forbidden as it matches: M.*iss.*ipp." source="detekt.ForbiddenClassName" />
+	<error line="29" column="7" severity="error" message="Class name A.B is forbidden as it matches: A\.B" source="detekt.ForbiddenClassName" />
+	<error line="30" column="7" severity="error" message="Class name Last is forbidden as it matches: .*a.*s.*t" source="detekt.ForbiddenClassName" />
+</file>
+</checkstyle>

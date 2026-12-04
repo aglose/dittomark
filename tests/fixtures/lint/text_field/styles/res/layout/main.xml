@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/NoInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/OnlyInLand" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/Child" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/ChildRef" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/ChildPlus" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/GrandChild" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/WithInput.Dotted" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/WithInput.Dotted.Twice" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/NoInput.Dotted" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/WithInput.Cut" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/WithInput.Elsewhere" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/FrameworkParent" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/FrameworkParentRef" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/FrameworkParentStar" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/FrameworkParentTheme" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/ChildOfMissing" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/Missing.Sub" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/InputThenMissing" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/PlainItem" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/Todo" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/SpacedTodo" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/Loop1" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/LoopWithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/ThemeParent" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/AttrParent" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/ThemeParentIsStyle" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/Unknown" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@style/WithInput_Dotted" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@android:style/Widget.EditText" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@*android:style/Widget.EditText" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="?attr/myStyle" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="?myStyle" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="?attr/styleInStyleable" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="?attr/unknownAttr" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="?android:attr/editTextStyle" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="?android:editTextStyle" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@string/s" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@string/unknown" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@layout/main" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@+style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@test.pkg:style/NoInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral" style="@null" />
+    <!-- The input type a style gives is checked against the id like any other -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/Spaced" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/TwoItems" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/TwoItemsReversed" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/Override" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/ParentOverride" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/WithInput.Dotted" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/NoInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/Unknown" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_date"
+        style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone"
+        style="@style/WithInput" android:phoneNumber="true" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password"
+        style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password"
+        style="@style/WithInput" android:password="true" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral"
+        style="@style/Todo" android:inputMethod="x.Y" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral"
+        style="@style/NoInput" android:inputMethod="x.Y" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp"
+        style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp"
+        style="@style/NoInput" />
+    <!-- With an input type of its own the style is not looked at -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone"
+        style="@style/Override" android:inputType="text" />
+    <!-- Only the plain `style` attribute is one -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral"
+        android:style="@style/WithInput" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/neutral"
+        app:style="@style/WithInput" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="1dp">
+        <EditText
+            android:id="@+id/phone"
+            style="@style/WithInput"
+            android:layout_width="1dp"
+            android:layout_height="1dp" />
+        <EditText
+            android:id="@+id/neutral"
+            style="@style/NoInput"
+            android:layout_width="1dp"
+            android:layout_height="1dp" />
+    </FrameLayout>
+</LinearLayout>

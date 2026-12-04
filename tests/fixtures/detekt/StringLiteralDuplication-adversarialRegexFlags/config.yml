@@ -1,0 +1,6 @@
+complexity:
+  StringLiteralDuplication:
+    active: true
+    allowedDuplications: 0
+    allowedWithLengthLessThan: 0
+    ignoreStringsRegex: '(?i)lorem.*ipsum|élan.|[a-f]+7|kelvin|stra[s-t]e|\p{Lu}+1|[^a-z]+2|x\dy'

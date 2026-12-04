@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button android:id="@+id/a" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@id/b" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- the list is split at commas and nothing is trimmed: " c" is not "c" -->
+    <Button android:id="@+id/c" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@+id/d" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@+id/e" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button android:id="@+id/f" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <!-- an id attribute in any namespace is looked at -->
+    <Button app:id="@+id/a" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <Button id="@+id/a" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+
+    <androidx.constraintlayout.helper.widget.Flow
+        android:id="@+id/flow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="a,b, c"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <android.support.constraint.helper.Flow
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:constraint_referenced_ids="d"
+        constraint_referenced_ids="f" />
+
+    <androidx.constraintlayout.helper.widget.Flow
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:my_constraint_referenced_ids_too="e" />
+</androidx.constraintlayout.widget.ConstraintLayout>

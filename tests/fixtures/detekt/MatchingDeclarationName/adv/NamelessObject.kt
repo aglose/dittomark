@@ -1,0 +1,4 @@
+/** Doc. */
+@Suppress("x")
+object {
+}

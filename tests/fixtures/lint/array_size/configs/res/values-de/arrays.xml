@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string-array name="consistent">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="fewer_in_de">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="more_in_fr">
+        <item>a</item>
+    </string-array>
+    <string-array name="three_sizes">
+        <item>a</item>
+        <item>b</item>
+        <item>c</item>
+    </string-array>
+    <integer-array name="ints">
+        <item>1</item>
+    </integer-array>
+    <string-array name="mixed_kinds">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="ignored_here">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="ignored_there" tools:ignore="InconsistentArrays">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="counts_elements">
+        <item>a</item>
+        <other>b</other>
+    </string-array>
+    <string-array name="empty_here">
+        <item>a</item>
+    </string-array>
+    <string-array name="zz_first_seen_later_file">
+        <item>a</item>
+    </string-array>
+</resources>

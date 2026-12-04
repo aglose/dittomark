@@ -1,0 +1,725 @@
+//! Custom rules: a project's own checks, written as data and loaded at run time.
+//!
+//! A rule pack is a YAML file. Each rule is a Kotlin code pattern (see `pattern`) with conditions,
+//! or an XML element/attribute selector, plus the message, severity and files. Packs are read on
+//! every run, so changing a rule needs no build, and a pack is versioned with the project (or
+//! shared between projects as a file). Custom rules are rules like any other: the same walk, the
+//! same baseline, `@Suppress("Id")` / `tools:ignore`, the same reports. `lintel test-rules PACK`
+//! runs the examples each rule carries.
+//!
+//! ```yaml
+//! pack: element            # the rule set name (`@Suppress("element")` silences them all)
+//! version: 1.0.0
+//! rules:
+//!   - id: RunCatchingNotAllowed
+//!     message: Use `runCatchingExceptions` or `tryOrNull` instead of `$CALL`.
+//!     severity: error
+//!     any: ["runCatching($$$)", "$R.mapCatching($$$)"]
+//!     report: CALL         # optional: report at a hole instead of the whole match
+//!     files: ["**/src/main/**"]
+//!     tests:
+//!       match: ["fun f() { runCatching { x() } }"]
+//!       no-match: ["fun f() { runCatchingExceptions { x() } }"]
+//!   - id: NoHardcodedTextColor
+//!     language: xml
+//!     folders: [layout]
+//!     element: "*"
+//!     attribute: android:textColor
+//!     value: "^#"
+//!     message: Use a color resource for `$VALUE`.
+//! ```
+//!
+//! Rules that need more than patterns (state across a class, arithmetic, project-wide facts) are
+//! written in Rust against the same API as lintel's own rules and compiled into a binary with
+//! `lintel::cli::run_with`; see docs/CUSTOM-RULES.md.
+
+pub mod pattern;
+
+use crate::config::RuleConfig;
+use crate::kotlin::{KtFile, KtWorkspace, K};
+use crate::regex::Regex;
+use crate::rules::android;
+use crate::rules::{KtRule, LintCheck, Origin, RuleMeta, Severity, Sink, XmlKind};
+use crate::xml::{Attr, XmlFile};
+use crate::yaml::{self, Yaml};
+use pattern::{Bindings, Pattern};
+use std::path::Path;
+
+/// A loaded pack.
+pub struct Pack {
+    pub name: String,
+    pub version: String,
+    pub path: String,
+    pub kt: Vec<Box<dyn KtRule>>,
+    pub checks: Vec<Box<dyn LintCheck>>,
+    /// Per rule: its id and examples.
+    pub tests: Vec<(String, Tests)>,
+}
+
+#[derive(Default, Clone)]
+pub struct Tests {
+    pub matching: Vec<String>,
+    pub not_matching: Vec<String>,
+}
+
+/// Read a rule pack.
+pub fn load(path: &Path) -> Result<Pack, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let doc = yaml::parse(&text);
+    let at = |msg: String| format!("{}: {msg}", path.display());
+    let name = doc.get("pack").and_then(|v| v.as_str()).unwrap_or("custom").to_string();
+    let version = doc.get("version").and_then(|v| v.as_str()).unwrap_or("").to_string();
+    let set: &'static str = Box::leak(name.clone().into_boxed_str());
+    let mut pack = Pack { name, version, path: path.display().to_string(), kt: Vec::new(), checks: Vec::new(), tests: Vec::new() };
+    let Some(Yaml::List(rules)) = doc.get("rules") else {
+        return Err(at("a rule pack needs a `rules:` list".into()));
+    };
+    for (i, r) in rules.iter().enumerate() {
+        let id = r.get("id").and_then(|v| v.as_str()).ok_or_else(|| at(format!("rule {} has no `id`", i + 1)))?.to_string();
+        let ctx = |msg: String| at(format!("rule {id}: {msg}"));
+        let message = r.get("message").and_then(|v| v.as_str()).ok_or_else(|| ctx("no `message`".into()))?.to_string();
+        let severity = match r.get("severity").and_then(|v| v.as_str()).unwrap_or("warning") {
+            "error" | "fatal" => Severity::Error,
+            "warning" => Severity::Warning,
+            "info" | "information" | "informational" => Severity::Info,
+            other => return Err(ctx(format!("unknown severity `{other}`"))),
+        };
+        let meta: &'static RuleMeta = Box::leak(Box::new(RuleMeta {
+            id: Box::leak(id.clone().into_boxed_str()),
+            origin: Origin::Custom,
+            set,
+            default_active: r.get("active").and_then(|v| v.as_bool()).unwrap_or(true),
+            severity,
+            default_excludes: &[],
+            aliases: &[],
+        }));
+        let files = r.get("files").map(|v| v.as_str_list()).unwrap_or_default();
+        let excludes = r.get("excludes").map(|v| v.as_str_list()).unwrap_or_default();
+        let scope = Scope { files, excludes };
+        let tests = Tests {
+            matching: r.get("tests").and_then(|t| t.get("match")).map(|v| v.as_str_list()).unwrap_or_default(),
+            not_matching: r.get("tests").and_then(|t| t.get("no-match")).map(|v| v.as_str_list()).unwrap_or_default(),
+        };
+        pack.tests.push((id.clone(), tests));
+        match r.get("language").and_then(|v| v.as_str()).unwrap_or("kotlin") {
+            "kotlin" => pack.kt.push(Box::new(KtPatternRule::new(meta, r, message, scope).map_err(ctx)?)),
+            "xml" => pack.checks.push(Box::new(XmlSelectorRule::new(meta, r, message, scope).map_err(ctx)?)),
+            other => return Err(ctx(format!("unknown language `{other}` (kotlin or xml)"))),
+        }
+    }
+    Ok(pack)
+}
+
+/// Which files a custom rule looks at, beyond the project's own includes and excludes.
+#[derive(Clone, Default)]
+struct Scope {
+    files: Vec<String>,
+    excludes: Vec<String>,
+}
+
+impl Scope {
+    fn wants(&self, path: &str) -> bool {
+        let p = path.as_bytes();
+        (self.files.is_empty() || self.files.iter().any(|g| crate::glob::glob_match(g.as_bytes(), p)))
+            && !self.excludes.iter().any(|g| crate::glob::glob_match(g.as_bytes(), p))
+    }
+}
+
+/// Fill `$NAME` in a message with what the name is bound to (whitespace folded, long text cut).
+fn render(message: &str, mut lookup: impl FnMut(&str) -> Option<String>) -> String {
+    let b = message.as_bytes();
+    let mut out = String::with_capacity(message.len() + 16);
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'$' {
+            let mut j = i + 1;
+            while j < b.len() && (b[j].is_ascii_alphanumeric() || b[j] == b'_') {
+                j += 1;
+            }
+            if j > i + 1 {
+                if let Some(v) = lookup(&message[i + 1..j]) {
+                    let folded: String = v.split_whitespace().collect::<Vec<_>>().join(" ");
+                    if folded.chars().count() > 80 {
+                        out.extend(folded.chars().take(77));
+                        out.push_str("...");
+                    } else {
+                        out.push_str(&folded);
+                    }
+                    i = j;
+                    continue;
+                }
+            }
+        }
+        let c = message[i..].chars().next().unwrap();
+        out.push(c);
+        i += c.len_utf8();
+    }
+    out
+}
+
+fn regex_opt(v: Option<&Yaml>, what: &str) -> Result<Option<Regex>, String> {
+    match v.and_then(|v| v.as_str()) {
+        Some(s) => Regex::new(s).map(Some).map_err(|e| format!("{what}: {e}")),
+        None => Ok(None),
+    }
+}
+
+/// A node kind by its name in lintel's tree (`Fun`, `Call`, `NameRef`, …).
+fn kind_by_name(name: &str) -> Option<K> {
+    let last = K::FunctionLiteral as u8;
+    (0..=last).map(|i| {
+        // SAFETY: K is repr(u8) with variants numbered 0..=last without gaps.
+        unsafe { std::mem::transmute::<u8, K>(i) }
+    })
+    .find(|k| format!("{k:?}") == name)
+}
+
+fn kinds(v: Option<&Yaml>) -> Result<Vec<K>, String> {
+    let mut out = Vec::new();
+    for name in v.map(|v| v.as_str_list()).unwrap_or_default() {
+        out.push(kind_by_name(&name).ok_or_else(|| format!("unknown node kind `{name}`"))?);
+    }
+    Ok(out)
+}
+
+/// A condition on a node: a pattern, or properties, all of which must hold.
+enum Cond {
+    Pattern(Pattern),
+    Kind(Vec<K>),
+    /// The node, or the declaration it is, carries one of these annotations (simple names).
+    Annotated(Vec<String>),
+    /// Its declared name (or, for anything else, its text) matches.
+    Name(Regex),
+    Text(Regex),
+    All(Vec<Cond>),
+    Any(Vec<Cond>),
+    Not(Box<Cond>),
+}
+
+impl Cond {
+    fn parse(v: &Yaml) -> Result<Cond, String> {
+        if let Some(s) = v.as_str() {
+            return Ok(Cond::Pattern(Pattern::new(s)?));
+        }
+        if let Yaml::List(items) = v {
+            return Ok(Cond::Any(items.iter().map(Cond::parse).collect::<Result<_, _>>()?));
+        }
+        let mut all = Vec::new();
+        if let Some(p) = v.get("pattern") {
+            all.push(Cond::parse(p)?);
+        }
+        if let Some(Yaml::List(items)) = v.get("any") {
+            all.push(Cond::Any(items.iter().map(Cond::parse).collect::<Result<_, _>>()?));
+        }
+        if v.get("kind").is_some() {
+            all.push(Cond::Kind(kinds(v.get("kind"))?));
+        }
+        if let Some(a) = v.get("annotated") {
+            all.push(Cond::Annotated(a.as_str_list().into_iter().map(|s| s.trim_start_matches('@').to_string()).collect()));
+        }
+        if let Some(r) = regex_opt(v.get("name"), "name")? {
+            all.push(Cond::Name(r));
+        }
+        if let Some(r) = regex_opt(v.get("regex"), "regex")? {
+            all.push(Cond::Text(r));
+        }
+        if let Some(n) = v.get("not") {
+            all.push(Cond::Not(Box::new(Cond::parse(n)?)));
+        }
+        if all.is_empty() {
+            return Err("a condition needs a pattern, any, kind, annotated, name, regex or not".into());
+        }
+        Ok(if all.len() == 1 { all.pop().unwrap() } else { Cond::All(all) })
+    }
+
+    fn holds(&self, f: &KtFile, n: u32) -> bool {
+        match self {
+            Cond::Pattern(p) => p.matches(f, n).is_some(),
+            Cond::Kind(ks) => ks.contains(&f.tree.k(n)),
+            Cond::Annotated(names) => {
+                let decl = match f.tree.k(n) {
+                    K::Annotated => return f.tree.children(n).any(|c| f.tree.k(c) == K::AnnotationEntry && names.iter().any(|w| f.annotation_name(c) == w.as_bytes())),
+                    _ => n,
+                };
+                f.annotations(decl).any(|a| names.iter().any(|w| f.annotation_name(a) == w.as_bytes()))
+            }
+            Cond::Name(r) => match f.name(n) {
+                Some(name) => r.matches(std::str::from_utf8(name).unwrap_or("")),
+                None => false,
+            },
+            Cond::Text(r) => r.contains_match(f.text_str(n)),
+            Cond::All(cs) => cs.iter().all(|c| c.holds(f, n)),
+            Cond::Any(cs) => cs.iter().any(|c| c.holds(f, n)),
+            Cond::Not(c) => !c.holds(f, n),
+        }
+    }
+
+    fn any_ancestor(&self, f: &KtFile, n: u32) -> bool {
+        let mut p = f.tree.parent_of(n);
+        while let Some(a) = p {
+            if self.holds(f, a) {
+                return true;
+            }
+            p = f.tree.parent_of(a);
+        }
+        false
+    }
+
+    fn any_descendant(&self, f: &KtFile, n: u32) -> bool {
+        f.tree.descendants(n).any(|d| self.holds(f, d))
+    }
+}
+
+/// A condition on what one hole is bound to.
+struct Where {
+    name: String,
+    regex: Option<Regex>,
+    not_regex: Option<Regex>,
+    kinds: Vec<K>,
+    /// The name stands for this declaration, going by the file's imports and package.
+    refers_to: Vec<String>,
+    cond: Option<Cond>,
+}
+
+impl Where {
+    fn parse(name: &str, v: &Yaml) -> Result<Where, String> {
+        if let Some(s) = v.as_str() {
+            // `X: "^[a-z]"` is shorthand for a regex.
+            return Ok(Where { name: name.into(), regex: Some(Regex::new(s)?), not_regex: None, kinds: Vec::new(), refers_to: Vec::new(), cond: None });
+        }
+        let cond = match v.get("matches") {
+            Some(c) => Some(Cond::parse(c)?),
+            None => None,
+        };
+        Ok(Where {
+            name: name.into(),
+            regex: regex_opt(v.get("regex"), "regex")?,
+            not_regex: regex_opt(v.get("not-regex"), "not-regex")?,
+            kinds: kinds(v.get("kind"))?,
+            refers_to: v.get("refers-to").map(|v| v.as_str_list()).unwrap_or_default(),
+            cond,
+        })
+    }
+
+    fn holds(&self, f: &KtFile, b: &Bindings) -> bool {
+        let Some((first, last)) = b.get(&self.name) else { return false };
+        let text = b.text(f, &self.name).unwrap_or("");
+        if let Some(r) = &self.regex {
+            if !r.matches(text) {
+                return false;
+            }
+        }
+        if let Some(r) = &self.not_regex {
+            if r.matches(text) {
+                return false;
+            }
+        }
+        if first == u32::MAX {
+            return self.kinds.is_empty() && self.refers_to.is_empty() && self.cond.is_none();
+        }
+        if !self.kinds.is_empty() && !(first == last && self.kinds.contains(&f.tree.k(first))) {
+            return false;
+        }
+        if !self.refers_to.is_empty() {
+            let ok = self.refers_to.iter().any(|fq| {
+                // Written in full, or a simple name the imports or package resolve to it.
+                text == fq.as_str() || (!text.contains('.') && android::refers_to(f, text.as_bytes(), fq))
+            });
+            if !ok {
+                return false;
+            }
+        }
+        if let Some(c) = &self.cond {
+            if !(first == last && c.holds(f, first)) {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+/// Where a Kotlin rule starts: a code pattern, or nodes of given kinds that meet a condition.
+enum Root {
+    Pattern(Pattern),
+    Select(Vec<K>, Option<Cond>),
+}
+
+/// A Kotlin rule made of patterns (or a selector) and conditions.
+struct KtPatternRule {
+    meta: &'static RuleMeta,
+    kinds: &'static [K],
+    roots: Vec<Root>,
+    wheres: Vec<Where>,
+    not: Vec<Cond>,
+    inside: Option<Cond>,
+    not_inside: Option<Cond>,
+    has: Option<Cond>,
+    not_has: Option<Cond>,
+    report: Option<String>,
+    message: String,
+    scope: Scope,
+}
+
+impl KtPatternRule {
+    fn new(meta: &'static RuleMeta, r: &Yaml, message: String, scope: Scope) -> Result<KtPatternRule, String> {
+        let mut roots = Vec::new();
+        if let Some(p) = r.get("pattern").and_then(|v| v.as_str()) {
+            roots.push(Root::Pattern(Pattern::new(p)?));
+        }
+        for p in r.get("any").map(|v| v.as_str_list()).unwrap_or_default() {
+            roots.push(Root::Pattern(Pattern::new(&p)?));
+        }
+        if roots.is_empty() {
+            // A selector: nodes of these kinds, with the conditions of a `Cond` map beside it
+            // (`regex` on the node's text, `name`, `annotated`).
+            let ks = kinds(r.get("kind"))?;
+            if ks.is_empty() {
+                return Err("a Kotlin rule needs `pattern`, `any`, or `kind`".into());
+            }
+            let mut conds = Vec::new();
+            if let Some(re) = regex_opt(r.get("regex"), "regex")? {
+                conds.push(Cond::Text(re));
+            }
+            if let Some(re) = regex_opt(r.get("name"), "name")? {
+                conds.push(Cond::Name(re));
+            }
+            if let Some(a) = r.get("annotated") {
+                conds.push(Cond::Annotated(a.as_str_list().into_iter().map(|s| s.trim_start_matches('@').to_string()).collect()));
+            }
+            let cond = match conds.len() {
+                0 => None,
+                1 => conds.pop(),
+                _ => Some(Cond::All(conds)),
+            };
+            roots.push(Root::Select(ks, cond));
+        }
+        let mut ks: Vec<K> = roots
+            .iter()
+            .flat_map(|r| match r {
+                Root::Pattern(p) => vec![p.root_kind],
+                Root::Select(ks, _) => ks.clone(),
+            })
+            .collect();
+        ks.sort();
+        ks.dedup();
+        let mut wheres = Vec::new();
+        if let Some(Yaml::Map(entries)) = r.get("where") {
+            for (name, v) in entries {
+                wheres.push(Where::parse(name.trim_start_matches('$'), v)?);
+            }
+        }
+        let cond = |key: &str| -> Result<Option<Cond>, String> { r.get(key).map(Cond::parse).transpose() };
+        let not = match r.get("not") {
+            Some(Yaml::List(items)) => items.iter().map(Cond::parse).collect::<Result<_, _>>()?,
+            Some(v) => vec![Cond::parse(v)?],
+            None => Vec::new(),
+        };
+        let report = r.get("report").and_then(|v| v.as_str()).map(|s| s.trim_start_matches('$').to_string());
+        // A name the conditions or the report use must be a hole of every pattern, or the rule
+        // would quietly never fire.
+        let used: Vec<&str> = wheres.iter().map(|w| w.name.as_str()).chain(report.as_deref()).collect();
+        for p in roots.iter().filter_map(|r| match r {
+            Root::Pattern(p) => Some(p),
+            Root::Select(..) => None,
+        }) {
+            let holes = p.holes();
+            if let Some(missing) = used.iter().find(|n| !holes.iter().any(|h| h == *n)) {
+                return Err(format!("`${missing}` is not a hole of pattern `{}`", p.text));
+            }
+        }
+        Ok(KtPatternRule {
+            meta,
+            kinds: Box::leak(ks.into_boxed_slice()),
+            roots,
+            wheres,
+            not,
+            inside: cond("inside")?,
+            not_inside: cond("not-inside")?,
+            has: cond("has")?,
+            not_has: cond("not-has")?,
+            report,
+            message,
+            scope,
+        })
+    }
+}
+
+impl KtRule for KtPatternRule {
+    fn meta(&self) -> &'static RuleMeta {
+        self.meta
+    }
+
+    fn configure(&mut self, _cfg: &RuleConfig) {}
+
+    fn kinds(&self) -> &'static [K] {
+        self.kinds
+    }
+
+    fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        let k = f.tree.k(n);
+        for root in &self.roots {
+            let (b, first) = match root {
+                Root::Pattern(p) => {
+                    if p.root_kind != k {
+                        continue;
+                    }
+                    match p.matches(f, n) {
+                        Some((b, first, _)) => (b, first),
+                        None => continue,
+                    }
+                }
+                Root::Select(ks, cond) => {
+                    if !ks.contains(&k) || cond.as_ref().is_some_and(|c| !c.holds(f, n)) {
+                        continue;
+                    }
+                    (Bindings::default(), n)
+                }
+            };
+            if !self.scope.wants(f.path) {
+                return;
+            }
+            if !self.wheres.iter().all(|w| w.holds(f, &b)) || self.not.iter().any(|c| c.holds(f, n)) {
+                continue;
+            }
+            if self.inside.as_ref().is_some_and(|c| !c.any_ancestor(f, n)) || self.not_inside.as_ref().is_some_and(|c| c.any_ancestor(f, n)) {
+                continue;
+            }
+            if self.has.as_ref().is_some_and(|c| !c.any_descendant(f, n)) || self.not_has.as_ref().is_some_and(|c| c.any_descendant(f, n)) {
+                continue;
+            }
+            let at = match &self.report {
+                Some(name) => match b.get(name) {
+                    Some((x, _)) if x != u32::MAX => x,
+                    _ => first,
+                },
+                None => first,
+            };
+            let msg = render(&self.message, |name| b.text(f, name).map(str::to_string));
+            out.at(n, f.span(at).0, msg);
+            // One finding per node, whichever pattern matched first.
+            return;
+        }
+    }
+}
+
+/// An XML rule: an element (and maybe an attribute of it) that must not, or must, look a way.
+struct XmlSelectorRule {
+    metas: &'static [&'static RuleMeta],
+    kinds: &'static [XmlKind],
+    elements: &'static [&'static str],
+    attribute: Option<String>,
+    value: Option<Regex>,
+    missing: Vec<String>,
+    parent: Option<String>,
+    message: String,
+    scope: Scope,
+}
+
+fn xml_kind(name: &str) -> Option<XmlKind> {
+    Some(match name {
+        "manifest" => XmlKind::Manifest,
+        "layout" => XmlKind::Layout,
+        "values" => XmlKind::Values,
+        "drawable" => XmlKind::Drawable,
+        "mipmap" => XmlKind::Mipmap,
+        "menu" => XmlKind::Menu,
+        "xml" => XmlKind::Xml,
+        "navigation" => XmlKind::Navigation,
+        "color" => XmlKind::Color,
+        "anim" => XmlKind::Anim,
+        "animator" => XmlKind::Animator,
+        "transition" => XmlKind::Transition,
+        "font" => XmlKind::Font,
+        "raw" => XmlKind::Raw,
+        _ => return None,
+    })
+}
+
+impl XmlSelectorRule {
+    fn new(meta: &'static RuleMeta, r: &Yaml, message: String, scope: Scope) -> Result<XmlSelectorRule, String> {
+        let folders = r.get("folders").map(|v| v.as_str_list()).unwrap_or_default();
+        let kinds: Vec<XmlKind> = if folders.is_empty() {
+            crate::rules::ALL_XML.to_vec()
+        } else {
+            folders.iter().map(|f| xml_kind(f).ok_or_else(|| format!("unknown folder type `{f}`"))).collect::<Result<_, _>>()?
+        };
+        let element = r.get("element").and_then(|v| v.as_str()).unwrap_or("*").to_string();
+        let attribute = r.get("attribute").and_then(|v| v.as_str()).map(str::to_string);
+        let missing = r.get("missing").map(|v| v.as_str_list()).unwrap_or_default();
+        if attribute.is_none() && missing.is_empty() && r.get("parent").is_none() && element == "*" {
+            return Err("an XML rule needs at least one of `element`, `attribute`, `missing`, `parent`".into());
+        }
+        Ok(XmlSelectorRule {
+            metas: Box::leak(vec![meta].into_boxed_slice()),
+            kinds: Box::leak(kinds.into_boxed_slice()),
+            elements: Box::leak(vec![&*Box::leak(element.into_boxed_str())].into_boxed_slice()),
+            attribute,
+            value: regex_opt(r.get("value"), "value")?,
+            missing,
+            parent: r.get("parent").and_then(|v| v.as_str()).map(str::to_string),
+            message,
+            scope,
+        })
+    }
+}
+
+impl LintCheck for XmlSelectorRule {
+    fn issues(&self) -> &'static [&'static RuleMeta] {
+        self.metas
+    }
+
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        self.kinds
+    }
+
+    fn elements(&self) -> &'static [&'static str] {
+        self.elements
+    }
+
+    fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
+        if !self.scope.wants(f.path) {
+            return;
+        }
+        if let Some(p) = &self.parent {
+            match f.parent(e) {
+                Some(pe) if f.name(pe) == p.as_bytes() => {}
+                _ => return,
+            }
+        }
+        let issue = self.metas[0];
+        let element = f.name_str(e);
+        let mut hit: Option<(&Attr, &str)> = None;
+        if let Some(name) = &self.attribute {
+            let Some(a) = f.attr(e, name.as_bytes()) else { return };
+            let value = std::str::from_utf8(f.attr_value(a)).unwrap_or("");
+            if let Some(r) = &self.value {
+                if !r.contains_match(value) {
+                    return;
+                }
+            }
+            hit = Some((a, value));
+        }
+        let absent: Vec<&str> = self.missing.iter().filter(|m| f.attr(e, m.as_bytes()).is_none()).map(String::as_str).collect();
+        if !self.missing.is_empty() && absent.is_empty() {
+            return;
+        }
+        let msg = render(&self.message, |name| match name {
+            "ELEMENT" => Some(element.to_string()),
+            "ATTRIBUTE" => self.attribute.clone(),
+            "VALUE" => hit.map(|(_, v)| v.to_string()),
+            "MISSING" => Some(absent.join(", ")),
+            _ => None,
+        });
+        match hit {
+            Some((a, _)) => out.report_attr(issue, e, a, msg),
+            None => out.report_elem(issue, f, e, msg),
+        }
+    }
+}
+
+/// Run the examples of every rule of a pack. Returns one line per failure.
+pub fn run_tests(pack: &Pack) -> Vec<String> {
+    let mut failures = Vec::new();
+    for (id, tests) in &pack.tests {
+        let Some(rule) = pack.kt.iter().find(|r| r.meta().id == id) else {
+            if !tests.matching.is_empty() || !tests.not_matching.is_empty() {
+                failures.push(format!("{id}: examples are only run for Kotlin rules"));
+            }
+            continue;
+        };
+        for (code, want) in tests.matching.iter().map(|c| (c, true)).chain(tests.not_matching.iter().map(|c| (c, false))) {
+            let n = count(rule.as_ref(), code);
+            if (n > 0) != want {
+                failures.push(format!("{id}: expected {} in:\n    {}\n  found {n}", if want { "a finding" } else { "no finding" }, code.replace('\n', "\n    ")));
+            }
+        }
+    }
+    failures
+}
+
+/// Findings a Kotlin rule makes in a snippet (a file, or statements wrapped in a function).
+fn count(rule: &dyn KtRule, code: &str) -> usize {
+    let mut ws = KtWorkspace::default();
+    ws.parse(code.as_bytes());
+    let src: String = if ws.syntax_errors > 0 { format!("fun __lintel_example() {{\n{code}\n}}\n") } else { code.to_string() };
+    ws.parse(src.as_bytes());
+    let f = KtFile::new("Example.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+    let mut sink = Sink::new();
+    let kinds = rule.kinds();
+    rule.file(&f, &mut sink);
+    for n in 0..ws.tree.len() {
+        if kinds.contains(&ws.tree.k(n)) {
+            rule.node(&f, n, &mut sink);
+        }
+    }
+    sink.raw.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pack(yaml: &str) -> Pack {
+        let dir = std::env::temp_dir().join(format!("lintel-pack-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join(format!("{}.yml", yaml.len()));
+        std::fs::write(&p, yaml).unwrap();
+        load(&p).unwrap()
+    }
+
+    #[test]
+    fn element_x_rules_as_patterns() {
+        let p = pack(
+            r#"
+pack: element
+rules:
+  - id: RunCatchingNotAllowed
+    message: Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`.
+    any: ["runCatching($$$)", "$R.mapCatching($$$)", "mapCatching($$$)"]
+    tests:
+      match:
+        - "fun f() { runCatching { x() } }"
+        - "fun f() { val r = runCatching(::g) }"
+        - "fun f() { result.mapCatching { it + 1 } }"
+      no-match:
+        - "fun f() { runCatchingExceptions { x() } }"
+        - "fun runCatching() = 1"
+  - id: NoRunBlocking
+    message: Don't block in a composable.
+    pattern: runBlocking($$$)
+    inside:
+      kind: [Fun]
+      annotated: [Composable]
+    tests:
+      match: ["@Composable fun Screen() { runBlocking { } }"]
+      no-match: ["fun screen() { runBlocking { } }"]
+  - id: EmptyCatch
+    message: Empty catch of `$E`.
+    pattern: "try { $$$ } catch ($E: $T) { }"
+    tests:
+      match: ["fun f() { try { a() } catch (e: Exception) { } }"]
+      no-match: ["fun f() { try { a() } catch (e: Exception) { log(e) } }"]
+"#,
+        );
+        let failures = run_tests(&p);
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    #[test]
+    fn messages() {
+        assert_eq!(render("Use `$A` not `$B`", |n| (n == "A").then(|| "x  +\n y".to_string())), "Use `x + y` not `$B`");
+    }
+
+    #[test]
+    fn errors_name_the_rule() {
+        let dir = std::env::temp_dir().join(format!("lintel-pack-err-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("bad.yml");
+        std::fs::write(&p, "rules:\n  - id: Bad\n    message: m\n    pattern: \"fun (\"\n").unwrap();
+        let e = load(&p).err().unwrap();
+        assert!(e.contains("rule Bad") && e.contains("not valid Kotlin"), "{e}");
+        std::fs::write(&p, "rules:\n  - id: Unbound\n    message: m\n    pattern: f($$$)\n    where:\n      F: x\n").unwrap();
+        let e = load(&p).err().unwrap();
+        assert!(e.contains("`$F` is not a hole"), "{e}");
+    }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="x" tools:ignore="ExtraTranslation">x</string>
+    <string name="y" tools:ignore="MissingDefaultResource">y</string>
+    <dimen name="z" tools:ignore="MissingDefaultResource">1dp</dimen>
+    <dimen name="w" tools:ignore="ExtraTranslation">1dp</dimen>
+</resources>

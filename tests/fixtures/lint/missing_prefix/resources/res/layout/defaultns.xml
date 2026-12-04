@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns="http://schemas.android.com/apk/res/android"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    orientation="vertical">
+    <TextView text="x" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <TextView xmlns="" text="y" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</LinearLayout>

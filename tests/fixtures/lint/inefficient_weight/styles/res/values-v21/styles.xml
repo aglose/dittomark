@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="V21Only"><item name="android:padding">4dp</item></style>
+    <style name="Both"><item name="android:orientation">vertical</item></style>
+    <style name="WMulti"><item name="android:layout_width">20dp</item></style>
+    <style name="WMulti2"><item name="android:layout_width">0dp</item></style>
+</resources>

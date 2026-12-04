@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/kept_from_values">
+    <string name="kept_from_values">x</string>
+    <string name="used_but_discarded">x</string>
+    <string name="dotted.exact">x</string>
+    <string name="dotted.glob">x</string>
+
+    <!-- Suppressed: kept, and what it refers to with it. -->
+    <string name="ignored" tools:ignore="UnusedResources">@string/kept_by_ignored</string>
+    <string name="kept_by_ignored">@string/kept_by_kept</string>
+    <string name="kept_by_kept">x</string>
+    <string name="ignored_all" tools:ignore="all">x</string>
+    <string name="ignored_list" tools:ignore="HardcodedText, UnusedResources">x</string>
+    <string name="ignored_other" tools:ignore="UnusedIds">x</string>
+    <string name="ignored_in_translation">x</string>
+    <string name="plain_unused">x</string>
+    <plurals name="ignored_plural" tools:ignore="UnusedResources">
+        <item quantity="other">@string/kept_by_plural</item>
+    </plurals>
+    <string name="kept_by_plural">x</string>
+</resources>

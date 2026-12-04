@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property test1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="5" severity="error" message="The property withGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="The property test3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="11" severity="error" message="The property TOP is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="top2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="7" column="5" severity="error" message="The property top2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="5" severity="error" message="top3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="8" column="5" severity="error" message="The property top3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="5" severity="error" message="top4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="5" severity="error" message="The property top4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="5" severity="error" message="The property top5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="5" severity="error" message="The property top6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="5" severity="error" message="The property top7 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="5" severity="error" message="The property top8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="5" severity="error" message="The property top9 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="5" severity="error" message="top10 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="15" column="5" severity="error" message="The property top10 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="5" severity="error" message="The property top11 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="5" severity="error" message="The property top12 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="5" severity="error" message="top13 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="18" column="5" severity="error" message="The property top13 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="19" column="5" severity="error" message="top14 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="19" column="5" severity="error" message="The property top14 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="5" severity="error" message="top15 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="20" column="5" severity="error" message="The property top15 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="5" severity="error" message="top16 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="21" column="5" severity="error" message="The property top16 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="5" severity="error" message="top17 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="22" column="5" severity="error" message="The property top17 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="5" severity="error" message="top18 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="23" column="5" severity="error" message="The property top18 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="11" severity="error" message="The property LATER is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="5" severity="error" message="The property top19 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="5" severity="error" message="The property top20 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="13" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="27" column="5" severity="error" message="top 21 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="27" column="5" severity="error" message="Top level property names should match the pattern: [A-Za-z][_A-Za-z0-9]*" source="detekt.TopLevelPropertyNaming" />
+	<error line="27" column="5" severity="error" message="The property top 21 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="5" severity="error" message="top22 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="28" column="5" severity="error" message="The property top22 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="5" severity="error" message="The property top23 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="5" severity="error" message="The property top24 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="5" severity="error" message="The property top25 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="5" severity="error" message="top26 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="34" column="5" severity="error" message="The property top26 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="36" column="14" severity="error" message="The property top27 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="5" severity="error" message="top28 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="37" column="5" severity="error" message="The property top28 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="37" column="13" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="38" column="5" severity="error" message="top29 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="38" column="5" severity="error" message="The property top29 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="38" column="13" severity="error" message="Parentheses in ((TOP)) are unnecessary and can be replaced with: TOP" source="detekt.UnnecessaryParentheses" />
+	<error line="38" column="14" severity="error" message="Parentheses in (TOP) are unnecessary and can be replaced with: TOP" source="detekt.UnnecessaryParentheses" />
+	<error line="39" column="5" severity="error" message="The property top30 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="5" severity="error" message="top31 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="40" column="5" severity="error" message="The property top31 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="5" severity="error" message="The property top32 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="5" severity="error" message="top33 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="42" column="5" severity="error" message="The property top33 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="5" severity="error" message="The property top34 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="44" column="5" severity="error" message="The property top35 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="15" severity="error" message="top36 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="45" column="15" severity="error" message="The property top36 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="32" severity="error" message="top37 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="46" column="32" severity="error" message="The property top37 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="22" severity="error" message="The property top38 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="48" column="26" severity="error" message="The property top39 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="17" severity="error" message="The property top40 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="21" severity="error" message="The property top41 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="17" severity="error" message="The property top42 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="12" severity="error" message="The property top43 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="54" column="13" severity="error" message="top45 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="55" column="14" severity="error" message="top46 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="56" column="12" severity="error" message="The property ext is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="5" severity="error" message="top47 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="57" column="5" severity="error" message="The property top47 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="58" column="5" severity="error" message="top48 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="58" column="5" severity="error" message="The property top48 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="5" severity="error" message="top49 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="60" column="5" severity="error" message="The property top49 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="5" severity="error" message="top50 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="61" column="5" severity="error" message="The property top50 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="5" severity="error" message="top51 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="62" column="5" severity="error" message="The property top51 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="5" severity="error" message="top52 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="63" column="5" severity="error" message="The property top52 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="5" severity="error" message="The property suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="5" severity="error" message="The property suppressedAlias is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="71" column="9" severity="error" message="The property inClass is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="13" severity="error" message="inCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="73" column="13" severity="error" message="The property inCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="19" severity="error" message="The property CC is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="75" column="13" severity="error" message="usesCC can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="75" column="13" severity="error" message="The property usesCC is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="76" column="13" severity="error" message="usesTop can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="76" column="13" severity="error" message="The property usesTop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="23" severity="error" message="jf can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="77" column="23" severity="error" message="The property jf is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="78" column="13" severity="error" message="usesLaterInObject can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="78" column="13" severity="error" message="The property usesLaterInObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="19" severity="error" message="The property AFTER is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="81" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="82" column="13" severity="error" message="inNested can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="82" column="13" severity="error" message="The property inNested is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="13" severity="error" message="The property usesOuterCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="84" column="13" severity="error" message="usesOwn can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="84" column="13" severity="error" message="The property usesOwn is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="19" severity="error" message="The property OWN is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="5" severity="error" message="method `f()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="87" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="87" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="95" column="8" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="95" column="8" severity="error" message="Top is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="96" column="15" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="12" severity="error" message="Inner1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="98" column="19" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="99" column="13" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="99" column="13" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="101" column="9" severity="error" message="The property afterInner is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="12" severity="error" message="Inner2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="103" column="13" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="19" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="106" column="9" severity="error" message="The property usesB is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="9" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="9" severity="error" message="The property lit is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="111" column="9" severity="error" message="The property afterLiteral is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="114" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="115" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="116" column="13" severity="error" message="inInterfaceCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="116" column="13" severity="error" message="The property inInterfaceCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="120" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="121" column="5" severity="error" message="The property X is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="122" column="9" severity="error" message="The property inEnum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="123" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="123" column="28" severity="error" message="inEnumCompanion can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="123" column="28" severity="error" message="The property inEnumCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="126" column="5" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="128" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="131" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="131" column="5" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Spec01.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec01&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property X is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec02.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec02&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property TEST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec03.kt">
+	<error line="1" column="1" severity="error" message="The class Test only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec03&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="19" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec04.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="1" severity="error" message="The class Test only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="5" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="5" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="19" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec05.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec05&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="5" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="The property p2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec06.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec07.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="15" severity="error" message="x can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="1" column="15" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec08.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec08&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="19" severity="error" message="test can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="2" column="19" severity="error" message="The property test is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec09.kt">
+	<error line="1" column="1" severity="error" message="The class Test only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec09&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="13" severity="error" message="b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="13" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec10.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec10&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property one is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="9" severity="error" message="two can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="9" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec11.kt">
+	<error line="1" column="1" severity="error" message="The class Test only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec11&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="19" severity="error" message="The property one is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="13" severity="error" message="two can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="13" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec12.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec12&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property one is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="9" severity="error" message="two can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="9" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec13.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec13&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property one is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="9" severity="error" message="two can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="9" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec14.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec14&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="9" severity="error" message="b can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="9" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec15.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec15&apos; does not match the name of the single top-level declaration &apos;Something&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="17" severity="error" message="B can be a `const val`." source="detekt.MayBeConstant" />
+</file>
+<file name="Spec16.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;Spec16&apos; does not match the name of the single top-level declaration &apos;Test&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="19" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec17.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="18" severity="error" message="The file name &apos;Spec17&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="18" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="8" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec18.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="11" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="8" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="5" column="8" severity="error" message="Derived is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="Spec19.kt">
+	<error line="1" column="1" severity="error" message="The class AnotherClass only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="AnotherClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="19" severity="error" message="The property staticVariable is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="8" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="6" column="8" severity="error" message="Something is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="9" severity="error" message="The property const is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="5" severity="error" message="The property test_var is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="5" severity="error" message="The property code is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Spec20.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="5" severity="error" message="The function main is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Spec21.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="8" severity="error" message="The file name &apos;Spec21&apos; does not match the name of the single top-level declaration &apos;Root&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="8" severity="error" message="Root is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="15" severity="error" message="The property ROOT_CONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="12" severity="error" message="A1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="13" severity="error" message="ACONST can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="4" column="13" severity="error" message="The property ACONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="19" severity="error" message="The property ACONST_1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="16" severity="error" message="B1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="17" severity="error" message="BCONST can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="7" column="17" severity="error" message="The property BCONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="12" severity="error" message="A2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="13" severity="error" message="ACONST can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="11" column="13" severity="error" message="The property ACONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

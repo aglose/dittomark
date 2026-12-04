@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title">Title</string>
+    <style name="S">
+        <item name="android:textSize">12sp</item>
+    </style>
+    <item name="an_id" type="id" />
+</resources>

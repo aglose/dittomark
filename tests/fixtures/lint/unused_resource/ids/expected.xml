@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.orphan` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;RelativeLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="res/layout/orphan.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.unused_item_id` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="    &lt;item type=&quot;id&quot; name=&quot;unused_item_id&quot; />"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/ids.xml"
+            line="4"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.unused_id_tag` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="    &lt;id name=&quot;unused_id_tag&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/ids.xml"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.only_land` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/only_land&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout-land/ids.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.unused_id` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/unused_id&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.below` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/below&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.label` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/label&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.twice` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/twice&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="44"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.group` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/group&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="67"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.wrongly_suppressed` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/wrongly_suppressed&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="107"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.included_id` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/included_id&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ids.xml"
+            line="113"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.in_included` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/in_included&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/included.xml"
+            line="4"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.menu_unused` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/menu_unused&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/menu/main_menu.xml"
+            line="7"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.nav_root` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="    android:id=&quot;@+id/nav_root&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.unused_destination` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/unused_destination&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.dialog_destination` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/dialog_destination&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.argument_id` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="            android:id=&quot;@+id/argument_id&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.in_orphan` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/in_orphan&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/orphan.xml"
+            line="7"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.referred_in_orphan` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:layout_below=&quot;@+id/referred_in_orphan&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/orphan.xml"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedIds"
+        severity="Warning"
+        message="The resource `R.id.declared_twice_on_element` appears to be unused"
+        category="Performance"
+        priority="1"
+        summary="Unused id"
+        errorLine1="        android:id=&quot;@+id/declared_twice_on_element&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/orphan.xml"
+            line="19"
+            column="9"/>
+    </issue>
+
+</issues>

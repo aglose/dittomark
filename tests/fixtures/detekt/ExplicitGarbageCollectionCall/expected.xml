@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="5" column="26" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="6" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="9" column="5" severity="error" message="The function quirks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="26" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="11" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="13" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="14" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="16" column="9" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="19" column="5" severity="error" message="Parentheses in (System) are unnecessary and can be replaced with: System" source="detekt.UnnecessaryParentheses" />
+	<error line="21" column="12" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="22" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="24" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="25" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="26" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="27" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="28" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="29" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="39" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="40" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="41" column="22" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="44" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="47" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="47" column="37" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="47" column="54" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="48" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="48" column="27" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="49" column="15" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="55" column="7" severity="error" message="Sup is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="25" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="56" column="17" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="57" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="58" column="34" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="62" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="5" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="27" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="67" column="5" severity="error" message="The property top2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="19" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="67" column="47" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="12" severity="error" message="G1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="26" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="35" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="3" column="42" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="7" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="G2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="7" severity="error" message="G3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="40" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="6" column="14" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="6" column="27" severity="error" message="G4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function g5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="16" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="9" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="10" column="19" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="11" column="5" severity="error" message="Parentheses in (System.gc()) are unnecessary and can be replaced with: System.gc()" source="detekt.UnnecessaryParentheses" />
+	<error line="11" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="12" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="15" column="26" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="19" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="20" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="21" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="22" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="23" column="18" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="24" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="24" column="15" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="25" column="17" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="26" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="27" column="20" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="28" column="23" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="29" column="37" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="29" column="60" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="30" column="28" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="31" column="26" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="32" column="22" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="32" column="35" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="33" column="18" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="33" column="33" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="33" column="48" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="34" column="18" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="34" column="32" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="34" column="32" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="34" column="55" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="34" column="79" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="36" column="12" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="37" column="13" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="38" column="27" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="40" column="27" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="43" column="9" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="48" column="10" severity="error" message="An explicit call to the Garbage Collector as in Runtime.getRuntime() should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="50" column="10" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="52" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="52" column="7" severity="error" message="G6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="52" column="14" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="31" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="52" column="53" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="52" column="66" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="98" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="121" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="53" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="53" column="5" severity="error" message="The function g7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="25" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+	<error line="53" column="40" severity="error" message="An explicit call to the Garbage Collector as in System should not be made." source="detekt.ExplicitGarbageCollectionCall" />
+</file>
+</checkstyle>

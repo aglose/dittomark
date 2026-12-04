@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="in_land">in_land</string>
+    <string name="in_land_and_night">in_land_and_night</string>
+    <string name="nowhere">nowhere</string>
+    <string name="in_fr">in_fr</string>
+</resources>

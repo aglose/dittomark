@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kept_by_drawable">#fff</color>
+    <color name="unused_color">#fff</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Regex.kt">
+	<error line="7" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="8" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="10" column="17" severity="error" message="Private variable names should match the pattern: (?i)[a-z]+" source="detekt.VariableNaming" />
+	<error line="13" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="14" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="17" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="20" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="28" column="9" severity="error" message="Variable names should match the pattern: \p{Lower}\p{Alnum}*|L\p{L}|S\p{Ll}|N\p{Nd}|w\B&#xe9;" source="detekt.VariableNaming" />
+	<error line="31" column="17" severity="error" message="Private variable names should match the pattern: (?i)[a-z]+" source="detekt.VariableNaming" />
+	<error line="32" column="17" severity="error" message="Private variable names should match the pattern: (?i)[a-z]+" source="detekt.VariableNaming" />
+</file>
+</checkstyle>

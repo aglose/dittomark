@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.UPPER` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/UPPER.PNG"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.anim` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/anim.gif"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.raw.config` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/raw/config.json"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.dotted_name` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/dotted.name.png"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.mixed` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="res/drawable/mixed.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.mixed_later` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="res/drawable-v21/mixed_later.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.raw.noextension` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/raw/noextension"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.photo` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/photo.jpeg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.pic` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/pic.webp"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.raw.sound` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/raw/sound.ogg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.unused_base` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/unused_base.png"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.unused_icon` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable-hdpi/unused_icon.png"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.mipmap.unused_mipmap` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/mipmap-hdpi/unused_mipmap.png"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.unused_patch` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources">
+        <location
+            file="res/drawable/unused_patch.9.png"/>
+    </issue>
+
+</issues>

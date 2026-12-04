@@ -1,0 +1,4 @@
+naming:
+  PackageNaming:
+    active: true
+    packagePattern: '^(package_1|[a-z]+\.[a-z]+)$'

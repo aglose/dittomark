@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="s0">14sp</dimen>
+    <dimen name="s1">14sp</dimen>
+    <dimen name="s2">14sp</dimen>
+    <dimen name="s3">14sp</dimen>
+    <dimen name="s4">14sp</dimen>
+    <dimen name="s5">14sp</dimen>
+    <dimen name="s6">14sp</dimen>
+    <dimen name="s7">14sp</dimen>
+    <dimen name="s8">14sp</dimen>
+    <dimen name="s9">14sp</dimen>
+    <dimen name="s10">14sp</dimen>
+    <dimen name="s11">14sp</dimen>
+    <dimen name="split">5<!-- c -->dp</dimen>
+    <dimen name="cdata"><![CDATA[6dp]]></dimen>
+    <dimen name="ent">1&#52;dp</dimen>
+    <dimen name="tabbed">	7dp	</dimen>
+    <dimen name="inner_space">7 dp</dimen>
+    <dimen name="quoted">"8dp"</dimen>
+    <dimen name="escaped">\9dp</dimen>
+    <dimen name="with_tag">9<b>d</b>p</dimen>
+    <dimen name="ignored_first" xmlns:tools="http://schemas.android.com/tools" tools:ignore="SpUsage">10dp</dimen>
+    <dimen name="nested_only">14sp</dimen>
+    <string name="not_dimen">14dp</string>
+    <item name="not_dimen_item" type="string">14dp</item>
+    <item name="item_dimen" type="dimen" format="float">15dp</item>
+    <dimen name="two_files">14sp</dimen>
+</resources>

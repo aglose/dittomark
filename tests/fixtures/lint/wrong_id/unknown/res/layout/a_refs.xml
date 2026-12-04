@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@+id/anchor" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- an id no layout has -->
+    <View android:id="@+id/v1" android:layout_below="@+id/nowhere" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v2" android:layout_below="@id/nowhere_either" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- one letter away from an id that exists, and from two -->
+    <View android:id="@+id/v3" android:layout_below="@+id/anchr" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v4" android:layout_below="@id/button2" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- two letters away: nothing is suggested; and a short name gets no suggestion at all -->
+    <View android:id="@+id/v5" android:layout_below="@id/anch" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v6" android:layout_below="@id/ab" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- an id another layout has: with @+id a warning, with @id only the sibling error -->
+    <View android:id="@+id/v7" android:layout_below="@+id/elsewhere" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v8" android:layout_below="@id/elsewhere2" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- an id declared in a values file -->
+    <View android:id="@+id/v9" android:layout_below="@+id/declared" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v10" android:layout_below="@id/declared2" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- twice on one element: reported at the attribute whose name sorts last -->
+    <View android:id="@+id/v11" android:layout_toRightOf="@+id/twice" android:layout_alignTop="@+id/twice" android:layout_below="@+id/twice" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- in several files: reported once, at the last -->
+    <View android:id="@+id/v12" android:layout_below="@+id/everywhere" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- suppressed -->
+    <View android:id="@+id/v13" android:layout_below="@+id/quiet" tools:ignore="UnknownId" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v14" android:layout_below="@+id/elsewhere3" tools:ignore="UnknownIdInLayout" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/v15" android:layout_below="@id/elsewhere4" tools:ignore="NotSibling" android:layout_width="1dp" android:layout_height="1dp" />
+</RelativeLayout>

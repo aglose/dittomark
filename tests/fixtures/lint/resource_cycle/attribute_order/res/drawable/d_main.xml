@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- the element visitor records the item's drawable before the attribute visitor sees any attribute -->
+    <item app:aaa="@drawable/d1" android:drawable="@drawable/d2" />
+</layer-list>

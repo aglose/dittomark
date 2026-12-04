@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;16&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="7" severity="error" message="The file name &apos;Cases&apos; does not match the name of the single top-level declaration &apos;Bar&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="3" column="7" severity="error" message="Bar is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="15" severity="error" message="The property bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="33" severity="error" message="The property baz is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="5" severity="error" message="The function several is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="11" column="5" severity="error" message="The function noReportMath is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="9" severity="error" message="This condition is too complex (4). The defined maximum number of allowed conditions is set to &apos;3&apos;" source="detekt.ComplexCondition" />
+	<error line="12" column="15" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="12" column="45" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="17" column="5" severity="error" message="The function reportMath is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="9" severity="error" message="This condition is too complex (5). The defined maximum number of allowed conditions is set to &apos;3&apos;" source="detekt.ComplexCondition" />
+	<error line="18" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="18" column="15" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="18" column="45" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="18" column="57" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="23" column="5" severity="error" message="The function differentOperators is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="5" severity="error" message="The function differentOperatorsOther is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="15" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="30" column="33" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="35" column="5" severity="error" message="The function differentOperatorsReport is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="16" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="41" column="5" severity="error" message="The function fooOrFoo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="47" column="5" severity="error" message="The function objects is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="48" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="51" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="54" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="59" column="5" severity="error" message="The function comparisons is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="63" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="71" column="5" severity="error" message="The function single is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="5" severity="error" message="The function inFilter is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="78" column="19" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="81" column="5" severity="error" message="The function inWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="87" column="9" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="92" column="5" severity="error" message="The function pair is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="96" column="5" severity="error" message="The function shapes appears to be too complex based on Cognitive Complexity (complexity: 51). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="96" column="5" severity="error" message="The function shapes appears to be too complex based on Cyclomatic Complexity (complexity: 102). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="96" column="5" severity="error" message="The function shapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="98" column="14" severity="error" message="Parentheses in (a || b) are unnecessary and can be replaced with: a || b" source="detekt.UnnecessaryParentheses" />
+	<error line="99" column="14" severity="error" message="Parentheses in (a || a) are unnecessary and can be replaced with: a || a" source="detekt.UnnecessaryParentheses" />
+	<error line="99" column="15" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="100" column="14" severity="error" message="Parentheses in (a || b) are unnecessary and can be replaced with: a || b" source="detekt.UnnecessaryParentheses" />
+	<error line="100" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="100" column="26" severity="error" message="Parentheses in (a || b) are unnecessary and can be replaced with: a || b" source="detekt.UnnecessaryParentheses" />
+	<error line="101" column="19" severity="error" message="Parentheses in (b || a) are unnecessary and can be replaced with: b || a" source="detekt.UnnecessaryParentheses" />
+	<error line="102" column="14" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="103" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="105" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="107" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="108" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="109" column="19" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="110" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="112" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="115" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="116" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="117" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="123" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="123" column="18" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="131" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="133" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="134" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="136" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="136" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="137" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="139" column="22" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="140" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="140" column="30" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="140" column="60" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="142" column="13" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="143" column="12" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="143" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="145" column="8" severity="error" message="This empty block of code can be removed." source="detekt.EmptyDoWhileBlock" />
+	<error line="146" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="149" column="5" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="36" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="151" column="5" severity="error" message="The function returned is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="152" column="12" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+</file>
+<file name="Comments.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="6" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="8" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="10" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="13" column="14" severity="error" message="Parentheses in (a /* in */) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="30" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="15" column="14" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file name &apos;More&apos; does not match the name of the single top-level declaration &apos;Foo&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="9" severity="error" message="The function bar is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="8" column="9" severity="error" message="The function baz is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="property `x` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="9" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="5" severity="error" message="The function mixes appears to be too complex based on Cognitive Complexity (complexity: 41). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="13" column="5" severity="error" message="The function mixes appears to be too complex based on Cyclomatic Complexity (complexity: 24). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="13" column="5" severity="error" message="The function mixes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="22" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="15" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="16" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="16" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="17" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="17" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="18" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="18" column="35" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="20" column="14" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="20" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="21" column="14" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="22" column="18" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="22" column="22" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="22" column="48" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="23" column="15" severity="error" message="Detects unnecessary checks in binary expressions." source="detekt.UnnecessaryPartOfBinaryExpression" />
+	<error line="23" column="19" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="23" column="45" severity="error" message="Unnecessary type casting, which can cause perf issues. Use type checking instead." source="detekt.UnnecessaryTypeCasting" />
+	<error line="24" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="24" column="42" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="25" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="28" column="32" severity="error" message="Exception is a too generic Exception. Prefer throwing specific exceptions that indicate a specific error case." source="detekt.TooGenericExceptionThrown" />
+	<error line="28" column="38" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="29" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="29" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="30" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="30" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="30" column="40" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="30" column="47" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="31" column="15" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="33" column="15" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="33" column="15" severity="error" message="Use `?.let {}` instead of if/else with a null block when checking for nullable values" source="detekt.UseLet" />
+	<error line="36" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+</file>
+</checkstyle>

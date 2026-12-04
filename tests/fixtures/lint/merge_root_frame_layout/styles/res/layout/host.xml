@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <include layout="@layout/styled_fits" />
+    <include layout="@layout/styled_plain" />
+    <include layout="@layout/styled_childat" />
+    <include layout="@layout/styled_childplain" />
+    <include layout="@layout/styled_childandroid" />
+    <include layout="@layout/styled_fits_dotted" />
+    <include layout="@layout/styled_plain_dotted" />
+    <include layout="@layout/styled_missing" />
+    <include layout="@layout/styled_fitsfalse" />
+    <include layout="@layout/styled_nightonly" />
+    <include layout="@layout/styled_grand" />
+    <include layout="@layout/styled_explicitnone_dotted" />
+    <include layout="@layout/styled_missing_fits" />
+    <include layout="@layout/styled_childofmissing" />
+    <include layout="@layout/styled_appfits" />
+    <include layout="@layout/styled_spaced" />
+    <include layout="@layout/styled_loop_a" />
+    <include layout="@layout/styled_typeditem" />
+    <include layout="@layout/styled_fits_dotted_deep" />
+    <include layout="@layout/styled_childatplus" />
+    <include layout="@layout/styled_childstar" />
+    <include layout="@layout/styled_childofplainat" />
+    <include layout="@layout/styled_framework" />
+    <include layout="@layout/styled_theme_attr" />
+    <include layout="@layout/styled_theme_attr_short" />
+    <include layout="@layout/styled_bare" />
+    <include layout="@layout/styled_android_ns" />
+    <include layout="@layout/styled_package" />
+    <include layout="@layout/styled_drawable" />
+</LinearLayout>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Duplication is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="9" severity="error" message="The property s1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="14" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="5" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="two can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="11" column="5" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="7" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="15" column="7" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="7" severity="error" message="B is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="5" severity="error" message="The property mixed1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="5" severity="error" message="The property mixed2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="27" column="5" severity="error" message="short can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="27" column="5" severity="error" message="The property short is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="5" severity="error" message="five can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="28" column="5" severity="error" message="The property five is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="12" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="29" column="5" severity="error" message="empty can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="29" column="5" severity="error" message="The property empty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="5" severity="error" message="accents4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="32" column="5" severity="error" message="The property accents4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="5" severity="error" message="accents5 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="33" column="5" severity="error" message="The property accents5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="16" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="34" column="5" severity="error" message="emoji4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="34" column="5" severity="error" message="The property emoji4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="5" severity="error" message="emoji5 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="35" column="5" severity="error" message="The property emoji5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="14" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="38" column="5" severity="error" message="The function templates is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="13" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="43" column="13" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="55" column="5" severity="error" message="The function nested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="64" column="5" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="5" severity="error" message="raw1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="67" column="5" severity="error" message="The property raw1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="67" column="12" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="68" column="5" severity="error" message="raw2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="68" column="5" severity="error" message="The property raw2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="5" severity="error" message="raw3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="69" column="5" severity="error" message="The property raw3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="5" severity="error" message="quotes1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="72" column="5" severity="error" message="The property quotes1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="15" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="73" column="5" severity="error" message="quotes2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="73" column="5" severity="error" message="The property quotes2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="74" column="5" severity="error" message="quotes3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="74" column="5" severity="error" message="The property quotes3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="5" severity="error" message="multiline can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="77" column="5" severity="error" message="The property multiline is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="83" column="5" severity="error" message="multiline1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="83" column="5" severity="error" message="The property multiline1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="83" column="18" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="83" column="18" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="86" column="5" severity="error" message="multiline2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="86" column="5" severity="error" message="The property multiline2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="86" column="18" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="89" column="5" severity="error" message="multiline3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="89" column="5" severity="error" message="The property multiline3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="18" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="95" column="5" severity="error" message="prefixed1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="95" column="5" severity="error" message="The property prefixed1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="96" column="5" severity="error" message="prefixed2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="96" column="5" severity="error" message="The property prefixed2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="5" severity="error" message="prefixed3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="97" column="5" severity="error" message="The property prefixed3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="98" column="5" severity="error" message="prefixedLong1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="98" column="5" severity="error" message="The property prefixedLong1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="98" column="21" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="99" column="5" severity="error" message="prefixedLong2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="99" column="5" severity="error" message="The property prefixedLong2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="100" column="5" severity="error" message="prefixedLong3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="100" column="5" severity="error" message="The property prefixedLong3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="101" column="5" severity="error" message="prefixedLong4 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="101" column="5" severity="error" message="The property prefixedLong4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="5" severity="error" message="prefixedRaw1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="102" column="5" severity="error" message="The property prefixedRaw1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="103" column="5" severity="error" message="prefixedRaw2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="103" column="5" severity="error" message="The property prefixedRaw2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="5" severity="error" message="prefixedRaw3 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="104" column="5" severity="error" message="The property prefixedRaw3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="11" severity="error" message="The property CONSTANT is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="22" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="108" column="5" severity="error" message="The function places is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="108" column="48" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="114" column="5" severity="error" message="The function first is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="114" column="23" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+</file>
+<file name="FileSuppressed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="a can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="3" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Suppressed.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;Suppressed&apos; does not match the name of the single top-level declaration &apos;Duplication&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Duplication is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="The property s1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="The property first is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="5" severity="error" message="second can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="14" column="5" severity="error" message="The property second is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="5" severity="error" message="third can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="15" column="5" severity="error" message="The property third is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="5" severity="error" message="one can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="18" column="5" severity="error" message="The property one is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="11" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="20" column="5" severity="error" message="The property two is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="5" severity="error" message="The property three is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="25" column="5" severity="error" message="unused1 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="25" column="5" severity="error" message="The property unused1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="5" severity="error" message="unused2 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="26" column="5" severity="error" message="The property unused2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

@@ -1,0 +1,5 @@
+naming:
+  FunctionNameMaxLength:
+    active: true
+    maximumFunctionNameLength: 10
+    aliases: ['FunctionMaxNameLength']

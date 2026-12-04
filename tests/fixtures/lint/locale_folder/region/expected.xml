@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="UseAlpha2"
+        severity="Warning"
+        message="For compatibility, should use 2-letter language codes when available; use `en` instead of `eng`"
+        category="Correctness"
+        priority="6"
+        summary="Using 3-letter Codes"
+        explanation="For compatibility with earlier devices, you should only use 3-letter language and region codes when there is no corresponding 2 letter code."
+        url="https://tools.ietf.org/html/bcp47"
+        urls="https://tools.ietf.org/html/bcp47">
+        <location
+            file="res/values-eng-rFR"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination sr (Serbian) with SE (Sweden): language sr is usually paired with: BA (Bosnia &amp; Herzegovina), ME (Montenegro), RS (Serbia), XK (Kosovo)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-b+sr+Latn+SE"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination sv (Swedish) with SV (El Salvador): language sv is usually paired with: SE (Sweden), AX (Åland Islands), FI (Finland)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-b+sv+SV"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination en (English) with FR (France): language en is usually paired with: AI (Anguilla), AE (United Arab Emirates), AG (Antigua &amp; Barbuda), AS (American Samoa), AT (Austria), AU (Australia), BB (Barbados), BE (Belgium), BI (Burundi), BM (Bermuda), BS (Bahamas), BW (Botswana), BZ (Belize), CA (Canada), CC (Cocos (Keeling) Islands), CH (Switzerland), CK (Cook Islands), CM (Cameroon), CX (Christmas Island), CY (Cyprus), DE (Germany), DG (Diego Garcia), DK (Denmark), DM (Dominica), ER (Eritrea), FI (Finland), FJ (Fiji), FK (Falkland Islands), FM (Micronesia), GB (United Kingdom), GD (Grenada), GG (Guernsey), GH (Ghana), GI (Gibraltar), GM (Gambia), GU (Guam), GY (Guyana), HK (Hong Kong SAR China), IE (Ireland), IL (Israel), IM (Isle of Man), IN (India), IO (British Indian Ocean Territory), JE (Jersey), JM (Jamaica), KE (Kenya), KI (Kiribati), KN (St. Kitts &amp; Nevis), KY (Cayman Islands), LC (St. Lucia), LR (Liberia), LS (Lesotho), MG (Madagascar), MH (Marshall Islands), MO (Macao SAR China), MP (Northern Mariana Islands), MS (Montserrat), MT (Malta), MU (Mauritius), MV (Maldives), MW (Malawi), MY (Malaysia), NA (Namibia), NF (Norfolk Island), NG (Nigeria), NL (Netherlands), NR (Nauru), NU (Niue), NZ (New Zealand), PG (Papua New Guinea), PH (Philippines), PK (Pakistan), PN (Pitcairn Islands), PR (Puerto Rico), PW (Palau), RW (Rwanda), SB (Solomon Islands), SC (Seychelles), SD (Sudan), SE (Sweden), SG (Singapore), SH (St. Helena), SI (Slovenia), SL (Sierra Leone), SS (South Sudan), SX (Sint Maarten), SZ (Eswatini), TC (Turks &amp; Caicos Islands), TK (Tokelau), TO (Tonga), TT (Trinidad &amp; Tobago), TV (Tuvalu), TZ (Tanzania), UG (Uganda), UM (U.S. Outlying Islands), US (United States), VC (St. Vincent &amp; Grenadines), VG (British Virgin Islands), VI (U.S. Virgin Islands), VU (Vanuatu), WS (Samoa), ZA (South Africa), ZM (Zambia), ZW (Zimbabwe)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-en-rFR"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination eng (English) with FR (France): language eng is usually paired with: AI (Anguilla), AE (United Arab Emirates), AG (Antigua &amp; Barbuda), AS (American Samoa), AT (Austria), AU (Australia), BB (Barbados), BE (Belgium), BI (Burundi), BM (Bermuda), BS (Bahamas), BW (Botswana), BZ (Belize), CA (Canada), CC (Cocos (Keeling) Islands), CH (Switzerland), CK (Cook Islands), CM (Cameroon), CX (Christmas Island), CY (Cyprus), DE (Germany), DG (Diego Garcia), DK (Denmark), DM (Dominica), ER (Eritrea), FI (Finland), FJ (Fiji), FK (Falkland Islands), FM (Micronesia), GB (United Kingdom), GD (Grenada), GG (Guernsey), GH (Ghana), GI (Gibraltar), GM (Gambia), GU (Guam), GY (Guyana), HK (Hong Kong SAR China), IE (Ireland), IL (Israel), IM (Isle of Man), IN (India), IO (British Indian Ocean Territory), JE (Jersey), JM (Jamaica), KE (Kenya), KI (Kiribati), KN (St. Kitts &amp; Nevis), KY (Cayman Islands), LC (St. Lucia), LR (Liberia), LS (Lesotho), MG (Madagascar), MH (Marshall Islands), MO (Macao SAR China), MP (Northern Mariana Islands), MS (Montserrat), MT (Malta), MU (Mauritius), MV (Maldives), MW (Malawi), MY (Malaysia), NA (Namibia), NF (Norfolk Island), NG (Nigeria), NL (Netherlands), NR (Nauru), NU (Niue), NZ (New Zealand), PG (Papua New Guinea), PH (Philippines), PK (Pakistan), PN (Pitcairn Islands), PR (Puerto Rico), PW (Palau), RW (Rwanda), SB (Solomon Islands), SC (Seychelles), SD (Sudan), SE (Sweden), SG (Singapore), SH (St. Helena), SI (Slovenia), SL (Sierra Leone), SS (South Sudan), SX (Sint Maarten), SZ (Eswatini), TC (Turks &amp; Caicos Islands), TK (Tokelau), TO (Tonga), TT (Trinidad &amp; Tobago), TV (Tuvalu), TZ (Tanzania), UG (Uganda), UM (U.S. Outlying Islands), US (United States), VC (St. Vincent &amp; Grenadines), VG (British Virgin Islands), VI (U.S. Virgin Islands), VU (Vanuatu), WS (Samoa), ZA (South Africa), ZM (Zambia), ZW (Zimbabwe)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-eng-rFR"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination nb (Norwegian Bokmål) with SE (Sweden): language nb is usually paired with: NO (Norway), SJ (Svalbard &amp; Jan Mayen)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-nb-rSE"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination sv (Swedish) with SV (El Salvador): language sv is usually paired with: SE (Sweden), AX (Åland Islands), FI (Finland)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-sv-rSV"/>
+    </issue>
+
+    <issue
+        id="WrongRegion"
+        severity="Warning"
+        message="Suspicious language and region combination sv (Swedish) with SV (El Salvador): language sv is usually paired with: SE (Sweden), AX (Åland Islands), FI (Finland)"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious Language/Region Combination"
+        explanation="Android uses the letter codes ISO 639-1 for languages, and the letter codes ISO 3166-1 for the region codes. In many cases, the language code and the country where the language is spoken is the same, but it is also often not the case. For example, while &apos;se&apos; refers to Sweden, where Swedish is spoken, the language code for Swedish is **not** `se` (which refers to the Northern Sami language), the language code is `sv`. And similarly the region code for `sv` is El Salvador.&#xA;&#xA;This lint check looks for suspicious language and region combinations, to help catch cases where you&apos;ve accidentally used the wrong language or region code. Lint knows about the most common regions where a language is spoken, and if a folder combination is not one of these, it is flagged as suspicious.&#xA;&#xA;Note however that it may not be an error: you can theoretically have speakers of any language in any region and want to target that with your resources, so this check is aimed at tracking down likely mistakes, not to enforce a specific set of region and language combinations.">
+        <location
+            file="res/values-sv-rsv-night"/>
+    </issue>
+
+</issues>

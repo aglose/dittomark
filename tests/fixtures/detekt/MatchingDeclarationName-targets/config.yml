@@ -1,0 +1,6 @@
+naming:
+  MatchingDeclarationName:
+    active: true
+    multiplatformTargets:
+      - mySuffix
+      - other.mySuffix

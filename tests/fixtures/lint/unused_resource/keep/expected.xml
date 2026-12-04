@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.color.unused_color` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;color name=&quot;unused_color&quot;>#fff&lt;/color>"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/colors.xml"
+            line="4"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.kept_but_discarded` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;View xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="res/layout/kept_but_discarded.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.kept_exact_not` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="res/drawable/kept_exact_not.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.raw.not_a_keep_file` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;resources xmlns:tools=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="^">
+        <location
+            file="res/raw/not_a_keep_file.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.layout.not_kept` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;View xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="res/layout/not_kept.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.qxxmark` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="res/drawable/qxxmark.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.raw.sorts_first` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="&lt;resources xmlns:tools=&quot;http://schemas.android.com/tools&quot;"
+        errorLine2="^">
+        <location
+            file="res/raw/sorts_first.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.used_but_discarded` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;used_but_discarded&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.dotted_exact` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;dotted.exact&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.ignored_other` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;ignored_other&quot; tools:ignore=&quot;UnusedIds&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.string.plain_unused` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        errorLine1="    &lt;string name=&quot;plain_unused&quot;>x&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="17"
+            column="13"/>
+    </issue>
+
+</issues>

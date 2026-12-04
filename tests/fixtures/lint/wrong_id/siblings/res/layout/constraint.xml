@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/croot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@+id/ca" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="@id/croot" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/cb" app:layout_constraintTop_toBottomOf="@id/ca" app:layout_constraintStart_toEndOf="@+id/ca" android:layout_width="1dp" android:layout_height="1dp" />
+    <FrameLayout android:id="@+id/cbox" android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/cinner" android:layout_width="1dp" android:layout_height="1dp" />
+    </FrameLayout>
+    <!-- not a sibling, and itself -->
+    <View android:id="@+id/cc" app:layout_constraintTop_toBottomOf="@id/cinner" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/cd" app:layout_constraintTop_toBottomOf="@+id/cd" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- lists of ids, without the prefix -->
+    <androidx.constraintlayout.widget.Barrier android:id="@+id/barrier" app:barrierDirection="end" app:constraint_referenced_ids="ca,cb" android:layout_width="1dp" android:layout_height="1dp" />
+    <androidx.constraintlayout.widget.Group android:id="@+id/group" app:constraint_referenced_ids=" ca , cinner ,, group, cb" android:layout_width="1dp" android:layout_height="1dp" />
+    <androidx.constraintlayout.helper.widget.Flow android:id="@+id/flow" app:constraint_referenced_ids="@id/ca,@+id/cinner" constraint_referenced_ids="cinner" android:layout_width="1dp" android:layout_height="1dp" />
+</androidx.constraintlayout.widget.ConstraintLayout>

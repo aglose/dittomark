@@ -1,0 +1,4 @@
+complexity:
+  LargeClass:
+    active: true
+    allowedLines: 2

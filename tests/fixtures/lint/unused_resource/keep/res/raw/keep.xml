@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@layout/kept_*, @drawable/kept_exact,@drawable/q?mark,@string/dotted.exact,@string/dotted.g*,@android:string/ok,@nonsense"
+    tools:discard="@layout/kept_but_discarded,@string/used_but_discarded" />

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="consistent">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="more_in_fr">
+        <item>a</item>
+        <item>b</item>
+    </string-array>
+    <string-array name="three_sizes">
+        <item>a</item>
+    </string-array>
+</resources>

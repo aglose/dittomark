@@ -1,0 +1,2 @@
+context(String)
+class Other

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </ScrollView>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </ScrollView>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <requestFocus />
+        <!-- markers are not children -->
+        <tag android:id="@+id/k" android:value="v" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </ScrollView>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <include layout="@layout/lists" />
+        <merge />
+    </HorizontalScrollView>
+
+    <android.support.v4.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <View /><View /><View />
+    </android.support.v4.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <View /><View />
+        </LinearLayout>
+        <aapt:attr name="android:background"><shape /></aapt:attr>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <View />
+        <View />
+    </androidx.core.widget.NestedScrollView>
+
+    <android.widget.ScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+        <View /><View />
+    </android.widget.ScrollView>
+</LinearLayout>

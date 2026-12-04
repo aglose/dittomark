@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:columnCount (and add `xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot;` to your root element)"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="    android:columnCount=&quot;2&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/no_app.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_gravity (and add `xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot;` to your root element)"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="    &lt;Button android:layout_gravity=&quot;center&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/no_app.xml"
+            line="6"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use custom:rowCount"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="    android:rowCount=&quot;2&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/other_prefix.xml"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use custom:layout_row"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="    &lt;Button android:layout_row=&quot;1&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/other_prefix.xml"
+            line="9"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:rowCount (and add `xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot;` to your root element)"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:rowCount=&quot;2&quot; app:columnCount=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/prefix_not_on_root.xml"
+            line="6"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:columnCount"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:columnCount=&quot;2&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:orientation"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:orientation=&quot;vertical&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:rowCount"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:rowCount=&quot;2&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:useDefaultMargins"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:useDefaultMargins=&quot;true&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:alignmentMode"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:alignmentMode=&quot;alignBounds&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:columnOrderPreserved"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:columnOrderPreserved=&quot;false&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:rowOrderPreserved"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        android:rowOrderPreserved=&quot;false&quot;>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_column"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_column=&quot;0&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="18"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_columnSpan"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_columnSpan=&quot;2&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_gravity"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_gravity=&quot;center&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_row"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_row=&quot;0&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="21"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_rowSpan"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_rowSpan=&quot;1&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="22"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_rowWeight"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_rowWeight=&quot;1&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_columnWeight"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="            android:layout_columnWeight=&quot;1&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Column attribute (2) exceeds declared grid column count (2)"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        &lt;Button android:layout_column=&quot;2&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_column"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        &lt;Button android:layout_column=&quot;2&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="GridLayout"
+        severity="Fatal"
+        message="Wrong namespace; with v7 `GridLayout` you should use app:layout_row"
+        category="Correctness"
+        priority="4"
+        summary="GridLayout validation"
+        explanation="Declaring a layout_row or layout_column that falls outside the declared size of a GridLayout&apos;s `rowCount` or `columnCount` is usually an unintentional error."
+        errorLine1="        &lt;Button android:layout_row=&quot;1&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/with_app.xml"
+            line="36"
+            column="17"/>
+    </issue>
+
+</issues>

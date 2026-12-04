@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/ok"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@id/ok" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@android:id/list" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- no name -->
+    <View android:id="@+id/" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@id/" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- a new resource of another type, or a name with a slash -->
+    <View android:id="@+foo/bar" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+id/a/b" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+string/a/b/c" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+android:id/x" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@+" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- not an id at all -->
+    <View android:id="foo" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@string/foo" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@foo/bar" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="?attr/x" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="?x" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@{viewModel.id}" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@pkg:id/named" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@dimen/pkg:named" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@id" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@android:id" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@:id/x" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@string/" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@declare-styleable/x" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@macro/x" android:layout_width="1dp" android:layout_height="1dp" />
+    <View android:id="@ id/spaced" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- only android:id is looked at -->
+    <View app:id="foo" android:layout_width="1dp" android:layout_height="1dp" />
+    <View id="foo" android:layout_width="1dp" android:layout_height="1dp" />
+</LinearLayout>

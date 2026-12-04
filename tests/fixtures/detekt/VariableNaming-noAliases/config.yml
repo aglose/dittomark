@@ -1,0 +1,5 @@
+# No `aliases` key: detekt takes a rule's suppression aliases from the configuration, so with
+# this file @Suppress("PropertyName") does not silence VariableNaming.
+naming:
+  VariableNaming:
+    active: true

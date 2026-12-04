@@ -1,0 +1,7 @@
+complexity:
+  ComplexInterface:
+    active: true
+    allowedDefinitions: 3
+    includeStaticDeclarations: true
+    includePrivateDeclarations: true
+    ignoreOverloaded: true

@@ -1,0 +1,5 @@
+naming:
+  FunctionParameterNaming:
+    active: true
+    parameterPattern: '(?i)[a-z_]+|`.*`'
+    excludeClassPattern: '^(Members|Obj)$'

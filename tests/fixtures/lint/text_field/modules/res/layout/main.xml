@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/AppPhone" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/AppText" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/AppSilent" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/LibOnly" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/LibSilent" />
+</LinearLayout>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item android:id=&quot;@+id/missing&quot; android:icon=&quot;@android:drawable/ic_menu_add&quot; />"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="5"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="12"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="15"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="18"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="27"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="30"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="            &lt;item android:id=&quot;@+id/nested&quot; />"
+        errorLine2="             ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="35"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="        &lt;item android:id=&quot;@+id/grouped&quot; />"
+        errorLine2="         ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="40"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MenuTitle"
+        severity="Error"
+        message="Menu items should specify a `title`"
+        category="Usability"
+        priority="5"
+        summary="Missing menu title"
+        explanation="From the action bar documentation:&#xA;&quot;It&apos;s important that you always define android:title for each menu item — even if you don&apos;t declare that the title appear with the action item — for three reasons:&#xA;&#xA;* If there&apos;s not enough room in the action bar for the action item, the menu item appears in the overflow menu and only the title appears.&#xA;* Screen readers for sight-impaired users read the menu item&apos;s title.&#xA;* If the action item appears with only the icon, a user can long-press the item to reveal a tool-tip that displays the action item&apos;s title.&#xA;&#xA;The android:icon is always optional, but recommended."
+        url="https://developer.android.com/training/appbar"
+        urls="https://developer.android.com/training/appbar"
+        errorLine1="    &lt;item />"
+        errorLine2="     ~~~~">
+        <location
+            file="res/menu/main.xml"
+            line="42"
+            column="6"/>
+    </issue>
+
+</issues>

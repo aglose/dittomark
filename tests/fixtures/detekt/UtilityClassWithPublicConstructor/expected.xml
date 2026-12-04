@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="The class UtilityClassWithDefaultConstructor only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="3" column="7" severity="error" message="UtilityClassWithDefaultConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="1" severity="error" message="The class UtilityClassWithPrimaryConstructor1 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="9" column="7" severity="error" message="The file contains 57 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="7" severity="error" message="UtilityClassWithPrimaryConstructor1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="43" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="9" column="43" severity="error" message="The `constructor` keyword on UtilityClassWithPrimaryConstructor1 is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="10" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="11" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="1" severity="error" message="The class UtilityClassWithPrimaryConstructor2 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="15" column="7" severity="error" message="UtilityClassWithPrimaryConstructor2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="42" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="16" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="17" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="1" severity="error" message="The class UtilityClassWithSecondaryConstructor only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="22" column="7" severity="error" message="UtilityClassWithSecondaryConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="25" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="26" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="1" severity="error" message="The class UtilityClassWithEmptyCompanionObj only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="30" column="7" severity="error" message="UtilityClassWithEmptyCompanionObj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="34" column="1" severity="error" message="The utility class OpenUtilityClass should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="35" column="12" severity="error" message="OpenUtilityClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="38" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="39" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="14" severity="error" message="SealedParent is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="44" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="13" severity="error" message="The function create is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="12" severity="error" message="FooChild is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="54" column="25" severity="error" message="The property foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="12" severity="error" message="BarChild is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="55" column="25" severity="error" message="The property bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="7" severity="error" message="UtilityClassWithPrimaryPrivateConstructorOk is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="58" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="59" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="59" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="63" column="7" severity="error" message="UtilityClassWithPrimaryInternalConstructorOk is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="64" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="65" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="70" column="7" severity="error" message="UtilityClassWithSecondaryConstructorOk is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="74" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="74" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="7" severity="error" message="NoUtilityClassBecauseOfInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="82" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="83" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="83" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="87" column="12" severity="error" message="UtilityClassesNegativeParent is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="45" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="89" column="7" severity="error" message="NoUtilityClassBecauseOfInheritance is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="92" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="93" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="93" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="97" column="7" severity="error" message="NoUtilityClasses is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="11" severity="error" message="EmptyClass1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="23" severity="error" message="The class or object EmptyClass1 is empty." source="detekt.EmptyClassBlock" />
+	<error line="101" column="11" severity="error" message="EmptyClass2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="104" column="11" severity="error" message="ClassWithSecondaryConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="108" column="11" severity="error" message="ClassWithInstanceFunc is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="110" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="110" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="110" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="112" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="113" column="17" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="113" column="17" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="117" column="11" severity="error" message="ClassWithPrimaryConstructorParameter1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="53" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="119" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="120" column="17" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="120" column="17" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="124" column="11" severity="error" message="ClassWithPrimaryConstructorParameter2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="124" column="49" severity="error" message="The `constructor` keyword on ClassWithPrimaryConstructorParameter2 is redundant and should be removed." source="detekt.RedundantConstructorKeyword" />
+	<error line="124" column="65" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="126" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="127" column="17" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="127" column="17" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="132" column="11" severity="error" message="ClassWithSecondaryConstructorParameter is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="136" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="137" column="17" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="137" column="17" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="141" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="142" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="142" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="146" column="11" severity="error" message="InterfaceWithCompanionObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="147" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="148" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="148" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="152" column="11" severity="error" message="SomeInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="153" column="7" severity="error" message="SomeImplementation is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="154" column="7" severity="error" message="NotUtilityClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="155" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="157" column="13" severity="error" message="C can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="157" column="13" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="166" column="18" severity="error" message="Gender is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="167" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="168" column="19" severity="error" message="The property MALE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="169" column="19" severity="error" message="The property FEMALE is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="175" column="1" severity="error" message="The class Documented only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="179" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="180" column="19" severity="error" message="The property X is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="184" column="1" severity="error" message="The class Commented only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="185" column="7" severity="error" message="Commented is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="186" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="189" column="1" severity="error" message="The class Annotated only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="190" column="14" severity="error" message="Annotated is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="190" column="14" severity="error" message="Annotated is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="191" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="194" column="1" severity="error" message="The utility class OpenWithPrivatePrimary should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="194" column="12" severity="error" message="OpenWithPrivatePrimary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="195" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="198" column="1" severity="error" message="The utility class OpenWithProtectedSecondary should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="198" column="12" severity="error" message="OpenWithProtectedSecondary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="200" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="203" column="1" severity="error" message="The class OpenWithPublicCtor only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="203" column="12" severity="error" message="OpenWithPublicCtor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="205" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="208" column="1" severity="error" message="The class OpenDefault only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="208" column="12" severity="error" message="OpenDefault is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="209" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="212" column="1" severity="error" message="The class AbstractUtility only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="212" column="16" severity="error" message="AbstractUtility is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="213" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="216" column="12" severity="error" message="OpenWithPrivateCtorWithParams is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="217" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="220" column="1" severity="error" message="The utility class OpenTwoSecondaries should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="220" column="12" severity="error" message="OpenTwoSecondaries is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="223" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="226" column="1" severity="error" message="The class TwoSecondaries only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="226" column="7" severity="error" message="TwoSecondaries is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="229" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="232" column="7" severity="error" message="SecondaryWithParamsOnly is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="234" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="237" column="1" severity="error" message="The class PublicExplicit only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="237" column="7" severity="error" message="PublicExplicit is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="237" column="22" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="238" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="241" column="1" severity="error" message="The class SecondaryPublicExplicit only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="241" column="7" severity="error" message="SecondaryPublicExplicit is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="243" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="246" column="1" severity="error" message="The class WithInit only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="246" column="7" severity="error" message="WithInit is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="250" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="253" column="7" severity="error" message="OnlyInit is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="259" column="1" severity="error" message="The class WithNamedCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="259" column="7" severity="error" message="WithNamedCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="260" column="22" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="263" column="1" severity="error" message="The class TwoCompanions only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="263" column="7" severity="error" message="TwoCompanions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="264" column="22" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="265" column="22" severity="error" message="B is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="268" column="7" severity="error" message="WithObjectOnly is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="269" column="12" severity="error" message="NotCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="272" column="7" severity="error" message="CompanionAndObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="273" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="274" column="12" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="277" column="7" severity="error" message="EmptyBody is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="277" column="17" severity="error" message="The class or object EmptyBody is empty." source="detekt.EmptyClassBlock" />
+	<error line="279" column="1" severity="error" message="The class WithTypeParams only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="279" column="7" severity="error" message="WithTypeParams is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="280" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="283" column="12" severity="error" message="DataUtility is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="283" column="28" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="284" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="287" column="7" severity="error" message="DefaultParam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="288" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="291" column="1" severity="error" message="The class EnumUtility only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="291" column="12" severity="error" message="EnumUtility is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="293" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="296" column="12" severity="error" message="EnumWithEntries is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="297" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="297" column="5" severity="error" message="The class A only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="298" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="300" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="303" column="8" severity="error" message="ObjectHolder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="304" column="5" severity="error" message="The class NestedInObject only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="304" column="11" severity="error" message="NestedInObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="305" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="309" column="11" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="310" column="5" severity="error" message="The class NestedInInterface only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="310" column="11" severity="error" message="NestedInInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="311" column="9" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="315" column="5" severity="error" message="The function localHolder is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="316" column="5" severity="error" message="The class LocalDefault only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="319" column="23" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="322" column="5" severity="error" message="The utility class LocalOpenPrimary should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="322" column="32" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="325" column="5" severity="error" message="The utility class LocalOpenSecondary should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="335" column="5" severity="error" message="The property inLambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="336" column="24" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="339" column="5" severity="error" message="The utility class LambdaOpenPrimary should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="339" column="33" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="344" column="5" severity="error" message="The property inObjectLiteral is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="345" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="346" column="9" severity="error" message="The utility class DeepOpen should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="346" column="28" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="352" column="7" severity="error" message="InInitializer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="354" column="9" severity="error" message="The utility class InInitOpen should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="354" column="30" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="357" column="21" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="361" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="362" column="9" severity="error" message="The utility class InPropertyOpen should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="362" column="34" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="368" column="5" severity="error" message="The function withDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="370" column="9" severity="error" message="The utility class InDefaultOpen should be final." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="370" column="33" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="377" column="7" severity="error" message="SuppressedUtility is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="378" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="381" column="1" severity="error" message="The class InternalUtility only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="385" column="1" severity="error" message="Private class PrivateUtility is unused." source="detekt.UnusedPrivateClass" />
+	<error line="385" column="1" severity="error" message="The class PrivateUtility only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="389" column="13" severity="error" message="ValueUtility is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="389" column="30" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="390" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="393" column="1" severity="error" message="The class ExpectUtility only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="393" column="14" severity="error" message="ExpectUtility is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="394" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="397" column="1" severity="error" message="The class Backticked Name only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="397" column="7" severity="error" message="Class and Object names should match the pattern: [A-Z][a-zA-Z0-9]*" source="detekt.ClassNaming" />
+	<error line="397" column="7" severity="error" message="Backticked Name is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="398" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="401" column="15" severity="error" message="FunInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="402" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="402" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="403" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+</checkstyle>

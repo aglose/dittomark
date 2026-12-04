@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="default_markup">x</string>
+    <string name="default_plain"><b>x</b></string>
+    <string name="es_markup"><b>x</b></string>
+    <string name="es_plain">x</string>
+</resources>

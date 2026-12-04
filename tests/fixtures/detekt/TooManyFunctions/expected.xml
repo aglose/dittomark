@@ -1,0 +1,698 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="Class &apos;Twelve&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="7" severity="error" message="Twelve is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="7" severity="error" message="The file contains 19 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="18" column="7" severity="error" message="Eleven is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="21" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="22" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="24" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="25" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="26" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="28" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="11" severity="error" message="The interface TwelveInterface is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="32" column="11" severity="error" message="Interface &apos;TwelveInterface&apos; with &apos;12&apos; functions detected. The maximum allowed functions per interface is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="32" column="11" severity="error" message="TwelveInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="33" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="34" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="35" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="36" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="37" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="38" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="39" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="40" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="40" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="41" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="42" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="42" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="43" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="11" severity="error" message="The interface ElevenInterface is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="47" column="11" severity="error" message="ElevenInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="48" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="48" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="49" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="50" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="51" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="51" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="52" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="53" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="54" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="55" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="56" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="57" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="15" severity="error" message="The interface TwelveFunInterface is too complex. Consider splitting it up." source="detekt.ComplexInterface" />
+	<error line="61" column="15" severity="error" message="Interface &apos;TwelveFunInterface&apos; with &apos;12&apos; functions detected. The maximum allowed functions per interface is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="61" column="15" severity="error" message="TwelveFunInterface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="62" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="62" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="63" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="63" column="9" severity="error" message="The function g0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="64" column="9" severity="error" message="The function g1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="65" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="65" column="9" severity="error" message="The function g2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="66" column="9" severity="error" message="The function g3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="67" column="9" severity="error" message="The function g4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="68" column="9" severity="error" message="The function g5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="69" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="69" column="9" severity="error" message="The function g6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="70" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="70" column="9" severity="error" message="The function g7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="71" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="71" column="9" severity="error" message="The function g8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="72" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="72" column="9" severity="error" message="The function g9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="9" severity="error" message="The function g10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="76" column="8" severity="error" message="Object &apos;TwelveObject&apos; with &apos;12&apos; functions detected. The maximum allowed functions per object is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="76" column="8" severity="error" message="TwelveObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="77" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="77" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="78" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="78" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="79" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="79" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="80" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="81" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="82" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="82" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="83" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="84" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="84" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="85" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="85" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="86" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="86" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="87" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="91" column="8" severity="error" message="ElevenObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="92" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="92" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="93" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="93" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="94" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="95" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="95" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="96" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="96" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="97" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="97" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="98" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="98" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="99" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="99" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="100" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="101" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="101" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="102" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="105" column="12" severity="error" message="Enum class &apos;TwelveEnum&apos; with &apos;12&apos; functions detected. The maximum allowed functions per enum class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="105" column="12" severity="error" message="TwelveEnum is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="106" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="106" column="8" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="108" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="109" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="109" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="110" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="110" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="111" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="111" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="112" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="112" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="113" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="113" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="114" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="114" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="115" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="115" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="116" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="116" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="117" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="117" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="118" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="119" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="122" column="12" severity="error" message="ElevenEnum is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="123" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="123" column="8" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="125" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="125" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="126" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="126" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="127" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="127" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="128" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="128" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="129" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="129" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="130" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="130" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="131" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="131" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="132" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="132" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="133" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="133" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="134" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="134" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="135" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="139" column="12" severity="error" message="Entries is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="140" column="5" severity="error" message="Class &apos;A&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="140" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="141" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="141" column="13" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="142" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="142" column="13" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="143" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="143" column="13" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="144" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="144" column="13" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="145" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="145" column="13" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="146" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="146" column="13" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="147" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="147" column="13" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="148" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="148" column="13" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="149" column="13" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="150" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="150" column="13" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="151" column="13" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="152" column="13" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="154" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="155" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="155" column="13" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="156" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="156" column="13" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="157" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="157" column="13" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="158" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="158" column="13" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="159" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="159" column="13" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="160" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="160" column="13" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="161" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="161" column="13" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="162" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="162" column="13" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="163" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="163" column="13" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="164" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="164" column="13" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="165" column="13" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="169" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="171" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="171" column="5" severity="error" message="Object &apos;Companion&apos; with &apos;12&apos; functions detected. The maximum allowed functions per object is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="173" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="173" column="13" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="174" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="174" column="13" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="175" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="175" column="13" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="176" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="176" column="13" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="177" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="177" column="13" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="178" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="178" column="13" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="179" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="179" column="13" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="180" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="180" column="13" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="181" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="181" column="13" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="182" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="182" column="13" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="183" column="13" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="184" column="13" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="187" column="11" severity="error" message="Class &apos;Nested&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="187" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="188" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="188" column="13" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="189" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="189" column="13" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="190" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="190" column="13" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="191" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="191" column="13" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="192" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="192" column="13" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="193" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="193" column="13" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="194" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="194" column="13" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="195" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="195" column="13" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="196" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="196" column="13" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="197" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="197" column="13" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="198" column="13" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="199" column="13" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="203" column="9" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="203" column="19" severity="error" message="Object &apos;null&apos; with &apos;12&apos; functions detected. The maximum allowed functions per object is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="204" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="205" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="206" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="207" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="208" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="209" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="210" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="211" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="212" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="213" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="218" column="9" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="219" column="15" severity="error" message="Class &apos;InLambda&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="220" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="221" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="222" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="223" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="224" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="225" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="226" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="227" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="228" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="229" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="237" column="15" severity="error" message="Class &apos;InInit&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="238" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="239" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="240" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="241" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="242" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="243" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="244" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="245" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="246" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="247" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="254" column="9" severity="error" message="The function method is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="286" column="1" severity="error" message="The class NamedCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="286" column="7" severity="error" message="NamedCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="287" column="22" severity="error" message="Object &apos;Named&apos; with &apos;12&apos; functions detected. The maximum allowed functions per object is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="287" column="22" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="288" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="288" column="13" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="289" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="289" column="13" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="290" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="290" column="13" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="291" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="291" column="13" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="292" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="292" column="13" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="293" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="293" column="13" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="294" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="294" column="13" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="295" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="295" column="13" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="296" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="296" column="13" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="297" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="297" column="13" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="298" column="13" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="299" column="13" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="303" column="1" severity="error" message="The class PlainCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="303" column="7" severity="error" message="PlainCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="304" column="5" severity="error" message="Object &apos;Companion&apos; with &apos;12&apos; functions detected. The maximum allowed functions per object is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="307" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="308" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="309" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="310" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="311" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="312" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="313" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="314" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="315" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="316" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="323" column="7" severity="error" message="Mixed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="323" column="17" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="324" column="5" severity="error" message="secondary constructor should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="326" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="327" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="328" column="11" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="329" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="329" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="330" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="330" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="331" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="331" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="332" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="332" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="333" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="333" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="334" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="334" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="335" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="335" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="336" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="336" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="337" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="337" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="338" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="338" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="339" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="343" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="344" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="344" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="345" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="345" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="346" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="346" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="347" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="347" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="348" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="348" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="349" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="349" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="350" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="350" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="351" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="351" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="352" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="352" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="353" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="353" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="354" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="355" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="358" column="12" severity="error" message="Class &apos;Data&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="358" column="12" severity="error" message="Data is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="358" column="21" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="359" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f0" source="detekt.DataClassContainsFunctions" />
+	<error line="359" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="359" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="360" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f1" source="detekt.DataClassContainsFunctions" />
+	<error line="360" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="360" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="361" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f2" source="detekt.DataClassContainsFunctions" />
+	<error line="361" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="361" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="362" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f3" source="detekt.DataClassContainsFunctions" />
+	<error line="362" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="362" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="363" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f4" source="detekt.DataClassContainsFunctions" />
+	<error line="363" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="363" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="364" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f5" source="detekt.DataClassContainsFunctions" />
+	<error line="364" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="364" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="365" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f6" source="detekt.DataClassContainsFunctions" />
+	<error line="365" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="365" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="366" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f7" source="detekt.DataClassContainsFunctions" />
+	<error line="366" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="366" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="367" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f8" source="detekt.DataClassContainsFunctions" />
+	<error line="367" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="367" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="368" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f9" source="detekt.DataClassContainsFunctions" />
+	<error line="368" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="368" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="369" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f10" source="detekt.DataClassContainsFunctions" />
+	<error line="369" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="370" column="9" severity="error" message="The data class Data contains functions which are not registered conversion functions. The offending method is called f11" source="detekt.DataClassContainsFunctions" />
+	<error line="370" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="373" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="375" column="14" severity="error" message="Class &apos;Sealed&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="375" column="14" severity="error" message="Sealed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="376" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="376" column="9" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="377" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="377" column="9" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="378" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="378" column="9" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="379" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="379" column="9" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="380" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="380" column="9" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="381" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="381" column="9" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="382" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="382" column="9" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="383" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="383" column="9" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="384" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="384" column="9" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="385" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="385" column="9" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="386" column="9" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="387" column="9" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="390" column="16" severity="error" message="Class &apos;Abstract&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="390" column="16" severity="error" message="Abstract is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="391" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="391" column="18" severity="error" message="The function f0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="392" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="392" column="18" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="393" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="393" column="18" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="394" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="394" column="18" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="395" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="395" column="18" severity="error" message="The function f4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="396" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="396" column="18" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="397" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="397" column="18" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="398" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="398" column="18" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="399" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="399" column="18" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="400" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="400" column="18" severity="error" message="The function f9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="401" column="18" severity="error" message="The function f10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="402" column="18" severity="error" message="The function f11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="406" column="5" severity="error" message="The function top0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="407" column="5" severity="error" message="The function top1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="408" column="5" severity="error" message="The function top2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="409" column="5" severity="error" message="The function top3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="410" column="5" severity="error" message="The function top4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="411" column="5" severity="error" message="The function top5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="412" column="5" severity="error" message="The function top6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="413" column="5" severity="error" message="The function top7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="414" column="5" severity="error" message="The function top8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="415" column="5" severity="error" message="The function top9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="416" column="5" severity="error" message="The function top10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="FileMixed.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;FileMixed.kt&apos; with &apos;12&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function g0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function g1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function g2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function g3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function g4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function g5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="The property prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="5" severity="error" message="The property prop2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="7" severity="error" message="InFile is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="15" column="9" severity="error" message="The function notTopLevel is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="5" severity="error" message="The function h0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="18" column="5" severity="error" message="The function h1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function h2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="5" severity="error" message="The function h3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="FileStartingBlank.kt">
+	<error line="1" column="1" severity="error" message="File &apos;FileStartingBlank.kt&apos; with &apos;12&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="8" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="8" severity="error" message="The function d0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="4" column="5" severity="error" message="The function d1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function d2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function d3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function d4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function d5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function d6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="The function d7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function d8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="The function d9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="The function d10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="The function d11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="FileSuppressed.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function e0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function e1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function e2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function e3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function e4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="The function e5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function e6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="The function e7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="5" severity="error" message="The function e8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="14" column="5" severity="error" message="The function e9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="The function e10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="The function e11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="FileWithAnnotations.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="25" severity="error" message="File &apos;FileWithAnnotations.kt&apos; with &apos;12&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function c0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function c1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="The function c2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function c3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="The function c4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="5" severity="error" message="The function c5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="14" column="5" severity="error" message="The function c6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="5" severity="error" message="The function c7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="16" column="5" severity="error" message="The function c8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="5" severity="error" message="The function c9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="5" severity="error" message="The function c10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="5" severity="error" message="The function c11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="FileWithPackage.kt">
+	<error line="7" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="1" severity="error" message="File &apos;FileWithPackage.kt&apos; with &apos;12&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function a0 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="The function a1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="5" severity="error" message="The function a2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="14" column="5" severity="error" message="The function a3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="5" severity="error" message="The function a4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="16" column="5" severity="error" message="The function a5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="5" severity="error" message="The function a6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="18" column="5" severity="error" message="The function a7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="The function a8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="20" column="5" severity="error" message="The function a9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="5" severity="error" message="The function a10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="5" severity="error" message="The function a11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="FileWithoutPackage.kt">
+	<error line="1" column="1" severity="error" message="File &apos;FileWithoutPackage.kt&apos; with &apos;13&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="5" severity="error" message="The function b1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function b2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function b3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="8" column="5" severity="error" message="The function b4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="5" severity="error" message="The function b5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="The function b6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function b7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="12" column="5" severity="error" message="The function b8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="5" severity="error" message="The function b9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="The function b10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="The function b11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="5" severity="error" message="The function outerB is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

@@ -1,0 +1,964 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Appartmenthaus&quot; is a common misspelling; did you mean &quot;Apartmenthaus&quot; or &quot;Appartementhaus&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;glob&quot;>Ein Appartmenthaus&lt;/string>"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="4"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;first_word&quot;>Café teh recieve&lt;/string>"
+        errorLine2="                                       ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;first_word&quot;>Café teh recieve&lt;/string>"
+        errorLine2="                                   ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;second_word&quot;>teh café recieve&lt;/string>"
+        errorLine2="                                        ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;second_word&quot;>teh café recieve&lt;/string>"
+        errorLine2="                               ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;third_word&quot;>recieve teh naïve wich&lt;/string>"
+        errorLine2="                              ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;third_word&quot;>recieve teh naïve wich&lt;/string>"
+        errorLine2="                                      ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;wich&quot; is a common misspelling; did you mean &quot;which&quot; or &quot;witch&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;third_word&quot;>recieve teh naïve wich&lt;/string>"
+        errorLine2="                                                ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;adn&quot; is a common misspelling; did you mean &quot;and&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;inside_word&quot;>teh recieève adn&lt;/string>"
+        errorLine2="                                            ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="7"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;asymetrische&quot; is a common misspelling; did you mean &quot;asymmetrische&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;glob_lower_entry&quot;>Das ist asymetrische&lt;/string>"
+        errorLine2="                                            ~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="7"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;inside_word&quot;>teh recieève adn&lt;/string>"
+        errorLine2="                               ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="7"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Asymetrische&quot; is a common misspelling; did you mean &quot;Asymmetrische&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;glob_lower_entry_capital&quot;>Asymetrische Formen&lt;/string>"
+        errorLine2="                                            ~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="8"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;adn&quot; is a common misspelling; did you mean &quot;and&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;not_a_letter&quot;>teh — recieve … adn&lt;/string>"
+        errorLine2="                                                ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="8"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;not_a_letter&quot;>teh — recieve … adn&lt;/string>"
+        errorLine2="                                      ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="8"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;not_a_letter&quot;>teh — recieve … adn&lt;/string>"
+        errorLine2="                                ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="8"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Appartmenthaus&quot; is a common misspelling; did you mean &quot;Apartmenthaus&quot; or &quot;Appartementhaus&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;glob_bytes&quot;>Für das Appartmenthaus&lt;/string>"
+        errorLine2="                                      ~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="9"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;cjk&quot;>日本語 teh 日本語&lt;/string>"
+        errorLine2="                           ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="9"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;from_reference&quot;>caf&amp;#233; teh&lt;/string>"
+        errorLine2="                                       ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="10"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Argenturfür&quot; is a common misspelling; did you mean &quot;Agenturfür&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;glob_bytes_accent&quot;>Für die Argenturfür&lt;/string>"
+        errorLine2="                                             ~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="11"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;recieve&quot; is a common misspelling; did you mean &quot;receive&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;astral_after&quot;>teh recieve 😀&lt;/string>"
+        errorLine2="                                    ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="11"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;astral_after&quot;>teh recieve 😀&lt;/string>"
+        errorLine2="                                ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="11"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Appartmenthaus&quot; is a common misspelling; did you mean &quot;Apartmenthaus&quot; or &quot;Appartementhaus&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;glob_then_digit&quot;>Ein Appartmenthaus2&lt;/string>"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="12"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Teh&quot; is a common misspelling; did you mean &quot;The&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_capital&quot;>café Teh&lt;/string>"
+        errorLine2="                                      ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="14"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;all zu&quot; is a common misspelling; did you mean &quot;allzu&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words&quot;>Das ist all zu viel&lt;/string>"
+        errorLine2="                                     ~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="14"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;all zu&quot; is a common misspelling; did you mean &quot;allzu&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words_last&quot;>Das ist all zu&lt;/string>"
+        errorLine2="                                          ~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="15"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Enlish&quot; is a common misspelling; did you mean &quot;English&quot; or &quot;Enlist&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_entry_capital_same&quot;>café Enlish&lt;/string>"
+        errorLine2="                                                 ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="17"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;ok&quot; is usually capitalized as &quot;OK&quot;"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_usually_capitalized&quot;>café ok&lt;/string>"
+        errorLine2="                                                  ~~">
+        <location
+            file="res/values/strings.xml"
+            line="18"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;All zu&quot; is a common misspelling; did you mean &quot;Allzu&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words_capital&quot;>All zu viel&lt;/string>"
+        errorLine2="                                     ~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="20"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Wich&quot; is a common misspelling; did you mean &quot;Which&quot; or &quot;Witch&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_two_choices&quot;>café Wich&lt;/string>"
+        errorLine2="                                          ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="20"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;am einem&quot; is a common misspelling; did you mean &quot;an einem&quot; or &quot;am einen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words_two_choices&quot;>Wir sind am einem Ort&lt;/string>"
+        errorLine2="                                                  ~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="21"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;all zu&quot; is a common misspelling; did you mean &quot;allzu&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words_bytes&quot;>Für all zu viel&lt;/string>"
+        errorLine2="                                       ~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="22"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_underscore&quot;>café teh_teh and _teh_&lt;/string>"
+        errorLine2="                                         ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_underscore&quot;>café teh_teh and _teh_&lt;/string>"
+        errorLine2="                                             ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_underscore&quot;>café teh_teh and _teh_&lt;/string>"
+        errorLine2="                                                      ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;in englisch&quot; is usually capitalized as &quot;in Englisch&quot;"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words_capitalized_as&quot;>Das ist in englisch&lt;/string>"
+        errorLine2="                                                    ~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="23"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_digit&quot;>café teh2 and 2teh&lt;/string>"
+        errorLine2="                                    ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="23"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_digit&quot;>café teh2 and 2teh&lt;/string>"
+        errorLine2="                                              ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="23"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_backslash&quot;>café recieve\n teh&lt;/string>"
+        errorLine2="                                                  ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="24"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Numerus Clausus&quot; is usually capitalized as &quot;Numerus clausus&quot;"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;two_words_lower_as&quot;>Der Numerus Clausus&lt;/string>"
+        errorLine2="                                          ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="25"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_backslash_before&quot;>café \nteh \&apos;teh\&apos;&lt;/string>"
+        errorLine2="                                                 ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="25"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;war Zeit seines Lebens&quot; is usually capitalized as &quot;war zeit seines Lebens&quot;"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;four_words&quot;>Er war Zeit seines Lebens da&lt;/string>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="26"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Aaachen&quot; is a common misspelling; did you mean &quot;Aachen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;entry_capital&quot;>In Aaachen&lt;/string>"
+        errorLine2="                                    ~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="29"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;café&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_bytes&quot;>café café is here&lt;/string>"
+        errorLine2="                                  ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="29"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_after&quot;>café is is here&lt;/string>"
+        errorLine2="                                       ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="30"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_before&quot;>is is café&lt;/string>"
+        errorLine2="                                   ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="31"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Aberufen&quot; is a common misspelling; did you mean &quot;Abgerufen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;entry_lower_capital&quot;>Aberufen wurde es&lt;/string>"
+        errorLine2="                                       ~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="32"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_across&quot;>is is café is is&lt;/string>"
+        errorLine2="                                   ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="32"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_across&quot;>is is café is is&lt;/string>"
+        errorLine2="                                              ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="32"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Aaachen&quot; is a common misspelling; did you mean &quot;Aachen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_entry_capital&quot;>Für Aaachen&lt;/string>"
+        errorLine2="                                           ~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="33"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Aberufen&quot; is a common misspelling; did you mean &quot;Abgerufen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;bytes_entry_lower_capital&quot;>Für Aberufen&lt;/string>"
+        errorLine2="                                                 ~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="35"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;très&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_accent&quot;>très très bien&lt;/string>"
+        errorLine2="                                   ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="35"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;日本&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_cjk&quot;>日本 日本&lt;/string>"
+        errorLine2="                                ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="36"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;abgeschloßen&quot; is a common misspelling; did you mean &quot;abgeschlossen&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;accent_in_word&quot;>Es ist abgeschloßen&lt;/string>"
+        errorLine2="                                         ~~~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="38"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;is&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_newline&quot;>café is"
+        errorLine2="                                         ^">
+        <location
+            file="res/values/strings.xml"
+            line="38"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;Äusserung&quot; is a common misspelling; did you mean &quot;Äußerung&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;accent_first&quot;>Eine Äusserung&lt;/string>"
+        errorLine2="                                     ~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="39"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;the\n&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_backslash&quot;>café the\n the\n&lt;/string>"
+        errorLine2="                                           ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="41"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="Repeated word &quot;der&quot; in message: possible typo"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;repeated_allowed&quot;>die die und der der&lt;/string>"
+        errorLine2="                                                ~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="42"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;andriod&quot; is a common misspelling; did you mean &quot;android&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="    &lt;string name=&quot;common_typo&quot;>Ein andriod Telefon&lt;/string>"
+        errorLine2="                                   ~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="43"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item>café teh&lt;/item>"
+        errorLine2="                   ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="43"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="Typos"
+        severity="Warning"
+        message="&quot;teh&quot; is a common misspelling; did you mean &quot;the&quot;?"
+        category="Correctness:Messages"
+        priority="7"
+        summary="Spelling error"
+        explanation="This check looks through the string definitions, and if it finds any words that look like likely misspellings, they are flagged."
+        errorLine1="        &lt;item>teh café&lt;/item>"
+        errorLine2="              ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="44"
+            column="15"/>
+    </issue>
+
+</issues>

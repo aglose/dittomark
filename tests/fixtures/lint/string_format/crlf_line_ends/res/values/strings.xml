@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_line">Count %1$d of %2$s</string>
+    <string name="two_lines">Count %1$d
+        of %2$s</string>
+    <string name="plural">%d
+        files</string>
+    <string name="skip">%2$s
+    </string>
+</resources>

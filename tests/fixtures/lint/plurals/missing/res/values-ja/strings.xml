@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="nothing_but_other">
+        <item quantity="other">%d things</item>
+    </plurals>
+</resources>

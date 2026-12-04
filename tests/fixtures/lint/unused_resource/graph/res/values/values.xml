@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name">Graph</string>
+    <color name="window_bg">#fff</color>
+    <color name="padded_ref">#fff</color>
+    <color name="only_unused_style">#fff</color>
+    <color name="in_nameless_style">#fff</color>
+
+    <!-- Aliases. -->
+    <color name="alias">@color/alias_target</color>
+    <color name="alias_target">#000</color>
+    <color name="dead_alias">@color/dead_alias_target</color>
+    <color name="dead_alias_target">#000</color>
+    <color name="framework_alias">@android:color/white</color>
+
+    <!-- Text of a string: only the string's own text nodes count. -->
+    <string name="markup"><b>@string/inside_markup</b> tail</string>
+    <string name="inside_markup">x</string>
+    <string name="mixed">@string/before_markup <b>x</b></string>
+    <string name="before_markup">x</string>
+    <string name="cdata"><![CDATA[@string/in_cdata]]></string>
+    <string name="in_cdata">x</string>
+    <string name="commented">@string/before_comment<!-- why --></string>
+    <string name="before_comment">x</string>
+    <string name="xliff">Hello <xliff:g id="who">%s</xliff:g></string>
+    <string name="not_a_url">see @string/mentioned_in_text</string>
+    <string name="mentioned_in_text">x</string>
+    <string>no name</string>
+
+    <!-- Attributes and styleables are never reported. -->
+    <attr name="customColor" format="color" />
+    <attr name="unusedAttr" format="string" />
+    <declare-styleable name="MyView">
+        <attr name="myAttr" format="reference" />
+        <attr name="myEnum">
+            <enum name="one" value="1" />
+        </attr>
+    </declare-styleable>
+
+    <!-- Arrays and plurals refer to what their items name. -->
+    <string-array name="arr_used">
+        <item>@string/in_array</item>
+        <item>plain</item>
+    </string-array>
+    <string name="in_array">x</string>
+    <integer-array name="arr_unused">
+        <item>@integer/in_unused_array</item>
+    </integer-array>
+    <integer name="in_unused_array">1</integer>
+    <array name="typed">
+        <item>@color/in_typed_array</item>
+    </array>
+    <color name="in_typed_array">#000</color>
+    <plurals name="plural_used">
+        <item quantity="one">@string/plural_one</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <string name="plural_one">x</string>
+    <plurals name="plural_unused">
+        <item quantity="other">%d things</item>
+    </plurals>
+
+    <!-- <item type=…> defines a resource of that type. -->
+    <item type="string" name="item_string">x</item>
+    <item type="dimen" name="item_dimen_used">1dp</item>
+    <item type="layout" name="layout_alias">@layout/aliased</item>
+    <item name="no_type">x</item>
+    <drawable name="color_drawable">#fff</drawable>
+    <bool name="flag_unused">true</bool>
+    <dimen name="dimen_used">1dp</dimen>
+    <fraction name="fraction_unused">5%</fraction>
+
+    <!-- Published: a root. Service keys: never reported. -->
+    <public type="string" name="published" />
+    <string name="published">@string/used_by_published</string>
+    <string name="used_by_published">x</string>
+    <string name="google_app_id">1:2:3</string>
+    <string name="default_web_client_id">x</string>
+    <string name="project_id">x</string>
+</resources>

@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/a`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="        &lt;tag android:id=&quot;@+id/a&quot; android:value=&quot;x&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/constraint.xml"
+            line="26"
+            column="14"/>
+        <location
+            file="res/layout/constraint.xml"
+            line="6"
+            column="11"
+            message="Duplicate id `@+id/a` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/b`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="        &lt;tag android:id=&quot;@+id/b&quot; android:value=&quot;x&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/constraint.xml"
+            line="30"
+            column="14"/>
+        <location
+            file="res/layout/constraint.xml"
+            line="7"
+            column="11"
+            message="Duplicate id `@+id/b` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/b`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="        &lt;View android:id=&quot;@+id/b&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/constraint.xml"
+            line="35"
+            column="15"/>
+        <location
+            file="res/layout/constraint.xml"
+            line="7"
+            column="11"
+            message="Duplicate id `@+id/b` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/a`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="        &lt;androidx.constraintlayout.Reference android:id=&quot;@+id/a&quot; />"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/constraint.xml"
+            line="38"
+            column="46"/>
+        <location
+            file="res/layout/constraint.xml"
+            line="6"
+            column="11"
+            message="Duplicate id `@+id/a` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/button1`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;Button android:id=&quot;@+id/button1&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/dups.xml"
+            line="10"
+            column="13"/>
+        <location
+            file="res/layout/dups.xml"
+            line="7"
+            column="13"
+            message="Duplicate id `@+id/button1` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/button1`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;Button android:id=&quot;@+id/button1&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/dups.xml"
+            line="11"
+            column="13"/>
+        <location
+            file="res/layout/dups.xml"
+            line="7"
+            column="13"
+            message="Duplicate id `@+id/button1` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/button3`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;include android:id=&quot;@+id/button3&quot; layout=&quot;@layout/other&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/dups.xml"
+            line="20"
+            column="14"/>
+        <location
+            file="res/layout/dups.xml"
+            line="16"
+            column="13"
+            message="Duplicate id `@+id/button3` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/root`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;View app:id=&quot;@+id/root&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/dups.xml"
+            line="22"
+            column="11"/>
+        <location
+            file="res/layout/dups.xml"
+            line="4"
+            column="5"
+            message="Duplicate id `@+id/root` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/plain`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;View id=&quot;@+id/plain&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/dups.xml"
+            line="24"
+            column="11"/>
+        <location
+            file="res/layout/dups.xml"
+            line="23"
+            column="11"
+            message="Duplicate id `@+id/plain` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/twice`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;View app:id=&quot;@+id/twice&quot; android:id=&quot;@+id/twice&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/dups.xml"
+            line="26"
+            column="11"/>
+        <location
+            file="res/layout/dups.xml"
+            line="26"
+            column="31"
+            message="Duplicate id `@+id/twice` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/layer_a`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;item android:id=&quot;@+id/layer_a&quot; android:drawable=&quot;@android:color/black&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/layers.xml"
+            line="4"
+            column="11"/>
+        <location
+            file="res/drawable/layers.xml"
+            line="3"
+            column="11"
+            message="Duplicate id `@+id/layer_a` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/action_a`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;item android:id=&quot;@+id/action_a&quot; android:title=&quot;A again&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/menu/menu.xml"
+            line="5"
+            column="11"/>
+        <location
+            file="res/menu/menu.xml"
+            line="3"
+            column="11"
+            message="Duplicate id `@+id/action_a` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/next`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="        &lt;action android:id=&quot;@+id/next&quot; app:destination=&quot;@id/third&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="8"
+            column="17"/>
+        <location
+            file="res/navigation/nav.xml"
+            line="7"
+            column="17"
+            message="Duplicate id `@+id/next` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/next`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="        &lt;action android:id=&quot;@+id/next&quot; app:destination=&quot;@id/first&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="18"
+            column="17"/>
+        <location
+            file="res/navigation/nav.xml"
+            line="17"
+            column="17"
+            message="Duplicate id `@+id/next` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/first`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;fragment android:id=&quot;@+id/first&quot; android:name=&quot;test.pkg.FirstAgain&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="20"
+            column="15"/>
+        <location
+            file="res/navigation/nav.xml"
+            line="6"
+            column="15"
+            message="Duplicate id `@+id/first` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/second`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;fragment android:id=&quot;@+id/second&quot; android:name=&quot;test.pkg.SecondAgain&quot;>"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/navigation/nav.xml"
+            line="21"
+            column="15"/>
+        <location
+            file="res/navigation/nav.xml"
+            line="11"
+            column="15"
+            message="Duplicate id `@+id/second` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/end`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;ConstraintSet android:id=&quot;@+id/end&quot; />"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="11"
+            column="20"/>
+        <location
+            file="res/xml/scene.xml"
+            line="8"
+            column="20"
+            message="Duplicate id `@+id/end` originally defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateIds"
+        severity="Fatal"
+        message="Duplicate id `@+id/widget`, already defined earlier in this layout"
+        category="Correctness"
+        priority="7"
+        summary="Duplicate ids within a single layout"
+        explanation="Within a layout, id&apos;s should be unique since otherwise `findViewById()` can return an unexpected view."
+        errorLine1="    &lt;Transition android:id=&quot;@+id/widget&quot; />"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/scene.xml"
+            line="13"
+            column="17"/>
+        <location
+            file="res/xml/scene.xml"
+            line="12"
+            column="17"
+            message="Duplicate id `@+id/widget` originally defined here"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="@dimen/dimen_used">
+    <Button
+        style="@style/Widget.Button.Big"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/item_dimen_used"
+        android:textColor="@color/alias" />
+    <Button
+        style="@style/Under_Score.Dotted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/framework_alias" />
+    <TextView
+        style="@style/Plain.Child"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/markup" />
+    <TextView
+        style="@style/SlashChild"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/mixed" />
+    <TextView
+        style="@style/FrameworkChild"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/cdata" />
+    <TextView
+        style="@style/Other.Child"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/commented" />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:hint="@string/not_a_url"
+        android:text="@string/xliff" />
+</LinearLayout>

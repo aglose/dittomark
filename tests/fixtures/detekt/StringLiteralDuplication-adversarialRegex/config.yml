@@ -1,0 +1,6 @@
+complexity:
+  StringLiteralDuplication:
+    active: true
+    allowedDuplications: 0
+    allowedWithLengthLessThan: 0
+    ignoreStringsRegex: '[A-Z_]{2,}\d*|multi.*line|\w+!|\d+%|a\sb|[^a-z]+\?|\p{Lu}\p{Ll}+#|.*\$\{.*|.*\\n|[.$\]\-]+|(ab|abcd)e?f|x+?y|z++a|(?!no).*yes|(?=.*@).*\.com|o{2}p{1,2}q{0}|^anch$|\bword\b,|t\.e|[\w&]+;|\S+\t\S+|[a-c]*\+|.{3}~'

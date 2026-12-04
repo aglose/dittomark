@@ -1,0 +1,25 @@
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - 'Banana'
+      - '(?i)bAnAnA split'
+      - 'STOPSHIP'
+      - '^(?i)REVIEW\b'
+      - '^ '
+      - '^: .+$'
+      - '\Afoo'
+      - 'qux\Z'
+      - '(?-m)^baz'
+      - '(?-s)^one.*two$'
+      - '^one.*three$'
+      - 'to do'
+      - 'a/b'
+      - '^$'
+      - '\n\n\n'
+      - ' $'
+      - '^\t'
+      - '^\s*@(?!suppress|hide)\w+\s*$'
+      - 'BUG:(?! https://github\.com/company/repo/issues/\d+).*'
+      - '@author'
+      - '^    code'

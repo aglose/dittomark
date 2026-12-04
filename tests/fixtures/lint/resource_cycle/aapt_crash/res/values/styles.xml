@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <style name="TitleBar">
+        <item name="android:id">@+id/titlebar</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <!-- an existing id is fine -->
+    <style name="TitleBar.Fixed">
+        <item name="android:id">@id/titlebar</item>
+    </style>
+    <!-- whitespace first: lint stops looking -->
+    <style name="TitleBar.Spaced">
+        <item name="android:id">
+            @+id/spaced
+        </item>
+    </style>
+    <style name="TitleBar.Trailing">
+        <item name="android:id">@+id/trailing
+        </item>
+    </style>
+    <!-- another attribute holding a new id -->
+    <style name="TitleBar.Other">
+        <item name="android:nextFocusDown">@+id/other</item>
+        <item name="id">@+id/plain</item>
+    </style>
+    <!-- with a parent attribute -->
+    <style name="Child" parent="TitleBar">
+        <item name="android:id">@+id/child</item>
+    </style>
+    <!-- the implied-parent cycle is reported, and then the items are not looked at -->
+    <style name="Loop" parent="@style/Loop.Inner">
+        <item name="android:id">@+id/skipped</item>
+    </style>
+    <style name="Loop.Inner">
+        <item name="android:id"><!-- c -->@+id/after_comment</item>
+    </style>
+    <style name="Entity">
+        <item name="android:id">&#64;+id/entity</item>
+    </style>
+    <style name="Cdata">
+        <item name="android:id"><![CDATA[@+id/cdata]]></item>
+    </style>
+    <item type="id" name="titlebar" />
+</resources>

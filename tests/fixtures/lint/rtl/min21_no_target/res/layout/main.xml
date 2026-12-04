@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="left">
+
+    <TextView android:id="@+id/g1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="right|top" />
+    <TextView android:id="@+id/g2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:gravity="start" android:layout_gravity="center" />
+    <TextView android:id="@+id/g3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:gravity="bottom|right|left" tools:gravity="left" app:layout_gravity="right" />
+    <TextView android:id="@+id/p1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" />
+    <TextView android:id="@+id/p2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" android:paddingRight="8dp" />
+    <TextView android:id="@+id/p3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" android:paddingRight="4dp" />
+    <TextView android:id="@+id/p4" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" android:paddingEnd="8dp" />
+    <TextView android:id="@+id/p5" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingStart="8dp" />
+    <TextView android:id="@+id/p6" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingStart="8dp" android:paddingEnd="8dp" />
+    <TextView android:id="@+id/p7" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingStart="8dp" android:paddingEnd="4dp" />
+    <TextView android:id="@+id/p8" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" android:paddingStart="8dp" />
+    <TextView android:id="@+id/p9" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" android:paddingStart="8dp" android:paddingRight="8dp" android:paddingEnd="8dp" />
+    <TextView android:id="@+id/p10" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingLeft="8dp" android:paddingStart="8dp" android:paddingRight="4dp" android:paddingEnd="4dp" />
+    <TextView android:id="@+id/p11" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingRight="8dp" app:paddingLeft="8dp" />
+    <TextView android:id="@+id/m1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp" />
+    <TextView android:id="@+id/m2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginLeft="8dp" android:layout_marginRight="8dp" />
+    <TextView android:id="@+id/m3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" />
+    <TextView android:id="@+id/m4" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp" android:layout_marginRight="8dp" />
+    <TextView android:id="@+id/m5" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/marginEndBig" android:layout_marginStart="@dimen/marginStartBig" android:layout_marginEnd="@dimen/marginEndBig" />
+    <TextView android:id="@+id/btnStart" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:drawableLeft="@drawable/d" android:drawableEnd="@drawable/d"
+        android:layout_toLeftOf="@id/m1" android:layout_toEndOf="@id/btnEnd"
+        android:layout_alignParentRight="true" android:layout_alignParentStart="true"
+        android:layout_alignLeft="@id/m1" android:layout_alignEnd="@id/btnStartEnd"
+        android:listPreferredItemPaddingLeft="1dp" android:listPreferredItemPaddingEnd="1dp" />
+    <TextView android:id="@+id/r1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_alignParentLeft="true" android:layout_alignParentStart="true"
+        android:layout_toRightOf="@id/m1" android:layout_toEndOf="@id/m1"
+        android:drawableRight="@drawable/d" android:drawableEnd="@drawable/d" />
+    <TextView android:id="@+id/t1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="center" android:gravity="left" />
+    <TextView android:id="@+id/t2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="viewStart" android:gravity="start|top" />
+    <TextView android:id="@+id/t3" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="textEnd" android:layout_gravity="center" />
+    <TextView android:id="@+id/t4" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="center" android:gravity="top | center" />
+    <TextView android:id="@+id/t5" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="center" />
+    <TextView android:id="@+id/t6" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="inherit" android:gravity="top" />
+    <TextView android:id="@+id/t7" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="viewEnd" />
+    <TextView android:id="@+id/t8" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="textStart" android:gravity="end" android:layout_gravity="start" />
+    <TextView android:id="@+id/t9" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="gravity" />
+    <TextView android:id="@+id/t10" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textAlignment="viewEnd" android:layout_gravity="fill|end" />
+</RelativeLayout>

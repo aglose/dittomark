@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `after_comment` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;after_comment&quot;>&lt;!-- c -->@color/after_comment&lt;/color>"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="3"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `before_comment` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;before_comment&quot;>@color/before_comment&lt;!-- c -->&lt;/color>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="4"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `entity` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;entity&quot;>&amp;#64;color/entity&lt;/color>"
+        errorLine2="                         ~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="5"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `trailing` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;trailing&quot;>@color/trailing"
+        errorLine2="                           ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="7"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="String `two` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;string name=&quot;two&quot;>@string/two &lt;b>x&lt;/b>&lt;/string>"
+        errorLine2="                       ~~~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="14"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Dimension Resource definition cycle: e1 => e2 => e1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;dimen name=&quot;e1&quot;>@dimen/e&amp;#50;&lt;/dimen>"
+        errorLine2="                     ~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="16"
+            column="22"
+            message="Reference from @dimen/e1 to dimen/e1 here"/>
+        <location
+            file="res/values/values.xml"
+            line="17"
+            column="22"
+            message="Reference from @dimen/e2 to dimen/e1 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Dimension Resource definition cycle: r1 => r2 => r1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;dimen name=&quot;r1&quot;>@dimen/r2&lt;/dimen>"
+        errorLine2="                     ~~~~~~~~~">
+        <location
+            file="res/values/values.xml"
+            line="21"
+            column="22"
+            message="Reference from @dimen/r1 to dimen/r1 here"/>
+        <location
+            file="res/values/values.xml"
+            line="22"
+            column="51"
+            message="Reference from @dimen/r2 to dimen/r1 here"/>
+    </issue>
+
+</issues>

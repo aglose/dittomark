@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView android:id="@+id/row0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true"  android:text="@string/row0" />
+    <TextView android:id="@+id/row1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true"  android:text="@string/row1" />
+    <TextView android:id="@+id/row2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_alignParentBottom="true" android:text="@string/row2" />
+    <TextView android:id="@+id/row3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_alignParentBottom="true" android:text="@string/row3" />
+    <TextView android:id="@+id/row4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_below="@id/row2" android:text="@string/row4" />
+    <TextView android:id="@+id/row5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_below="@id/row3" android:text="@string/row5" />
+    <TextView android:id="@+id/row6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_below="@id/row4" android:text="@string/row6" />
+    <TextView android:id="@+id/row7" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_below="@id/row5" android:text="@string/row7" />
+    <TextView android:id="@+id/row8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_below="@id/row6" android:text="@string/row8" />
+    <TextView android:id="@+id/row9" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_below="@id/row7" android:text="@string/row9" />
+    <TextView android:id="@+id/row10" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_below="@id/row8" android:text="@string/row10" />
+    <TextView android:id="@+id/row11" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_below="@id/row9" android:text="@string/row11" />
+    <TextView android:id="@+id/row12" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:layout_below="@id/row10" android:text="@string/row12" />
+    <TextView android:id="@+id/row13" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:layout_below="@id/row11" android:text="@string/row13" />
+</RelativeLayout>

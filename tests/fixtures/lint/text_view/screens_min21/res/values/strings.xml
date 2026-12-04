@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name">Screens</string>
+    <string name="sign_in"><b>Sign</b> in</string>
+    <string name="register">Register</string>
+    <string name="email_hint">E-mail</string>
+    <string name="password_hint">Password</string>
+    <string name="welcome">Welcome, <xliff:g id="name" example="Ann">%1$s</xliff:g></string>
+    <string name="terms">Terms &amp; conditions</string>
+    <string name="forgot">Forgot password?</string>
+    <string name="logo">Logo</string>
+    <string name="save">Save</string>
+</resources>

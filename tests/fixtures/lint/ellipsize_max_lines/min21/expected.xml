@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=start` and `maxLines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:maxLines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="10"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="9"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=middle` and `lines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:lines=&quot;1&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="15"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=marquee` and `lines=2` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:lines=&quot;2&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="19"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=start` and `lines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:lines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="24"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=start` and `lines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:lines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="28"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=none` and `maxLines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:maxLines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="42"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=@null` and `maxLines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:maxLines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="48"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=` and `maxLines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:maxLines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="54"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=middle` and `maxLines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:maxLines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="58"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="57"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=end` and `lines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:lines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="62"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="60"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EllipsizeMaxLines"
+        severity="Error"
+        message="Combining `ellipsize=start` and `maxLines=1` can lead to crashes. Use `singleLine=true` instead."
+        category="Correctness"
+        priority="4"
+        summary="Combining Ellipsize and Maxlines"
+        explanation="Combining `ellipsize` and `maxLines=1` can lead to crashes on some devices. Earlier versions of lint recommended replacing `singleLine=true` with `maxLines=1` but that should not be done when using `ellipsize`."
+        url="https://issuetracker.google.com/issues/36950033"
+        urls="https://issuetracker.google.com/issues/36950033"
+        errorLine1="        android:maxLines=&quot;1&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="67"
+            column="9"/>
+        <location
+            file="res/layout/main.xml"
+            line="66"
+            column="9"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,2 @@
+@Suppress("MatchingDeclarationName")
+class Other

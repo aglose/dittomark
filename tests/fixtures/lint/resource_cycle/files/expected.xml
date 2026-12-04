@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font Resource definition cycle: family_b => family_c => family_b"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font android:font=&quot;@font/family_c&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/family_b.xml"
+            line="3"
+            column="11"
+            message="Reference from @font/family_b to font/family_b here"/>
+        <location
+            file="res/font/family_c.xml"
+            line="3"
+            column="11"
+            message="Reference from @font/family_c to font/family_b here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable Resource definition cycle: loop_a => loop_b => loop_a"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:state_pressed=&quot;true&quot; android:drawable=&quot;@drawable/leaf&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/loop_a.xml"
+            line="3"
+            column="5"
+            message="Reference from @drawable/loop_a to drawable/loop_a here"/>
+        <location
+            file="res/drawable/loop_b.xml"
+            line="3"
+            column="5"
+            message="Reference from @drawable/loop_b to drawable/loop_a here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout Resource definition cycle: ring1 => ring2 => ring3 => ring1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;include layout=&quot;@layout/leaf&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/ring1.xml"
+            line="5"
+            column="14"
+            message="Reference from @layout/ring1 to layout/ring1 here"/>
+        <location
+            file="res/layout/ring3.xml"
+            line="3"
+            column="14"
+            message="Reference from @layout/ring3 to layout/ring1 here"/>
+        <location
+            file="res/layout/ring2.xml"
+            line="8"
+            column="9"
+            message="Reference from @layout/ring2 to layout/ring3 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout `self` should not include itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;include layout=&quot;@layout/self&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/self.xml"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout `self` should not include itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="        android:layout=&quot;@layout/self&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/self.xml"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `self_color` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;@color/self_color&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/self_color.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `self_color` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:state_enabled=&quot;false&quot; android:color=&quot;@color/self_color&quot; />"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/self_color.xml"
+            line="3"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable `self_drawable` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:drawable=&quot;@drawable/self_drawable&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/self_drawable.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable `self_drawable` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:drawable=&quot;@drawable/self_drawable&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/self_drawable.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable `self_drawable` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="        &lt;inset android:drawable=&quot;@drawable/self_drawable&quot; android:inset=&quot;2dp&quot; />"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/self_drawable.xml"
+            line="6"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font `self_font` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:font=&quot;@font/self_font&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/self_font.xml"
+            line="3"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font `self_font` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font android:fontStyle=&quot;normal&quot; android:font=&quot;@font/self_font&quot; />"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/self_font.xml"
+            line="3"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color Resource definition cycle: tint_a => tint_b => tint_a"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:alpha=&quot;0.5&quot; android:color=&quot;@color/tint_b&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/tint_a.xml"
+            line="3"
+            column="5"
+            message="Reference from @color/tint_a to color/tint_a here"/>
+        <location
+            file="res/color/tint_b.xml"
+            line="3"
+            column="5"
+            message="Reference from @color/tint_b to color/tint_a here"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    versionCode=&quot;1&quot;>"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;uses-sdk minSdkVersion=&quot;21&quot; android:targetSdkVersion=&quot;35&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;application label=&quot;x&quot; android:icon=&quot;@drawable/d&quot; tools:ignore=&quot;Foo&quot;>"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        &lt;activity name=&quot;.Main&quot; android:exported=&quot;false&quot; class=&quot;x&quot; style=&quot;y&quot; layout=&quot;z&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        &lt;com.example.Custom foo=&quot;bar&quot; />"
+        errorLine2="                            ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        &lt;view bar=&quot;baz&quot; />"
+        errorLine2="              ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="&lt;alpha xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; fromAlpha=&quot;0&quot; android:toAlpha=&quot;1&quot; />"
+        errorLine2="                                                                  ~~~~~~~~~~~~~">
+        <location
+            file="res/anim/a.xml"
+            line="2"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="&lt;objectAnimator xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; propertyName=&quot;x&quot; android:duration=&quot;1&quot; />"
+        errorLine2="                                                                           ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/animator/b.xml"
+            line="2"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;item color=&quot;#fff&quot; android:state_pressed=&quot;true&quot; />"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="res/color/c.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;item drawable=&quot;@drawable/s&quot; android:top=&quot;1dp&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d.xml"
+            line="4"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="            &lt;shape shape=&quot;rectangle&quot; android:innerRadius=&quot;1dp&quot; />"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d.xml"
+            line="7"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;TextView xmlns=&quot;&quot; text=&quot;y&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                       ~~~~~~~~">
+        <location
+            file="res/layout/defaultns.xml"
+            line="8"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="&lt;pathInterpolator xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; controlX1=&quot;0&quot; android:controlY1=&quot;0&quot; android:controlX2=&quot;1&quot; android:controlY2=&quot;1&quot; />"
+        errorLine2="                                                                             ~~~~~~~~~~~~~">
+        <location
+            file="res/interpolator/i.xml"
+            line="2"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;item android:id=&quot;@+id/i&quot; title=&quot;x&quot; />"
+        errorLine2="                              ~~~~~~~~~">
+        <location
+            file="res/menu/m.xml"
+            line="3"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    orientation=&quot;vertical&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        text=&quot;Button&quot; class=&quot;x&quot; layout=&quot;@layout/binding&quot; package=&quot;p&quot; split=&quot;s&quot; coreApp=&quot;true&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;android.widget.Button text=&quot;x&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                           ~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="18"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;androidx.constraintlayout.widget.ConstraintLayout layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;>"
+        errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="21"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        &lt;androidx.constraintlayout.widget.Guideline orientation=&quot;vertical&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="22"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        &lt;android.support.constraint.Guideline orientation=&quot;vertical&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="23"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;android.support.constraint.ConstraintLayout layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="25"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;fragment name=&quot;x.Y&quot; android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="27"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="    &lt;include layout=&quot;@layout/binding&quot; foo=&quot;bar&quot; />"
+        errorLine2="                                      ~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="28"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        Text=&quot;x&quot;   layout_width  =  &quot;1dp&quot; />"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MissingPrefix"
+        severity="Error"
+        message="Attribute is missing the Android namespace prefix"
+        category="Correctness"
+        priority="6"
+        summary="Missing Android XML namespace"
+        explanation="Most Android views have attributes in the Android namespace. When referencing these attributes you **must** include the namespace prefix, or your attribute will be interpreted by `aapt` as just a custom attribute.&#xA;&#xA;Similarly, in manifest files, nearly all attributes should be in the `android:` namespace."
+        errorLine1="        Text=&quot;x&quot;   layout_width  =  &quot;1dp&quot; />"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="30"
+            column="20"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="12" severity="error" message="The function customTrim is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="withoutTrim can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="5" column="5" severity="error" message="The property withoutTrim is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="19" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="5" column="19" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="9" column="5" severity="error" message="multiDollar can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="9" column="5" severity="error" message="The property multiDollar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="9" column="19" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="13" column="5" severity="error" message="singleDollar can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="13" column="5" severity="error" message="The property singleDollar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="13" column="20" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="17" column="5" severity="error" message="The property customTrim is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="18" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="21" column="5" severity="error" message="The property withLength is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="18" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="25" column="5" severity="error" message="The property trimIndent is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="1" severity="error" message="The indentation should be 4 but it is 0." source="detekt.MultilineRawStringIndentation" />
+	<error line="29" column="5" severity="error" message="The property trimMargin is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="1" severity="error" message="The indentation should be 4 but it is 0." source="detekt.MultilineRawStringIndentation" />
+	<error line="33" column="5" severity="error" message="The property trimMarginWithParameter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="1" severity="error" message="The indentation should be 4 but it is 0." source="detekt.MultilineRawStringIndentation" />
+	<error line="37" column="5" severity="error" message="oneLine can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="37" column="5" severity="error" message="The property oneLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="5" severity="error" message="notRaw can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="39" column="5" severity="error" message="The property notRaw is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="5" severity="error" message="The property notRawMultiline is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="45" column="5" severity="error" message="The property rawWithTemplateOnly is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="5" severity="error" message="The property rawWithTemplateAndBreak is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="49" column="31" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="54" column="5" severity="error" message="The property nestedRaw is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="55" column="5" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="60" column="8" severity="error" message="O is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="61" column="15" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="62" column="9" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="68" column="15" severity="error" message="The property parenthesized is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="31" severity="error" message="Parentheses in (&quot;&quot;&quot;
+        Given
+    &quot;&quot;&quot;) are unnecessary and can be replaced with: &quot;&quot;&quot;
+        Given
+    &quot;&quot;&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="68" column="32" severity="error" message="Multiple occurrences of the same string literal within a single file detected. Prefer extracting the string literal into a property or constant." source="detekt.StringLiteralDuplication" />
+	<error line="68" column="32" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="72" column="15" severity="error" message="The property concatenated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="72" column="30" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="76" column="9" severity="error" message="notConst can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="76" column="9" severity="error" message="The property notConst is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="81" column="15" severity="error" message="The property trimmedConst is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="86" column="9" severity="error" message="annotatedNotConst can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="86" column="9" severity="error" message="The property annotatedNotConst is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="86" column="29" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="91" column="18" severity="error" message="The file contains 12 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="91" column="18" severity="error" message="DisplayName is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="34" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="91" column="49" severity="error" message="The property t is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="100" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="107" column="7" severity="error" message="Foo2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="110" column="5" severity="error" message="Parentheses in (&quot;&quot;&quot;
+        parenthesized
+    &quot;&quot;&quot;) are unnecessary and can be replaced with: &quot;&quot;&quot;
+        parenthesized
+    &quot;&quot;&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="110" column="6" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="114" column="7" severity="error" message="Foo3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="117" column="11" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="121" column="7" severity="error" message="Foo4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="125" column="10" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="129" column="7" severity="error" message="Foo5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="133" column="5" severity="error" message="Array literals [...] should be preferred as they are more readable than `arrayOf(...)` expressions." source="detekt.UseArrayLiteralsInAnnotations" />
+	<error line="133" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="137" column="7" severity="error" message="Foo6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="139" column="7" severity="error" message="Foo7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="143" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="148" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="151" column="18" severity="error" message="WithDefault is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="152" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="158" column="9" severity="error" message="The property parenthesized is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="158" column="33" severity="error" message="Parentheses in (&quot;&quot;&quot;
+        Given
+    &quot;&quot;&quot;) are unnecessary and can be replaced with: &quot;&quot;&quot;
+        Given
+    &quot;&quot;&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="158" column="34" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="163" column="5" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="163" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="164" column="5" severity="error" message="The property bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="165" column="5" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="172" column="7" severity="error" message="WithConstructor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="173" column="9" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="174" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="181" column="7" severity="error" message="WithSecondary is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="182" column="29" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="187" column="5" severity="error" message="The function function is too long (73). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="187" column="5" severity="error" message="The function function is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="187" column="26" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="190" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="194" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="198" column="25" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="204" column="21" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="207" column="25" severity="error" message="Parentheses in (&quot;&quot;&quot;
+        parenthesized
+    &quot;&quot;&quot;) are unnecessary and can be replaced with: &quot;&quot;&quot;
+        parenthesized
+    &quot;&quot;&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="207" column="26" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="213" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="216" column="20" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="219" column="21" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="222" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="225" column="23" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="231" column="21" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="233" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="247" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="249" column="22" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="253" column="24" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="256" column="18" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="259" column="23" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="264" column="5" severity="error" message="The property suppressed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="More.kt">
+	<error line="4" column="25" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="8" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="10" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="33" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="46" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="12" column="11" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="10" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="22" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="18" column="18" severity="error" message="The file contains 11 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="18" column="18" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="18" column="29" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="42" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="22" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="22" column="18" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="7" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="30" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="12" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="33" column="21" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="35" column="7" severity="error" message="Derived is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="22" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="38" column="5" severity="error" message="secondary constructor should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="40" column="9" severity="error" message="The property delegated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="9" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="46" column="9" severity="error" message="The property withGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="47" column="17" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="51" column="9" severity="error" message="The property mutable is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="27" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="55" column="33" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="59" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="68" column="13" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="26" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="83" column="39" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="93" column="11" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="95" column="11" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="98" column="7" severity="error" message="Annotated is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="8" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="103" column="7" severity="error" message="Annotated2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="105" column="10" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="108" column="7" severity="error" message="Annotated3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="110" column="13" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="113" column="7" severity="error" message="Annotated4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="118" column="7" severity="error" message="Annotated5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="120" column="11" severity="error" message="The property TOP is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="124" column="11" severity="error" message="The property TOP_TYPED is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="129" column="5" severity="error" message="The property shapes is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="133" column="5" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="138" column="5" severity="error" message="The function whenBranch is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="138" column="26" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="139" column="10" severity="error" message="Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`" source="detekt.TrimMultilineRawString" />
+	<error line="149" column="7" severity="error" message="Deep is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="149" column="13" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="150" column="6" severity="error" message="The property tabbed is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="152" column="18" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="154" column="6" severity="error" message="The property tabbedRight is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="158" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="158" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="169" column="15" severity="error" message="The indentation should be 16 but it is 14." source="detekt.MultilineRawStringIndentation" />
+	<error line="170" column="13" severity="error" message="The indentation should be 12 but it is 16." source="detekt.MultilineRawStringIndentation" />
+	<error line="176" column="9" severity="error" message="The indentation should be 8 but it is 10." source="detekt.MultilineRawStringIndentation" />
+	<error line="187" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="187" column="9" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="187" column="42" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+</checkstyle>

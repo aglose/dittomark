@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppPhone"><item name="android:inputType">text</item></style>
+    <style name="AppText"><item name="android:inputType">phone</item></style>
+    <style name="AppSilent"><item name="android:inputType">text</item></style>
+    <style name="LibOnly"><item name="android:inputType">text</item></style>
+    <style name="LibSilent"><item name="android:textSize">1sp</item></style>
+</resources>

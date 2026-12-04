@@ -1,0 +1,4 @@
+naming:
+  MatchingDeclarationName:
+    active: true
+    multiplatformTargets: []

@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="File &apos;Adversarial.kt&apos; with &apos;47&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="5" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="12" severity="error" message="The file contains 6 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="7" column="12" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="14" severity="error" message="The function foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="property `prop` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="9" column="14" severity="error" message="The property prop is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="5" severity="error" message="cond is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="12" column="5" severity="error" message="The function cond is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="13" column="9" severity="error" message="The function id is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="5" severity="error" message="nullable is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="14" column="5" severity="error" message="The function nullable is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="5" severity="error" message="The property anon is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="12" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="24" column="5" severity="error" message="The property anonAnnotated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="24" column="21" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="30" column="5" severity="error" message="The property anonLabeled is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="30" column="22" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="31" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="32" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="36" column="5" severity="error" message="The property anonExtension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="21" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="42" column="5" severity="error" message="The property anonParen is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="17" severity="error" message="Parentheses in (fun(a: Int): Int {
+    if (a == 1) return 1
+    if (a == 2) return 2
+    return 3
+}) are unnecessary and can be replaced with: fun(a: Int): Int {
+    if (a == 1) return 1
+    if (a == 2) return 2
+    return 3
+}" source="detekt.UnnecessaryParentheses" />
+	<error line="42" column="18" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="48" column="5" severity="error" message="The function takesFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="8" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="52" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="54" column="19" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="57" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="63" column="5" severity="error" message="Function nestedOwners has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="63" column="5" severity="error" message="The function nestedOwners is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="17" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="80" column="13" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="86" column="5" severity="error" message="Function localClassCtor has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="86" column="5" severity="error" message="The function localClassCtor is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="96" column="9" severity="error" message="property `lazyVal` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="96" column="37" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="101" column="5" severity="error" message="The function nestedDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="103" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="109" column="5" severity="error" message="The function ownDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="109" column="37" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="114" column="5" severity="error" message="Function inTemplate has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="114" column="5" severity="error" message="The function inTemplate is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="119" column="5" severity="error" message="Function inOperators has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="119" column="5" severity="error" message="The function inOperators is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="126" column="5" severity="error" message="Function inTry has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="126" column="5" severity="error" message="The function inTry is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="129" column="14" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="136" column="5" severity="error" message="Function inWhen has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="136" column="5" severity="error" message="The function inWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="142" column="12" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="143" column="13" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="143" column="25" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="144" column="17" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="148" column="5" severity="error" message="Function inLoops has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="148" column="5" severity="error" message="The function inLoops is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="150" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="151" column="5" severity="error" message="This loop contains an unconditional jump expression which essentially renders it useless as it will exit the loop during the first iteration." source="detekt.UnconditionalJumpStatementInLoop" />
+	<error line="152" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="155" column="5" severity="error" message="Function oneLine has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="155" column="5" severity="error" message="The function oneLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="155" column="28" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="155" column="50" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="155" column="79" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="157" column="5" severity="error" message="The function expressionRun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="160" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="163" column="5" severity="error" message="The function expressionLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="164" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="165" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="168" column="5" severity="error" message="The property accessor is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="175" column="5" severity="error" message="The property accessorWithFun is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="177" column="13" severity="error" message="Function inner has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="185" column="7" severity="error" message="Ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="192" column="5" severity="error" message="initializer blocks should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="193" column="13" severity="error" message="Function inInit has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="196" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="203" column="5" severity="error" message="Function labeledSelf has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="203" column="5" severity="error" message="The function labeledSelf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="204" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="205" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="206" column="11" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="206" column="24" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="209" column="5" severity="error" message="The function lambdaLabels is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="211" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="212" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="213" column="19" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="213" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="214" column="19" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="219" column="5" severity="error" message="The function lambdaInObject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="223" column="48" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="228" column="44" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="235" column="21" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="235" column="27" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="238" column="17" severity="error" message="&lt;no name provided&gt; is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="239" column="13" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="239" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="245" column="5" severity="error" message="Function afterLambda has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="245" column="5" severity="error" message="The function afterLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="247" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="248" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="248" column="40" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="249" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="250" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="253" column="5" severity="error" message="The function nestedLambdas is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="254" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="255" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="256" column="31" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="257" column="30" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="259" column="27" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="266" column="5" severity="error" message="Function guardAnnotated has 5 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="266" column="5" severity="error" message="The function guardAnnotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="271" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="272" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="275" column="5" severity="error" message="Function guardLabeled has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="275" column="5" severity="error" message="The function guardLabeled is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="276" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="277" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="278" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="281" column="5" severity="error" message="Function guardParen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="281" column="5" severity="error" message="The function guardParen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="282" column="5" severity="error" message="Parentheses in (if (a == null) return 0) are unnecessary and can be replaced with: if (a == null) return 0" source="detekt.UnnecessaryParentheses" />
+	<error line="283" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="284" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="287" column="5" severity="error" message="Function guardParenElvis has 6 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="287" column="5" severity="error" message="The function guardParenElvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="288" column="5" severity="error" message="Parentheses in (a ?: return 0) are unnecessary and can be replaced with: a ?: return 0" source="detekt.UnnecessaryParentheses" />
+	<error line="291" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="292" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="293" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="296" column="5" severity="error" message="Function guardElvisChain has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="296" column="5" severity="error" message="The function guardElvisChain is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="299" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="300" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="303" column="5" severity="error" message="Function guardElvisTwo has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="303" column="5" severity="error" message="The function guardElvisTwo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="305" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="306" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="309" column="5" severity="error" message="Function guardElvisRun has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="309" column="5" severity="error" message="The function guardElvisRun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="311" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="312" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="315" column="5" severity="error" message="Function guardElvisParenReturn has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="315" column="5" severity="error" message="The function guardElvisParenReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="316" column="10" severity="error" message="Parentheses in (return 0) are unnecessary and can be replaced with: return 0" source="detekt.UnnecessaryParentheses" />
+	<error line="317" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="318" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="321" column="5" severity="error" message="Function guardReturnElvis has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="321" column="5" severity="error" message="The function guardReturnElvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="327" column="5" severity="error" message="Function guardConditionReturn has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="327" column="5" severity="error" message="The function guardConditionReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="328" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="330" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="333" column="5" severity="error" message="Function guardConditionElvis has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="333" column="5" severity="error" message="The function guardConditionElvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="336" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="339" column="5" severity="error" message="Function guardBlockLast has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="339" column="5" severity="error" message="The function guardBlockLast is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="348" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="349" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="352" column="5" severity="error" message="Function guardNestedIf has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="352" column="5" severity="error" message="The function guardNestedIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="353" column="5" severity="error" message="Two if statements which could be collapsed were detected. These statements can be merged to improve readability." source="detekt.CollapsibleIfStatements" />
+	<error line="356" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="357" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="360" column="5" severity="error" message="Function guardElse has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="360" column="5" severity="error" message="The function guardElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="362" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="363" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="366" column="5" severity="error" message="Function guardEmptyElse has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="366" column="5" severity="error" message="The function guardEmptyElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="367" column="26" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="367" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyElseBlock" />
+	<error line="368" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="369" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="372" column="5" severity="error" message="Function guardElseIf has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="372" column="5" severity="error" message="The function guardElseIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="374" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="375" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="378" column="5" severity="error" message="Function guardThrow has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="378" column="5" severity="error" message="The function guardThrow is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="379" column="23" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="380" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="381" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="382" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="385" column="5" severity="error" message="Function guardThenLocal has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="385" column="5" severity="error" message="The function guardThenLocal is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="390" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="391" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="394" column="5" severity="error" message="Function guardLocalFun has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="394" column="5" severity="error" message="The function guardLocalFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="400" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="401" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="404" column="5" severity="error" message="Function guardLocalFunNoElvis has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="404" column="5" severity="error" message="The function guardLocalFunNoElvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="405" column="9" severity="error" message="local is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="406" column="9" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="409" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="410" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="413" column="5" severity="error" message="Function guardLambdaStatement has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="413" column="5" severity="error" message="The function guardLambdaStatement is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="416" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="417" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="420" column="5" severity="error" message="Function guardWhen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="420" column="5" severity="error" message="The function guardWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="424" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="425" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="428" column="5" severity="error" message="Function guardEmptyThen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="428" column="5" severity="error" message="The function guardEmptyThen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="429" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="429" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="430" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="431" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="432" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="435" column="5" severity="error" message="Function guardSemicolonThen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="435" column="5" severity="error" message="The function guardSemicolonThen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="436" column="5" severity="error" message="This else block is empty and can be removed." source="detekt.EmptyElseBlock" />
+	<error line="436" column="5" severity="error" message="This if block is empty and can be removed." source="detekt.EmptyIfBlock" />
+	<error line="437" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="438" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="439" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="442" column="5" severity="error" message="Function guardLabeledReturn has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="442" column="5" severity="error" message="The function guardLabeledReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="443" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="444" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="444" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="446" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="446" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="447" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="450" column="5" severity="error" message="Function guardComment has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="450" column="5" severity="error" message="The function guardComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="456" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="457" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="460" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="460" column="7" severity="error" message="Class &apos;Sub&apos; with &apos;12&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="460" column="7" severity="error" message="Sub is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="461" column="18" severity="error" message="Function foo has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="468" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="471" column="9" severity="error" message="Function chained has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="471" column="9" severity="error" message="The function chained is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="475" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="478" column="9" severity="error" message="Function safe has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="478" column="9" severity="error" message="The function safe is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="482" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="485" column="9" severity="error" message="Function thisCall has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="485" column="9" severity="error" message="The function thisCall is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="489" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="492" column="9" severity="error" message="Function superAssign has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="492" column="9" severity="error" message="The function superAssign is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="496" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="499" column="9" severity="error" message="Function superLabeled has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="499" column="9" severity="error" message="The function superLabeled is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="500" column="14" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="503" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="512" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="512" column="9" severity="error" message="The function equals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="512" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="512" column="9" severity="error" message="equals() methods should only take one parameter of type Any?." source="detekt.WrongEqualsTypeParameter" />
+	<error line="518" column="9" severity="error" message="Function equalsNot has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="518" column="9" severity="error" message="The function equalsNot is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="524" column="9" severity="error" message="Function test has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="524" column="9" severity="error" message="The function test is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="530" column="31" severity="error" message="Function plus has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="530" column="31" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="537" column="9" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="543" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="544" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="544" column="13" severity="error" message="Function in companion has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="544" column="13" severity="error" message="The function in companion is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="552" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="553" column="9" severity="error" message="Function withDefault has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="553" column="9" severity="error" message="The function withDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="556" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="560" column="12" severity="error" message="En is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="561" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="562" column="22" severity="error" message="Function f has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="565" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="569" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="569" column="18" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;49&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="The function noBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="5" severity="error" message="The function emptyBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="5" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="7" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="5" severity="error" message="Function ifGuard has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="9" column="5" severity="error" message="The function ifGuard is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="13" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="12" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="13" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="13" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="15" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="18" column="5" severity="error" message="Function ifGuardWithBody has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="18" column="5" severity="error" message="The function ifGuardWithBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="13" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="24" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="25" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="25" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="27" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="30" column="5" severity="error" message="Function tooComplicatedGuard has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="30" column="5" severity="error" message="The function tooComplicatedGuard is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="13" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="40" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="41" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="41" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="43" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="46" column="5" severity="error" message="Function elvisGuard has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="46" column="5" severity="error" message="The function elvisGuard is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="50" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="50" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="52" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="55" column="5" severity="error" message="Function ifGuardNotFirst has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="55" column="5" severity="error" message="The function ifGuardNotFirst is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="58" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="58" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="60" column="13" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="61" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="64" column="5" severity="error" message="Function elvisGuardNotFirst has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="64" column="5" severity="error" message="The function elvisGuardNotFirst is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="67" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="67" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="70" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="73" column="5" severity="error" message="Function interleaved has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="73" column="5" severity="error" message="The function interleaved is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="5" severity="error" message="Function annotatedGuard has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="81" column="5" severity="error" message="The function annotatedGuard is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="89" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="5" severity="error" message="Function multipleGuards has 6 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="90" column="5" severity="error" message="The function multipleGuards is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="103" column="12" severity="error" message="A is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="104" column="14" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="104" column="14" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="109" column="7" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="109" column="7" severity="error" message="SuperFirst is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="110" column="18" severity="error" message="Function a has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="115" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="116" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="120" column="7" severity="error" message="SuperBetween is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="121" column="18" severity="error" message="Function a has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="125" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="126" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="130" column="7" severity="error" message="SuperLast is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="131" column="18" severity="error" message="Function a has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="134" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="135" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="141" column="5" severity="error" message="Function threeReturns has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="141" column="5" severity="error" message="The function threeReturns is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="143" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="144" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="144" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="145" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="145" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="147" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="150" column="5" severity="error" message="The function twoReturns is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="152" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="153" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="153" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="155" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="158" column="5" severity="error" message="Function test has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="158" column="5" severity="error" message="The function test is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="160" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="161" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="161" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="162" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="162" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="164" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="167" column="5" severity="error" message="Function factorial has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="167" column="5" severity="error" message="The function factorial is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="169" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="170" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="170" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="171" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="171" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="173" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="176" column="5" severity="error" message="Function fac has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="176" column="5" severity="error" message="The function fac is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="178" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="179" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="179" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="180" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="180" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="182" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="185" column="5" severity="error" message="Function fansOfFactorial has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="185" column="5" severity="error" message="The function fansOfFactorial is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="187" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="188" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="188" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="189" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="189" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="191" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="194" column="5" severity="error" message="The function withInnerObject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="197" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="204" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="205" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="208" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="211" column="5" severity="error" message="Function withTwoInnerObjectsExceeded has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="211" column="5" severity="error" message="The function withTwoInnerObjectsExceeded is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="216" column="21" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="223" column="13" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="231" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="232" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="232" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="233" column="9" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="233" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="236" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="239" column="5" severity="error" message="The function labeledFromLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="242" column="37" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="243" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="247" column="5" severity="error" message="The function explicitLabel is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="248" column="18" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="248" column="21" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="248" column="24" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="248" column="35" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="249" column="19" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="249" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="250" column="19" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="250" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="255" column="7" severity="error" message="A class should always override hashCode when overriding equals and the other way around." source="detekt.EqualsWithHashCodeExist" />
+	<error line="255" column="7" severity="error" message="B is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="256" column="9" severity="error" message="The property data is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="258" column="9" severity="error" message="Function scoped has 5 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="258" column="9" severity="error" message="The function scoped is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="262" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="263" column="28" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="274" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="274" column="9" severity="error" message="Function back ticked has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="274" column="9" severity="error" message="The function back ticked is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="277" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="280" column="5" severity="error" message="property `property` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="280" column="9" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="290" column="5" severity="error" message="Function selfLabeled has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="290" column="5" severity="error" message="The function selfLabeled is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="291" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="292" column="23" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="293" column="11" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="293" column="24" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="296" column="5" severity="error" message="The function labeledInLambdaToFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="298" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="299" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="301" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="304" column="12" severity="error" message="Function unlabeledInLambda has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="304" column="12" severity="error" message="The function unlabeledInLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="309" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="312" column="5" severity="error" message="The function nestedLambdas is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="313" column="18" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="315" column="32" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="316" column="32" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="318" column="36" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="320" column="17" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="321" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="324" column="5" severity="error" message="The function nestedNamed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="325" column="9" severity="error" message="Function inner has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="328" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="333" column="5" severity="error" message="The function anonymousInside is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="334" column="13" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="343" column="5" severity="error" message="The property topLevelAnonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="343" column="25" severity="error" message="Function null has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="349" column="5" severity="error" message="Function accessorInLocalObject has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="349" column="5" severity="error" message="The function accessorInLocalObject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="358" column="25" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="364" column="5" severity="error" message="The function lambdaInNestedFunInLambda is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="366" column="13" severity="error" message="Function local has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="369" column="20" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="371" column="19" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="371" column="28" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="376" column="5" severity="error" message="Function returnsInExpressions has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="376" column="5" severity="error" message="The function returnsInExpressions is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="379" column="30" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="379" column="30" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="383" column="5" severity="error" message="Function guardVariants has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="383" column="5" severity="error" message="The function guardVariants is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="386" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="389" column="5" severity="error" message="Function guardWithElse has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="389" column="5" severity="error" message="The function guardWithElse is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="395" column="5" severity="error" message="Function guardLabeledStatement has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="395" column="5" severity="error" message="The function guardLabeledStatement is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="396" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="401" column="5" severity="error" message="Function guardReturnInCondition has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="401" column="5" severity="error" message="The function guardReturnInCondition is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="404" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="407" column="5" severity="error" message="Function guardNestedLambdaFirst has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="407" column="5" severity="error" message="The function guardNestedLambdaFirst is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="409" column="30" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="416" column="5" severity="error" message="Function guardParenthesizedElvis has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="416" column="5" severity="error" message="The function guardParenthesizedElvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="417" column="18" severity="error" message="Parentheses in (return 0) are unnecessary and can be replaced with: return 0" source="detekt.UnnecessaryParentheses" />
+	<error line="422" column="5" severity="error" message="Function guardElvisInArgument has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="422" column="5" severity="error" message="The function guardElvisInArgument is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="428" column="5" severity="error" message="Function guardSafeSuper has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="428" column="5" severity="error" message="The function guardSafeSuper is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="432" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="435" column="5" severity="error" message="Function guardEmptyThen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="435" column="5" severity="error" message="The function guardEmptyThen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="436" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyIfBlock" />
+	<error line="440" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="443" column="5" severity="error" message="Function guardMultiAnnotated has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="443" column="5" severity="error" message="The function guardMultiAnnotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="448" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="451" column="5" severity="error" message="Function guardElseIf has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="451" column="5" severity="error" message="The function guardElseIf is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="454" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="457" column="5" severity="error" message="Function guardBlockNotLast has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="457" column="5" severity="error" message="The function guardBlockNotLast is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="463" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="466" column="5" severity="error" message="Function guardWhen has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="466" column="5" severity="error" message="The function guardWhen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="471" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="474" column="5" severity="error" message="Function guardAssignment has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="474" column="5" severity="error" message="The function guardAssignment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="481" column="5" severity="error" message="Function guardOnlyGuards has 4 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="481" column="5" severity="error" message="The function guardOnlyGuards is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="485" column="14" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="488" column="5" severity="error" message="Function guardThrowIsNotReturn has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="488" column="5" severity="error" message="The function guardThrowIsNotReturn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="489" column="26" severity="error" message="A call to the default constructor of an exception was detected. Instead one of the constructor overloads should be called. This allows to provide more meaningful exceptions." source="detekt.ThrowingExceptionsWithoutMessageOrCause" />
+	<error line="492" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="495" column="7" severity="error" message="Ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="502" column="5" severity="error" message="initializer blocks should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="504" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="505" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="506" column="19" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="511" column="11" severity="error" message="WithDefault is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="512" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="512" column="9" severity="error" message="Function m has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="512" column="9" severity="error" message="The function m is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="515" column="16" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="518" column="9" severity="error" message="The function abstractOne is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="523" column="47" severity="error" message="The function complex has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="523" column="47" severity="error" message="Function complex has 3 return statements which exceeds the limit of 2." source="detekt.ReturnCount" />
+	<error line="526" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="530" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="533" column="12" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+</file>
+</checkstyle>

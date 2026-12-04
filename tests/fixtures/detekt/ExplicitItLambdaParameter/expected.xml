@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="3" column="5" severity="error" message="The function f1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="27" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="7" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="5" severity="error" message="The function f2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="18" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaParameter" />
+	<error line="11" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="11" column="5" severity="error" message="The function f3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="5" severity="error" message="The function f4a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="19" column="5" severity="error" message="The function f4b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="23" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="23" column="5" severity="error" message="The function f5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="24" column="12" severity="error" message="Parentheses in ({ value: Int -&gt; value.inc() }) are unnecessary and can be replaced with: { value: Int -&gt; value.inc() }" source="detekt.UnnecessaryParentheses" />
+	<error line="27" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="27" column="5" severity="error" message="The function f6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="33" column="5" severity="error" message="The function f7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="18" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaMultipleParameters" />
+	<error line="37" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="37" column="5" severity="error" message="The function f8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="12" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="39" column="14" severity="error" message="Lambda parameter names should match the pattern: [a-z][A-Za-z0-9]*|_" source="detekt.LambdaParameterNaming" />
+	<error line="39" column="14" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="40" column="12" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaParameter" />
+	<error line="41" column="12" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="41" column="18" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="43" column="9" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="45" column="12" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="46" column="24" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="50" column="43" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="51" column="13" severity="error" message="Parentheses in (@Suppress(&quot;x&quot;) { it: Int -&gt; it }) are unnecessary and can be replaced with: { it: Int -&gt; it }" source="detekt.UnnecessaryParentheses" />
+	<error line="51" column="29" severity="error" message="`it` should not be used as name for a lambda parameter." source="detekt.ExplicitItLambdaParameter" />
+	<error line="52" column="27" severity="error" message="This explicit usage of `it` as the lambda parameter name can be omitted." source="detekt.ExplicitItLambdaParameter" />
+	<error line="57" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="5" severity="error" message="The function suppressedInside is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

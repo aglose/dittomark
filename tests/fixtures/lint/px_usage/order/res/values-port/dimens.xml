@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="s0">12dp</dimen>
+    <dimen name="s1">12dp</dimen>
+    <dimen name="s2">12dp</dimen>
+    <dimen name="s3">12dp</dimen>
+    <dimen name="s4">12dp</dimen>
+    <dimen name="s5">12dp</dimen>
+    <dimen name="s6">12dp</dimen>
+    <dimen name="s7">12dp</dimen>
+    <dimen name="s8">12dp</dimen>
+</resources>

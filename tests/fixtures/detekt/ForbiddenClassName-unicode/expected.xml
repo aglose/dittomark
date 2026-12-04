@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="7" column="7" severity="error" message="Class name a&#xa0;Holder is forbidden as it matches: .*.Holder" source="detekt.ForbiddenClassName" />
+	<error line="9" column="7" severity="error" message="Class name &#xa0;code is forbidden as it matches: .code" source="detekt.ForbiddenClassName" />
+	<error line="10" column="7" severity="error" message="Class name &#x1f600;code is forbidden as it matches: .code" source="detekt.ForbiddenClassName" />
+	<error line="11" column="7" severity="error" message="Class name &#x1f600;&#x1f600;Holder is forbidden as it matches: .*.Holder" source="detekt.ForbiddenClassName" />
+</file>
+<file name="Cases.kt">
+	<error line="4" column="7" severity="error" message="Class name &#xdc;code is forbidden as it matches: .code" source="detekt.ForbiddenClassName" />
+	<error line="6" column="7" severity="error" message="Class name Xcode is forbidden as it matches: .code" source="detekt.ForbiddenClassName" />
+	<error line="7" column="7" severity="error" message="Class name &#x5b57;Holder is forbidden as it matches: .*.Holder" source="detekt.ForbiddenClassName" />
+	<error line="8" column="7" severity="error" message="Class name &#x5b57;&#x5b57;Holder is forbidden as it matches: .*.Holder" source="detekt.ForbiddenClassName" />
+	<error line="10" column="7" severity="error" message="Class name Gr&#xf6;&#xdf;e is forbidden as it matches: Gr..e, Gr&#xf6;&#xdf;.*, .*&#xf6;.*" source="detekt.ForbiddenClassName" />
+	<error line="11" column="7" severity="error" message="Class name Gr&#xf6;sse is forbidden as it matches: .*&#xf6;.*" source="detekt.ForbiddenClassName" />
+</file>
+</checkstyle>

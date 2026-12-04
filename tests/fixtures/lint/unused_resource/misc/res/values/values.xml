@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="not_trimmed_in_attribute">x</string>
+    <string name="dotted.in.manifest">x</string>
+    <string name="manifest_text">x</string>
+    <string name="manifest_cdata">x</string>
+    <string name="tools_only">x</string>
+    <string name="namespaced">x</string>
+    <string name="private_override">x</string>
+    <string name="with_space">x</string>
+    <string name="null">x</string>
+    <string name="theme_ref">x</string>
+    <string name="unused">x</string>
+    <color name="grad_start">#fff</color>
+    <color name="in_selector">#fff</color>
+    <color name="in_mipmap">#fff</color>
+    <dimen name="in_anim">1dp</dimen>
+    <attr name="themeFromAttr" format="reference" />
+    <attr name="shortTheme" format="reference" />
+</resources>

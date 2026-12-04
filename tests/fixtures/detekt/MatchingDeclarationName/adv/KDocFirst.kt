@@ -1,0 +1,2 @@
+/** KDoc. */
+class Other

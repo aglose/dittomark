@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="5" severity="error" message="The function fifteen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="5" severity="error" message="The function sixteen appears to be too complex based on Cognitive Complexity (complexity: 16). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="22" column="5" severity="error" message="The function sixteen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="7" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="9" severity="error" message="The function sixteen in a class appears to be too complex based on Cognitive Complexity (complexity: 16). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="39" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="39" column="9" severity="error" message="The function sixteen in a class is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="41" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="45" column="53" severity="error" message="The caught exception is swallowed. The original exception could be lost." source="detekt.SwallowedException" />
+	<error line="45" column="53" severity="error" message="The caught exception is too generic. Prefer catching specific exceptions to the case that is currently handled." source="detekt.TooGenericExceptionCaught" />
+	<error line="45" column="75" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="53" column="52" severity="error" message="The function generic appears to be too complex based on Cognitive Complexity (complexity: 16). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="53" column="52" severity="error" message="The function generic has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="54" column="9" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="55" column="13" severity="error" message="The loop contains more than one break or continue statement. The code should be refactored to increase readability." source="detekt.LoopWithTooManyJumpStatements" />
+	<error line="56" column="32" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="57" column="29" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="66" column="9" severity="error" message="The function outerHolds appears to be too complex based on Cognitive Complexity (complexity: 20). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="66" column="9" severity="error" message="The function outerHolds is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="5" severity="error" message="property `anonymous` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="80" column="9" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="21" severity="error" message="The function &lt;no name provided&gt; appears to be too complex based on Cognitive Complexity (complexity: 16). Defined maximum allowed complexity for methods is set to &apos;15&apos;" source="detekt.CognitiveComplexMethod" />
+	<error line="97" column="9" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

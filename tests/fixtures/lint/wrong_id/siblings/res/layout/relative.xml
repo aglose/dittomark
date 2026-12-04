@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <Button android:id="@+id/a" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- siblings, written either way -->
+    <Button android:id="@+id/b" android:layout_below="@id/a" android:layout_toRightOf="@+id/a" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- a forward reference -->
+    <Button android:id="@+id/c" android:layout_above="@+id/d" android:layout_width="1dp" android:layout_height="1dp" />
+    <Button android:id="@id/d" android:layout_above="@+id/c" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- itself: reported only when written exactly as its own id is -->
+    <Button android:id="@+id/self" android:layout_below="@+id/self" android:layout_width="1dp" android:layout_height="1dp" />
+    <Button android:id="@+id/self2" android:layout_below="@id/self2" android:layout_width="1dp" android:layout_height="1dp" />
+    <Button android:id="@id/self3" android:layout_alignTop="@id/self3" android:layout_alignBottom="@+id/self3" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- the layout itself is not a sibling of its children -->
+    <Button android:id="@+id/e" android:layout_below="@id/root" android:layout_width="1dp" android:layout_height="1dp" />
+    <LinearLayout android:id="@+id/box" android:layout_width="1dp" android:layout_height="1dp">
+        <!-- not a child of the RelativeLayout: not looked at -->
+        <Button android:id="@+id/inner" android:layout_below="@id/a" android:layout_width="1dp" android:layout_height="1dp" />
+    </LinearLayout>
+    <!-- a view inside a sibling is not a sibling -->
+    <Button android:id="@+id/f" android:layout_below="@id/inner" android:layout_toLeftOf="@+id/inner" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- attributes that are not layout parameters, or not in the android or app namespace -->
+    <Button android:id="@+id/g" android:labelFor="@id/inner" tools:layout_below="@id/inner" layout_below="@id/inner" android:layout_width="1dp" android:layout_height="1dp" />
+    <Button android:id="@+id/h" app:layout_anchor="@id/inner" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- a nested RelativeLayout is checked on its own -->
+    <RelativeLayout android:id="@+id/nested" android:layout_below="@id/h" android:layout_width="1dp" android:layout_height="1dp">
+        <Button android:id="@+id/n1" android:layout_below="@id/a" android:layout_width="1dp" android:layout_height="1dp" />
+        <Button android:id="@+id/n2" android:layout_below="@id/n1" android:layout_width="1dp" android:layout_height="1dp" />
+        <Button android:id="@+id/n3" android:layout_below="@id/nested" android:layout_width="1dp" android:layout_height="1dp" />
+    </RelativeLayout>
+    <!-- a view without an id of its own -->
+    <Button android:layout_below="@id/a" android:layout_above="@id/n1" android:layout_width="1dp" android:layout_height="1dp" />
+    <!-- an include with an id is a sibling by that id -->
+    <include android:id="@+id/inc" layout="@layout/other" />
+    <Button android:id="@+id/i" android:layout_below="@id/inc" android:layout_width="1dp" android:layout_height="1dp" />
+    <include android:id="@+id/inc2" layout="@layout/other" android:layout_below="@id/n2" />
+</RelativeLayout>

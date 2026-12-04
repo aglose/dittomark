@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- a file that has such a string is recorded whole, and later files overwrite earlier ones -->
+    <string name="gb_cancel">Cancel</string>
+    <string name="overridden">Right then</string>
+</resources>

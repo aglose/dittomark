@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.Light" />
+    <style name="Field">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="Field.Email">
+        <item name="android:inputType">textEmailAddress</item>
+    </style>
+    <style name="Field.Password">
+        <item name="android:inputType">textPassword</item>
+    </style>
+    <style name="Field.Plain" />
+    <style name="Field.Number" parent="Field">
+        <item name="android:inputType">number</item>
+    </style>
+    <style name="Field.Borrowed" parent="@style/Field.Email" />
+    <style name="Label" parent="android:TextAppearance.Material.Body1">
+        <item name="android:textAllCaps">true</item>
+    </style>
+</resources>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="BacktickPackage.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file BacktickPackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="9" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+</file>
+<file name="Bom.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Bom.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="BomNewlinePackage.kt">
+	<error line="2" column="2" severity="error" message="The empty Kotlin file BomNewlinePackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="2" column="2" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="BomPackage.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file BomPackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="BomSpacePackage.kt">
+	<error line="1" column="3" severity="error" message="The empty Kotlin file BomSpacePackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="3" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="BomWhitespace.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file BomWhitespace.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="1" severity="error" message="Line 2 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="CommentPackage.kt">
+	<error line="1" column="9" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="CrLfPackage.kt">
+	<error line="2" column="1" severity="error" message="The empty Kotlin file CrLfPackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="DeepPackage.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file DeepPackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="Empty.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Empty.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="FileAnnotation.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="FormFeed.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file FormFeed.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="LeadingBlank.kt">
+	<error line="3" column="3" severity="error" message="The empty Kotlin file LeadingBlank.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="3" column="3" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="Nbsp.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Nbsp.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="NbspPackage.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="OnlyComment.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="OnlyImport.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="There should be exactly one empty line in between the package declaration and the list of imports." source="detekt.SpacingAfterPackageAndImports" />
+</file>
+<file name="OnlyPackage.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file OnlyPackage.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="14" severity="error" message="The file OnlyPackage.kt is not ending with a new line." source="detekt.NewLineAtEndOfFile" />
+</file>
+<file name="PackageComment.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageNbsp.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageNbsp.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageNewline.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageNewline.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageOnly.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageOnly.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageSemicolon.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageSemicolon.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="PackageThenSemicolon.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file PackageThenSemicolon.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+</file>
+<file name="Semicolon.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="Shebang.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="TabsAndCrLf.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file TabsAndCrLf.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="Line 1 ends with a whitespace." source="detekt.TrailingWhitespace" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="Whitespace.kt">
+	<error line="1" column="1" severity="error" message="The empty Kotlin file Whitespace.kt can be removed." source="detekt.EmptyKotlinFile" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="Line 3 ends with a whitespace." source="detekt.TrailingWhitespace" />
+</file>
+<file name="WithCode.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function myFunction is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="ZeroWidthSpace.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+</checkstyle>

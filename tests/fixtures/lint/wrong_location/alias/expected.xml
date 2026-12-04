@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="WrongFolder"
+        severity="Fatal"
+        message="This file should be placed in a `values`/ folder, not a `layout`/ folder"
+        category="Correctness"
+        priority="8"
+        summary="Resource file in the wrong `res` folder"
+        explanation="Resource files are sometimes placed in the wrong folder, and it can lead to subtle bugs that are hard to understand. This check looks for problems in this area, such as attempting to place a layout &quot;alias&quot; file in a `layout/` folder rather than the `values/` folder where it belongs."
+        errorLine1="&lt;resources>"
+        errorLine2=" ~~~~~~~~~">
+        <location
+            file="res/layout/alias.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="WrongFolder"
+        severity="Fatal"
+        message="This file should be placed in a `values`/ folder, not a `layout`/ folder"
+        category="Correctness"
+        priority="8"
+        summary="Resource file in the wrong `res` folder"
+        explanation="Resource files are sometimes placed in the wrong folder, and it can lead to subtle bugs that are hard to understand. This check looks for problems in this area, such as attempting to place a layout &quot;alias&quot; file in a `layout/` folder rather than the `values/` folder where it belongs."
+        errorLine1="&lt;!-- an alias --> &lt;resources xmlns:tools=&quot;http://schemas.android.com/tools&quot;>"
+        errorLine2="                   ~~~~~~~~~">
+        <location
+            file="res/layout-land/alias2.xml"
+            line="2"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="WrongFolder"
+        severity="Fatal"
+        message="This file should be placed in a `values`/ folder, not a `layout`/ folder"
+        category="Correctness"
+        priority="8"
+        summary="Resource file in the wrong `res` folder"
+        explanation="Resource files are sometimes placed in the wrong folder, and it can lead to subtle bugs that are hard to understand. This check looks for problems in this area, such as attempting to place a layout &quot;alias&quot; file in a `layout/` folder rather than the `values/` folder where it belongs."
+        errorLine1=" &lt;resources/>"
+        errorLine2=" ~~~~~~~~~~~~">
+        <location
+            file="res/layout/empty.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="WrongFolder"
+        severity="Fatal"
+        message="This file should be placed in a `values`/ folder, not a `layout`/ folder"
+        category="Correctness"
+        priority="8"
+        summary="Resource file in the wrong `res` folder"
+        explanation="Resource files are sometimes placed in the wrong folder, and it can lead to subtle bugs that are hard to understand. This check looks for problems in this area, such as attempting to place a layout &quot;alias&quot; file in a `layout/` folder rather than the `values/` folder where it belongs."
+        errorLine1="  &lt;resources>&lt;item name=&quot;alias4&quot; type=&quot;layout&quot;>@layout/real&lt;/item>&lt;/resources>"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/oneline.xml"
+            line="2"
+            column="3"/>
+    </issue>
+
+</issues>

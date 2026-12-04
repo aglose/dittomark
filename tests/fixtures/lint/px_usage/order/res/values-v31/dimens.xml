@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="s0">7dp</dimen>
+    <dimen name="s1">7dp</dimen>
+    <dimen name="s2">7dp</dimen>
+    <dimen name="s3">7dp</dimen>
+    <dimen name="s4">7dp</dimen>
+    <dimen name="s5">7dp</dimen>
+    <dimen name="s6">7dp</dimen>
+    <dimen name="s7">7dp</dimen>
+    <dimen name="s8">7dp</dimen>
+    <dimen name="s9">7dp</dimen>
+</resources>

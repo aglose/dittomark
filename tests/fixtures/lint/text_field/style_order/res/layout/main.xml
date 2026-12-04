@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/DefaultFirst" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/LandBeforeDefault" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/V21BeforeDefault" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/LandFirst" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/NightFirst" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/V21First" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/DefaultSilent" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/FirstFile" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" style="@style/SecondFile" />
+</LinearLayout>

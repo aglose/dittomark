@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- phone -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@id/phone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="phone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/PHONE" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/Phone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phoneNumber" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phonenumber" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone_number" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/myphone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/telephone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/my_phone_field" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/myPhoneField" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/xphonex" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/my_phones" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/cellPhone2" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="phone" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="text|phone" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="text" android:phoneNumber="true" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="text" app:phoneNumber="true" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="number" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone" android:inputType="" />
+    <!-- numbers -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/height" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/size" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/length" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/weight" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/number" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/item_width" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/itemHeight" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/textSize" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/fontsize" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/sizeable" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/size_in_bytes" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/sizeInBytes" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/Number" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/numbers" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/lengthy" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/wavelength" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/line_number_field" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/widthheight" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width" android:inputType="number" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width" android:inputType="numberDecimal" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width" android:inputType="numberSigned|numberDecimal" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width" android:inputType="phone" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width" android:inputType="textPhonetic" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone_width" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone_width" android:inputType="phone" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/width_phone" android:inputType="number" />
+    <!-- password -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/Password" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/passwordConfirm" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/passwordconfirm" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/confirm_password" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/mypassword" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/xpasswordx" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/user_password_again" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/passwd" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="textPassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="textVisiblePassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="numberPassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="text" android:password="true" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="text" android:password="false" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password" android:inputType="textpassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password_length" android:inputType="textPassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/password_phone" android:inputType="textPassword" />
+    <!-- email -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/emailAddress" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/emailaddress" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/user_email" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/useremail" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/e_mail" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/emails_list" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/xemailx" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email" android:inputType="textEmailAddress" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email" android:inputType="textWebEmailAddress" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email" android:inputType="textEmailSubject" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email" android:inputType="textemail" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email_password" android:inputType="textEmailAddress" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email_password" android:inputType="textPassword" />
+    <!-- pin -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/user_pin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/userPin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/spin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pinCode" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin_code" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/PIN" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin_pin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pinPin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pinpin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pi" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin" android:inputType="numberPassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin" android:inputType="number" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin" android:inputType="textPassword" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin" android:inputType="text" android:password="true" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email_pin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/email_pin" android:inputType="textEmailAddress" />
+    <!-- uri and date -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/uri" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/URL" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/website_url" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/urlField" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_field" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/curl" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/urls" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/siteUri" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/siteuri" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/date" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/birth_date" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/birthDate" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/update" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/dateOfBirth" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/dated" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_date" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/dateUrl" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/uri_url" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/date_date" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url" android:inputType="textUri" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/date" android:inputType="date" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/date" android:inputType="datetime" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/date" android:inputType="time" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_date" android:inputType="textUri" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_date" android:inputType="date" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_date" android:inputType="textUri|date" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/url_pin" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/pin_url" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/date_pin" android:inputType="date" />
+    <!-- the id itself -->
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/editText1" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="editTextPhone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/editTextPhone" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="editText" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/name" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@android:id/text1" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:id="@+id/phone&#95;x" android:inputType="text" />
+    <EditText android:layout_width="1dp" android:layout_height="1dp" android:inputType="text" app:id="@+id/phone" />
+    <EditText
+        android:id="@+id/phone"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:inputType="text" />
+    <EditText
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:inputType="text"
+        android:id="@+id/url_date" />
+    <EditText
+        android:id="@+id/phone"
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:inputType="TODO" />
+</LinearLayout>

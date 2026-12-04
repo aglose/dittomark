@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <data>
+        <variable name="vm" type="test.pkg.Vm" />
+    </data>
+    <LinearLayout
+        android:id="@+id/bound_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <!-- Ids of a data binding layout are fields of the binding class: never reported. -->
+        <TextView
+            android:id="@+id/bound_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@{context.getString(R.string.by_r) + R.string.by_r_twice + vm.R.string.after_dot + aR.string.after_letter}"
+            android:hint="@={vm.text}"
+            android:tag="@{@plurals/in_call(vm.count)}"
+            android:text="@{vm.flag ? @string/yes : @string/no}"
+            android:textSize="@{vm.flag &amp;&amp; vm.count > 0 ? @dimen/big : @dimen/small}"
+            android:visibility="@{vm.flag ? android.view.View.VISIBLE : android.view.View.GONE}"
+            app:error="@{@android:string/ok}"
+            app:labelRef="@{@+id/created_in_expression}"
+            app:twoWay="@={@string/two_way}" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text='@{vm.flag ? "@string/in_quotes" : `x`}' />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{R.string.x.y + R.strings.wrong + R.string}" />
+    </LinearLayout>
+</layout>

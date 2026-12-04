@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- an entry that ends in * stands for the word and what follows it -->
+    <string name="glob">Ein Appartmenthaus</string>
+    <string name="glob_needs_rest">Ein Appartment</string>
+    <string name="glob_lower">Ein appartmenthaus</string>
+    <string name="glob_lower_entry">Das ist asymetrische</string>
+    <string name="glob_lower_entry_capital">Asymetrische Formen</string>
+    <string name="glob_bytes">Für das Appartmenthaus</string>
+    <string name="glob_bytes_needs_rest">Für das Appartment</string>
+    <string name="glob_bytes_accent">Für die Argenturfür</string>
+    <string name="glob_then_digit">Ein Appartmenthaus2</string>
+    <!-- an entry with a space runs on into the next word -->
+    <string name="two_words">Das ist all zu viel</string>
+    <string name="two_words_last">Das ist all zu</string>
+    <string name="two_words_first_only">Das ist all</string>
+    <string name="two_words_two_spaces">Das ist all  zu viel</string>
+    <string name="two_words_newline">Das ist all
+        zu viel</string>
+    <string name="two_words_capital">All zu viel</string>
+    <string name="two_words_two_choices">Wir sind am einem Ort</string>
+    <string name="two_words_bytes">Für all zu viel</string>
+    <string name="two_words_capitalized_as">Das ist in englisch</string>
+    <string name="two_words_capitalized_right">Das ist in Englisch</string>
+    <string name="two_words_lower_as">Der Numerus Clausus</string>
+    <string name="four_words">Er war Zeit seines Lebens da</string>
+    <string name="with_hyphen">Die us-amerikanischen Filme</string>
+    <!-- case -->
+    <string name="entry_capital">In Aaachen</string>
+    <string name="entry_capital_lower">In aaachen</string>
+    <string name="entry_capital_upper">In AAACHEN</string>
+    <string name="entry_lower_capital">Aberufen wurde es</string>
+    <string name="bytes_entry_capital">Für Aaachen</string>
+    <string name="bytes_entry_capital_lower">Für aaachen</string>
+    <string name="bytes_entry_lower_capital">Für Aberufen</string>
+    <string name="bytes_entry_lower_upper">Für ABERUFEN</string>
+    <!-- entries beyond ASCII -->
+    <string name="accent_in_word">Es ist abgeschloßen</string>
+    <string name="accent_first">Eine Äusserung</string>
+    <string name="accent_first_lower">Eine äusserung</string>
+    <string name="english_typo">teh message</string>
+    <string name="repeated_allowed">die die und der der</string>
+    <string name="common_typo">Ein andriod Telefon</string>
+</resources>

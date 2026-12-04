@@ -1,0 +1,5 @@
+style:
+  ReturnCount:
+    active: true
+    excludeLabeled: true
+    excludeReturnFromLambda: false

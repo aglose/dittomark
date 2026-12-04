@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <dimen name="dp_in_land">15dp</dimen>
+    <dimen name="dp_in_two">16dp</dimen>
+    <dimen name="dp_in_default_and_land">17dp</dimen>
+    <dimen name="ignored_in_land" tools:ignore="SpUsage">10dp</dimen>
+</resources>

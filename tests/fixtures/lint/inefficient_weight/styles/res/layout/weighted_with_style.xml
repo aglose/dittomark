@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- the style sets 0dp -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/W0" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the style sets 100dp: reported with it -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/W100" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- inherited through the dotted name: reported -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/W100.Child" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- three configurations, none 0: the last one lint holds is named -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/WMulti" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- one configuration sets 0dp -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/WMulti2" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the item twice in one style: the later one -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/WDup" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the parent's value comes after the style's own, and is the one named -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/WChain" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the parent sets 0dp -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/WChain0" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- a reference is not resolved -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/WRef" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the style sets no width: undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/NoOrientation" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- no such style: undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/Missing" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the framework's: undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@android:style/Widget" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="?attr/myAttr" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="?attr/unknown" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- gives up on the parent: undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/MissingParentRef" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- undefined -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/FrameworkBare" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- vertical: the height is asked for; the value is trimmed -->
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/W100" android:layout_width="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- the child spans lines: lint points at its name -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView
+            style="@style/W100"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- suppressed on the child -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/W100" android:layout_height="wrap_content" android:layout_weight="1" tools:ignore="InefficientWeight" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <!-- with a size on the element the style is not asked -->
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView style="@style/W0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_weight="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+</FrameLayout>

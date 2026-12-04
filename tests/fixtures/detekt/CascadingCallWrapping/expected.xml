@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="5" column="20" severity="error" message="Chained call `plus(&quot;z&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="8" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="10" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="26" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="7" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="12" column="7" severity="error" message="Class &apos;N&apos; with &apos;13&apos; functions detected. The maximum allowed functions per class is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="12" column="7" severity="error" message="N is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="13" column="9" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="14" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="15" column="9" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="16" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="13" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="18" column="9" severity="error" message="The function h is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="18" severity="error" message="The function get is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="18" severity="error" message="The function invoke is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="21" column="18" severity="error" message="The function not is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="18" severity="error" message="The function unaryMinus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="18" severity="error" message="The function unaryPlus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="18" severity="error" message="The function inc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="18" severity="error" message="The function dec is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="18" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="15" severity="error" message="The function and is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="5" severity="error" message="property `back tick` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="28" column="9" severity="error" message="The property back tick is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="9" severity="error" message="Variable names should match the pattern: [a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="29" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="29" column="9" severity="error" message="The function back tick fun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="7" severity="error" message="Positions is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="21" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="9" severity="error" message="The property p1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="35" column="9" severity="error" message="The property p2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="14" severity="error" message="Chained call `h()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="37" column="9" severity="error" message="The property p3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="16" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="40" column="9" severity="error" message="The property p4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="43" column="22" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="48" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="52" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="54" column="9" severity="error" message="The function defaults is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="56" column="12" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="58" column="9" severity="error" message="The function template is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="59" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="60" column="12" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="62" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="63" column="13" severity="error" message="The property k is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="67" column="16" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="67" column="22" severity="error" message="The property n is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="68" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="69" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="71" column="22" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="74" column="18" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="74" column="18" severity="error" message="The function m is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="5" severity="error" message="property `literal` should be declared before secondary constructors." source="detekt.ClassOrdering" />
+	<error line="77" column="9" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="79" column="18" severity="error" message="Chained call `toString()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="82" column="5" severity="error" message="method `annotated()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="83" column="20" severity="error" message="Chained call `plus(&quot;z&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="84" column="9" severity="error" message="The function annotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="86" column="11" severity="error" message="Delegating is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="21" severity="error" message="Chained call `trim()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="90" column="5" severity="error" message="The function selectors is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="92" column="12" severity="error" message="Chained call ``back tick`` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="94" column="12" severity="error" message="Chained call ``back tick fun`()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="96" column="14" severity="error" message="Chained call `g&lt;List&lt;Int&gt;&gt;(1 &lt; 2, &quot;a&amp;b&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="98" column="14" severity="error" message="Chained call `h { }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="100" column="14" severity="error" message="Chained call `h({ })` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="102" column="14" severity="error" message="Chained call `h() { }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="104" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="106" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="108" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="110" column="12" severity="error" message="Chained call `v` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="112" column="14" severity="error" message="Chained call `f(1, &quot;two&quot;, &apos;3&apos;, 4.0, null, true, c)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="112" column="31" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="114" column="14" severity="error" message="Chained call `f(&quot;${c
+            .f().f()}&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="115" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="117" column="17" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="119" column="14" severity="error" message="Tab character is in use." source="detekt.NoTabs" />
+	<error line="119" column="15" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="121" column="15" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="123" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="125" column="17" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="127" column="14" severity="error" message="Chained call `q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="129" column="15" severity="error" message="Chained call `q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="131" column="14" severity="error" message="Chained call `toString()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="133" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="135" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="137" column="14" severity="error" message="Chained call `n` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="142" column="5" severity="error" message="Parentheses in (c
+        .n) are unnecessary and can be replaced with: c
+        .n" source="detekt.UnnecessaryParentheses" />
+	<error line="146" column="5" severity="error" message="The function receiverWrappers is too long (62). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="146" column="5" severity="error" message="The function receiverWrappers is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="152" column="5" severity="error" message="Parentheses in (c
+        .f()) are unnecessary and can be replaced with: c
+        .f()" source="detekt.UnnecessaryParentheses" />
+	<error line="155" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="157" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="173" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="174" column="5" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="175" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="177" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="179" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="184" column="11" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="187" column="5" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="188" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="191" column="5" severity="error" message="Prefer using &apos;if&apos; for binary conditions instead of &apos;when&apos;." source="detekt.UseIfInsteadOfWhen" />
+	<error line="192" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="194" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="196" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="199" column="19" severity="error" message="Chained call `indices` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="199" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyForBlock" />
+	<error line="201" column="14" severity="error" message="Chained call `v` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="201" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyWhileBlock" />
+	<error line="203" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="204" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="206" column="14" severity="error" message="Chained call `h { return@h }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="206" column="24" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="208" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="211" column="5" severity="error" message="The function elvisShapes appears to be too complex based on Cyclomatic Complexity (complexity: 42). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="211" column="5" severity="error" message="The function elvisShapes is too long (85). The maximum length is 60." source="detekt.LongMethod" />
+	<error line="211" column="5" severity="error" message="The function elvisShapes is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="213" column="13" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="215" column="15" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="219" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="221" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="223" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="225" column="12" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="227" column="12" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="229" column="14" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="234" column="16" severity="error" message="Parentheses in (c
+        .f()) are unnecessary and can be replaced with: c
+        .f()" source="detekt.UnnecessaryParentheses" />
+	<error line="236" column="15" severity="error" message="Expression with labels increase complexity and affect maintainability." source="detekt.LabeledExpression" />
+	<error line="240" column="15" severity="error" message="Parentheses in (d
+        ?.q) are unnecessary and can be replaced with: d
+        ?.q" source="detekt.UnnecessaryParentheses" />
+	<error line="243" column="13" severity="error" message="Chained call `d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="245" column="13" severity="error" message="Chained call `d
+        ?.q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="252" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="254" column="13" severity="error" message="Chained call `c.f()
+        .f().f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="255" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="259" column="21" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="267" column="13" severity="error" message="Chained call `{ c }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="269" column="13" severity="error" message="Chained call `c.h {
+            println()
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="273" column="13" severity="error" message="Chained call `if (true) c else c
+            .f().f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="273" column="16" severity="error" message="Missing braces on this branch, add them." source="detekt.BracesOnIfStatements" />
+	<error line="274" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="276" column="12" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="278" column="13" severity="error" message="Chained call `c + c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="280" column="13" severity="error" message="Chained call `c and c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="282" column="13" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="284" column="13" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="284" column="22" severity="error" message="Parentheses in (d
+        ?.q?.q) are unnecessary and can be replaced with: d
+        ?.q?.q" source="detekt.UnnecessaryParentheses" />
+	<error line="285" column="14" severity="error" message="Chained call `q` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="287" column="15" severity="error" message="Chained call `return c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="289" column="15" severity="error" message="Chained call `throw IllegalStateException(&quot;a &lt; b &amp; c &gt; d \&quot;quoted\&quot; &apos;single&apos;&quot;)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="291" column="15" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="292" column="16" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="294" column="15" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="297" column="5" severity="error" message="The function deepChains is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="299" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="301" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="302" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="305" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="308" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="311" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="311" column="23" severity="error" message="Chained call `f(c
+            .f()
+            .f())` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="316" column="18" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="320" column="11" severity="error" message="Chained call `f(
+        )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="324" column="5" severity="error" message="The property topLevel is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="325" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="326" column="5" severity="error" message="The property topLevelLambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="327" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="328" column="5" severity="error" message="The function expressionBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="329" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="330" column="7" severity="error" message="The function ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="331" column="10" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="332" column="8" severity="error" message="The function ext2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="333" column="11" severity="error" message="Chained call `N()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="334" column="18" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="335" column="18" severity="error" message="Chained call `o` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="338" column="7" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="339" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="343" column="7" severity="error" message="PartlySuppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="345" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="347" column="9" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="348" column="14" severity="error" message="Chained call `f()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="349" column="9" severity="error" message="The property z is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="350" column="14" severity="error" message="Chained call `h {
+            @Suppress(&quot;CascadingCallWrapping&quot;)
+            val w = c
+                .f().f()
+            val e = @Suppress(&quot;CascadingCallWrapping&quot;) (d
+                ?.f() ?: c)
+            val g = d
+                ?.f() ?: @Suppress(&quot;CascadingCallWrapping&quot;) c
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="357" column="23" severity="error" message="Chained call `@Suppress(&quot;CascadingCallWrapping&quot;) c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="359" column="9" severity="error" message="The property u is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="360" column="14" severity="error" message="Chained call `f(@Suppress(&quot;CascadingCallWrapping&quot;) c
+            .f().f())` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property a0 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="14" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="6" column="5" severity="error" message="The property a1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="5" severity="error" message="The property a2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="5" severity="error" message="The property a3 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="16" column="5" severity="error" message="The property a4 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="16" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="19" column="5" severity="error" message="The property a5 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="16" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="22" column="5" severity="error" message="The property a6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="15" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="25" column="5" severity="error" message="The property b6 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="13" severity="error" message="Chained call `plus(0)` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="28" column="5" severity="error" message="The property a7 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="5" severity="error" message="The property a8 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="7" severity="error" message="Chained call `plus(
+        0
+    )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="46" column="5" severity="error" message="The property a9 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="5" severity="error" message="The property a10 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="56" column="5" severity="error" message="The property a11 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="60" column="5" severity="error" message="The property a12 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="14" severity="error" message="Chained call `42` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="63" column="5" severity="error" message="The property a13 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="14" severity="error" message="Chained call `run {
+  42
+}` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Directives.kt">
+	<error line="2" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="16" severity="error" message="Chained call `call` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="4" column="15" severity="error" message="Chained call `directives` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="7" column="18" severity="error" message="Chained call `List` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="9" column="18" severity="error" message="Chained call `Map` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="15" column="1" severity="error" message="kotlin.collections.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="17" column="1" severity="error" message="kotlin.io.path.* is a wildcard import. Replace it with fully qualified imports." source="detekt.WildcardImport" />
+	<error line="18" column="9" severity="error" message="Chained call `path` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="20" column="18" severity="error" message="Chained call `Regex` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="26" column="6" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="26" column="19" severity="error" message="Chained call ``Target`` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="26" column="19" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="31" column="5" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="18" severity="error" message="Chained call `emptyList()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+<file name="Extra.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;Extra&apos; does not match the name of the single top-level declaration &apos;Chain&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Chain is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="9" severity="error" message="The property self is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="The property maybe is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="9" severity="error" message="The function next is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="9" severity="error" message="The function maybeNext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="18" severity="error" message="The function get is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="18" severity="error" message="The function invoke is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="18" severity="error" message="The function not is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="18" severity="error" message="The function unaryMinus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="18" severity="error" message="The function inc is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="5" severity="error" message="The function receivers is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="17" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="21" column="15" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="23" column="24" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="25" column="19" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="27" column="17" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="29" column="17" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="32" column="5" severity="error" message="Parentheses in (c
+        .next()) are unnecessary and can be replaced with: c
+        .next()" source="detekt.UnnecessaryParentheses" />
+	<error line="47" column="5" severity="error" message="The function elvis appears to be too complex based on Cyclomatic Complexity (complexity: 15). The maximum allowed complexity for methods is set to &apos;14&apos;" source="detekt.CyclomaticComplexMethod" />
+	<error line="47" column="5" severity="error" message="The function elvis is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="49" column="23" severity="error" message="Chained call `d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="51" column="25" severity="error" message="Chained call `d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="53" column="17" severity="error" message="Chained call `d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="55" column="17" severity="error" message="Chained call `d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="57" column="23" severity="error" message="Chained call `c` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="58" column="13" severity="error" message="Parentheses in (c
+        ?.maybeNext()) are unnecessary and can be replaced with: c
+        ?.maybeNext()" source="detekt.UnnecessaryParentheses" />
+	<error line="64" column="23" severity="error" message="Chained call `d.next().next(
+        1
+    )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="68" column="23" severity="error" message="Chained call `return d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="75" column="19" severity="error" message="Chained call `d` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="77" column="23" severity="error" message="Chained call `throw IllegalStateException(
+        &quot;none&quot;
+    )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="82" column="5" severity="error" message="The function comments is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="24" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="93" column="17" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="95" column="34" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="98" column="5" severity="error" message="The function multiLineSelectors is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="105" column="11" severity="error" message="Chained call `next(
+            2
+        )` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="109" column="18" severity="error" message="Chained call `let {
+            it
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="113" column="17" severity="error" message="Chained call `run { self }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="117" column="17" severity="error" message="Chained call `self` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="120" column="21" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="123" column="16" severity="error" message="Chained call `next()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="129" column="5" severity="error" message="The function keywords is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="130" column="13" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="132" column="25" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="134" column="25" severity="error" message="Chained call `length` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="137" column="22" severity="error" message="Chained call `emptyList&lt;Int&gt;()` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="140" column="27" severity="error" message="Chained call `size` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+	<error line="144" column="5" severity="error" message="The function suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="5" severity="error" message="The function suppressedAtSelector is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="151" column="17" severity="error" message="Chained call `run {
+            @Suppress(&quot;CascadingCallWrapping&quot;)
+            self
+                .next().next()
+        }` should be wrapped to a new line since preceding calls were." source="detekt.CascadingCallWrapping" />
+</file>
+</checkstyle>

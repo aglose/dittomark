@@ -1,0 +1,5 @@
+naming:
+  ConstructorParameterNaming:
+    active: true
+    parameterPattern: '[A-Z][A-Z_]*'
+    privateParameterPattern: '_[a-z][A-Za-z0-9]*'

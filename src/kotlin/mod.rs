@@ -1,0 +1,41 @@
+//! Kotlin: lexer, parser and syntax tree.
+
+pub mod lexer;
+pub mod parser;
+pub mod syntax;
+pub mod token;
+
+pub use lexer::{lex, Lexed};
+pub use syntax::{KtFile, PNode, Tree, K};
+pub use token::{Comment, CommentKind, Soft, Tok, T};
+
+/// Everything one thread needs to parse Kotlin files, reused from file to file so that parsing
+/// allocates nothing once it has seen its largest file.
+#[derive(Default)]
+pub struct KtWorkspace {
+    pub lexed: Lexed,
+    pub pnodes: Vec<PNode>,
+    pub tree: Tree,
+    pub syntax_errors: u32,
+    /// Whether the last file parsed was a script (`parse_script`).
+    pub script: bool,
+}
+
+impl KtWorkspace {
+    pub fn parse(&mut self, src: &[u8]) {
+        self.script = false;
+        self.parse_inner(src);
+    }
+
+    /// Parse a Kotlin script (`.kts`): statements are allowed at the top level.
+    pub fn parse_script(&mut self, src: &[u8]) {
+        self.script = true;
+        self.parse_inner(src);
+    }
+
+    fn parse_inner(&mut self, src: &[u8]) {
+        lex(src, &mut self.lexed);
+        self.syntax_errors = parser::parse(&self.lexed.toks, &mut self.pnodes);
+        self.tree.build(&self.pnodes);
+    }
+}

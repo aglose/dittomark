@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">a</string>
+    <string name="only_fr">x</string>
+    <string name="dotted_base">x</string>
+    <string name="dotted.extra">x</string>
+    <string
+        name="multi_line">x</string>
+    <string name="fixed_only" translatable="false">x</string>
+    <string-array name="arr_fr">
+        <item>x</item>
+    </string-array>
+    <plurals name="pl_fr">
+        <item quantity="other">x</item>
+    </plurals>
+    <array name="plain_arr">
+        <item>x</item>
+    </array>
+    <integer-array name="int_arr">
+        <item>1</item>
+    </integer-array>
+    <item type="string" name="item_str">x</item>
+    <item type="array" name="item_arr">x</item>
+    <item type="dimen" name="item_dimen">1dp</item>
+    <item type="id" name="item_id"/>
+    <item type="bogus" name="item_bogus">x</item>
+    <item type="public" name="item_public">x</item>
+    <item type="macro" name="item_macro">x</item>
+    <item name="untyped">x</item>
+    <dimen name="d_fr">1dp</dimen>
+    <dimen name="gap">1dp</dimen>
+    <color name="col_fr">#000</color>
+    <bool name="b_fr">true</bool>
+    <integer name="i_fr">1</integer>
+    <fraction name="f_fr">5%</fraction>
+    <drawable name="dr_fr">#000</drawable>
+    <attr name="at_fr" format="string"/>
+    <style name="S_fr"/>
+    <declare-styleable name="DS_fr"/>
+    <id name="id_fr"/>
+    <public name="p_fr" type="string" id="0x7f010000"/>
+    <eat-comment/>
+    <macro name="m_fr">x</macro>
+    <overlayable name="o_fr"/>
+    <mipmap name="mm_fr">x</mipmap>
+    <layout name="lay_fr">x</layout>
+    <font name="font_fr">x</font>
+    <bogus name="bogus_fr">x</bogus>
+</resources>

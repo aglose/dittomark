@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <fragment
+        android:name="com.example.A"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <fragment
+        android:id="@+id/b"
+        android:name="com.example.B"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <fragment
+        android:tag="c"
+        android:name="com.example.C"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <fragment
+        tools:id="@+id/d"
+        tools:tag="d"
+        android:name="com.example.D"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <fragment class="com.example.E" id="@+id/e" tag="e" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:name="com.example.F"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <fragment android:name="com.example.G" /><fragment android:name="com.example.H" android:id="@+id/h"/>
+    </FrameLayout>
+</LinearLayout>

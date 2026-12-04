@@ -1,0 +1,1 @@
+package adversarialclass Cr {    val Cr_Member = 1}

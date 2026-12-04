@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="one_is_zero_too">
+        <item quantity="one">chose</item>
+        <item quantity="many">%d de choses</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+</resources>

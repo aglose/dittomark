@@ -1,0 +1,2 @@
+@Suppress("NewLineAtEndOfFile")
+class Test

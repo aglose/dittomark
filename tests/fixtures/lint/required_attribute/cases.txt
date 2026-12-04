@@ -1,0 +1,6 @@
+# case    issues given to lint's --check and lintel's --only    lintel's --min-sdk
+basic RequiredSize -
+no_theme RequiredSize -
+theme_named RequiredSize -
+theme_parent RequiredSize -
+theme_dotted RequiredSize -

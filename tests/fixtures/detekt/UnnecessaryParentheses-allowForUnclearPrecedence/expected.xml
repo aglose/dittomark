@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Branches.kt">
+	<error line="11" column="14" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="14" severity="error" message="Parentheses in ((a)) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="18" column="14" severity="error" message="Parentheses in (a - b) are unnecessary and can be replaced with: a - b" source="detekt.UnnecessaryParentheses" />
+	<error line="19" column="19" severity="error" message="Parentheses in (c &amp;&amp; c) are unnecessary and can be replaced with: c &amp;&amp; c" source="detekt.UnnecessaryParentheses" />
+	<error line="20" column="20" severity="error" message="Parentheses in (c || c) are unnecessary and can be replaced with: c || c" source="detekt.UnnecessaryParentheses" />
+	<error line="23" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="35" column="16" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="38" column="15" severity="error" message="Parentheses in (s) are unnecessary and can be replaced with: s" source="detekt.UnnecessaryParentheses" />
+	<error line="40" column="15" severity="error" message="Parentheses in (s ?: &quot;&quot;) are unnecessary and can be replaced with: s ?: &quot;&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="41" column="20" severity="error" message="Parentheses in (&quot;x&quot;) are unnecessary and can be replaced with: &quot;x&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="44" column="15" severity="error" message="Parentheses in (s ?: &quot;x&quot;) are unnecessary and can be replaced with: s ?: &quot;x&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="46" column="15" severity="error" message="Parentheses in (a as Int) are unnecessary and can be replaced with: a as Int" source="detekt.UnnecessaryParentheses" />
+	<error line="48" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="49" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="50" column="15" severity="error" message="Parentheses in (a in l) are unnecessary and can be replaced with: a in l" source="detekt.UnnecessaryParentheses" />
+	<error line="51" column="20" severity="error" message="Parentheses in (l) are unnecessary and can be replaced with: l" source="detekt.UnnecessaryParentheses" />
+	<error line="52" column="16" severity="error" message="Parentheses in (a is Int) are unnecessary and can be replaced with: a is Int" source="detekt.UnnecessaryParentheses" />
+	<error line="55" column="15" severity="error" message="Parentheses in (a..b) are unnecessary and can be replaced with: a..b" source="detekt.UnnecessaryParentheses" />
+	<error line="56" column="15" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="56" column="20" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+	<error line="57" column="17" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="58" column="15" severity="error" message="Parentheses in (l) are unnecessary and can be replaced with: l" source="detekt.UnnecessaryParentheses" />
+	<error line="60" column="15" severity="error" message="Parentheses in (::basics) are unnecessary and can be replaced with: ::basics" source="detekt.UnnecessaryParentheses" />
+	<error line="61" column="15" severity="error" message="Parentheses in (l) are unnecessary and can be replaced with: l" source="detekt.UnnecessaryParentheses" />
+	<error line="63" column="16" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="64" column="18" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="64" column="25" severity="error" message="Parentheses in (a + b) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="22" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="27" severity="error" message="Parentheses in (a + b) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="36" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="65" column="55" severity="error" message="Parentheses in (c &amp;&amp; c) are unnecessary and can be replaced with: c &amp;&amp; c" source="detekt.UnnecessaryParentheses" />
+	<error line="66" column="23" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="67" column="15" severity="error" message="Parentheses in (a.dec()) are unnecessary and can be replaced with: a.dec()" source="detekt.UnnecessaryParentheses" />
+	<error line="68" column="15" severity="error" message="Parentheses in (s?.length) are unnecessary and can be replaced with: s?.length" source="detekt.UnnecessaryParentheses" />
+	<error line="69" column="15" severity="error" message="Parentheses in (s?.length) are unnecessary and can be replaced with: s?.length" source="detekt.UnnecessaryParentheses" />
+	<error line="70" column="15" severity="error" message="Parentheses in (s!!) are unnecessary and can be replaced with: s!!" source="detekt.UnnecessaryParentheses" />
+	<error line="74" column="15" severity="error" message="Parentheses in (object : Any() {}) are unnecessary and can be replaced with: object : Any() {}" source="detekt.UnnecessaryParentheses" />
+	<error line="75" column="15" severity="error" message="Parentheses in (((a))) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="75" column="16" severity="error" message="Parentheses in ((a)) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="75" column="17" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="76" column="15" severity="error" message="Parentheses in ( /* comment */ a ) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="77" column="15" severity="error" message="Parentheses in (l@ a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="78" column="15" severity="error" message="Parentheses in (@Suppress(&quot;x&quot;) a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="79" column="18" severity="error" message="Parentheses in (a + b) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="82" column="21" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+	<error line="84" column="15" severity="error" message="Parentheses in (a + b) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="86" column="15" severity="error" message="Parentheses in (.5) are unnecessary and can be replaced with: .5" source="detekt.UnnecessaryParentheses" />
+	<error line="87" column="15" severity="error" message="Parentheses in (a == b) are unnecessary and can be replaced with: a == b" source="detekt.UnnecessaryParentheses" />
+	<error line="89" column="15" severity="error" message="Parentheses in (a &lt; b) are unnecessary and can be replaced with: a &lt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="91" column="9" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="92" column="10" severity="error" message="Parentheses in (a + b) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="94" column="5" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="95" column="11" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="96" column="9" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="96" column="14" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="97" column="10" severity="error" message="Parentheses in (arrayOf(1)) are unnecessary and can be replaced with: arrayOf(1)" source="detekt.UnnecessaryParentheses" />
+	<error line="101" column="14" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="103" column="18" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="105" column="9" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="106" column="9" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="108" column="13" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="109" column="13" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="110" column="14" severity="error" message="Parentheses in ((if (c) a else b)) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="110" column="15" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="112" column="28" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="113" column="30" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="116" column="23" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="126" column="15" severity="error" message="Parentheses in (if (c) 1..2 else 3..4) are unnecessary and can be replaced with: if (c) 1..2 else 3..4" source="detekt.UnnecessaryParentheses" />
+	<error line="127" column="12" severity="error" message="Parentheses in (if (c) true else false) are unnecessary and can be replaced with: if (c) true else false" source="detekt.UnnecessaryParentheses" />
+	<error line="129" column="19" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="130" column="12" severity="error" message="Parentheses in (if (c) a else b) are unnecessary and can be replaced with: if (c) a else b" source="detekt.UnnecessaryParentheses" />
+	<error line="134" column="14" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="139" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="143" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="145" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="146" column="21" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="152" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="156" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="159" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="161" column="5" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="162" column="9" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="163" column="13" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="164" column="12" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="167" column="19" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="168" column="19" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="169" column="23" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="170" column="21" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="170" column="34" severity="error" message="Parentheses in ({ a }) are unnecessary and can be replaced with: { a }" source="detekt.UnnecessaryParentheses" />
+	<error line="174" column="5" severity="error" message="Parentheses in (foo) are unnecessary and can be replaced with: foo" source="detekt.UnnecessaryParentheses" />
+	<error line="175" column="5" severity="error" message="Parentheses in (a.toString) are unnecessary and can be replaced with: a.toString" source="detekt.UnnecessaryParentheses" />
+	<error line="176" column="5" severity="error" message="Parentheses in (a.toString()) are unnecessary and can be replaced with: a.toString()" source="detekt.UnnecessaryParentheses" />
+	<error line="178" column="5" severity="error" message="Parentheses in (f()) are unnecessary and can be replaced with: f()" source="detekt.UnnecessaryParentheses" />
+	<error line="179" column="5" severity="error" message="Parentheses in (this) are unnecessary and can be replaced with: this" source="detekt.UnnecessaryParentheses" />
+	<error line="180" column="5" severity="error" message="Parentheses in (l[0]) are unnecessary and can be replaced with: l[0]" source="detekt.UnnecessaryParentheses" />
+	<error line="181" column="5" severity="error" message="Parentheses in (&quot;s&quot;) are unnecessary and can be replaced with: &quot;s&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="182" column="5" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="183" column="5" severity="error" message="Parentheses in (null) are unnecessary and can be replaced with: null" source="detekt.UnnecessaryParentheses" />
+	<error line="189" column="5" severity="error" message="Parentheses in (f) are unnecessary and can be replaced with: f" source="detekt.UnnecessaryParentheses" />
+	<error line="190" column="13" severity="error" message="Parentheses in (f) are unnecessary and can be replaced with: f" source="detekt.UnnecessaryParentheses" />
+	<error line="191" column="5" severity="error" message="Parentheses in (l.first()) are unnecessary and can be replaced with: l.first()" source="detekt.UnnecessaryParentheses" />
+	<error line="192" column="5" severity="error" message="Parentheses in (l.first) are unnecessary and can be replaced with: l.first" source="detekt.UnnecessaryParentheses" />
+	<error line="193" column="5" severity="error" message="Parentheses in (a.b.c) are unnecessary and can be replaced with: a.b.c" source="detekt.UnnecessaryParentheses" />
+	<error line="194" column="5" severity="error" message="Parentheses in (a.b.c()) are unnecessary and can be replaced with: a.b.c()" source="detekt.UnnecessaryParentheses" />
+	<error line="195" column="5" severity="error" message="Parentheses in (a.b[0]) are unnecessary and can be replaced with: a.b[0]" source="detekt.UnnecessaryParentheses" />
+	<error line="202" column="9" severity="error" message="Parentheses in (a &lt; b) are unnecessary and can be replaced with: a &lt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="204" column="9" severity="error" message="Parentheses in (a &gt; b) are unnecessary and can be replaced with: a &gt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="205" column="12" severity="error" message="Parentheses in (a &lt; b) are unnecessary and can be replaced with: a &lt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="205" column="21" severity="error" message="Parentheses in (c &gt; d) are unnecessary and can be replaced with: c &gt; d" source="detekt.UnnecessaryParentheses" />
+	<error line="206" column="9" severity="error" message="Parentheses in (a &lt; b) are unnecessary and can be replaced with: a &lt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="207" column="9" severity="error" message="Parentheses in (a &lt;= b) are unnecessary and can be replaced with: a &lt;= b" source="detekt.UnnecessaryParentheses" />
+	<error line="208" column="9" severity="error" message="Parentheses in (a &lt; b) are unnecessary and can be replaced with: a &lt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="209" column="9" severity="error" message="Parentheses in (a &lt; b) are unnecessary and can be replaced with: a &lt; b" source="detekt.UnnecessaryParentheses" />
+	<error line="215" column="14" severity="error" message="Parentheses in (a ?: return 1) are unnecessary and can be replaced with: a ?: return 1" source="detekt.UnnecessaryParentheses" />
+	<error line="216" column="14" severity="error" message="Parentheses in (b + (return 2)) are unnecessary and can be replaced with: b + (return 2)" source="detekt.UnnecessaryParentheses" />
+	<error line="217" column="14" severity="error" message="Parentheses in (throw IllegalStateException()) are unnecessary and can be replaced with: throw IllegalStateException()" source="detekt.UnnecessaryParentheses" />
+	<error line="218" column="19" severity="error" message="Parentheses in (throw IllegalStateException()) are unnecessary and can be replaced with: throw IllegalStateException()" source="detekt.UnnecessaryParentheses" />
+	<error line="220" column="9" severity="error" message="Parentheses in (throw IllegalStateException()) are unnecessary and can be replaced with: throw IllegalStateException()" source="detekt.UnnecessaryParentheses" />
+	<error line="223" column="19" severity="error" message="Parentheses in (b + 1) are unnecessary and can be replaced with: b + 1" source="detekt.UnnecessaryParentheses" />
+	<error line="224" column="18" severity="error" message="Parentheses in (IllegalStateException()) are unnecessary and can be replaced with: IllegalStateException()" source="detekt.UnnecessaryParentheses" />
+	<error line="226" column="9" severity="error" message="Parentheses in (fun() {}) are unnecessary and can be replaced with: fun() {}" source="detekt.UnnecessaryParentheses" />
+	<error line="227" column="13" severity="error" message="Parentheses in (fun() {}) are unnecessary and can be replaced with: fun() {}" source="detekt.UnnecessaryParentheses" />
+	<error line="228" column="9" severity="error" message="Parentheses in (fun() {}) are unnecessary and can be replaced with: fun() {}" source="detekt.UnnecessaryParentheses" />
+	<error line="230" column="12" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+	<error line="236" column="14" severity="error" message="Parentheses in (a +
+        b) are unnecessary and can be replaced with: a +
+        b" source="detekt.UnnecessaryParentheses" />
+	<error line="238" column="9" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="240" column="9" severity="error" message="Parentheses in (c
+        &amp;&amp; c) are unnecessary and can be replaced with: c
+        &amp;&amp; c" source="detekt.UnnecessaryParentheses" />
+	<error line="242" column="14" severity="error" message="Parentheses in (a + (b
+        * a)) are unnecessary and can be replaced with: a + (b
+        * a)" source="detekt.UnnecessaryParentheses" />
+	<error line="246" column="14" severity="error" message="Parentheses in (s
+        ?: &quot;x&quot;) are unnecessary and can be replaced with: s
+        ?: &quot;x&quot;" source="detekt.UnnecessaryParentheses" />
+	<error line="248" column="20" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="250" column="17" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="252" column="16" severity="error" message="Parentheses in (a
+        + b) are unnecessary and can be replaced with: a
+        + b" source="detekt.UnnecessaryParentheses" />
+	<error line="254" column="15" severity="error" message="Parentheses in (a
+        ..b) are unnecessary and can be replaced with: a
+        ..b" source="detekt.UnnecessaryParentheses" />
+	<error line="256" column="14" severity="error" message="Parentheses in (a /* c
+        */ + b) are unnecessary and can be replaced with: a /* c
+        */ + b" source="detekt.UnnecessaryParentheses" />
+	<error line="262" column="15" severity="error" message="Parentheses in (a
+        as Int) are unnecessary and can be replaced with: a
+        as Int" source="detekt.UnnecessaryParentheses" />
+	<error line="272" column="15" severity="error" message="Parentheses in (
+        a + b
+    ) are unnecessary and can be replaced with: a + b" source="detekt.UnnecessaryParentheses" />
+	<error line="284" column="11" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="285" column="9" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="285" column="16" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="286" column="12" severity="error" message="Parentheses in (1..2) are unnecessary and can be replaced with: 1..2" source="detekt.UnnecessaryParentheses" />
+	<error line="287" column="17" severity="error" message="Parentheses in (a + 1) are unnecessary and can be replaced with: a + 1" source="detekt.UnnecessaryParentheses" />
+	<error line="289" column="14" severity="error" message="Parentheses in (when (a) { else -&gt; 1 }) are unnecessary and can be replaced with: when (a) { else -&gt; 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="290" column="14" severity="error" message="Parentheses in (when (a) { else -&gt; 1 }) are unnecessary and can be replaced with: when (a) { else -&gt; 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="291" column="14" severity="error" message="Parentheses in (when (a) { else -&gt; 1 }) are unnecessary and can be replaced with: when (a) { else -&gt; 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="292" column="14" severity="error" message="Parentheses in (try { a } catch (e: Exception) { 1 }) are unnecessary and can be replaced with: try { a } catch (e: Exception) { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="293" column="14" severity="error" message="Parentheses in (try { a } finally { }) are unnecessary and can be replaced with: try { a } finally { }" source="detekt.UnnecessaryParentheses" />
+	<error line="295" column="9" severity="error" message="Parentheses in (c) are unnecessary and can be replaced with: c" source="detekt.UnnecessaryParentheses" />
+	<error line="296" column="9" severity="error" message="Parentheses in (c &amp;&amp; c) are unnecessary and can be replaced with: c &amp;&amp; c" source="detekt.UnnecessaryParentheses" />
+	<error line="301" column="23" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+	<error line="302" column="13" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="304" column="14" severity="error" message="Parentheses in (lazy { 1 }) are unnecessary and can be replaced with: lazy { 1 }" source="detekt.UnnecessaryParentheses" />
+	<error line="305" column="19" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="307" column="30" severity="error" message="Parentheses in (value) are unnecessary and can be replaced with: value" source="detekt.UnnecessaryParentheses" />
+	<error line="308" column="15" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="309" column="20" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="309" column="34" severity="error" message="Parentheses in (x + 1) are unnecessary and can be replaced with: x + 1" source="detekt.UnnecessaryParentheses" />
+	<error line="310" column="20" severity="error" message="Parentheses in (Pair(1, 2)) are unnecessary and can be replaced with: Pair(1, 2)" source="detekt.UnnecessaryParentheses" />
+	<error line="311" column="11" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="311" column="16" severity="error" message="Parentheses in (2 + 3) are unnecessary and can be replaced with: 2 + 3" source="detekt.UnnecessaryParentheses" />
+	<error line="312" column="14" severity="error" message="Parentheses in (intArrayOf(1)) are unnecessary and can be replaced with: intArrayOf(1)" source="detekt.UnnecessaryParentheses" />
+	<error line="314" column="9" severity="error" message="Parentheses in (println()) are unnecessary and can be replaced with: println()" source="detekt.UnnecessaryParentheses" />
+	<error line="315" column="9" severity="error" message="Parentheses in (h) are unnecessary and can be replaced with: h" source="detekt.UnnecessaryParentheses" />
+	<error line="319" column="31" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="319" column="39" severity="error" message="Parentheses in (1 + 2) are unnecessary and can be replaced with: 1 + 2" source="detekt.UnnecessaryParentheses" />
+	<error line="327" column="12" severity="error" message="Parentheses in (x) are unnecessary and can be replaced with: x" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec01.kt">
+	<error line="1" column="13" severity="error" message="Parentheses in (5) are unnecessary and can be replaced with: 5" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec02.kt">
+	<error line="1" column="13" severity="error" message="Parentheses in (5 + 3) are unnecessary and can be replaced with: 5 + 3" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec03.kt">
+	<error line="1" column="20" severity="error" message="Parentheses in (5) are unnecessary and can be replaced with: 5" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec04.kt">
+	<error line="2" column="9" severity="error" message="Parentheses in (a == b) are unnecessary and can be replaced with: a == b" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec17.kt">
+	<error line="1" column="10" severity="error" message="Parentheses in (1 + 2) are unnecessary and can be replaced with: 1 + 2" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="10" severity="error" message="Parentheses in (1 * 2) are unnecessary and can be replaced with: 1 * 2" source="detekt.UnnecessaryParentheses" />
+	<error line="3" column="10" severity="error" message="Parentheses in (1 + 2 * 3) are unnecessary and can be replaced with: 1 + 2 * 3" source="detekt.UnnecessaryParentheses" />
+	<error line="4" column="10" severity="error" message="Parentheses in (1 + 2) are unnecessary and can be replaced with: 1 + 2" source="detekt.UnnecessaryParentheses" />
+	<error line="5" column="10" severity="error" message="Parentheses in (1 * 2) are unnecessary and can be replaced with: 1 * 2" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec19.kt">
+	<error line="1" column="10" severity="error" message="Parentheses in (true &amp;&amp; false) are unnecessary and can be replaced with: true &amp;&amp; false" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="10" severity="error" message="Parentheses in (true || false) are unnecessary and can be replaced with: true || false" source="detekt.UnnecessaryParentheses" />
+	<error line="3" column="10" severity="error" message="Parentheses in (true &amp;&amp; false || false) are unnecessary and can be replaced with: true &amp;&amp; false || false" source="detekt.UnnecessaryParentheses" />
+	<error line="4" column="10" severity="error" message="Parentheses in (true &amp;&amp; false) are unnecessary and can be replaced with: true &amp;&amp; false" source="detekt.UnnecessaryParentheses" />
+	<error line="5" column="10" severity="error" message="Parentheses in (true || false) are unnecessary and can be replaced with: true || false" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec25.kt">
+	<error line="1" column="9" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="1" column="14" severity="error" message="Parentheses in (2) are unnecessary and can be replaced with: 2" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="9" severity="error" message="Parentheses in (1) are unnecessary and can be replaced with: 1" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="15" severity="error" message="Parentheses in (2) are unnecessary and can be replaced with: 2" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec30.kt">
+	<error line="10" column="23" severity="error" message="Parentheses in (2.foo) are unnecessary and can be replaced with: 2.foo" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec31.kt">
+	<error line="11" column="22" severity="error" message="Parentheses in ((++a).value) are unnecessary and can be replaced with: (++a).value" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="22" severity="error" message="Parentheses in (++(a.value)) are unnecessary and can be replaced with: ++(a.value)" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="25" severity="error" message="Parentheses in (a.value) are unnecessary and can be replaced with: a.value" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec32.kt">
+	<error line="11" column="22" severity="error" message="Parentheses in ((++a).value) are unnecessary and can be replaced with: (++a).value" source="detekt.UnnecessaryParentheses" />
+	<error line="12" column="22" severity="error" message="Parentheses in (++(a.value)) are unnecessary and can be replaced with: ++(a.value)" source="detekt.UnnecessaryParentheses" />
+	<error line="13" column="25" severity="error" message="Parentheses in (a.value) are unnecessary and can be replaced with: a.value" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec35.kt">
+	<error line="1" column="9" severity="error" message="Parentheses in ((false || (((true &amp;&amp; false))))) are unnecessary and can be replaced with: false || (((true &amp;&amp; false)))" source="detekt.UnnecessaryParentheses" />
+	<error line="1" column="10" severity="error" message="Parentheses in (false || (((true &amp;&amp; false)))) are unnecessary and can be replaced with: false || (((true &amp;&amp; false)))" source="detekt.UnnecessaryParentheses" />
+	<error line="1" column="20" severity="error" message="Parentheses in (((true &amp;&amp; false))) are unnecessary and can be replaced with: true &amp;&amp; false" source="detekt.UnnecessaryParentheses" />
+	<error line="1" column="21" severity="error" message="Parentheses in ((true &amp;&amp; false)) are unnecessary and can be replaced with: true &amp;&amp; false" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec37.kt">
+	<error line="1" column="9" severity="error" message="Parentheses in (.1F) are unnecessary and can be replaced with: .1F" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec38.kt">
+	<error line="1" column="15" severity="error" message="Parentheses in (.2F) are unnecessary and can be replaced with: .2F" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="15" severity="error" message="Parentheses in (0.2F) are unnecessary and can be replaced with: 0.2F" source="detekt.UnnecessaryParentheses" />
+	<error line="3" column="9" severity="error" message="Parentheses in (.1F) are unnecessary and can be replaced with: .1F" source="detekt.UnnecessaryParentheses" />
+	<error line="4" column="9" severity="error" message="Parentheses in (.1F) are unnecessary and can be replaced with: .1F" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec40.kt">
+	<error line="1" column="14" severity="error" message="Parentheses in (.2) are unnecessary and can be replaced with: .2" source="detekt.UnnecessaryParentheses" />
+	<error line="2" column="14" severity="error" message="Parentheses in (0.2) are unnecessary and can be replaced with: 0.2" source="detekt.UnnecessaryParentheses" />
+	<error line="3" column="9" severity="error" message="Parentheses in (.1) are unnecessary and can be replaced with: .1" source="detekt.UnnecessaryParentheses" />
+	<error line="4" column="9" severity="error" message="Parentheses in (0.1) are unnecessary and can be replaced with: 0.1" source="detekt.UnnecessaryParentheses" />
+</file>
+<file name="Spec41.kt">
+	<error line="3" column="13" severity="error" message="Parentheses in (a) are unnecessary and can be replaced with: a" source="detekt.UnnecessaryParentheses" />
+	<error line="3" column="18" severity="error" message="Parentheses in (b) are unnecessary and can be replaced with: b" source="detekt.UnnecessaryParentheses" />
+</file>
+</checkstyle>

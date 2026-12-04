@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:six="http://example.com/not/custom"
+    xmlns:n1="http://schemas.android.com/apk/res/n1"
+    xmlns:n2="http://schemas.android.com/apk/res/n2"
+    xmlns:n3="http://schemas.android.com/apk/res/n3"
+    xmlns:n4="http://schemas.android.com/apk/res/n4"
+    xmlns:n5="http://schemas.android.com/apk/res/n5"
+    xmlns:n6="http://schemas.android.com/apk/res/n6"
+    xmlns:n7="http://schemas.android.com/apk/res/n7"
+    xmlns:n8="http://schemas.android.com/apk/res/n8"
+    xmlns:n9="http://schemas.android.com/apk/res/n9"
+    xmlns:n10="http://schemas.android.com/apk/res/n10"
+    xmlns:n11="http://schemas.android.com/apk/res/n11"
+    xmlns:n12="http://schemas.android.com/apk/res/n12"
+    xmlns:n13="http://schemas.android.com/apk/res/n13">
+    <item android:id="@+id/a" android:title="@n1:string/x" android:icon="?n2:attr/x" android:titleCondensed="?n3:x"
+        android:a="@n4:bogus/x" android:b="@+n5:id/x" android:c="@*n6:string/x" android:d="@n7:string/" android:e=" @n8:string/x"
+        android:f="@n9:x" android:g="n10:string/x" android:h="?n11:attr/" android:i="@n12:string/x y" android:j="?attr/n13:x" />
+</menu>

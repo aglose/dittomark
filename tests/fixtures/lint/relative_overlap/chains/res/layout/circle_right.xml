@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView android:id="@+id/a" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_toRightOf="@id/b" android:text="@string/a" />
+    <TextView android:id="@+id/b" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_toEndOf="@id/c" android:text="@string/b" />
+    <TextView android:id="@+id/c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_toEndOf="@id/a" android:text="@string/c" />
+    <TextView android:id="@+id/e" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" android:text="@string/e" />
+    <TextView android:id="@+id/d" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentLeft="true" android:text="@string/d" />
+</RelativeLayout>

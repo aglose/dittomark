@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crlf">Loading...</string>
+    <string name="crlf_wrapped">
+        Pages 1-2</string>
+    <string name="crlf_range">1 -
+ 2</string>
+    <string name="crlf_trailing">1-2
+</string>
+</resources>

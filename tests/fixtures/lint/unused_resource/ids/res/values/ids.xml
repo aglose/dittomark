@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="from_values" />
+    <item type="id" name="unused_item_id" />
+    <id name="unused_id_tag" />
+    <id name="used_id_tag" />
+</resources>

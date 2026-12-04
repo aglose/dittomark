@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="cdata"><![CDATA[%d items in cdata]]></string>
+    <string name="escaped_pct">\%d items</string>
+    <string name="newline_esc">%d\nitems</string>
+    <string name="space_flag">100% sure %s</string>
+    <string name="discount">20% discount</string>
+    <string name="off">50% off</string>
+    <string name="accent">%d élèves</string>
+    <string name="nbsp">%d items</string>
+    <string name="space">%d items</string>
+    <string name="emoji">%d 😀 items</string>
+    <string name="accent_caps">%d ÉCOLES</string>
+    <string name="accent_first">%d Écoles</string>
+    <string name="tab">%d	items</string>
+    <string name="formatted_true" formatted="true">%d files</string>
+    <string name="formatted_caps" formatted="FALSE">%d files</string>
+    <string name="formatted_other" formatted="no">%d files</string>
+    <string name="repeat">%1$s and %1$s</string>
+    <string name="mixed">%2$s then %s</string>
+    <string name="self_conflict">%1$s and %1$d</string>
+    <string name="xliff"><xliff:g id="count">%1$d</xliff:g> messages from <xliff:g id="who">%2$s</xliff:g></string>
+    <string name="ten">%10$s</string>
+    <string name="upper">%D days</string>
+    <string name="datetime">%1$tY years</string>
+    <string name="pct_n">100%% done%n</string>
+    <string name="ignored_count" tools:ignore="StringFormatCount">%2$s</string>
+    <string name="ignored_types" tools:ignore="StringFormatMatches">%1$d</string>
+    <string name="ignored_invalid" tools:ignore="StringFormatInvalid">%1$ g</string>
+    <string name="ignored_plural" tools:ignore="PluralsCandidate">%d files</string>
+    <string name="ignored_default" tools:ignore="StringFormatCount">%1$s %2$s</string>
+    <string name="tr_ignored">%1$s %2$s</string>
+    <string name="tr_ignored_types">%1$s</string>
+    <string name="nf_then_f">plain</string>
+    <string name="nf_then_f">now %s</string>
+    <string name="f_then_nf">was %s</string>
+    <string name="f_then_nf">plain</string>
+    <string name="comment">%d <!-- note -->items</string>
+    <string name="markup_word">%d<b>items</b></string>
+    <string name="ref_q">"@string/cdata"</string>
+    <string name="question">?attr/foo %d things</string>
+    <string name="unit_upper">%d kB left</string>
+    <string name="no_vowel">%d pts</string>
+    <string name="hex">%x items</string>
+    <string name="float">%.2f items</string>
+    <string name="width">%5d items</string>
+    <string name="lt_entity">%d &lt;items</string>
+    <string name="pct_entity">&#37;d things</string>
+    <string name="two_line">%d
+        things</string>
+    <string name="empty"></string>
+    <string name="only_comment"><!-- x --></string>
+    <string name="trailing_pct">100%</string>
+    <string name="invalid_then_valid">100%! %s</string>
+    <string name="date_like">%H:%M</string>
+    <string name="t_alone">%t</string>
+</resources>

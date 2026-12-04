@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/empty" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/self_closed" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/self_closing" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/xliff" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/escaped" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/escaped_decimal" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/escaped_hex" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/escaped_hex_upper" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/greater" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/amp" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/cdata" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/cdata_plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/comment" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/comment_then_bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/quoted" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/alias" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/multi_line" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/item_bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/item_plain" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/item_dimen" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/unknown" />
+    <!-- Other kinds of reference -->
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@array/array" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@plurals/plural" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@dimen/item_dimen" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@android:string/ok" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@*android:string/ok" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@+string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@test.pkg:string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="?attr/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="@string/" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="Literal &lt;b&gt;" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:text="" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" />
+    <!-- textAllCaps -->
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="false" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="@bool/yes" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="TRUE" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" app:textAllCaps="true" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" tools:textAllCaps="true" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" textAllCaps="true" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" app:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" tools:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:textAllCaps="true" android:hint="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" android:text="@string/bold" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp" style="@style/Caps" />
+    <Button
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:text="@string/bold"
+        android:textAllCaps="true" />
+    <com.example.Custom
+        android:layout_width="1dp"
+        android:layout_height="1dp"
+        android:textAllCaps="true"
+        android:text="@string/xliff" />
+</LinearLayout>

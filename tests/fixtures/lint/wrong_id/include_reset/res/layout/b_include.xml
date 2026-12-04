@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@+id/w0" android:layout_below="@+id/lost_as_well" android:layout_width="1dp" android:layout_height="1dp" />
+    <RelativeLayout android:id="@+id/w1" android:layout_width="1dp" android:layout_height="1dp">
+        <!-- an include without an id: lint fails to look the layout up and forgets every reference it had kept -->
+        <include layout="@layout/part" />
+        <View android:id="@+id/w2" android:layout_below="@+id/not_looked_at" android:layout_width="1dp" android:layout_height="1dp" />
+    </RelativeLayout>
+    <RelativeLayout android:id="@+id/w3" android:layout_width="1dp" android:layout_height="1dp">
+        <View android:id="@+id/w4" android:layout_below="@+id/kept" android:layout_width="1dp" android:layout_height="1dp" />
+    </RelativeLayout>
+</RelativeLayout>

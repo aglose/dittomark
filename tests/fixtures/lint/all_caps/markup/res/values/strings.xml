@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="plain">Plain</string>
+    <string name="empty"></string>
+    <string name="self_closed" />
+    <string name="bold"><b>Bold</b> text</string>
+    <string name="self_closing">line<br/>break</string>
+    <string name="xliff">Hello <xliff:g id="x">%s</xliff:g></string>
+    <string name="escaped">&lt;b&gt;Escaped&lt;/b&gt;</string>
+    <string name="escaped_decimal">1 &#60; 2</string>
+    <string name="escaped_hex">1 &#x3c; 2</string>
+    <string name="escaped_hex_upper">1 &#x3C; 2</string>
+    <string name="greater">2 &gt; 1</string>
+    <string name="amp">Fish &amp; chips</string>
+    <string name="cdata"><![CDATA[<b>x</b>]]></string>
+    <string name="cdata_plain"><![CDATA[plain]]></string>
+    <string name="comment">Text <!-- a comment, <b>not</b> text --></string>
+    <string name="comment_then_bold"><!-- first --><b>Bold</b></string>
+    <string name="quoted">"<b>x</b>"</string>
+    <string name="alias">@string/bold</string>
+    <string name="multi_line">
+        First <i>line</i>
+        second
+    </string>
+    <item name="item_bold" type="string"><b>x</b></item>
+    <item name="item_plain" type="string">x</item>
+    <item name="item_dimen" type="dimen"><b>x</b></item>
+    <string-array name="array"><item><b>x</b></item></string-array>
+    <plurals name="plural"><item quantity="other"><b>x</b></item></plurals>
+    <bool name="yes">true</bool>
+    <attr name="bold" format="string" />
+    <style name="Caps">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:text">@string/bold</item>
+    </style>
+</resources>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="SomeRandomTest is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="6" column="18" severity="error" message="The property v1 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="10" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="10" column="14" severity="error" message="The property top is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="12" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="15" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="16" column="14" severity="error" message="The property commented is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="7" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="18" column="7" severity="error" message="Other is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="23" column="26" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="27" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="27" column="18" severity="error" message="The property afterBlank is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="29" column="9" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="30" column="18" severity="error" message="The property afterTrailing is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="32" column="30" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="34" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="38" column="5" severity="error" message="companion object should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="38" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="39" column="22" severity="error" message="The property inCompanion is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="42" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="43" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="43" column="22" severity="error" message="The property inObject is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="46" column="5" severity="error" message="method `f()` should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="46" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="46" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="57" column="9" severity="error" message="The property holder is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="61" column="9" severity="error" message="The property lazyHolder is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="66" column="9" severity="error" message="The property got is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="73" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="76" column="9" severity="error" message="The property lateinit is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="77" column="9" severity="error" message="The property notLate is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="81" column="7" severity="error" message="Suppressed is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="82" column="18" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="85" column="7" severity="error" message="SuppressedMember is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="87" column="18" severity="error" message="The property s is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="90" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="92" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="92" column="22" severity="error" message="The property inEntry is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="95" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="95" column="18" severity="error" message="The property inEnum is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="98" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="99" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="99" column="18" severity="error" message="The property inInterface is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="7" severity="error" message="Ctor is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="102" column="25" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="104" column="5" severity="error" message="The function topFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="105" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+</file>
+<file name="Local.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function locals is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="5" column="5" severity="error" message="This when block is empty." source="detekt.EmptyWhenBlock" />
+	<error line="11" column="9" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="16" column="12" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="17" column="12" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="21" column="12" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="25" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="28" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="33" column="9" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="41" column="9" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="43" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="43" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="13" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+</file>
+<file name="More.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="L1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="12" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="3" column="47" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="3" column="75" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="7" severity="error" message="The file contains 9 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="L2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="16" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="7" severity="error" message="L3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="16" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="5" column="16" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="6" column="5" severity="error" message="The function l4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="31" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="7" column="7" severity="error" message="L5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="14" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="7" column="32" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="8" column="7" severity="error" message="L6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="16" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="7" severity="error" message="L7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="12" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="15" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="15" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="20" column="9" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="20" column="16" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="20" column="29" severity="error" message="The property d is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="22" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="22" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="28" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="29" column="18" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="30" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="30" column="46" severity="error" message="The property g is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="32" column="7" severity="error" message="L8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="32" column="16" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="32" column="16" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="35" column="5" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="35" column="8" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="37" column="12" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="39" column="7" severity="error" message="L9 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="12" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="39" column="25" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="39" column="36" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="39" column="49" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="1" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="40" column="14" severity="error" message="The property lateinit is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="40" column="14" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="41" column="7" severity="error" message="L10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="13" severity="error" message="Modifier order should be: override lateinit" source="detekt.ModifierOrder" />
+	<error line="41" column="13" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="41" column="46" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="41" column="79" severity="error" message="Modifier order should be: private lateinit" source="detekt.ModifierOrder" />
+	<error line="41" column="79" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+</file>
+<file name="Positions.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function ctl is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="12" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="6" column="15" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="7" column="27" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+	<error line="12" column="5" severity="error" message="A multi-line loop was found that does not have braces. These should be added to improve readability." source="detekt.MandatoryBracesLoops" />
+	<error line="12" column="11" severity="error" message="Usages of lateinit should be avoided." source="detekt.LateinitUsage" />
+</file>
+</checkstyle>

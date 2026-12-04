@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The first <data> with a class names the binding class, by its last part. -->
+    <data />
+    <data class="test.pkg.databinding.RenamedBinding" />
+    <View
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</layout>

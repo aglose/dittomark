@@ -1,0 +1,7 @@
+# expected.xml is detekt's report with this file as its only configuration and without
+# --all-rules: with every rule on, detekt itself fails on these files (another rule cannot build
+# the signature of a function that is only a block).
+naming:
+  active: true
+  MatchingDeclarationName:
+    active: true

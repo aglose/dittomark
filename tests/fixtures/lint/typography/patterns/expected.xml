@@ -1,0 +1,988 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="        Pages 1-2&lt;/string>"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="5"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;negative_then_range&quot;>3 -4 or 1-2&lt;/string>"
+        errorLine2="                                       ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;crlf_range&quot;>1 -"
+        errorLine2="                              ^">
+        <location
+            file="res/values-de/strings.xml"
+            line="6"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;--&quot; with an &quot;em dash&quot; character (—, &amp;#8212;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;two_dashes&quot;>a -- b --- c&lt;/string>"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="10"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;--&quot; with an &quot;em dash&quot; character (—, &amp;#8212;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;em_at_two&quot;>ab-- b&lt;/string>"
+        errorLine2="                             ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="13"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;range_over_lines&quot;>Pages 1 -"
+        errorLine2="                                    ^">
+        <location
+            file="res/values/strings.xml"
+            line="19"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="        Pages 1-2&lt;/string>"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;digit_run&quot;>Call 555-1234 or 12 - 34&lt;/string>"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="41"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;spaces_both&quot;>12 - 34&lt;/string>"
+        errorLine2="                               ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="43"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;space_after_only&quot;>12- 34&lt;/string>"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="44"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;entity_hyphen&quot;>1&amp;#45;2&lt;/string>"
+        errorLine2="                                 ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="47"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;entity_first&quot;>&amp;amp; so on... 1-2&lt;/string>"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="49"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;non_ascii&quot;>Привет... 1-2 ½&lt;/string>"
+        errorLine2="                             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="53"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;emoji&quot;>😀 Loading... 1-2&lt;/string>"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="54"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;two_nodes&quot;>Wait...&lt;b>and&lt;/b>1-2&lt;/string>"
+        errorLine2="                                       ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="61"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;xliff&quot;>Page &lt;xliff:g id=&quot;n&quot; example=&quot;1 > 0&quot;>%d&lt;/xliff:g> of 1-2&lt;/string>"
+        errorLine2="                                                               ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="62"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;cdata_then_text&quot;>&lt;![CDATA[x]]&gt; 1-2&lt;/string>"
+        errorLine2="                                    ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="71"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;tools_ignored&quot; tools:ignore=&quot;TypographyEllipsis&quot;>Loading... 1-2&lt;/string>"
+        errorLine2="                                                                   ~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="76"
+            column="68"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="    &lt;string name=&quot;google_maps_key&quot;>1-2&lt;/string>"
+        errorLine2="                                   ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="83"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="TypographyDashes"
+        severity="Warning"
+        message="Replace &quot;-&quot; with an &quot;en dash&quot; character (–, &amp;#8211;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Hyphen can be replaced with dash"
+        explanation="The &quot;n dash&quot; (\u2013, &amp;#8211;) and the &quot;m dash&quot; (\u2014, &amp;#8212;) characters are used for ranges (n dash) and breaks (m dash). Using these instead of plain hyphens can make text easier to read and your application will look more polished."
+        url="https://en.wikipedia.org/wiki/Dash"
+        urls="https://en.wikipedia.org/wiki/Dash"
+        errorLine1="        &lt;item>UA-1-2&lt;/item>"
+        errorLine2="              ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="91"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;crlf&quot;>Loading...&lt;/string>"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="3"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;wrapped_ellipsis&quot;>Loading"
+        errorLine2="                                    ^">
+        <location
+            file="res/values/strings.xml"
+            line="29"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;entity_dots&quot;>Wait&amp;#46;&amp;#46;&amp;#46;&lt;/string>"
+        errorLine2="                               ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="48"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;entity_first&quot;>&amp;amp; so on... 1-2&lt;/string>"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="49"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;entity_space&quot;>&amp;#32;&amp;#32;so on...&lt;/string>"
+        errorLine2="                                  ~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="50"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;nbsp_first&quot;> Loading...&lt;/string>"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="52"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;non_ascii&quot;>Привет... 1-2 ½&lt;/string>"
+        errorLine2="                             ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="53"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;emoji&quot;>😀 Loading... 1-2&lt;/string>"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="54"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;comment_first&quot;>&lt;!-- c -->Loading...&lt;/string>"
+        errorLine2="                                           ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="56"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;comment_with_lt&quot;>&lt;!-- a &lt; b -->Loading...&lt;/string>"
+        errorLine2="                                                 ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="57"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;comment_with_gt&quot;>&lt;!-- a > b -->  Loading...&lt;/string>"
+        errorLine2="                                             ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="58"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;two_comments&quot;>A&lt;!-- c -->&lt;!-- d -->Loading...&lt;/string>"
+        errorLine2="                                                     ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="59"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;pi&quot;>Load&lt;?keep me?>ing...&lt;/string>"
+        errorLine2="                      ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="60"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;two_nodes&quot;>Wait...&lt;b>and&lt;/b>1-2&lt;/string>"
+        errorLine2="                             ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="61"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;self_closing&quot;>Line&lt;br/> more...&lt;/string>"
+        errorLine2="                                          ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="63"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;quote_attr&quot;>Go &lt;a href=&quot;x>y&quot;>here&lt;/a>...&lt;/string>"
+        errorLine2="                                               ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="64"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;apos_attr&quot;>Go &lt;a href=&apos;x>y&apos;>here&lt;/a>...&lt;/string>"
+        errorLine2="                                           ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="65"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;cdata_after_text&quot;>See &lt;![CDATA[more...]]&gt;&lt;/string>"
+        errorLine2="                                    ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="66"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string name=&quot;cdata_after_elem&quot;>&lt;b>x&lt;/b>&lt;![CDATA[more...]]&gt;&lt;/string>"
+        errorLine2="                                       ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="67"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="        &lt;![CDATA[more...]]&gt;"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="69"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="    &lt;string-array name=&quot;texts&quot;>Stray... text"
+        errorLine2="                               ~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="94"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="        &lt;item>One &lt;b>two...&lt;/b> three...&lt;/item>"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="95"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="        &lt;item>&lt;![CDATA[Four...]]&gt;&lt;/item>"
+        errorLine2="                       ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="96"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="        &lt;item tools:ignore=&quot;TypographyDashes&quot;>1-2...&lt;/item>"
+        errorLine2="                                              ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="97"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1="        &lt;other>Five...&lt;/other>"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="98"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="TypographyEllipsis"
+        severity="Warning"
+        message="Replace &quot;...&quot; with ellipsis character (…, &amp;#8230;) ?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Ellipsis string can be replaced with ellipsis character"
+        explanation="You can replace the string &quot;...&quot; with a dedicated ellipsis character, ellipsis character (\u2026, &amp;#8230;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Ellipsis"
+        urls="https://en.wikipedia.org/wiki/Ellipsis"
+        errorLine1=" &lt;string name=&quot;tabbed&quot;> Loading...&lt;/string>"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="111"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="TypographyFractions"
+        severity="Warning"
+        message="Use fraction character ½ (&amp;#189;) instead of 1/2?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Fraction string can be replaced with fraction character"
+        explanation="You can replace certain strings, such as 1/2, and 1/4, with dedicated characters for these, such as ½ (&amp;#189;) and ¼ (&amp;#188;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Number_Forms"
+        urls="https://en.wikipedia.org/wiki/Number_Forms"
+        errorLine1="    &lt;string name=&quot;other_then_half&quot;>3/3 or 1/2&lt;/string>"
+        errorLine2="                                   ~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="7"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="TypographyFractions"
+        severity="Warning"
+        message="Use fraction character ½ (&amp;#189;) instead of 1/2?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Fraction string can be replaced with fraction character"
+        explanation="You can replace certain strings, such as 1/2, and 1/4, with dedicated characters for these, such as ½ (&amp;#189;) and ¼ (&amp;#188;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Number_Forms"
+        urls="https://en.wikipedia.org/wiki/Number_Forms"
+        errorLine1="    &lt;string name=&quot;fraction_over_lines&quot;>Add 1 /"
+        errorLine2="                                       ^">
+        <location
+            file="res/values/strings.xml"
+            line="27"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TypographyFractions"
+        severity="Warning"
+        message="Use fraction character ½ (&amp;#189;) instead of 1/2?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Fraction string can be replaced with fraction character"
+        explanation="You can replace certain strings, such as 1/2, and 1/4, with dedicated characters for these, such as ½ (&amp;#189;) and ¼ (&amp;#188;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Number_Forms"
+        urls="https://en.wikipedia.org/wiki/Number_Forms"
+        errorLine1="    &lt;string name=&quot;accent_before&quot;>é1/2&lt;/string>"
+        errorLine2="                                 ~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="38"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TypographyFractions"
+        severity="Warning"
+        message="Use fraction character ½ (&amp;#189;) instead of 1/2?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Fraction string can be replaced with fraction character"
+        explanation="You can replace certain strings, such as 1/2, and 1/4, with dedicated characters for these, such as ½ (&amp;#189;) and ¼ (&amp;#188;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Number_Forms"
+        urls="https://en.wikipedia.org/wiki/Number_Forms"
+        errorLine1="    &lt;string name=&quot;punct_around&quot;>(1/2)&lt;/string>"
+        errorLine2="                                ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="39"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyFractions"
+        severity="Warning"
+        message="Use fraction character ¼ (&amp;#188;) instead of 1/4?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Fraction string can be replaced with fraction character"
+        explanation="You can replace certain strings, such as 1/2, and 1/4, with dedicated characters for these, such as ½ (&amp;#189;) and ¼ (&amp;#188;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Number_Forms"
+        urls="https://en.wikipedia.org/wiki/Number_Forms"
+        errorLine1="    &lt;string name=&quot;tab_fraction&quot;>1 / 4&lt;/string>"
+        errorLine2="                                ~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="40"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyFractions"
+        severity="Warning"
+        message="Use fraction character ¾ (&amp;#190;) instead of 3/4?"
+        category="Usability:Typography"
+        priority="5"
+        summary="Fraction string can be replaced with fraction character"
+        explanation="You can replace certain strings, such as 1/2, and 1/4, with dedicated characters for these, such as ½ (&amp;#189;) and ¼ (&amp;#188;). This can help make the text more readable."
+        url="https://en.wikipedia.org/wiki/Number_Forms"
+        urls="https://en.wikipedia.org/wiki/Number_Forms"
+        errorLine1="        &lt;item quantity=&quot;other&quot;>%d pages (C)&lt;!-- x --> 3/4&lt;/item>"
+        errorLine2="                                                      ~~~">
+        <location
+            file="res/values/strings.xml"
+            line="104"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="TypographyOther"
+        severity="Warning"
+        message="Replace (c) with copyright symbol © (&amp;#169;) ?"
+        category="Usability:Typography"
+        priority="3"
+        summary="Other typographical problems"
+        explanation="This check looks for miscellaneous typographical problems and offers replacement                     sequences that will make the text easier to read and your application more                     polished."
+        errorLine1="    &lt;string name=&quot;wrapped_copy&quot;>Hello"
+        errorLine2="                                ^">
+        <location
+            file="res/values/strings.xml"
+            line="32"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TypographyOther"
+        severity="Warning"
+        message="Replace (c) with copyright symbol © (&amp;#169;) ?"
+        category="Usability:Typography"
+        priority="3"
+        summary="Other typographical problems"
+        explanation="This check looks for miscellaneous typographical problems and offers replacement                     sequences that will make the text easier to read and your application more                     polished."
+        errorLine1="    &lt;string name=&quot;hex_entity&quot;>&amp;#x28;c&amp;#x29; me&lt;/string>"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="51"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="TypographyOther"
+        severity="Warning"
+        message="Replace (c) with copyright symbol © (&amp;#169;) ?"
+        category="Usability:Typography"
+        priority="3"
+        summary="Other typographical problems"
+        explanation="This check looks for miscellaneous typographical problems and offers replacement                     sequences that will make the text easier to read and your application more                     polished."
+        errorLine1="        &lt;item quantity=&quot;other&quot;>%d pages (C)&lt;!-- x --> 3/4&lt;/item>"
+        errorLine2="                               ~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="104"
+            column="32"/>
+    </issue>
+
+</issues>

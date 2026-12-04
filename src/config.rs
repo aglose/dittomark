@@ -1,0 +1,381 @@
+//! Configuration: `lintel.toml`, and through it the project's existing detekt and lint settings.
+//!
+//! lintel reads a detekt configuration file as it is, so a project that has one keeps it. The
+//! rest (which files, where the baseline is, lint's options) is a few lines of TOML.
+
+use crate::rules::{Origin, RuleMeta, Severity};
+use crate::yaml::{self, Yaml};
+use std::path::{Path, PathBuf};
+
+pub struct Config {
+    pub root: PathBuf,
+    /// Globs of files to check, relative to the root. Empty means everything.
+    pub include: Vec<String>,
+    pub exclude: Vec<String>,
+    pub baseline: Option<PathBuf>,
+    pub detekt: Yaml,
+    /// detekt's `buildUponDefaultConfig`: rules active by default stay active unless turned off.
+    pub detekt_defaults: bool,
+    /// Turns on every detekt rule (detekt's `allRules`), for measuring against detekt itself.
+    pub detekt_all_rules: bool,
+    pub detekt_enabled: bool,
+    pub lint_enabled: bool,
+    pub lint_disable: Vec<String>,
+    pub lint_enable: Vec<String>,
+    /// What the project's `lint.xml` says about each issue it names.
+    pub lint_issues: Vec<LintIssue>,
+    /// lint's `checkTestSources`: off by default, as in lint, so test source sets are skipped.
+    pub lint_check_tests: bool,
+    /// Reports of the real tools to take findings from (the deep tier): detekt checkstyle XML
+    /// and lint XML. A report that does not exist is skipped, so a pull request without the
+    /// deep job's artifact is still checked by the native rules.
+    pub import_detekt: Vec<PathBuf>,
+    /// Custom rule packs (YAML), loaded on every run.
+    pub rule_packs: Vec<PathBuf>,
+    pub import_lint: Vec<PathBuf>,
+    /// Things in the configuration lintel read but cannot honour, to be shown to the user.
+    pub warnings: Vec<String>,
+    pub min_sdk: u32,
+    pub threads: usize,
+    /// If set, only these rule ids run.
+    pub only: Vec<String>,
+}
+
+impl Config {
+    pub fn new(root: PathBuf) -> Config {
+        Config {
+            root,
+            include: Vec::new(),
+            exclude: Vec::new(),
+            baseline: None,
+            detekt: Yaml::Null,
+            detekt_defaults: true,
+            detekt_all_rules: false,
+            detekt_enabled: true,
+            lint_enabled: true,
+            lint_disable: Vec::new(),
+            lint_enable: Vec::new(),
+            lint_issues: Vec::new(),
+            lint_check_tests: false,
+            import_detekt: Vec::new(),
+            rule_packs: Vec::new(),
+            import_lint: Vec::new(),
+            warnings: Vec::new(),
+            min_sdk: 1,
+            threads: 0,
+            only: Vec::new(),
+        }
+    }
+
+    /// Load `lintel.toml` from `path`, resolving the files it names against the root.
+    pub fn load(root: PathBuf, path: &Path) -> Result<Config, String> {
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut cfg = Config::new(root);
+        let mut section = String::new();
+        // A list may run over several lines: gather them until its bracket closes.
+        let mut pending = String::new();
+        for (n, raw) in text.lines().enumerate() {
+            let part = strip_toml_comment(raw).trim();
+            if part.is_empty() {
+                continue;
+            }
+            let joined;
+            let line = if pending.is_empty() && !(part.contains("= [") && !part.ends_with(']')) && !(part.ends_with("=[")) {
+                part
+            } else {
+                pending.push_str(part);
+                pending.push(' ');
+                if !part.ends_with(']') {
+                    continue;
+                }
+                joined = std::mem::take(&mut pending);
+                joined.trim()
+            };
+            if line.starts_with('[') && line.ends_with(']') {
+                section = line[1..line.len() - 1].trim().to_string();
+                continue;
+            }
+            let Some(eq) = line.find('=') else {
+                return Err(format!("{}:{}: expected `key = value`", path.display(), n + 1));
+            };
+            let key = line[..eq].trim();
+            let value = line[eq + 1..].trim();
+            match (section.as_str(), key) {
+                ("", "include") => cfg.include = toml_list(value),
+                ("", "exclude") => cfg.exclude = toml_list(value),
+                ("", "baseline") => cfg.baseline = Some(cfg.root.join(toml_str(value))),
+                ("", "rules") => cfg.rule_packs = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
+                ("", "threads") => cfg.threads = value.parse().unwrap_or(0),
+                ("detekt", "enabled") => cfg.detekt_enabled = value == "true",
+                ("detekt", "config") => {
+                    let p = cfg.root.join(toml_str(value));
+                    let y = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+                    cfg.detekt = yaml::parse(&y);
+                }
+                ("detekt", "build-upon-default-config") => cfg.detekt_defaults = value == "true",
+                ("detekt", "all-rules") => cfg.detekt_all_rules = value == "true",
+                ("lint", "enabled") => cfg.lint_enabled = value == "true",
+                ("lint", "disable") => cfg.lint_disable = toml_list(value),
+                ("lint", "enable") => cfg.lint_enable = toml_list(value),
+                ("lint", "min-sdk") => cfg.min_sdk = value.parse().unwrap_or(1),
+                ("lint", "check-test-sources") => cfg.lint_check_tests = value == "true",
+                ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
+                ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
+                ("lint", "config") => {
+                    let p = cfg.root.join(toml_str(value));
+                    cfg.load_lint_xml(&p)?;
+                }
+                _ => return Err(format!("{}:{}: unknown key `{key}` in [{section}]", path.display(), n + 1)),
+            }
+        }
+        Ok(cfg)
+    }
+
+    /// Read a `lint.xml`: per issue, its severity (`ignore` turns it off; anything else turns it
+    /// on) and the paths it is not reported in.
+    pub fn load_lint_xml(&mut self, path: &Path) -> Result<(), String> {
+        let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut doc = crate::xml::XmlDoc::default();
+        doc.parse(&src);
+        let f = crate::xml::XmlFile { path: "lint.xml", src: &src, doc: &doc, kind: crate::rules::XmlKind::Other };
+        for e in f.elems() {
+            if f.name(e) != b"issue" {
+                continue;
+            }
+            let Some(ids) = f.attr_str(e, b"id") else { continue };
+            let severity = f.attr_str(e, b"severity").map(|s| match s {
+                b"ignore" | b"hide" => None,
+                b"error" | b"fatal" => Some(Severity::Error),
+                b"informational" | b"info" => Some(Severity::Info),
+                _ => Some(Severity::Warning),
+            });
+            let mut ignore_paths = Vec::new();
+            for c in f.children(e) {
+                if f.name(c) != b"ignore" {
+                    continue;
+                }
+                if let Some(p) = f.attr_str(c, b"path") {
+                    ignore_paths.push(String::from_utf8_lossy(p).into_owned());
+                } else if let Some(r) = f.attr_str(c, b"regexp") {
+                    self.warnings.push(format!(
+                        "{}: <ignore regexp=\"{}\"> for {} is not supported; use a path",
+                        path.display(),
+                        String::from_utf8_lossy(r),
+                        String::from_utf8_lossy(ids)
+                    ));
+                }
+            }
+            // One element may name several issues, comma-separated.
+            for id in ids.split(|&b| b == b',') {
+                let id = String::from_utf8_lossy(id).trim().to_string();
+                self.lint_issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone() });
+            }
+        }
+        Ok(())
+    }
+
+    /// The settings of one rule, resolved once before the run.
+    pub fn rule_state(&self, meta: &RuleMeta) -> RuleState {
+        let mut st = RuleState {
+            active: meta.default_active,
+            excludes: meta.default_excludes.iter().map(|s| s.to_string()).collect(),
+            ..RuleState::default()
+        };
+        if !self.only.is_empty() {
+            st.active = self.only.iter().any(|o| o == meta.id);
+            if !st.active {
+                return st;
+            }
+        }
+        match meta.origin {
+            Origin::Detekt => {
+                if !self.detekt_enabled {
+                    st.active = false;
+                    return st;
+                }
+                let set = self.detekt.get(meta.set);
+                let rule = set.and_then(|s| s.get(meta.id));
+                if self.only.is_empty() {
+                    st.active = if self.detekt_all_rules {
+                        true
+                    } else if self.detekt_defaults {
+                        meta.default_active
+                    } else {
+                        false
+                    };
+                    if let Some(a) = rule.and_then(|r| r.get("active")).and_then(|a| a.as_bool()) {
+                        st.active = a;
+                    }
+                    if set.and_then(|s| s.get("active")).and_then(|a| a.as_bool()) == Some(false) {
+                        st.active = false;
+                    }
+                }
+                if let Some(r) = rule {
+                    if let Some(v) = r.get("excludes") {
+                        st.excludes = v.as_str_list();
+                    }
+                    st.includes = r.get("includes").map(|v| v.as_str_list()).unwrap_or_default();
+                    st.ignore_annotated = r.get("ignoreAnnotated").map(|v| v.as_str_list()).unwrap_or_default();
+                    st.ignore_function = r.get("ignoreFunction").map(|v| v.as_str_list()).unwrap_or_default();
+                }
+            }
+            Origin::Custom => {
+                // Packs say whether a rule is on (`active:`); `--only` and the detekt-style
+                // `@Suppress` work as for any rule.
+            }
+            Origin::Lint => {
+                if !self.lint_enabled {
+                    st.active = false;
+                    return st;
+                }
+                if !self.lint_check_tests {
+                    st.excludes = LINT_TEST_SOURCES.iter().map(|s| s.to_string()).collect();
+                }
+                for issue in self.lint_issues.iter().filter(|i| i.id == meta.id || i.id == "all") {
+                    match issue.severity {
+                        Some(None) => {
+                            if self.only.is_empty() {
+                                st.active = false;
+                            }
+                        }
+                        Some(Some(sev)) => {
+                            if self.only.is_empty() {
+                                st.active = true;
+                            }
+                            st.severity = Some(sev);
+                        }
+                        None => {}
+                    }
+                    for p in &issue.ignore_paths {
+                        // lint matches the path against the file's path from the project root, or
+                        // as a glob; a plain path covers everything under it.
+                        if p.contains('*') || p.contains('?') {
+                            st.excludes.push(p.clone());
+                        } else {
+                            st.excludes.push(format!("**/{p}"));
+                            st.excludes.push(format!("**/{p}/**"));
+                            st.excludes.push(p.clone());
+                            st.excludes.push(format!("{p}/**"));
+                        }
+                    }
+                }
+                if self.only.is_empty() {
+                    if self.lint_enable.iter().any(|i| i == meta.id) {
+                        st.active = true;
+                    }
+                    if self.lint_disable.iter().any(|i| i == meta.id) {
+                        st.active = false;
+                    }
+                }
+            }
+        }
+        st
+    }
+
+    /// The options of one rule, for the rule itself to read.
+    pub fn rule_config<'a>(&'a self, meta: &RuleMeta) -> RuleConfig<'a> {
+        let node = match meta.origin {
+            Origin::Detekt => self.detekt.get(meta.set).and_then(|s| s.get(meta.id)),
+            Origin::Lint | Origin::Custom => None,
+        };
+        RuleConfig { node, min_sdk: self.min_sdk }
+    }
+}
+
+/// One `<issue>` of a `lint.xml`.
+#[derive(Clone, Debug)]
+pub struct LintIssue {
+    pub id: String,
+    /// `None`: not stated. `Some(None)`: `ignore`. `Some(Some(s))`: reported with severity `s`.
+    pub severity: Option<Option<Severity>>,
+    pub ignore_paths: Vec<String>,
+}
+
+/// Test source sets, which lint does not check unless `checkTestSources` is on.
+pub const LINT_TEST_SOURCES: &[&str] = &[
+    "**/src/test/**",
+    "**/src/testDebug/**",
+    "**/src/testRelease/**",
+    "**/src/testFixtures/**",
+    "**/src/androidTest/**",
+    "**/src/androidTestDebug/**",
+    "**/src/commonTest/**",
+    "**/src/jvmTest/**",
+    "**/src/iosTest/**",
+    "**/src/androidUnitTest/**",
+    "**/src/androidInstrumentedTest/**",
+    "**/src/androidHostTest/**",
+    "**/src/androidDeviceTest/**",
+];
+
+#[derive(Default, Clone)]
+pub struct RuleState {
+    pub active: bool,
+    /// The severity the configuration gives the rule, if it gives one.
+    pub severity: Option<Severity>,
+    pub excludes: Vec<String>,
+    pub includes: Vec<String>,
+    /// detekt's `ignoreAnnotated`: findings inside a declaration carrying one of these are dropped.
+    pub ignore_annotated: Vec<String>,
+    /// detekt's `ignoreFunction`: findings inside a function with one of these names are dropped.
+    pub ignore_function: Vec<String>,
+}
+
+pub struct RuleConfig<'a> {
+    node: Option<&'a Yaml>,
+    pub min_sdk: u32,
+}
+
+impl<'a> RuleConfig<'a> {
+    pub fn empty() -> RuleConfig<'static> {
+        RuleConfig { node: None, min_sdk: 1 }
+    }
+
+    pub fn int(&self, key: &str, default: i64) -> i64 {
+        self.node.and_then(|n| n.get(key)).and_then(|v| v.as_i64()).unwrap_or(default)
+    }
+
+    pub fn bool(&self, key: &str, default: bool) -> bool {
+        self.node.and_then(|n| n.get(key)).and_then(|v| v.as_bool()).unwrap_or(default)
+    }
+
+    pub fn str(&self, key: &str, default: &str) -> String {
+        self.node.and_then(|n| n.get(key)).and_then(|v| v.as_str()).unwrap_or(default).to_string()
+    }
+
+    /// A list option: a YAML list or a comma-separated string, else the default.
+    pub fn list(&self, key: &str, default: &[&str]) -> Vec<String> {
+        match self.node.and_then(|n| n.get(key)) {
+            Some(v) => v.as_str_list(),
+            None => default.iter().map(|s| s.to_string()).collect(),
+        }
+    }
+
+    pub fn has(&self, key: &str) -> bool {
+        self.node.and_then(|n| n.get(key)).is_some()
+    }
+}
+
+fn strip_toml_comment(line: &str) -> &str {
+    let mut in_str = false;
+    for (i, c) in line.char_indices() {
+        match c {
+            '"' => in_str = !in_str,
+            '#' if !in_str => return &line[..i],
+            _ => {}
+        }
+    }
+    line
+}
+
+fn toml_str(v: &str) -> String {
+    v.trim().trim_matches('"').to_string()
+}
+
+fn toml_list(v: &str) -> Vec<String> {
+    let v = v.trim();
+    if !v.starts_with('[') {
+        return vec![toml_str(v)];
+    }
+    v[1..v.len().saturating_sub(1)].split(',').map(toml_str).filter(|s| !s.is_empty()).collect()
+}

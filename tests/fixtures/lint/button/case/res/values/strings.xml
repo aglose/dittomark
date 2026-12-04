@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- the standard capitalisation -->
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+
+    <!-- other capitalisations -->
+    <string name="cancel_upper">CANCEL</string>
+    <string name="cancel_lower">cancel</string>
+    <string name="ok_title">Ok</string>
+    <string name="ok_lower">ok</string>
+
+    <!-- lint points at the first character that is not white space -->
+    <string name="ok_next_line">
+        oK
+    </string>
+    <string name="cancel_padded">   CANCEL   </string>
+
+    <!-- quotes around the word are stripped from what is shown, but pointed at -->
+    <string name="cancel_quoted">"cancel"</string>
+    <string name="ok_single_quoted">  'Ok' </string>
+    <string name="ok_quoted_right">"OK"</string>
+
+    <!-- CDATA, and text after a comment or after markup -->
+    <string name="cancel_cdata"><![CDATA[CANCEL]]></string>
+    <string name="cancel_after_comment"><!-- note -->  CANCEL</string>
+    <string name="ok_after_markup"><b>x</b>
+        Ok</string>
+    <string name="ok_entity">&#79;k</string>
+
+    <!-- suppressed -->
+    <string name="cancel_suppressed" tools:ignore="ButtonCase">CANCEL</string>
+
+    <!-- not reported: Back has no standard to deviate from here -->
+    <string name="back">BACK</string>
+
+    <!-- not reported: more than the word, or not quite the word -->
+    <string name="cancel_all">CANCEL ALL</string>
+    <string name="okay">Okay</string>
+    <string name="ok_bang">Ok!</string>
+    <string name="unbalanced">"Ok</string>
+    <string name="only_quote">"</string>
+    <string name="mismatched">'ok"</string>
+    <string name="escaped">\"ok\"</string>
+    <string name="not_first">The Ok</string>
+    <string name="blank">   </string>
+    <string name="none" />
+
+    <!-- not reported: not a string -->
+    <item name="item_ok" type="string">Ok</item>
+    <string-array name="words">
+        <item>Ok</item>
+        <item>CANCEL</item>
+    </string-array>
+    <plurals name="oks">
+        <item quantity="one">Ok</item>
+        <item quantity="other">Ok</item>
+    </plurals>
+</resources>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/used_in_code"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/unused_id"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- Used by the next view's layout_below. -->
+    <TextView
+        android:id="@+id/anchor"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/below"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/anchor" />
+
+    <!-- @+id outside android:id is a declaration and a use. -->
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@+id/labelled" />
+
+    <EditText
+        android:id="@+id/labelled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- Declared twice here; reported once, at the first. -->
+    <View
+        android:id="@+id/twice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <View
+        android:id="@+id/twice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- Fragments are found by id. -->
+    <fragment
+        android:id="@+id/frag"
+        android:name="test.pkg.F"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/frag_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- A constraint helper names ids without @id/. -->
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/group"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="grouped_a, grouped_b,,not_declared" />
+
+    <View
+        android:id="@+id/grouped_a"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <View
+        android:id="@+id/grouped_b"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- An id attribute of another namespace: declared and used at once. -->
+    <View
+        app:id="@+id/app_namespace_id"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- Ids from values. -->
+    <View
+        android:id="@id/from_values"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <!-- @+ with another type declares that too. -->
+    <View
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:tag="@+string/created_string" />
+
+    <View
+        android:id="@+id/suppressed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:ignore="UnusedIds" />
+
+    <View
+        android:id="@+id/wrongly_suppressed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:ignore="UnusedResources" />
+
+    <include
+        android:id="@+id/included_id"
+        layout="@layout/included" />
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/nav_host"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:navGraph="@navigation/nav" />
+</RelativeLayout>

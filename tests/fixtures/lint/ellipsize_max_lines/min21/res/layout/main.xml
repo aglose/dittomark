@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="end"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:lines="1"
+        android:ellipsize="middle" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="marquee"
+        android:lines="2"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:maxLines="2"
+        android:lines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:maxLines="1"
+        android:lines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:maxLines="2" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:lines="3" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:singleLine="true" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="none"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:maxLines="@integer/one" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="@null"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        app:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        app:ellipsize="start"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        app:ellipsize="end"
+        android:ellipsize="middle"
+        android:maxLines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        tools:ellipsize="start"
+        android:ellipsize="end"
+        android:lines="1" />
+    <TextView android:layout_width="1dp" android:layout_height="1dp"
+        android:maxLines="1" />
+    <Button android:layout_width="1dp" android:layout_height="1dp"
+        android:ellipsize="start"
+        android:maxLines="1" />
+</LinearLayout>

@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Adversarial.kt&apos; with &apos;77&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="18" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="7" severity="error" message="The file contains 26 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="4" column="7" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="4" column="19" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="7" severity="error" message="Foo2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="19" severity="error" message="Foo3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="34" severity="error" message="Foo4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="46" severity="error" message="Foo5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="58" severity="error" message="Foo6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="70" severity="error" message="Foo7 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="82" severity="error" message="Foo8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="94" severity="error" message="Foo10 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="107" severity="error" message="Foo11 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="7" severity="error" message="Foo12 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="20" severity="error" message="Foo13 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="33" severity="error" message="Foo14 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="46" severity="error" message="Foo15 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="59" severity="error" message="Foo17 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="72" severity="error" message="Foo19 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="85" severity="error" message="Foo20 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="98" severity="error" message="Foo21 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="111" severity="error" message="Foo22 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="9" column="5" severity="error" message="The function backtick name is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="9" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="10" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="10" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="10" column="5" severity="error" message="The function ok is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="10" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="10" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="11" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="11" column="5" severity="error" message="The function Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="12" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="12" column="5" severity="error" message="The function _private is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="12" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="13" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="13" column="5" severity="error" message="The function a_b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="13" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="14" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="14" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="14" column="5" severity="error" message="The function &#xc9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="15" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="15" column="5" severity="error" message="The function &#xe9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="15" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="16" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="16" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="16" column="5" severity="error" message="The function a&#xe9; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="17" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="17" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="18" column="5" severity="error" message="The function a1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="19" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="19" column="5" severity="error" message="The function A is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="19" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="20" column="5" severity="error" message="The function test1Test is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="20" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="22" column="5" severity="error" message="The function OnNextLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="22" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="23" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="23" column="13" severity="error" message="The function AfterComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="24" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="24" column="9" severity="error" message="The function Generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="24" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="25" column="11" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="25" column="11" severity="error" message="The function GenericExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="26" column="12" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="26" column="12" severity="error" message="The function Ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="27" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="27" column="13" severity="error" message="The function NullableExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="28" column="14" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="28" column="14" severity="error" message="The function ParenExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="28" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="29" column="18" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="29" column="18" severity="error" message="The function FunTypeExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="29" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="30" column="15" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="30" column="15" severity="error" message="The function NestedExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="31" column="17" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="31" column="17" severity="error" message="The function AnnotatedExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="31" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="32" column="15" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="32" column="15" severity="error" message="The function GenericReceiverExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="32" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="33" column="28" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="33" column="28" severity="error" message="The function DeepReceiverExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="46" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="34" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="34" column="13" severity="error" message="The function Suspend is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="34" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="35" column="24" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="35" column="24" severity="error" message="The function Reified is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="36" column="15" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="36" column="15" severity="error" message="Infix is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="36" column="15" severity="error" message="The function Infix is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="37" column="18" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="37" column="18" severity="error" message="The function Plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="38" column="18" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="39" column="13" severity="error" message="The function Tailrec is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="39" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="14" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="40" column="14" severity="error" message="The function External is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="41" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="42" column="14" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="42" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="43" column="10" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="43" column="10" severity="error" message="The function Annotated is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="43" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="33" severity="error" message="The function Suppressed is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="44" column="46" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="45" column="31" severity="error" message="The function SuppressedAlias is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="49" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="12" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="46" column="12" severity="error" message="The function Expect is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="12" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="47" column="12" severity="error" message="The function Actual is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="47" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="48" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="51" column="5" severity="error" message="The function Foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="5" severity="error" message="The function Foo2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="53" column="5" severity="error" message="The function Foo3 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="54" column="5" severity="error" message="Foo4 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="54" column="5" severity="error" message="The function Foo4 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="55" column="5" severity="error" message="The function Foo5 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="5" severity="error" message="The function Foo6 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="57" column="5" severity="error" message="The function Foo7 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="58" column="5" severity="error" message="The function Foo8 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="13" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="59" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="59" column="5" severity="error" message="The function Foo9 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="5" severity="error" message="The function Inner is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="61" column="5" severity="error" message="The function Foo10 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="62" column="5" severity="error" message="The function Foo11 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="63" column="11" severity="error" message="The function Foo12 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="5" severity="error" message="The function Foo13 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="65" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="65" column="5" severity="error" message="Foo14 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="65" column="5" severity="error" message="The function Foo14 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="5" severity="error" message="The function Foo15 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="67" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="67" column="5" severity="error" message="Foo16 is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="67" column="5" severity="error" message="The function Foo16 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="13" severity="error" message="The function Foo17 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="68" column="48" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="69" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="69" column="5" severity="error" message="The function Foo18 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="70" column="5" severity="error" message="The function Foo19 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="71" column="5" severity="error" message="The function Foo20 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="5" severity="error" message="The function Foo21 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="22" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="74" column="13" severity="error" message="The function Foo22 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="15" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="75" column="15" severity="error" message="The function Definitely is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="39" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="76" column="12" severity="error" message="The function String is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="9" severity="error" message="The function Foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="78" column="5" severity="error" message="The function Unit is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="78" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="79" column="5" severity="error" message="Int is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="79" column="5" severity="error" message="The function Int is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="5" severity="error" message="kotlin is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="80" column="5" severity="error" message="The function kotlin is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="5" severity="error" message="The function Nothing is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="26" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="82" column="5" severity="error" message="The function Array is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="82" column="34" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="83" column="5" severity="error" message="The function List is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="23" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="84" column="5" severity="error" message="The function Pair is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="84" column="30" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="85" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="85" column="5" severity="error" message="The function Pair2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="85" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="85" column="16" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="85" column="26" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="86" column="5" severity="error" message="The function Function is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="86" column="33" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="87" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="87" column="5" severity="error" message="The function Star is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="87" column="30" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="88" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="88" column="5" severity="error" message="The function Recv is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="31" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="91" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="92" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="92" column="9" severity="error" message="The function MemberBad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="92" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="93" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="95" column="9" severity="error" message="The function Members is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="96" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="97" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="97" column="13" severity="error" message="The function CompanionBad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="97" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="98" column="13" severity="error" message="The function Members is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="12" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="100" column="25" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="100" column="25" severity="error" message="The function NestedBad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="100" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="101" column="5" severity="error" message="initializer blocks should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="101" column="16" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="101" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="102" column="5" severity="error" message="property `p` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="102" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="102" column="28" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="102" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="103" column="5" severity="error" message="property `l` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="103" column="9" severity="error" message="The property l is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="103" column="19" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="103" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="104" column="5" severity="error" message="secondary constructor should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="104" column="25" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="104" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="106" column="11" severity="error" message="Iface is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="106" column="23" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="106" column="23" severity="error" message="The function IfaceBad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="106" column="39" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="106" column="39" severity="error" message="The function DefaultBad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="107" column="16" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="107" column="24" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="107" column="24" severity="error" message="The function EntryBad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="107" column="64" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="107" column="79" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="107" column="79" severity="error" message="The function OverEntry is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="108" column="5" severity="error" message="The property obj is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="108" column="52" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="108" column="60" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="108" column="73" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="109" column="5" severity="error" message="The property anon is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="109" column="24" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="109" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="110" column="5" severity="error" message="The property anonNamedLike is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="110" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="111" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="111" column="33" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="111" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="112" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="112" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="113" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="115" column="19" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="115" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="116" column="23" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="116" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="117" column="5" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="117" column="26" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="117" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="118" column="5" severity="error" message="Extra braces exist on this branch, remove them." source="detekt.BracesOnIfStatements" />
+	<error line="118" column="21" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="118" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="119" column="26" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="119" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="121" column="15" severity="error" message="Sam is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="121" column="25" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="121" column="25" severity="error" message="The function Run is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="122" column="35" severity="error" message="SuppressedClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="122" column="57" severity="error" message="The function SuppressedMember is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="122" column="76" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="123" column="7" severity="error" message="Ctx is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="123" column="24" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="123" column="24" severity="error" message="The function MemberExt is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="123" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="The method &apos;Type&apos; is overloaded 18 times." source="detekt.MethodOverloading" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;49&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="4" column="5" severity="error" message="The function MY_FUN is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="4" column="14" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="7" column="5" severity="error" message="The function MY_FUN_ALIAS is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="9" column="5" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="10" column="5" severity="error" message="Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax." source="detekt.ExpressionBodySyntax" />
+	<error line="13" column="7" severity="error" message="WhateverTest is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="14" column="9" severity="error" message="The function SHOULD_BE_FLAGGED_BY_DEFAULT is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="14" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="17" column="7" severity="error" message="The file contains 14 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="17" column="7" severity="error" message="C is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="19" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="21" column="42" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="23" column="11" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="19" severity="error" message="The function shouldNotBeFlagged is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="73" severity="error" message="The function SHOULD_NOT_BE_FLAGGED is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="25" column="11" severity="error" message="Foo is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="28" column="5" severity="error" message="The function Foo is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="30" column="11" severity="error" message="Gen is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="9" severity="error" message="The function Gen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="33" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="33" column="5" severity="error" message="The function 7his is a function name _ is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="35" column="7" severity="error" message="Foo2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="36" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="36" column="9" severity="error" message="The function name with back ticks is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="36" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="7" severity="error" message="Bar is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="41" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="41" column="9" severity="error" message="The function MYFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="8" severity="error" message="Foo3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="45" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="45" column="9" severity="error" message="The function MYFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="45" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="48" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="48" column="5" severity="error" message="Hi bye is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="48" column="5" severity="error" message="The function Hi bye is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="50" column="12" severity="error" message="D is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="18" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="50" column="30" severity="error" message="The property j is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="5" severity="error" message="The function doStuff is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="29" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="52" column="32" severity="error" message="This expression contains a magic number. Consider defining it to a well named constant." source="detekt.MagicNumber" />
+	<error line="56" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="56" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="56" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="57" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="57" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="57" column="5" severity="error" message="The function A is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="57" column="9" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="58" column="5" severity="error" message="The function aB1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="59" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="59" column="5" severity="error" message="The function a_b is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="59" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="60" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="60" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="60" column="5" severity="error" message="The function _a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="60" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="61" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="61" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="61" column="5" severity="error" message="The function a is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="61" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="61" column="11" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="62" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="62" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="62" column="5" severity="error" message="The function ok is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="62" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="62" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="63" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="63" column="5" severity="error" message="The function &#xfc;nicode is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="63" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="64" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="64" column="5" severity="error" message="The function nameWith&#xdc; is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="64" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="65" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="65" column="5" severity="error" message="The function x1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="65" column="10" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="66" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="66" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="66" column="5" severity="error" message="The function 1x is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="69" column="7" severity="error" message="Type is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="70" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="70" column="20" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="71" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="71" column="5" severity="error" message="The function Other is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="71" column="21" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="72" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="72" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="72" column="27" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="73" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="73" column="33" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="74" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="74" column="34" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="75" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="75" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="75" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="76" column="5" severity="error" message="The function Gen is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="76" column="31" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="77" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="77" column="42" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="78" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="78" column="31" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="79" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="79" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="80" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="80" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="80" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="81" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="81" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="81" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="82" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="82" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="82" column="34" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="83" column="5" severity="error" message="The function Nested is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="83" column="36" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="84" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="84" column="23" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="84" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="85" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="85" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="85" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="85" column="32" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="86" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="86" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="86" column="5" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="86" column="22" severity="error" message="Backticks are unnecessary." source="detekt.UnnecessaryBackticks" />
+	<error line="86" column="31" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="87" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="87" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="12" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="88" column="27" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="89" column="10" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="89" column="10" severity="error" message="The function Ext is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="89" column="24" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="90" column="10" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="90" column="31" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="91" column="18" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="91" column="18" severity="error" message="The function Bound is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="91" column="31" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="92" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="92" column="9" severity="error" message="The function T is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="92" column="18" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="93" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="93" column="5" severity="error" message="The function Dyn is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="93" column="22" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="94" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="94" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="94" column="42" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="95" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="95" column="13" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="95" column="53" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="96" column="5" severity="error" message="The function Type is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="97" column="12" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="102" column="39" severity="error" message="The function Extension_Bad has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="102" column="39" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="102" column="60" severity="error" message="The NotImplementedDeclaration should only be used when a method stub is necessary. This defers the development of the functionality of this function. Hence, the `NotImplementedDeclaration` should only serve as a temporary declaration. Before releasing, this type of declaration should be removed." source="detekt.NotImplementedDeclaration" />
+	<error line="104" column="1" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="104" column="1" severity="error" message="The function NameOnTheNextLine is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="104" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="107" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="108" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="108" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="110" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="110" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="113" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="113" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="115" column="19" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="115" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="117" column="5" severity="error" message="The function withDefault is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="117" column="39" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="117" column="56" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="117" column="62" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="118" column="5" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="119" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="119" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="120" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="121" column="42" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="123" column="7" severity="error" message="Outer is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="124" column="11" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="124" column="24" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="124" column="24" severity="error" message="The function Nested_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="124" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="125" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="125" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="125" column="28" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="125" column="28" severity="error" message="The function Companion_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="125" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="126" column="16" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="126" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="127" column="18" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="127" column="18" severity="error" message="The function Operator_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="127" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="128" column="15" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="128" column="15" severity="error" message="The function Infix_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="128" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="129" column="18" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="129" column="18" severity="error" message="The function Abstract_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="130" column="18" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="130" column="18" severity="error" message="The function External_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="132" column="12" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="133" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="133" column="13" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="133" column="13" severity="error" message="The function Entry_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="133" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="134" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="134" column="9" severity="error" message="The function Enum_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="134" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="136" column="11" severity="error" message="J is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="137" column="9" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="137" column="9" severity="error" message="The function Interface_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+<file name="src/androidTest/InAndroidTest.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="src/test/kotlin/InTest.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="The file name &apos;InTest&apos; does not match the name of the single top-level declaration &apos;InTestDir&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="5" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="src/testFixtures/InFixtures.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="3" column="5" severity="error" message="The function Fixtures_Bad is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="test/InTopTest.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+</checkstyle>

@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;u_ok_then_apos&quot;>x \u00e9&apos;&lt;/string>"
+        errorLine2="                                          ^">
+        <location
+            file="res/values/strings.xml"
+            line="3"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="  it&apos;s&lt;/string>"
+        errorLine2="    ^">
+        <location
+            file="res/values-fr/strings.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Bad character in \\u unicode escape sequence"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;u_bad_early&quot;>ab \u12G4&lt;/string>"
+        errorLine2="                                      ~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;crlf2&quot;>l&apos;un&lt;/string>"
+        errorLine2="                          ~~~">
+        <location
+            file="res/values-fr/strings.xml"
+            line="5"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Bad character in \\u unicode escape sequence"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;u_bad_late&quot;>a\nb long text here \u12G4 end&lt;/string>"
+        errorLine2="                                                      ~">
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Bad character in \\u unicode escape sequence"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;u_bad_third&quot;>\u12G&lt;/string>"
+        errorLine2="                                   ~">
+        <location
+            file="res/values/strings.xml"
+            line="7"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;comment_gt&quot;>&lt;!-- a > b -->it&apos;s&lt;/string>"
+        errorLine2="                                        ~~">
+        <location
+            file="res/values/strings.xml"
+            line="9"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;comment_lt&quot;>&lt;!-- a &lt;b> c -->it&apos;s&lt;/string>"
+        errorLine2="                                          ~~">
+        <location
+            file="res/values/strings.xml"
+            line="10"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;comment_quote&quot;>&lt;!-- say &quot;hi -->it&apos;s&lt;/string>"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="11"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;xliff_first&quot;>&lt;xliff:g id=&quot;a&quot;>x&lt;/xliff:g> it&apos;s&lt;/string>"
+        errorLine2="                                                  ~">
+        <location
+            file="res/values/strings.xml"
+            line="12"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="  it&apos;s]]&gt;&lt;/string>"
+        errorLine2="    ^">
+        <location
+            file="res/values/strings.xml"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;emoji&quot;>😀 it&apos;s&lt;/string>"
+        errorLine2="                              ~~">
+        <location
+            file="res/values/strings.xml"
+            line="17"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;accent&quot;>é it&apos;s&lt;/string>"
+        errorLine2="                              ~~">
+        <location
+            file="res/values/strings.xml"
+            line="18"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="        name=&quot;multi_tag&quot;>it&apos;s&lt;/string>"
+        errorLine2="                           ~~">
+        <location
+            file="res/values/strings.xml"
+            line="20"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;sq_attr&quot; tools:x=&apos;a&quot;b&apos;>it&apos;s&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="21"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;pi&quot;>a&lt;?pi x?>b&apos;s&lt;/string>"
+        errorLine2="                        ~~">
+        <location
+            file="res/values/strings.xml"
+            line="22"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;nbsp&quot;>it &apos;s&lt;/string>"
+        errorLine2="                           ^">
+        <location
+            file="res/values/strings.xml"
+            line="23"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Bad character in \\u unicode escape sequence"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;x_lead_u&quot;>xxx\u12G&lt;/string>"
+        errorLine2="                                   ~">
+        <location
+            file="res/values/strings.xml"
+            line="26"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;emsp&quot;> it&apos;s&lt;/string>"
+        errorLine2="                           ~">
+        <location
+            file="res/values/strings.xml"
+            line="27"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;esc_bs&quot;>a\\&apos;b&lt;/string>"
+        errorLine2="                             ^">
+        <location
+            file="res/values/strings.xml"
+            line="30"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;quote_close&quot;>&quot;don&apos;t&quot; won&apos;t&lt;/string>"
+        errorLine2="                                          ^">
+        <location
+            file="res/values/strings.xml"
+            line="31"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;esc_quote&quot;>\&quot;it&apos;s\&quot;&lt;/string>"
+        errorLine2="                                 ~~">
+        <location
+            file="res/values/strings.xml"
+            line="33"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;two_spaces&quot;>a  it&apos;s&lt;/string>"
+        errorLine2="                                   ^">
+        <location
+            file="res/values/strings.xml"
+            line="35"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="it&apos;s&lt;/string>"
+        errorLine2="  ^">
+        <location
+            file="res/values/strings.xml"
+            line="37"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;at&quot;>\@ it&apos;s&lt;/string>"
+        errorLine2="                           ^">
+        <location
+            file="res/values/strings.xml"
+            line="38"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="    &lt;string name=&quot;lf_ref&quot;>a&amp;#10;it&apos;s&lt;/string>"
+        errorLine2="  ^">
+        <location
+            file="res/values/strings.xml"
+            line="40"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="        &lt;item>&lt;b>x&lt;/b>it&apos;s&lt;/item>"
+        errorLine2="                   ~~">
+        <location
+            file="res/values/strings.xml"
+            line="41"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="            it&apos;s"
+        errorLine2="              ^">
+        <location
+            file="res/values/strings.xml"
+            line="43"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="StringEscaping"
+        severity="Error"
+        message="Apostrophe not preceded by \\"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Invalid string escapes"
+        explanation="Apostrophes (&apos;) must always be escaped (with a \\\\), unless they appear in a string which is itself escaped in double quotes (\&quot;)."
+        errorLine1="        &lt;item quantity=&quot;one&quot;>\u00e9 it&apos;s&lt;/item>"
+        errorLine2="                                      ^">
+        <location
+            file="res/values/strings.xml"
+            line="48"
+            column="39"/>
+    </issue>
+
+</issues>

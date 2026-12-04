@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="5" column="7" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="6" column="7" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="8" column="7" severity="error" message="Class name FooBarBaz is forbidden as it matches: (Foo|Bar)+Baz" source="detekt.ForbiddenClassName" />
+	<error line="9" column="7" severity="error" message="Class name FOO is forbidden as it matches: [A-Z]+, [^a-z]{3}" source="detekt.ForbiddenClassName" />
+	<error line="10" column="7" severity="error" message="Class name foo is forbidden as it matches: foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="12" column="7" severity="error" message="Class name Xifoo is forbidden as it matches: (.i)foo" source="detekt.ForbiddenClassName" />
+	<error line="13" column="7" severity="error" message="Class name ServiceImpl is forbidden as it matches: \w+Impl" source="detekt.ForbiddenClassName" />
+	<error line="15" column="7" severity="error" message="Class name AA is forbidden as it matches: [A-Z]+, A{2,}, .., A+" source="detekt.ForbiddenClassName" />
+	<error line="16" column="7" severity="error" message="Class name AAA is forbidden as it matches: [A-Z]+, A{2,}, A+, [^a-z]{3}" source="detekt.ForbiddenClassName" />
+	<error line="17" column="7" severity="error" message="Class name A is forbidden as it matches: [A-Z]+, ., A+" source="detekt.ForbiddenClassName" />
+	<error line="18" column="7" severity="error" message="Class name AB is forbidden as it matches: [A-Z]+, .." source="detekt.ForbiddenClassName" />
+	<error line="19" column="7" severity="error" message="Class name ABCD is forbidden as it matches: [A-Z]+" source="detekt.ForbiddenClassName" />
+	<error line="20" column="7" severity="error" message="Class name A.B is forbidden as it matches: A\.B, .*\..*, [^a-z]{3}" source="detekt.ForbiddenClassName" />
+	<error line="21" column="7" severity="error" message="Class name A+ is forbidden as it matches: .., A\+" source="detekt.ForbiddenClassName" />
+	<error line="22" column="7" severity="error" message="Class name a.b is forbidden as it matches: .*\..*" source="detekt.ForbiddenClassName" />
+	<error line="23" column="7" severity="error" message="Class name UserManager is forbidden as it matches: .*Manager" source="detekt.ForbiddenClassName" />
+	<error line="24" column="7" severity="error" message="Class name Manager is forbidden as it matches: .*Manager" source="detekt.ForbiddenClassName" />
+	<error line="27" column="7" severity="error" message="Class name TestXCases is forbidden as it matches: Test.*Case." source="detekt.ForbiddenClassName" />
+	<error line="28" column="7" severity="error" message="Class name TestCases is forbidden as it matches: Test.*Case." source="detekt.ForbiddenClassName" />
+	<error line="29" column="7" severity="error" message="Class name Any is forbidden as it matches: Any" source="detekt.ForbiddenClassName" />
+	<error line="30" column="7" severity="error" message="Class name Local is forbidden as it matches: Local.*" source="detekt.ForbiddenClassName" />
+	<error line="31" column="7" severity="error" message="Class name LocalThing is forbidden as it matches: Local.*" source="detekt.ForbiddenClassName" />
+	<error line="32" column="7" severity="error" message="Class name in_snake is forbidden as it matches: in_.*" source="detekt.ForbiddenClassName" />
+	<error line="35" column="7" severity="error" message="Class name Quoted Name is forbidden as it matches: Quoted Name" source="detekt.ForbiddenClassName" />
+	<error line="36" column="7" severity="error" message="Class name $Dollar is forbidden as it matches: \$Dollar" source="detekt.ForbiddenClassName" />
+	<error line="37" column="7" severity="error" message="Class name X is forbidden as it matches: [A-Z]+, ., X|" source="detekt.ForbiddenClassName" />
+	<error line="38" column="7" severity="error" message="Class name YZ is forbidden as it matches: [A-Z]+, .., (Y)(Z)" source="detekt.ForbiddenClassName" />
+	<error line="39" column="7" severity="error" message="Class name W is forbidden as it matches: [A-Z]+, ., W{1}V{0,2}" source="detekt.ForbiddenClassName" />
+	<error line="40" column="7" severity="error" message="Class name WVV is forbidden as it matches: [A-Z]+, W{1}V{0,2}, [^a-z]{3}" source="detekt.ForbiddenClassName" />
+	<error line="41" column="7" severity="error" message="Class name WVVV is forbidden as it matches: [A-Z]+" source="detekt.ForbiddenClassName" />
+	<error line="42" column="7" severity="error" message="Class name Q1 is forbidden as it matches: .., Q\d" source="detekt.ForbiddenClassName" />
+	<error line="43" column="7" severity="error" message="Class name Q12 is forbidden as it matches: [^a-z]{3}" source="detekt.ForbiddenClassName" />
+	<error line="44" column="7" severity="error" message="Class name Double&quot;Quote is forbidden as it matches: Double&quot;Quote" source="detekt.ForbiddenClassName" />
+	<error line="45" column="7" severity="error" message="Class name D42 is forbidden as it matches: [^a-z]{3}, D\d+" source="detekt.ForbiddenClassName" />
+	<error line="46" column="7" severity="error" message="Class name Plain is forbidden as it matches: Plain" source="detekt.ForbiddenClassName" />
+	<error line="47" column="7" severity="error" message="Class name PlainOldGlob is forbidden as it matches: Plain.*Glob" source="detekt.ForbiddenClassName" />
+	<error line="48" column="7" severity="error" message="Class name 123 is forbidden as it matches: [^a-z]{3}, 123" source="detekt.ForbiddenClassName" />
+	<error line="49" column="7" severity="error" message="Class name Companion is forbidden as it matches: Companion" source="detekt.ForbiddenClassName" />
+	<error line="50" column="7" severity="error" message="Class name object is forbidden as it matches: object" source="detekt.ForbiddenClassName" />
+	<error line="55" column="8" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="56" column="11" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="57" column="12" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="58" column="18" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="59" column="12" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="60" column="13" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="61" column="15" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="62" column="18" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="63" column="13" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="81" column="18" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="83" column="11" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="84" column="12" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="85" column="15" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="87" column="22" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="89" column="21" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="90" column="25" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="91" column="11" severity="error" message="Class name LocalOuter is forbidden as it matches: Local.*" source="detekt.ForbiddenClassName" />
+	<error line="93" column="16" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="94" column="16" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="95" column="16" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="97" column="24" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="98" column="31" severity="error" message="Class name Bar is forbidden as it matches: Foo|Bar" source="detekt.ForbiddenClassName" />
+	<error line="99" column="41" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="100" column="14" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="104" column="32" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="105" column="18" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="106" column="15" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="108" column="5" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="109" column="15" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="110" column="25" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+	<error line="111" column="14" severity="error" message="Class name Foo is forbidden as it matches: Foo|Bar, ^Foo$, \bFoo\b, Foo, Foo, [Ff]oo" source="detekt.ForbiddenClassName" />
+</file>
+</checkstyle>
