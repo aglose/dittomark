@@ -1,0 +1,5 @@
+comments:
+  AbsentOrWrongFileLicense:
+    active: true
+    licenseTemplateIsRegex: true
+    licenseTemplate: '(?:x)?LICENSE( [0-9]+)?$'

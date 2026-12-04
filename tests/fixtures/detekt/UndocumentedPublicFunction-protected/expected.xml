@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="5" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="9" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="13" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="13" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="20" severity="error" message="The function noComment2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="23" column="9" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="65" column="19" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="66" column="24" severity="error" message="The function noComment2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="98" column="13" severity="error" message="The function inProtectedClass is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="99" column="23" severity="error" message="The function protectedInProtectedClass is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="103" column="13" severity="error" message="The function inProtectedObject is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="107" column="13" severity="error" message="The function inProtectedCompanion is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="112" column="5" severity="error" message="The function plainComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="115" column="5" severity="error" message="The function blockComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="129" column="5" severity="error" message="The function docInsideBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="133" column="5" severity="error" message="The function docOnParameter is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="147" column="9" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="12" severity="error" message="The function extension is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="151" column="13" severity="error" message="The function suspending is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="153" column="24" severity="error" message="The function inlined is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="155" column="20" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="157" column="17" severity="error" message="The function with is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="159" column="13" severity="error" message="The function recursive is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="161" column="14" severity="error" message="The function native is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="163" column="12" severity="error" message="The function expected is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="165" column="12" severity="error" message="The function actualFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="167" column="12" severity="error" message="The function explicitPublic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="169" column="5" severity="error" message="The function backticked name is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="183" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="211" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="214" column="13" severity="error" message="The function inInner is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="219" column="17" severity="error" message="The function inEntry is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="224" column="18" severity="error" message="The function overridden is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="226" column="26" severity="error" message="The function abstractFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="233" column="13" severity="error" message="The function inInterface is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="234" column="13" severity="error" message="The function withBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="239" column="13" severity="error" message="The function single is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

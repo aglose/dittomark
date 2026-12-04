@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; with &apos;28&apos; functions detected. The maximum allowed functions per file is set to &apos;11&apos;" source="detekt.TooManyFunctions" />
+	<error line="3" column="5" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="5" column="8" severity="error" message="Test is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="6" column="9" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="6" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="9" column="7" severity="error" message="The file contains 18 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="9" column="7" severity="error" message="Test1 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="12" severity="error" message="Test2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="11" column="13" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="11" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="1" severity="error" message="The class Test3 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="15" column="7" severity="error" message="Test3 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="13" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="17" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="18" column="20" severity="error" message="noComment2 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="18" column="20" severity="error" message="The function noComment2 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="18" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="22" column="11" severity="error" message="Test4 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="9" severity="error" message="The function noComment1 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="27" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="29" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="31" column="7" severity="error" message="Test5 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="35" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="38" column="7" severity="error" message="Test6 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="39" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="40" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="47" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="51" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="52" column="16" severity="error" message="nope2 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="52" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="55" column="1" severity="error" message="Private class NoComments2 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="56" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="57" column="16" severity="error" message="nope2 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="57" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="61" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="64" column="12" severity="error" message="Test8 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="65" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="68" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="73" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="78" column="7" severity="error" message="Foo2 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="79" column="5" severity="error" message="Private class Bar is unused." source="detekt.UnusedPrivateClass" />
+	<error line="81" column="17" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="81" column="21" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="89" column="13" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="89" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="96" column="12" severity="error" message="Protected is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="98" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="99" column="9" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="99" column="51" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="103" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="107" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="112" column="5" severity="error" message="The function plainComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="112" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="115" column="5" severity="error" message="The function blockComment is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="115" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="119" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="121" column="90" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="123" column="88" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="125" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="127" column="5" severity="error" message="docBeforeExpression is returning a constant. Prefer declaring a constant instead." source="detekt.FunctionOnlyReturningConstant" />
+	<error line="129" column="5" severity="error" message="The function docInsideBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="133" column="5" severity="error" message="The function docOnParameter is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="133" column="78" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="137" column="15" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="141" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="145" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="147" column="9" severity="error" message="The function generic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="12" severity="error" message="The function extension is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="149" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="151" column="13" severity="error" message="The function suspending is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="151" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="153" column="24" severity="error" message="The function inlined is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="153" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="155" column="20" severity="error" message="The function plus is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="157" column="17" severity="error" message="The function with is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="159" column="13" severity="error" message="The function recursive is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="159" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="161" column="14" severity="error" message="The function native is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="163" column="12" severity="error" message="The function expected is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="165" column="12" severity="error" message="The function actualFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="165" column="24" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="167" column="12" severity="error" message="The function explicitPublic is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="167" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="169" column="5" severity="error" message="Function names should match the pattern: [a-z][a-zA-Z0-9]*" source="detekt.FunctionNaming" />
+	<error line="169" column="5" severity="error" message="The function backticked name is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="169" column="25" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="171" column="5" severity="error" message="The property property is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="172" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="175" column="5" severity="error" message="The property lambda is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="176" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="179" column="5" severity="error" message="The property anonymous is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="179" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="181" column="5" severity="error" message="The property anonymousWithReceiver is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="181" column="43" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="183" column="5" severity="error" message="The function outer is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="184" column="17" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="186" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="189" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="193" column="7" severity="error" message="Members is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="193" column="7" severity="error" message="Unnecessary inheritance of &apos;Any&apos;." source="detekt.UnnecessaryInheritance" />
+	<error line="193" column="19" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="193" column="53" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="195" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="198" column="5" severity="error" message="secondary constructor should be declared after property declarations and initializer blocks." source="detekt.ClassOrdering" />
+	<error line="198" column="60" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="200" column="9" severity="error" message="The property p is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="202" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="206" column="9" severity="error" message="The property q is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="207" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="211" column="9" severity="error" message="The function member is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="211" column="18" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="213" column="17" severity="error" message="Inner is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="214" column="13" severity="error" message="The function inInner is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="214" column="23" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="217" column="16" severity="error" message="E is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="218" column="9" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="219" column="17" severity="error" message="The function inEntry is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="219" column="27" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="220" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="222" column="9" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="224" column="18" severity="error" message="The function overridden is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="225" column="24" severity="error" message="Nested is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="226" column="26" severity="error" message="The function abstractFun is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="230" column="22" severity="error" message="Ann is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="232" column="15" severity="error" message="I is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="233" column="13" severity="error" message="The function inInterface is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="234" column="13" severity="error" message="The function withBody is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="238" column="19" severity="error" message="FunI is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="239" column="13" severity="error" message="The function single is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="243" column="7" severity="error" message="DelegateArgs is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="243" column="54" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="245" column="12" severity="error" message="Base is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="247" column="12" severity="error" message="Args is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="247" column="21" severity="error" message="The property v is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="248" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="249" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+</checkstyle>

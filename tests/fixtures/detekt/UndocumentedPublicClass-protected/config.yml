@@ -1,0 +1,5 @@
+comments:
+  UndocumentedPublicClass:
+    active: true
+    searchInProtectedClass: true
+    ignoreDefaultCompanionObject: true

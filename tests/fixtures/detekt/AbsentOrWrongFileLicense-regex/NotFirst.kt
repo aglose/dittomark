@@ -1,0 +1,7 @@
+package cases
+//
+// Copyright 2016 Artur Bosch & Contributors
+//     http://www.apache.org/licenses/LICENSE-2.0
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//

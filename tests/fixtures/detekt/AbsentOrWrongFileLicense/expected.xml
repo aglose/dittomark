@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Absent.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: Absent.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Blank.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: Blank.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Broken.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: Broken.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="CommentsPackage.kt">
+	<error line="3" column="1" severity="error" message="Expected license not found or incorrect in the file: CommentsPackage.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Empty.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: Empty.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="FileAnnotation.kt">
+	<error line="2" column="19" severity="error" message="Expected license not found or incorrect in the file: FileAnnotation.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="FileAnnotationPackage.kt">
+	<error line="4" column="1" severity="error" message="Expected license not found or incorrect in the file: FileAnnotationPackage.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="FileAnnotations2.kt">
+	<error line="2" column="25" severity="error" message="Expected license not found or incorrect in the file: FileAnnotations2.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="KDocPackage.kt">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: KDocPackage.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="LeadingBlank.kt">
+	<error line="3" column="3" severity="error" message="Expected license not found or incorrect in the file: LeadingBlank.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="LeadingSpace.kt">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: LeadingSpace.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="NoPackage.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: NoPackage.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="NoPackageKDoc.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: NoPackageKDoc.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="OnlyImports.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: OnlyImports.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Wrong.kt">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: Wrong.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="bom/BomAbsent.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: BomAbsent.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="bom/BomAnnotation.kt">
+	<error line="1" column="19" severity="error" message="Expected license not found or incorrect in the file: BomAnnotation.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="bom/BomIndented.kt">
+	<error line="1" column="3" severity="error" message="Expected license not found or incorrect in the file: BomIndented.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="bom/BomLine2.kt">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: BomLine2.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="bom/BomNoPackage.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: BomNoPackage.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="sub/CrlfAbsent.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: CrlfAbsent.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+</checkstyle>

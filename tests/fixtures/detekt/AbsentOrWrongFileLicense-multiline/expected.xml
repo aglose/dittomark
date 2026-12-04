@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="CrlfWrong.kt">
+	<error line="4" column="1" severity="error" message="Expected license not found or incorrect in the file: CrlfWrong.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Indent.kt">
+	<error line="4" column="1" severity="error" message="Expected license not found or incorrect in the file: Indent.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="NoFinalBreak.kt">
+	<error line="3" column="4" severity="error" message="Expected license not found or incorrect in the file: NoFinalBreak.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+</checkstyle>

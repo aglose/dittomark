@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="3" column="5" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="13" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="17" column="13" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="18" column="20" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="23" column="9" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="26" column="17" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="28" column="31" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="103" column="19" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="126" column="13" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="129" column="17" severity="error" message="The property ii is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="136" column="13" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="142" column="13" severity="error" message="The property i is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="154" column="13" severity="error" message="The property bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="159" column="9" severity="error" message="The property bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="182" column="18" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="183" column="21" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="184" column="30" severity="error" message="The property c is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="188" column="18" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="189" column="27" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="193" column="21" severity="error" message="The property a is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="208" column="5" severity="error" message="The property Foo is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="209" column="5" severity="error" message="The property Bar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="256" column="9" severity="error" message="The property spaced is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="257" column="9" severity="error" message="The property twoSpaces is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="258" column="9" severity="error" message="The property nextLine is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="259" column="9" severity="error" message="The property quoted name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="263" column="16" severity="error" message="The property many is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="267" column="9" severity="error" message="The property commented is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="269" column="9" severity="error" message="The property name2 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="273" column="9" severity="error" message="The property unlinked is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="284" column="9" severity="error" message="The property withGetter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="288" column="18" severity="error" message="The property late is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="289" column="15" severity="error" message="The property constant is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="290" column="9" severity="error" message="The property delegated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="291" column="16" severity="error" message="The property extension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="292" column="15" severity="error" message="The property generic is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="293" column="19" severity="error" message="The property guardedMember is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="296" column="9" severity="error" message="The property backticked member is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="305" column="9" severity="error" message="The property literal is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="315" column="9" severity="error" message="The property overridden is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="316" column="9" severity="error" message="The property fromInterface is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="317" column="9" severity="error" message="The property publicOverride is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="330" column="42" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="330" column="45" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="332" column="19" severity="error" message="The property guarded is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="340" column="50" severity="error" message="The property stillPublic is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="342" column="52" severity="error" message="The property alsoPublic is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="344" column="58" severity="error" message="The property annotated is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="346" column="21" severity="error" message="The property x is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="346" column="33" severity="error" message="The property y is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="348" column="25" severity="error" message="The property wrapped is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="350" column="26" severity="error" message="The property parameter is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="352" column="27" severity="error" message="The property number is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="353" column="5" severity="error" message="The property A is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="359" column="5" severity="error" message="The property C is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="360" column="13" severity="error" message="The property inEntry is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="365" column="14" severity="error" message="The property abstractOne is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="370" column="5" severity="error" message="The property topLevelVar is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="372" column="11" severity="error" message="The property TOP_CONST is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="378" column="15" severity="error" message="The property topProtected is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="380" column="12" severity="error" message="The property topExtension is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="389" column="5" severity="error" message="The property holder is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+</checkstyle>

@@ -1,0 +1,4 @@
+comments:
+  UndocumentedPublicProperty:
+    active: true
+    searchProtectedProperty: true

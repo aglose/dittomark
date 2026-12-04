@@ -1,0 +1,5 @@
+comments:
+  UndocumentedPublicClass:
+    active: true
+    searchInInnerClass: false
+    searchInInnerInterface: false

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Probe.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="5" column="11" severity="error" message="InTopObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="7" column="15" severity="error" message="IfaceInTopObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="12" severity="error" message="NestedObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="15" severity="error" message="InNestedObject is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="1" severity="error" message="The class Host only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="15" column="7" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="16" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="15" severity="error" message="InDefaultCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="19" column="16" severity="error" message="ObjInDefaultCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="23" column="1" severity="error" message="The class Host2 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="27" column="15" severity="error" message="InNamedCompanion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="31" column="1" severity="error" message="The class Host3 only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="33" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="33" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="38" column="5" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="38" column="5" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+</file>
+</checkstyle>

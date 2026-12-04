@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="C000.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C000&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="MyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="38" severity="error" message="The property someProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="C001.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C001&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="38" severity="error" message="The property someProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="C002.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C002&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C003.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C003&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C004.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C004&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param someSecondParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C005.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C005&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C006.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C006&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C007.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C007&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@property someProp doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of otherProp is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="38" severity="error" message="The property otherProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="C008.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C008&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C009.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C009&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="MyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="2" column="5" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C010.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C010&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="MyClass is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="C011.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C011&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param someProp type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="@property someParam type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C012.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C012&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C013.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C013&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C014.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C014&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C015.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C015&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C016.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="7" severity="error" message="The file name &apos;C016&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C017.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C017&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C018.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C018&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param b type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C019.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C019&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Documentation of b is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="49" severity="error" message="The property b is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="C020.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="7" severity="error" message="The file name &apos;C020&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C021.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="7" severity="error" message="The file name &apos;C021&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="7" severity="error" message="@param b doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C022.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C022&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Documentation of b is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of c is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C023.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C023&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@property a type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C024.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="12" severity="error" message="The file name &apos;C024&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C025.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C025&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C026.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C026&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C027.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C027&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C028.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C028&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C029.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C029&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param S doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C030.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C030&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C031.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C032.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="5" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="31" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C033.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="C034.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+</file>
+<file name="C035.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C035&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C036.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="@param saturation doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C037.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C038.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="Documentation of brightness is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C039.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="7" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C040.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C041.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="9" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C042.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="9" severity="error" message="@param S doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="9" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C043.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="12" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C044.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="6" column="12" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="6" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C045.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C045&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="8" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C046.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C046&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of someProp is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="19" severity="error" message="The property someProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="9" severity="error" message="Documentation of someSecondParam is missing." source="detekt.OutdatedDocumentation" />
+	<error line="8" column="59" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="12" column="9" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="12" column="9" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+	<error line="12" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="16" column="11" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="16" column="11" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C047.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C047&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C048.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="12" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="12" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C049.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C049&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C050.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="7" column="12" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="7" column="57" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C051.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C051&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param someProp type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C052.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="12" severity="error" message="The file name &apos;C052&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="12" severity="error" message="@param a type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="12" severity="error" message="@param b type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C053.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C053&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C054.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="9" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+</file>
+<file name="C055.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="10" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+</file>
+<file name="C056.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="12" severity="error" message="HasId is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="1" column="27" severity="error" message="The property id is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="12" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+</file>
+<file name="C057.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="11" severity="error" message="Named is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The property name is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="8" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="8" column="7" severity="error" message="@property wrongName doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C058.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C058&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@param someProp type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C059.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C059&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+</file>
+<file name="C060.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="5" column="7" severity="error" message="The file name &apos;C060&apos; does not match the name of the single top-level declaration &apos;A&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="5" column="7" severity="error" message="@property a type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C061.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C062.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C062&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C063.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C063&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="Documentation of otherProp is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="41" severity="error" message="The property otherProp is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="C064.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="5" severity="error" message="@param baz doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="5" severity="error" message="Documentation of bar is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="19" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C065.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="4" column="7" severity="error" message="The file name &apos;C065&apos; does not match the name of the single top-level declaration &apos;MyClass&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="4" column="7" severity="error" message="@property missing doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of actual is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="19" severity="error" message="The property actual is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="C066.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="5" severity="error" message="Documentation of c is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C067.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="Documentation of b is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C068.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="12" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C069.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="9" severity="error" message="@param X doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="9" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C070.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="4" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C071.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="5" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="5" severity="error" message="Documentation of c is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+</checkstyle>

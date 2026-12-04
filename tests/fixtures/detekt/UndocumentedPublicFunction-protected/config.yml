@@ -1,0 +1,4 @@
+comments:
+  UndocumentedPublicFunction:
+    active: true
+    searchProtectedFunction: true

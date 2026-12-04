@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="S000.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="7" column="9" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="8" column="30" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="9" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="14" column="15" severity="error" message="@property c20 doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="15" column="13" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="20" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="21" column="17" severity="error" message="Modifier order should be: protected abstract override" source="detekt.ModifierOrder" />
+	<error line="21" column="17" severity="error" message="property `p23` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="24" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="26" column="13" severity="error" message="Modifier order should be: protected open override" source="detekt.ModifierOrder" />
+	<error line="27" column="47" severity="error" message="The `internal` modifier on c44 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="28" column="58" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="30" column="57" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="31" column="21" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="32" column="22" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="42" column="5" severity="error" message="Modifier order should be: abstract override" source="detekt.ModifierOrder" />
+	<error line="42" column="5" severity="error" message="property `p56` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="44" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="47" column="34" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="50" column="16" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="50" column="16" severity="error" message="C58 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="19" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="52" column="12" severity="error" message="The function f59 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="52" column="36" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="54" column="1" severity="error" message="Private class C62 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="54" column="24" severity="error" message="The data class C62 contains a mutable property. The offending property is called c63" source="detekt.DataClassShouldBeImmutable" />
+	<error line="55" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="62" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="64" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="65" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="70" column="5" severity="error" message="The data class C62 contains a mutable property. The offending property is called p72" source="detekt.DataClassShouldBeImmutable" />
+	<error line="73" column="17" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="75" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="80" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="89" column="5" severity="error" message="The function f76 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="91" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="95" column="14" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="100" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="101" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="101" column="9" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="106" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="110" column="5" severity="error" message="The property p99 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="112" column="8" severity="error" message="C100 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="118" column="19" severity="error" message="Documentation of a103 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="118" column="46" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="119" column="5" severity="error" message="property `p104` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="119" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+</file>
+<file name="S001.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="16" severity="error" message="The function f105 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="43" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="6" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="8" column="27" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="9" column="5" severity="error" message="The data class C108 contains a mutable property. The offending property is called p112" source="detekt.DataClassShouldBeImmutable" />
+	<error line="14" column="5" severity="error" message="Private class C113 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="15" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="18" column="32" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="19" column="9" severity="error" message="The `internal` modifier on p114 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="21" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="39" column="25" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="39" column="25" severity="error" message="Documentation of a123 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="39" column="25" severity="error" message="Documentation of a125 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="39" column="63" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="44" column="5" severity="error" message="The data class C108 contains a mutable property. The offending property is called p130" source="detekt.DataClassShouldBeImmutable" />
+	<error line="57" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="57" column="12" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="57" column="38" severity="error" message="The property c132 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="53" severity="error" message="The property c133 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="57" column="68" severity="error" message="The property c134 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="58" column="9" severity="error" message="The function f135 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="58" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="59" column="5" severity="error" message="property `p139` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="59" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="60" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="66" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="75" column="14" severity="error" message="C141 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="83" column="9" severity="error" message="Documentation of a144 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="83" column="9" severity="error" message="Documentation of a146 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="88" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="96" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+<file name="S002.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The property p154 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="5" column="14" severity="error" message="C155 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="5" column="14" severity="error" message="C155 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="5" column="34" severity="error" message="The property c157 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="6" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="12" column="5" severity="error" message="companion object should be declared after method declarations." source="detekt.ClassOrdering" />
+	<error line="12" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="19" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="23" column="53" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="28" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="32" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="35" column="21" severity="error" message="The function f166 has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="35" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="41" column="67" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="16" severity="error" message="Documentation of a173 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="46" column="16" severity="error" message="Documentation of a174 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="46" column="16" severity="error" message="f172 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="46" column="54" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="49" column="22" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="51" column="22" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="53" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="56" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="63" column="18" severity="error" message="C185 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="63" column="18" severity="error" message="C185 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="68" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="76" column="5" severity="error" message="Documentation of a189 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="76" column="5" severity="error" message="Documentation of a190 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="76" column="43" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="S003.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="11" column="18" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="11" column="18" severity="error" message="C194 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="20" column="31" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="22" column="20" severity="error" message="The `internal` modifier on C203 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="22" column="41" severity="error" message="The `internal` modifier on c204 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="30" column="21" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="30" column="21" severity="error" message="Documentation of a209 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="30" column="48" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="32" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="36" column="49" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="18" severity="error" message="@property a216 type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+	<error line="46" column="18" severity="error" message="@property a217 type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+	<error line="49" column="12" severity="error" message="The property p218 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="51" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="58" column="41" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="63" column="14" severity="error" message="C222 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="63" column="18" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="68" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="69" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="76" column="25" severity="error" message="@param c226 type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+	<error line="84" column="17" severity="error" message="Documentation of a230 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="84" column="55" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="86" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="94" column="29" severity="error" message="@property a237 type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+	<error line="94" column="29" severity="error" message="Documentation of a238 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="94" column="29" severity="error" message="Documentation of a239 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="94" column="67" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="97" column="45" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="99" column="13" severity="error" message="p244 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="105" column="17" severity="error" message="The function f245 has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="105" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="108" column="5" severity="error" message="The property p248 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="110" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="115" column="25" severity="error" message="The property c250 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="116" column="16" severity="error" message="p251 is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="116" column="16" severity="error" message="The property p251 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="S004.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="12" severity="error" message="The function f252 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="12" severity="error" message="The function f274 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="7" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="9" column="14" severity="error" message="C276 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="9" column="14" severity="error" message="C276 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="9" column="18" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="15" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="19" column="16" severity="error" message="f281 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="26" column="17" severity="error" message="Documentation of a299 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="26" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="27" column="13" severity="error" message="property `p301` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="27" column="13" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="28" column="24" severity="error" message="f302 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="28" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="42" column="18" severity="error" message="Documentation of a310 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="48" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="49" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="57" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="63" column="9" severity="error" message="property `p349` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="63" column="13" severity="error" message="The property p349 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="64" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="70" column="13" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="71" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="76" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="81" column="1" severity="error" message="Private class C359 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="86" column="22" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="87" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="98" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="107" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="117" column="42" severity="error" message="The data class C370 contains a mutable property. The offending property is called c372" source="detekt.DataClassShouldBeImmutable" />
+	<error line="118" column="22" severity="error" message="The data class C370 contains functions which are not registered conversion functions. The offending method is called f373" source="detekt.DataClassContainsFunctions" />
+	<error line="118" column="60" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="130" column="48" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="131" column="13" severity="error" message="property `p391` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="131" column="13" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+</file>
+<file name="S005.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="4" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="12" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="17" column="1" severity="error" message="Private class C401 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="17" column="20" severity="error" message="The file contains 5 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="17" column="25" severity="error" message="The `internal` modifier on C401 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="18" column="5" severity="error" message="The data class C401 contains a mutable property. The offending property is called p404" source="detekt.DataClassShouldBeImmutable" />
+	<error line="18" column="16" severity="error" message="p404 is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="25" column="20" severity="error" message="The data class C401 contains functions which are not registered conversion functions. The offending method is called f405" source="detekt.DataClassContainsFunctions" />
+	<error line="25" column="20" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="25" column="20" severity="error" message="Documentation of a406 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="25" column="20" severity="error" message="Documentation of a407 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="25" column="20" severity="error" message="f405 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="28" column="5" severity="error" message="property `p434` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="28" column="16" severity="error" message="p434 is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="31" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="37" column="13" severity="error" message="The function f435 has a comment. Prefer renaming the function giving it a more self-explanatory name." source="detekt.DocumentationOverPrivateFunction" />
+	<error line="37" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="42" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="45" column="14" severity="error" message="C439 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="45" column="19" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="52" column="9" severity="error" message="Documentation of a441 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="52" column="9" severity="error" message="Documentation of a442 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="52" column="47" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="53" column="5" severity="error" message="property `p444` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="54" column="13" severity="error" message="The function f445 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="54" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="55" column="5" severity="error" message="property `p447` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="58" column="17" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="61" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="66" column="25" severity="error" message="C448 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+</file>
+<file name="S006.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="7" severity="error" message="C454 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="3" column="12" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="5" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="8" column="20" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="10" column="17" severity="error" message="C464 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="16" column="13" severity="error" message="p465 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="22" column="1" severity="error" message="Line detected, which is longer than the defined maximum line length in the code style." source="detekt.MaxLineLength" />
+	<error line="22" column="72" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="32" column="30" severity="error" message="Documentation of a478 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="32" column="57" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="34" column="13" severity="error" message="Private class C481 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="35" column="13" severity="error" message="property `p485` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="36" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="38" column="25" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="41" column="13" severity="error" message="The data class C486 contains a mutable property. The offending property is called p489" source="detekt.DataClassShouldBeImmutable" />
+	<error line="42" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="50" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="54" column="22" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="69" column="7" severity="error" message="@param c499 doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="73" column="1" severity="error" message="Private class C501 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="78" column="15" severity="error" message="@param c503 doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="78" column="15" severity="error" message="Documentation of c502 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="78" column="20" severity="error" message="The `internal` modifier on C501 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="79" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="80" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="83" column="5" severity="error" message="property `p535` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="83" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="90" column="11" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="91" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="96" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="97" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="106" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="112" column="9" severity="error" message="method `f543()` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="112" column="49" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="113" column="9" severity="error" message="property `p546` should be declared before companion object." source="detekt.ClassOrdering" />
+	<error line="113" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="119" column="12" severity="error" message="C547 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="120" column="20" severity="error" message="C548 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="121" column="13" severity="error" message="The property E552 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="121" column="19" severity="error" message="The property E553 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="121" column="25" severity="error" message="The property E554 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="122" column="24" severity="error" message="f555 is explicitly marked as public. Functions are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="122" column="24" severity="error" message="The function f555 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="122" column="51" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="123" column="13" severity="error" message="Modifier order should be: abstract override" source="detekt.ModifierOrder" />
+	<error line="123" column="13" severity="error" message="property `p558` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="124" column="53" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="137" column="13" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="142" column="21" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="147" column="40" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="148" column="5" severity="error" message="Private class C568 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="148" column="30" severity="error" message="The `internal` modifier on C568 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="149" column="9" severity="error" message="The `internal` modifier on C570 is redundant and should be removed." source="detekt.RedundantVisibilityModifier" />
+	<error line="163" column="33" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="164" column="13" severity="error" message="property `p574` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="165" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="168" column="25" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="176" column="29" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="177" column="9" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="178" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="181" column="39" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="183" column="5" severity="error" message="property `p583` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="183" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="189" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="189" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="190" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="203" column="26" severity="error" message="C592 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+</file>
+<file name="S007.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="9" column="7" severity="error" message="@property c596 type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+	<error line="11" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="14" column="16" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="15" column="5" severity="error" message="property `p598` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="16" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="20" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="24" column="9" severity="error" message="Documentation of a600 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="34" column="7" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="34" column="7" severity="error" message="@param c610 type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+	<error line="35" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="35" column="26" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="36" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="43" column="30" severity="error" message="@param c614 type doesn&apos;t match corresponding declaration of type property." source="detekt.OutdatedDocumentation" />
+	<error line="44" column="9" severity="error" message="Private class C616 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="45" column="24" severity="error" message="p617 is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="55" column="5" severity="error" message="property `p621` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="56" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="62" column="44" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="66" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="72" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="78" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="79" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="86" column="12" severity="error" message="The function f642 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="86" column="28" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="88" column="16" severity="error" message="C644 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+</file>
+<file name="S008.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="5" severity="error" message="The function f647 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="3" column="32" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="6" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="19" column="38" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="21" column="5" severity="error" message="property `p676` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="24" column="15" severity="error" message="p677 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="26" column="16" severity="error" message="The file contains 4 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="26" column="16" severity="error" message="C678 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="26" column="25" severity="error" message="The property c679 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="36" column="9" severity="error" message="p686 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="37" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="42" column="35" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="48" column="5" severity="error" message="p689 can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="50" column="7" severity="error" message="C690 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="36" severity="error" message="The property c691 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="52" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="56" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="56" column="5" severity="error" message="Member with protected visibility in final class is private. Consider using private or internal as modifier." source="detekt.ProtectedMemberInFinalClass" />
+	<error line="66" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="69" column="13" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+</file>
+<file name="S009.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="8" column="14" severity="error" message="Documentation of c697 is missing." source="detekt.OutdatedDocumentation" />
+	<error line="8" column="14" severity="error" message="C695 is explicitly marked as public. Public is the default visibility for classes. The public modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="9" column="46" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="10" column="11" severity="error" message="C700 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="10" column="20" severity="error" message="The property c701 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="11" column="37" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="12" column="13" severity="error" message="The function f704 is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="16" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="19" column="19" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="20" column="17" severity="error" message="The property p711 is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="21" column="28" severity="error" message="C712 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="32" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="23" column="14" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="26" column="24" severity="error" message="p713 is explicitly marked as public. Properties are public by default so this modifier is redundant." source="detekt.RedundantVisibilityModifier" />
+	<error line="29" column="5" severity="error" message="property `p714` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="32" column="28" severity="error" message="The file contains 7 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="44" column="9" severity="error" message="Private class C721 is unused." source="detekt.UnusedPrivateClass" />
+	<error line="45" column="59" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="46" column="9" severity="error" message="property `p726` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="47" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="54" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="73" column="18" severity="error" message="C734 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="73" column="22" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+	<error line="76" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="79" column="30" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="80" column="9" severity="error" message="property `p737` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="84" column="30" severity="error" message="Private properties should be named in a self-explanatory manner without the need for a  comment." source="detekt.DocumentationOverPrivateProperty" />
+	<error line="86" column="66" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+	<error line="89" column="11" severity="error" message="C742 is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="91" column="20" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+</checkstyle>

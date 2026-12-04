@@ -1,0 +1,3 @@
+/** Some doc */
+class Test {
+}

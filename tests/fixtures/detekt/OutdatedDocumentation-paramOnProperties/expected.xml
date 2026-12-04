@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="C003.kt">
+	<error line="4" column="7" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C004.kt">
+	<error line="5" column="7" severity="error" message="@param someSecondParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C005.kt">
+	<error line="5" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C007.kt">
+	<error line="5" column="7" severity="error" message="@property someProp doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of otherProp is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C008.kt">
+	<error line="5" column="7" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C009.kt">
+	<error line="2" column="5" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="2" column="5" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C011.kt">
+	<error line="5" column="7" severity="error" message="@property someParam type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C012.kt">
+	<error line="5" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C019.kt">
+	<error line="5" column="7" severity="error" message="Documentation of b is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C020.kt">
+	<error line="6" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C021.kt">
+	<error line="6" column="7" severity="error" message="@param b doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C022.kt">
+	<error line="5" column="7" severity="error" message="Documentation of b is missing." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of c is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C023.kt">
+	<error line="5" column="7" severity="error" message="@property a type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C028.kt">
+	<error line="4" column="7" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C029.kt">
+	<error line="5" column="7" severity="error" message="@param S doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="7" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C030.kt">
+	<error line="5" column="7" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C032.kt">
+	<error line="4" column="5" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="5" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C036.kt">
+	<error line="5" column="5" severity="error" message="@param saturation doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C037.kt">
+	<error line="5" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C038.kt">
+	<error line="5" column="5" severity="error" message="Documentation of brightness is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C041.kt">
+	<error line="4" column="9" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C042.kt">
+	<error line="5" column="9" severity="error" message="@param S doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="9" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C043.kt">
+	<error line="5" column="12" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C044.kt">
+	<error line="6" column="12" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C046.kt">
+	<error line="4" column="7" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of someProp is missing." source="detekt.OutdatedDocumentation" />
+	<error line="8" column="9" severity="error" message="Documentation of someSecondParam is missing." source="detekt.OutdatedDocumentation" />
+	<error line="12" column="9" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="12" column="9" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+	<error line="16" column="11" severity="error" message="@param someParam doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="16" column="11" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C047.kt">
+	<error line="4" column="7" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C048.kt">
+	<error line="4" column="12" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="12" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C049.kt">
+	<error line="5" column="7" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C050.kt">
+	<error line="7" column="12" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C057.kt">
+	<error line="8" column="7" severity="error" message="@property wrongName doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C060.kt">
+	<error line="5" column="7" severity="error" message="@property a type doesn&apos;t match corresponding declaration of type param." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C061.kt">
+	<error line="4" column="5" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C062.kt">
+	<error line="4" column="7" severity="error" message="Documentation of otherParam is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C063.kt">
+	<error line="4" column="7" severity="error" message="Documentation of otherProp is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C064.kt">
+	<error line="4" column="5" severity="error" message="@param baz doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="5" severity="error" message="Documentation of bar is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C065.kt">
+	<error line="4" column="7" severity="error" message="@property missing doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="4" column="7" severity="error" message="Documentation of actual is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C066.kt">
+	<error line="5" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="5" severity="error" message="Documentation of c is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C067.kt">
+	<error line="5" column="5" severity="error" message="Documentation of b is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C068.kt">
+	<error line="5" column="12" severity="error" message="Documentation of S is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C069.kt">
+	<error line="5" column="9" severity="error" message="@param X doesn&apos;t have corresponding public declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="9" severity="error" message="Documentation of T is missing." source="detekt.OutdatedDocumentation" />
+</file>
+<file name="C071.kt">
+	<error line="5" column="5" severity="error" message="Documentation elements order is mismatched with declaration." source="detekt.OutdatedDocumentation" />
+	<error line="5" column="5" severity="error" message="Documentation of c is missing." source="detekt.OutdatedDocumentation" />
+</file>
+</checkstyle>

@@ -1,0 +1,3 @@
+LICENSE 1x
+package a
+LICENSE

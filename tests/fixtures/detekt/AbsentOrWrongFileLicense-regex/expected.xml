@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="BlankFirst.kt">
+	<error line="8" column="1" severity="error" message="Expected license not found or incorrect in the file: BlankFirst.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Incomplete.kt">
+	<error line="4" column="1" severity="error" message="Expected license not found or incorrect in the file: Incomplete.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Missing.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: Missing.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="NotFirst.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: NotFirst.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="TooManyEmpty.kt">
+	<error line="8" column="1" severity="error" message="Expected license not found or incorrect in the file: TooManyEmpty.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="WrongYear.kt">
+	<error line="7" column="1" severity="error" message="Expected license not found or incorrect in the file: WrongYear.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+</checkstyle>

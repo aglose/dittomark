@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="C000.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="6" column="5" severity="error" message="v can be a `const val`." source="detekt.MayBeConstant" />
+</file>
+<file name="C001.kt">
+	<error line="1" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="12" severity="error" message="This empty block of code can be removed." source="detekt.EmptyFunctionBlock" />
+</file>
+<file name="C002.kt">
+	<error line="1" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="7" severity="error" message="The file name &apos;C002&apos; does not match the name of the single top-level declaration &apos;Thing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="13" severity="error" message="The class or object Thing is empty." source="detekt.EmptyClassBlock" />
+</file>
+<file name="C003.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C003&apos; does not match the name of the single top-level declaration &apos;Thing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Thing is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="3" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+<file name="C004.kt">
+	<error line="1" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="6" column="18" severity="error" message="The file name &apos;C004&apos; does not match the name of the single top-level declaration &apos;Thing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="6" column="23" severity="error" message="An empty default constructor can be removed." source="detekt.EmptyDefaultConstructor" />
+</file>
+<file name="C005.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C005&apos; does not match the name of the single top-level declaration &apos;Thing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Thing is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="5" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="3" column="6" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+<file name="C006.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C006&apos; does not match the name of the single top-level declaration &apos;Thing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Thing is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The property someProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="4" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="5" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+<file name="C007.kt">
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="1" column="7" severity="error" message="The file name &apos;C007&apos; does not match the name of the single top-level declaration &apos;Thing&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="1" column="7" severity="error" message="Thing is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="2" column="9" severity="error" message="The property someProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="3" column="9" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="4" column="10" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+<file name="C008.kt">
+	<error line="1" column="1" severity="error" message="@deprecated tag block does not properly report deprecation in Kotlin, use @Deprecated annotation instead" source="detekt.DeprecatedBlockTag" />
+	<error line="1" column="1" severity="error" message="The file does not contain a package declaration." source="detekt.MissingPackageDeclaration" />
+	<error line="2" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+</file>
+</checkstyle>

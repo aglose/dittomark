@@ -1,0 +1,3 @@
+// line
+/* block */
+package cases

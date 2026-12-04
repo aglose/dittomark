@@ -1,0 +1,4 @@
+comments:
+  EndOfSentenceFormat:
+    active: true
+    endOfSentenceFormat: '([.;]$)|(\.\s)|(TODO)'

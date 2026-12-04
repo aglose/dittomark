@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Companions.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="3" column="1" severity="error" message="The class WithCompanion only contains utility functions. Consider defining it as an object." source="detekt.UtilityClassWithPublicConstructor" />
+	<error line="7" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="8" column="21" severity="error" message="The property hidden is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="8" column="21" severity="error" message="hidden can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="15" column="7" severity="error" message="The file contains 2 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="16" column="22" severity="error" message="Factory is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="17" column="21" severity="error" message="The property made is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="17" column="21" severity="error" message="made can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="20" column="12" severity="error" message="Obj is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="21" column="21" severity="error" message="The property z is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="21" column="21" severity="error" message="z can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="25" column="13" severity="error" message="The property w is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="25" column="13" severity="error" message="w can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="28" column="17" severity="error" message="The property v is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="28" column="17" severity="error" message="v can be a `const val`." source="detekt.MayBeConstant" />
+</file>
+<file name="Locals.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="7" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="7" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="8" column="13" severity="error" message="The property loc is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="9" column="33" severity="error" message="The property lambdaLocal is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="16" column="7" severity="error" message="The file contains 3 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="19" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="19" column="9" severity="error" message="The function g is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="26" column="17" severity="error" message="The property twinned is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="28" column="5" severity="error" message="Companion is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="29" column="13" severity="error" message="twinned can be a `const val`." source="detekt.MayBeConstant" />
+	<error line="29" column="13" severity="error" message="The property twinned is missing documentation." source="detekt.UndocumentedPublicProperty" />
+</file>
+<file name="Nested.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="6" column="7" severity="error" message="The file name &apos;Nested&apos; does not match the name of the single top-level declaration &apos;Outer&apos;." source="detekt.MatchingDeclarationName" />
+	<error line="11" column="21" severity="error" message="The property nestedOwn is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="13" column="21" severity="error" message="Deeper is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="14" column="25" severity="error" message="The property deepPrivate is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="18" column="17" severity="error" message="The property inner is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+</file>
+<file name="Visibility.kt">
+	<error line="1" column="1" severity="error" message="The package declaration does not match the actual file location." source="detekt.InvalidPackageDeclaration" />
+	<error line="8" column="18" severity="error" message="The property intern is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="9" column="17" severity="error" message="The property priv is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="11" column="17" severity="error" message="The property back tick is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="11" column="17" severity="error" message="Private variable names should match the pattern: (_)?[a-z][A-Za-z0-9]*" source="detekt.VariableNaming" />
+	<error line="17" column="11" severity="error" message="The file contains 8 top-level type declarations. Each file may contain only one top-level type declaration." source="detekt.OneTopLevelClassOrObjectPerFile" />
+	<error line="18" column="17" severity="error" message="The property ip is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="31" column="5" severity="error" message="The property B is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="33" column="17" severity="error" message="The property ep is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="36" column="5" severity="error" message="The function holder is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="41" column="21" severity="error" message="The property lp is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="45" column="8" severity="error" message="Holder is missing required documentation." source="detekt.UndocumentedPublicClass" />
+	<error line="50" column="21" severity="error" message="The property hp is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="54" column="5" severity="error" message="The property holderProperty is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="59" column="21" severity="error" message="The property op is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="72" column="17" severity="error" message="The property twice is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="77" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="79" column="24" severity="error" message="The property f is missing documentation." source="detekt.UndocumentedPublicProperty" />
+	<error line="80" column="17" severity="error" message="The property x is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+	<error line="84" column="2" severity="error" message="The first sentence of this KDoc does not end with the correct punctuation." source="detekt.EndOfSentenceFormat" />
+	<error line="87" column="9" severity="error" message="Function names should be at least 3 characters long." source="detekt.FunctionNameMinLength" />
+	<error line="87" column="9" severity="error" message="The function f is missing documentation." source="detekt.UndocumentedPublicFunction" />
+	<error line="91" column="5" severity="error" message="property `y` should be declared before method declarations." source="detekt.ClassOrdering" />
+	<error line="91" column="17" severity="error" message="The property y is non-public and should not be referenced from KDoc comments." source="detekt.KDocReferencesNonPublicProperty" />
+</file>
+</checkstyle>

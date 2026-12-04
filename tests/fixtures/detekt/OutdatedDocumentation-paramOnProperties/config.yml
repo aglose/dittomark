@@ -1,0 +1,4 @@
+comments:
+  OutdatedDocumentation:
+    active: true
+    allowParamOnConstructorProperties: true
