@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;calls&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="calls"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        cm.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        created.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        typed.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        CredentialManager.create(ctx).getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        this.cm.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        cm.getCredentialAsync(ctx, request, null, ctx.mainExecutor, object : androidx.credentials.CredentialManagerCallback&lt;androidx.credentials.GetCredentialResponse, androidx.credentials.exceptions.GetCredentialException> {"
+        errorLine2="        ^">
+        <location
+            file="src/app/pkg/C.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        local.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        other?.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="        other!!.getCredential(ctx, request)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="    topManager.getCredential(ctx, request)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CredentialManagerMisuse"
+        severity="Warning"
+        message="Call to `CredentialManager.getCredential` without use of `NoCredentialException`"
+        category="Correctness"
+        priority="5"
+        summary="Misuse of Credential Manager API"
+        explanation="When calling `CredentialManager.getCredential` or `CredentialManager.getCredentialAsync`, you should handle `NoCredentialException` somewhere in your project."
+        url="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        urls="https://developer.android.com/identity/sign-in/credential-manager#handle-exceptions"
+        errorLine1="    (topManager).getCredential(ctx, request)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+</issues>

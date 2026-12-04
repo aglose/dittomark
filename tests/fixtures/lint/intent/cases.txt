@@ -1,0 +1,3 @@
+# expected.xml: lint 9.6 (scratchpad tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar:junit-4.13.2.jar:annotation-jvm-1.9.1.jar:credentials-1.5.0 classes.jar:core-1.19.1 classes.jar.
+# Not here: Intent(action, uri) with a variable as the first argument (whether the second one is a
+# Uri needs its type).

@@ -1,0 +1,3 @@
+package app.pkg
+
+const val OTHER_FILE_KEY = "AIzaSyA1234567890123456789012345678"

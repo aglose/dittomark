@@ -1,0 +1,5 @@
+# expected.xml: lint 9.6 (scratchpad tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar:junit-4.13.2.jar:annotation-jvm-1.9.1.jar:credentials-1.5.0 classes.jar:core-1.19.1 classes.jar.
+# Not here (lint reports, lintel leaves undecided): a lambda in the class (V17 of the probe:
+# implicit returns), a nested class or companion with expressions in it (V21), a property read that
+# may be a Java getter call after the last 'return true' (W2: s.length), a HostnameVerifier
+# superclass declared in another file.

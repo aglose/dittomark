@@ -1,0 +1,6 @@
+# UseSdkSuppress reports only in test sources, which lint's command line knows only from a project
+# descriptor: expected.test-sources.xml is lint 9.6 run with --project project.xml (the jar paths
+# filled in: android-35, kotlin-stdlib 2.4.21, junit 4.13.2, androidx.annotation 1.9.1), from this
+# directory. Compare with: lintel parity DIR --only UseSdkSuppress --lint-report DIR/expected.test-sources.xml
+# (lintel.toml turns check-test-sources on). It is not named expected.xml because the fixture test
+# runs every lint check with test sources excluded and ignores lintel.toml (shared issue).

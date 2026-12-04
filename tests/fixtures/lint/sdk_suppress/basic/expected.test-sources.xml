@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `a` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="    @RequiresApi(26)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `qualified` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="    @androidx.annotation.RequiresApi(26)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="30"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `explicitPublic` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="    @RequiresApi(26)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `inCompanion` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="        @RequiresApi(26)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `C1` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="48"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `C3` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="58"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `testFoo` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="    @RequiresApi(26)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `O` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="71"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `Derived` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="78"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `testDerived` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="    @RequiresApi(26)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `topLevel` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="91"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `Abs` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="95"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UseSdkSuppress"
+        severity="Error"
+        message="Don&apos;t use @RequiresApi from tests; use @SdkSuppress on `Iface` instead"
+        category="Correctness"
+        priority="4"
+        summary="Using `@SdkSuppress` instead of `@RequiresApi`"
+        explanation="In tests, you should be using `@SdkSuppress` instead of `@RequiresApi`. The `@RequiresApi` annotation is used to propagate a version requirement out to the caller of the API -- but the testing framework is only looking for `@SdkSuppress`, which it uses to skip tests that are intended for newer versions."
+        errorLine1="@RequiresApi(26)"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/java/app/pkg/T.kt"
+            line="100"
+            column="1"/>
+    </issue>
+
+</issues>

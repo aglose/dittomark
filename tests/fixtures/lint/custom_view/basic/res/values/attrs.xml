@@ -1,0 +1,5 @@
+<resources>
+    <declare-styleable name="MyView"><attr name="a" format="string"/></declare-styleable>
+    <declare-styleable name="Other"><attr name="b" format="string"/></declare-styleable>
+    <declare-styleable name="MyLayout_Layout"><attr name="c" format="string"/></declare-styleable>
+</resources>

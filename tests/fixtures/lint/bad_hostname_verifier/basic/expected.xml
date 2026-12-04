@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean {"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="8"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean {"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="18"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="38"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="53"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean {"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="62"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="75"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String, session: SSLSession): Boolean {"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="81"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/V.kt"
+            line="106"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="36"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="41"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="51"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="55"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean {"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="60"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="72"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/W.kt"
+            line="95"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: kotlin.String?, session: javax.net.ssl.SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/X.kt"
+            line="6"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/X.kt"
+            line="15"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="    override fun verify(hostname: String?, session: SSLSession?): Boolean {"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/pkg/X.kt"
+            line="32"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="        override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="src/app/pkg/X.kt"
+            line="51"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="BadHostnameVerifier"
+        severity="Warning"
+        message="`verify` always returns `true`, which could cause insecure network traffic due to trusting TLS/SSL server certificates for wrong hostnames"
+        category="Security"
+        priority="6"
+        summary="Insecure HostnameVerifier"
+        explanation="This check looks for implementations of `HostnameVerifier` whose `verify` method always returns true (thus trusting any hostname) which could result in insecure network traffic caused by trusting arbitrary hostnames in TLS/SSL certificates presented by peers."
+        url="https://goo.gle/BadHostnameVerifier"
+        urls="https://goo.gle/BadHostnameVerifier"
+        errorLine1="        override fun verify(hostname: String?, session: SSLSession?): Boolean = true"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="src/app/pkg/X.kt"
+            line="56"
+            column="22"/>
+    </issue>
+
+</issues>

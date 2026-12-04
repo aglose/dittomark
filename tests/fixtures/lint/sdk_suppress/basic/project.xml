@@ -1,0 +1,12 @@
+<project>
+<root dir="."/>
+<module name="app" android="true" library="false" compile-sdk-version="35">
+  <manifest file="AndroidManifest.xml"/>
+  <src file="src/main/java/app/pkg/M.kt"/>
+  <src file="src/test/java/app/pkg/T.kt" test="true"/>
+  <classpath jar="ANDROID_JAR"/>
+  <classpath jar="STDLIB_JAR"/>
+  <classpath jar="JUNIT_JAR"/>
+  <classpath jar="ANNOTATION_JAR"/>
+</module>
+</project>

@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.setType(&quot;text/plain&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="11"
+            column="16"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="10"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.type = &quot;text/plain&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="16"
+            column="16"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="15"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="            type = &quot;text/plain&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="21"
+            column="13"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="20"
+            column="13"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        val intent = Intent().setData(uri).setType(&quot;text/plain&quot;)"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="25"
+            column="44"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="25"
+            column="22"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.setType(&quot;text/plain&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="29"
+            column="16"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="28"
+            column="49"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        startActivity(Intent(Intent.ACTION_VIEW, uri).setType(&quot;a&quot;).setData(uri).putExtra(&quot;x&quot;, 1).setType(&quot;b&quot;))"
+        errorLine2="                                                      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="32"
+            column="55"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="32"
+            column="50"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        startActivity(Intent(Intent.ACTION_VIEW, uri).setType(&quot;a&quot;).setData(uri).putExtra(&quot;x&quot;, 1).setType(&quot;b&quot;))"
+        errorLine2="                                                                                                 ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="32"
+            column="98"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="32"
+            column="23"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        Intent().also { it.setData(uri); it.setType(&quot;x&quot;) }"
+        errorLine2="                                            ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="50"
+            column="45"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="50"
+            column="25"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        Intent().let { it.setData(uri); it.setType(&quot;x&quot;) }"
+        errorLine2="                                           ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="51"
+            column="44"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="51"
+            column="24"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        with(Intent()) { setData(uri); setType(&quot;x&quot;) }"
+        errorLine2="                                       ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/I.kt"
+            line="52"
+            column="40"/>
+        <location
+            file="src/app/pkg/I.kt"
+            line="52"
+            column="26"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.type = &quot;x&quot;"
+        errorLine2="               ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="14"
+            column="16"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="13"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="            intent.setType(&quot;a&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="19"
+            column="20"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="17"
+            column="49"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="            3 -> { intent.setData(uri); intent.setType(&quot;b&quot;) }"
+        errorLine2="                                               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="29"
+            column="48"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="29"
+            column="20"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setData` after calling `setType` will clear the type: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.setData(uri)"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="35"
+            column="16"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="34"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setData` after calling `setType` will clear the type: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.setData(uri)"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="37"
+            column="16"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="36"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.setType(&quot;y&quot;)"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="44"
+            column="16"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="42"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        other.setType(&quot;a&quot;)"
+        errorLine2="              ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="51"
+            column="15"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="49"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        intent.putExtra(&quot;k&quot;, 1).setType(&quot;b&quot;)"
+        errorLine2="                                ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="52"
+            column="33"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="50"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        val i2 = Intent(Intent.ACTION_VIEW, uri).apply { type = &quot;x&quot; }"
+        errorLine2="                                                         ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="57"
+            column="58"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="57"
+            column="45"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="            i.type = &quot;t&quot;"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="63"
+            column="15"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="62"
+            column="13"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="            intent.type = &quot;x&quot;"
+        errorLine2="                   ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="70"
+            column="20"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="69"
+            column="13"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        (Intent()).setData(uri)!!.setType(&quot;r&quot;)"
+        errorLine2="                                  ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/J.kt"
+            line="81"
+            column="35"/>
+        <location
+            file="src/app/pkg/J.kt"
+            line="81"
+            column="9"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="        window.decorView.post { intent.setData(uri); intent.setType(&quot;x&quot;) }"
+        errorLine2="                                                            ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/L.kt"
+            line="20"
+            column="61"/>
+        <location
+            file="src/app/pkg/L.kt"
+            line="20"
+            column="33"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="    b.setType(&quot;y&quot;)"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/M.kt"
+            line="10"
+            column="7"/>
+        <location
+            file="src/app/pkg/M.kt"
+            line="9"
+            column="5"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after setting URI in `Intent` constructor will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="    c.setType(&quot;z&quot;)"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/M.kt"
+            line="12"
+            column="7"/>
+        <location
+            file="src/app/pkg/M.kt"
+            line="11"
+            column="40"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setData` after calling `setType` will clear the type: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="    d.setData(uri)"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/M.kt"
+            line="15"
+            column="7"/>
+        <location
+            file="src/app/pkg/M.kt"
+            line="14"
+            column="5"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="    e.setType(&quot;w&quot;)"
+        errorLine2="      ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/M.kt"
+            line="19"
+            column="7"/>
+        <location
+            file="src/app/pkg/M.kt"
+            line="17"
+            column="5"
+            message="Originally set here"/>
+    </issue>
+
+    <issue
+        id="IntentReset"
+        severity="Warning"
+        message="Calling `setType` after calling `setData` will clear the data: Call `setDataAndType` instead?"
+        category="Correctness"
+        priority="6"
+        summary="Suspicious mix of `setType` and `setData`"
+        explanation="Intent provides the following APIs: `setData(Uri)` and `setType(String)`. Unfortunately, setting one clears the other. If you want to set both, you should call `setDataAndType(Uri, String)` instead."
+        errorLine1="    g.setType(&quot;a&quot;, )"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/M.kt"
+            line="23"
+            column="7"/>
+        <location
+            file="src/app/pkg/M.kt"
+            line="21"
+            column="5"
+            message="Originally set here"/>
+    </issue>
+
+</issues>

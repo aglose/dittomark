@@ -1,0 +1,6 @@
+# expected.xml: lint 9.6 (scratchpad tools/lint96) with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar:junit-4.13.2.jar:annotation-jvm-1.9.1.jar:credentials-1.5.0 classes.jar:core-1.19.1 classes.jar.
+# Not here (lintel does not report them; lint does, zero to two times each): @Ignore where
+# org.junit.Ignore does not compile (properties, parameters, locals, enum entries, annotated
+# expressions, use-site targets such as @get:Ignore); values lintel cannot evaluate (a const val of
+# another file); the lint.xml option allow-comments=false. And @Ignore in test source sets, which
+# lint checks always (scope TEST_SOURCES) and lintel only with check-test-sources (shared issue).

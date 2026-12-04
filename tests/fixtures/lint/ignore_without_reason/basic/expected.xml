@@ -1,0 +1,864 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore()"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;&quot;)"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;   &quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;TODO&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(value = &quot;&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="43"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(BLANK)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="51"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(TODO_REASON)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="55"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;TO&quot; + &quot;DO&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="59"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;&quot;&quot;&quot;&quot;&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="71"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="90"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="100"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore /* block */ fun blockAfter() {}"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="108"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Test @Ignore"
+        errorLine2="          ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="110"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @org.junit.Ignore"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="113"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="118"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="@Ignore"
+        errorLine2="~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="123"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="@Ignore"
+        errorLine2="~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="132"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="139"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="142"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/Cases.kt"
+            line="147"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="class More @Ignore constructor() {"
+        errorLine2="           ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="7"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore get() = 2"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="9"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore set(v) { field = v }"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @[Ignore Test]"
+        errorLine2="      ~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="14"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Skip"
+        errorLine2="    ~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;\t\n&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="30"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot; &quot;)"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="33"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(value = [&quot;a&quot;])"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(Consts.E)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="42"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(&quot;${Consts.E}&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="45"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(More.IN_COMPANION)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="48"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore(IN_COMPANION)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="51"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Suppress(&quot;x&quot;) @Ignore"
+        errorLine2="                   ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="54"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="57"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="62"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="66"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="82"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="86"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="93"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="93"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="103"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="109"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="    @Ignore"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="112"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="@Ignore"
+        errorLine2="~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="116"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="@Ignore"
+        errorLine2="~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="119"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="@Ignore"
+        errorLine2="~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="122"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="IgnoreWithoutReason"
+        severity="Warning"
+        message="Test is ignored without giving any explanation"
+        category="Testing"
+        priority="2"
+        summary="@Ignore without Reason"
+        explanation="Ignoring a test without a reason makes it difficult to figure out the problem later. Please define an explicit reason why it is ignored, and when it can be resolved."
+        errorLine1="        @Ignore"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/app/pkg/More.kt"
+            line="125"
+            column="9"/>
+    </issue>
+
+</issues>
