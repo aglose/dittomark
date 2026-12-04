@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Anonymous.kt">
+	<error line="1" column="9" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="4" column="13" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="3" column="9" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+</file>
+<file name="Cases.kt">
+	<error line="4" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="15" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="21" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="29" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="35" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="41" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="47" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="53" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="59" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="65" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="71" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="77" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="85" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="91" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="97" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="103" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="112" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="121" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="130" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="138" column="14" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="147" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="153" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="165" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="4" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="35" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="41" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="47" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="59" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="71" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="147" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="165" column="5" severity="error" message="Composable functions should either emit content into the composition or return a value, but not both.
+If a composable should offer additional control surfaces to its caller, those control surfaces or callbacks should be provided as parameters to the composable function by the caller.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-content-and-return-a-result for more information." source="detekt.ContentEmitterReturningValues" />
+	<error line="10" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="53" column="28" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="21" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
+</checkstyle>

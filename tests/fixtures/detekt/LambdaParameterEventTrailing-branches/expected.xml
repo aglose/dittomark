@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="54" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [modifier: Modifier = Modifier, onDone: () -&gt; Unit, x: Int = Text(&quot;a&quot;)] but could be [onDone: () -&gt; Unit, modifier: Modifier = Modifier, x: Int = Text(&quot;a&quot;)].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="58" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [modifier: Modifier = Modifier, onClick: Action] but could be [onClick: Action, modifier: Modifier = Modifier].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="4" column="45" severity="error" message="Lambda parameters in a @Composable that are for events (e.g. onClick, onChange, etc) and are required (they don&apos;t have a default value) should not be used as the trailing parameter.
+Composable functions that emit content usually reserve the trailing lambda syntax for the content slot, and that can lead to an assumption that other composables can be used in that lambda.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-the-trailing-lambda-for-event-lambdas-in-ui-composables for more information." source="detekt.LambdaParameterEventTrailing" />
+	<error line="9" column="45" severity="error" message="Lambda parameters in a @Composable that are for events (e.g. onClick, onChange, etc) and are required (they don&apos;t have a default value) should not be used as the trailing parameter.
+Composable functions that emit content usually reserve the trailing lambda syntax for the content slot, and that can lead to an assumption that other composables can be used in that lambda.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-the-trailing-lambda-for-event-lambdas-in-ui-composables for more information." source="detekt.LambdaParameterEventTrailing" />
+	<error line="34" column="42" severity="error" message="Lambda parameters in a @Composable that are for events (e.g. onClick, onChange, etc) and are required (they don&apos;t have a default value) should not be used as the trailing parameter.
+Composable functions that emit content usually reserve the trailing lambda syntax for the content slot, and that can lead to an assumption that other composables can be used in that lambda.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-the-trailing-lambda-for-event-lambdas-in-ui-composables for more information." source="detekt.LambdaParameterEventTrailing" />
+	<error line="49" column="56" severity="error" message="Lambda parameters in a @Composable that are for events (e.g. onClick, onChange, etc) and are required (they don&apos;t have a default value) should not be used as the trailing parameter.
+Composable functions that emit content usually reserve the trailing lambda syntax for the content slot, and that can lead to an assumption that other composables can be used in that lambda.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-the-trailing-lambda-for-event-lambdas-in-ui-composables for more information." source="detekt.LambdaParameterEventTrailing" />
+	<error line="29" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="34" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+</file>
+</checkstyle>

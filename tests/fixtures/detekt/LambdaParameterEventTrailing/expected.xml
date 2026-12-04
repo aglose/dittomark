@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="46" severity="error" message="Lambda parameters in a @Composable that are for events (e.g. onClick, onChange, etc) and are required (they don&apos;t have a default value) should not be used as the trailing parameter.
+Composable functions that emit content usually reserve the trailing lambda syntax for the content slot, and that can lead to an assumption that other composables can be used in that lambda.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-the-trailing-lambda-for-event-lambdas-in-ui-composables for more information." source="detekt.LambdaParameterEventTrailing" />
+</file>
+<file name="Case04.kt">
+	<error line="2" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+</file>
+</checkstyle>

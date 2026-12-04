@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="7" severity="error" message="A @Composable `content` parameter should be moved to be the trailing lambda in a composable function.
+See https://mrmans0n.github.io/compose-rules/rules/#slots-for-main-content-should-be-the-trailing-lambda for more information." source="detekt.ContentTrailingLambda" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="7" severity="error" message="A @Composable `content` parameter should be moved to be the trailing lambda in a composable function.
+See https://mrmans0n.github.io/compose-rules/rules/#slots-for-main-content-should-be-the-trailing-lambda for more information." source="detekt.ContentTrailingLambda" />
+	<error line="4" column="7" severity="error" message="A @Composable `content` parameter should be moved to be the trailing lambda in a composable function.
+See https://mrmans0n.github.io/compose-rules/rules/#slots-for-main-content-should-be-the-trailing-lambda for more information." source="detekt.ContentTrailingLambda" />
+	<error line="6" column="7" severity="error" message="A @Composable `content` parameter should be moved to be the trailing lambda in a composable function.
+See https://mrmans0n.github.io/compose-rules/rules/#slots-for-main-content-should-be-the-trailing-lambda for more information." source="detekt.ContentTrailingLambda" />
+</file>
+</checkstyle>

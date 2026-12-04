@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="4" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="7" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="13" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="16" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="31" column="14" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="38" column="18" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="41" column="18" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="60" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="63" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="66" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="74" column="9" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="82" column="5" severity="error" message="Composable functions that return a value should start with a lowercase letter.
+While useful and accepted outside of @Composable functions, this factory function convention has drawbacks that set inappropriate expectations for callers when used with @Composable functions.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="90" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="25" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+</file>
+</checkstyle>

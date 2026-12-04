@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="1" column="17" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `MyComposableDefaults` is internal but it should be public.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+	<error line="4" column="16" severity="error" message="`Defaults` objects should match visibility of the composables they serve. `MyOtherComposableDefaults` is private but it should be internal.
+See https://mrmans0n.github.io/compose-rules/rules/#componentdefaults-object-should-match-the-composable-visibility for more information." source="detekt.DefaultsVisibility" />
+</file>
+</checkstyle>
