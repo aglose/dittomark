@@ -39,6 +39,8 @@ ported! {
     square_brackets_spacing,
     range_spacing,
     unary_op_spacing,
+    comma_spacing,
+    double_colon_spacing,
 }
 
 /// The meta of a ktlint rule, by id.
