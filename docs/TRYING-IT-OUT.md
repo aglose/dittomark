@@ -81,6 +81,11 @@ Do not start until all of these hold on dittomark's `main`:
       dittomark parity . --detekt-report detekt.xml --examples --all
       dittomark parity . --lint-report lint-results.xml --examples --all
 
+  `--lint-report` repeats, one per module's report; a lint baseline can stand in for a report
+  (`--lint-report app/lint-baseline.xml --lint-report core/lint-baseline.xml`): its paths are
+  read from its own directory, and an entry without a line is matched by its line's text
+  (`errorLine1`), so a baseline older than the code shows as missed where that line changed.
+
 - [ ] Every rule dittomark implements is `exact`. For each one that `DIFFERS`:
   - reduce the difference to the smallest Kotlin or XML file that shows it;
   - run the real tool on it to confirm;

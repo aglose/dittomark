@@ -52,8 +52,9 @@ Options:
   --quiet                Print nothing but the report
 Parity options:
   --detekt-report FILE   detekt's checkstyle (XML) report
-  --lint-report FILE     A lint XML report or lint baseline
-  --lint-base DIR        The module the lint report's relative paths start from
+  --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
+  --lint-base DIR        The directory every lint report's relative paths start from (default:
+                         a baseline's own directory, the root for other reports)
   --all                  List rules dittomark doesn't implement too
   --examples             Show a few of the findings that differ
 ";
@@ -84,8 +85,8 @@ struct Args {
     stats: bool,
     quiet: bool,
     detekt_report: Option<PathBuf>,
-    lint_report: Option<PathBuf>,
-    lint_base: String,
+    lint_reports: Vec<PathBuf>,
+    lint_base: Option<String>,
     all: bool,
     examples: bool,
     unported: bool,
@@ -119,8 +120,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         stats: false,
         quiet: false,
         detekt_report: None,
-        lint_report: None,
-        lint_base: String::new(),
+        lint_reports: Vec::new(),
+        lint_base: None,
         all: false,
         examples: false,
         unported: false,
@@ -162,8 +163,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--stats" => a.stats = true,
             "--quiet" => a.quiet = true,
             "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
-            "--lint-report" => a.lint_report = Some(PathBuf::from(value()?)),
-            "--lint-base" => a.lint_base = value()?,
+            "--lint-report" => a.lint_reports.push(PathBuf::from(value()?)),
+            "--lint-base" => a.lint_base = Some(value()?),
             "--all" => a.all = true,
             "--unported" => a.unported = true,
             "--examples" => a.examples = true,
@@ -322,7 +323,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let root = engine.cfg.root.clone();
     for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint)] {
         for p in paths.iter().filter(|p| p.is_file()) {
-            let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, "")? };
+            let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, Some(""))? };
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
                 eprintln!("dittomark: {n} findings taken from {}", p.display());
@@ -459,7 +460,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if a.detekt_report.is_none() {
         cfg.detekt_enabled = false;
     }
-    if a.lint_report.is_none() {
+    if a.lint_reports.is_empty() {
         cfg.lint_enabled = false;
     }
     let root = cfg.root.clone();
@@ -472,9 +473,10 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if let Some(p) = &a.detekt_report {
         expected.extend(oracle::read_detekt(p, &root)?);
     }
-    if let Some(p) = &a.lint_report {
-        expected.extend(oracle::read_lint(p, &root, &a.lint_base)?);
+    for p in &a.lint_reports {
+        expected.extend(oracle::read_lint(p, &root, a.lint_base.as_deref())?);
     }
+    oracle::place_by_text(&mut expected, &run, &root);
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let table = oracle::compare(&run, &expected, &active, a.all);
     let mut out = String::new();
