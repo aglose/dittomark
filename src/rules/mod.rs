@@ -134,6 +134,13 @@ pub trait KtRule: Send + Sync {
         &[]
     }
     fn token(&self, _f: &KtFile, _t: u32, _out: &mut Sink) {}
+    /// Whether `gap` should be called (rules about white space and comments).
+    fn wants_gaps(&self) -> bool {
+        false
+    }
+    /// Called, in the same token walk, for every non-empty run of white space and comments: the
+    /// bytes `from..to` before token `t` (`t` is the end-of-file marker for the file's tail).
+    fn gap(&self, _f: &KtFile, _t: u32, _from: u32, _to: u32, _out: &mut Sink) {}
 
     // Rules that need names and types resolved run in a second pass, when every file's
     // declarations are known (`crate::sem`). `cx.f` is the file.

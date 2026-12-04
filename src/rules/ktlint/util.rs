@@ -87,3 +87,29 @@ pub fn column(f: &KtFile, off: u32) -> u32 {
 pub fn tok_is(f: &KtFile, t: u32, kind: T) -> bool {
     f.tok(t).kind == kind
 }
+
+/// The leaves of the bytes `from..to` between two tokens, in order: white space and comments.
+pub fn each_gap_leaf(f: &KtFile, from: u32, to: u32, mut cb: impl FnMut(Leaf)) {
+    let mut at = from;
+    for c in leaves::comments_in(f, from, to) {
+        let cm = f.lexed.comments[c as usize];
+        if cm.start > at {
+            cb(Leaf::Ws(at, cm.start));
+        }
+        cb(Leaf::Comment(c));
+        at = cm.end;
+    }
+    if to > at {
+        cb(Leaf::Ws(at, to));
+    }
+}
+
+/// Kotlin's `Char.isWhitespace` (Java's white space or a Unicode space separator).
+pub fn kt_whitespace(c: char) -> bool {
+    c.is_whitespace() && c != '\u{85}' || c == '\u{1c}' || c == '\u{1d}' || c == '\u{1e}' || c == '\u{1f}'
+}
+
+/// The length in bytes of `s` without its trailing white space (Kotlin's `trimEnd()`).
+pub fn trim_end_len(s: &str) -> usize {
+    s.trim_end_matches(kt_whitespace).len()
+}

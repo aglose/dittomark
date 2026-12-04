@@ -235,6 +235,7 @@ pub struct Engine {
     /// For each token kind, the rules that asked for it (`KtRule::tokens`).
     tok_dispatch: Vec<Vec<u16>>,
     any_tok_rule: bool,
+    gap_rules: Vec<u16>,
 }
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
@@ -305,6 +306,7 @@ impl Engine {
         let mut kt_active = Vec::new();
         let mut tok_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut ktlint_rules = Vec::new();
+        let mut gap_rules = Vec::new();
         let (mut sem_active, mut sem_file_rules) = (Vec::new(), Vec::new());
         let mut sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         for (i, r) in registry.kt.iter().enumerate() {
@@ -317,6 +319,9 @@ impl Engine {
             }
             for &t in r.tokens() {
                 tok_dispatch[t as usize].push(i as u16);
+            }
+            if r.wants_gaps() {
+                gap_rules.push(i as u16);
             }
             if metas[i].origin == Origin::Ktlint {
                 ktlint_rules.push(i as u16);
@@ -425,7 +430,8 @@ impl Engine {
             root_str,
             enabled,
             config_errors,
-            any_tok_rule: tok_dispatch.iter().any(|d| !d.is_empty()),
+            any_tok_rule: tok_dispatch.iter().any(|d| !d.is_empty()) || !gap_rules.is_empty(),
+            gap_rules,
             tok_dispatch,
             ktlint_rules,
             editorconfigs: crate::editorconfig::EditorConfigs::default(),
@@ -1181,7 +1187,20 @@ impl<'e> Worker<'e> {
                 }
                 if e.any_tok_rule {
                     let toks = &self.kt.lexed.toks;
+                    let any_gap = e.gap_rules.iter().any(|&r| self.on[r as usize]);
                     for t in 0..toks.len() {
+                        if any_gap {
+                            // The file's text starts after a byte-order mark, as ktlint's does.
+                            let from = if t > 0 { toks[t - 1].end } else if kf.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+                            if from < toks[t].start {
+                                for &r in &e.gap_rules {
+                                    if self.on[r as usize] {
+                                        self.sink.rule = r;
+                                        e.registry.kt[r as usize].gap(&kf, t as u32, from, toks[t].start, &mut self.sink);
+                                    }
+                                }
+                            }
+                        }
                         for &r in &e.tok_dispatch[toks[t].kind as usize] {
                             if self.on[r as usize] {
                                 self.sink.rule = r;

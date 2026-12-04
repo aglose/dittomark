@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Bom.kt">
+        <error line="1" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="1" column="2" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="2" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="2" column="14" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+    </file>
+    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Cases.kt">
+        <error line="1" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="1" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="2" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="3" column="11" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="4" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="4" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="5" column="27" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="5" column="28" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="6" column="19" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="6" column="20" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="7" column="19" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="8" column="3" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="8" column="4" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="10" column="8" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="10" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="12" column="16" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="12" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="14" column="16" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="15" column="19" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="17" column="5" severity="error" message="a block comment may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="17" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="18" column="19" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="19" column="15" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="23" column="18" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="23" column="19" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="25" column="17" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="25" column="18" severity="error" message="First line in a method block should not be empty" source="standard:no-empty-first-line-in-method-block" />
+        <error line="25" column="18" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="26" column="1" severity="error" message="Unexpected blank line(s) before &quot;}&quot;" source="standard:no-blank-line-before-rbrace" />
+        <error line="28" column="27" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="28" column="28" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="33" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="34" column="17" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="34" column="24" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="34" column="25" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="35" column="2" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="35" column="3" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="36" column="3" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="38" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="38" column="1" severity="error" message="Unexpected indentation (3) (should be 0)" source="standard:indent" />
+    </file>
+    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Crlf.kt">
+        <error line="1" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="1" column="14" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="2" column="14" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="2" column="15" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="3" column="9" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+    </file>
+    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-trailing-spaces/Unicode.kt">
+        <error line="1" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="2" column="19" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="4" column="5" severity="error" message="a block comment may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="4" column="12" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="5" column="6" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="6" column="6" severity="error" message="Initial star should align with start of block comment" source="standard:block-comment-initial-star-alignment" />
+        <error line="8" column="7" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="8" column="8" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
+    </file>
+</checkstyle>

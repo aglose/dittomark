@@ -34,7 +34,11 @@ macro_rules! ported {
 }
 
 ported! {
+    final_newline,
+    no_consecutive_blank_lines,
+    no_multi_spaces,
     no_semi,
+    no_trailing_spaces,
 }
 
 /// The meta of a ktlint rule, by id.
