@@ -1,0 +1,1056 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(from = 10, to = 5) fun r4(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="5"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(from = -5, to = -10) fun r7(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="7"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(from = R4, to = 5) fun r8(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(from = Consts.HIGH, to = Consts.LOW) fun r9(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(from = 10L, to = 5L) fun r10(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(10, 5) fun r11(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@IntRange(from = 0x10, to = 0b1) fun r13(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Ranges.kt"
+            line="13"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@androidx.annotation.IntRange(from = 10, to = 5) fun qualifiedRange(): Int = 1"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Star.kt"
+            line="7"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Use `@kotlin.annotation.Target`, not `@java.lang.annotation.Target` here; these targets will be ignored from Kotlin and the annotation will not be allowed on **any** element types from Java"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@JTarget(java.lang.annotation.ElementType.METHOD) annotation class Aliased"
+        errorLine2=" ~~~~~~~">
+        <location
+            file="src/app/pkg/Star.kt"
+            line="8"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="@CheckResult should not be specified on `void` methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @CheckResult fun cr1() {}"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="@CheckResult should not be specified on `void` methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @CheckResult fun cr2(): Unit {}"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="@CheckResult should not be specified on `void` methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @CheckResult fun cr6(): kotlin.Unit {}"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="@CheckResult should not be specified on `void` methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @set:CheckResult var crs: Int = 0"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="@CheckResult should not be specified on `void` methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @CheckResult abstract fun cr9()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid range: the `from` attribute must be less than the `to` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @FloatRange(from = 10.0, to = 5.0) fun r3(): Float = 1f"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="20"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Invalid size range: the `min` attribute must be less than the `max` attribute"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @Size(min = 10, max = 5) fun s1(): IntArray = intArrayOf()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="The size multiple must be at least 1"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @Size(multiple = 0) fun s2(): IntArray = intArrayOf()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="The size can&apos;t be negative"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @Size(-1) fun s3(): IntArray = intArrayOf()"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="The size can&apos;t be negative"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @Size(min = -1) fun s4(): IntArray = intArrayOf()"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="The size can&apos;t be negative"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @Size(value = -2, min = -3) fun s7(): IntArray = intArrayOf()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresApi fun ra1() {}"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresApi() fun ra2() {}"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@EmptySuper` is pointless on a final method"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @EmptySuper fun es1() {}"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="35"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@EmptySuper` is pointless on a final method"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @EmptySuper private fun es4() {}"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@EmptySuper` is pointless on a final method"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @EmptySuper final override fun equals(other: Any?): Boolean = true"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="40"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@ReturnThis` should not be specified on `void` or primitive methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @ReturnThis fun rt1(): Int = 1"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="41"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@ReturnThis` should not be specified on `void` or primitive methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @ReturnThis fun rt2() {}"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="42"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@ReturnThis` should not be specified on `void` or primitive methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @ReturnThis abstract fun rt5()"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="45"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@ReturnThis` should not be specified on `void` or primitive methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @ReturnThis fun rt7(): Boolean = true"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="47"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresApi val withField: Int = 1"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="50"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="For methods, permission annotation should specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresPermission(conditional = true) fun rp4() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="54"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="For methods, permission annotation should specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @get:RequiresPermission val rp5: Int = 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="55"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="For methods, permission annotation should specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresPermission constructor(x: Int)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="56"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Only specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresPermission(android.Manifest.permission.CAMERA, anyOf = [&quot;a&quot;]) fun rp6() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="57"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="For methods, permission annotation should specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresPermission(anyOf = []) fun rp8() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="59"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Only specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresPermission(allOf = [&quot;a&quot;], anyOf = [&quot;b&quot;]) fun rp9() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="For methods, permission annotation should specify one of `value`, `anyOf` or `allOf`"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresPermission fun rp10() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="61"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="        @RequiresApi val x = 1"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="63"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="        @RequiresApi fun lf() {}"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="64"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="        @RequiresApi println()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="65"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="@CheckResult should not be specified on `void` methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @CheckResult fun c1()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="71"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@ReturnThis` should not be specified on `void` or primitive methods"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @ReturnThis fun r1(): Int"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@EmptySuper` is pointless on a final method"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="object O { @EmptySuper fun e3() {} }"
+        errorLine2="           ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="74"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@EmptySuper` is pointless on a final method"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@EmptySuper fun e5() {}"
+        errorLine2="~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="75"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`@EmptySuper` is pointless on a final method"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="open class OC { @EmptySuper fun e6() {} }"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="76"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresApi A { },"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresApi A { },"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Must specify an API level"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RequiresApi B;"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Restrict to what? Expected at least one `RestrictTo.Scope` arguments."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@RestrictTo fun rto1() {}"
+        errorLine2="~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="81"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`RestrictTo.Scope.SUBCLASSES` should only be specified on methods and fields"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@RestrictTo(RestrictTo.Scope.SUBCLASSES) class Rto2"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="82"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`RestrictTo.Scope.SUBCLASSES` should only be specified on methods and fields"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@RestrictTo(RestrictTo.Scope.SUBCLASSES) object Ob"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="84"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`RestrictTo.Scope.SUBCLASSES` should only be specified on methods and fields"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@RestrictTo(RestrictTo.Scope.LIBRARY, RestrictTo.Scope.SUBCLASSES) class Mul"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="85"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Restrict to what? Expected at least one `RestrictTo.Scope` arguments."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@RestrictTo() class Empty"
+        errorLine2="~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="87"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:RestrictTo`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="class W(@RestrictTo(RestrictTo.Scope.LIBRARY) var a: Int, @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE) val b: Int,"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="89"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:VisibleForTesting`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="class W(@RestrictTo(RestrictTo.Scope.LIBRARY) var a: Int, @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE) val b: Int,"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="89"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:VisibleForTesting`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="        @param:VisibleForTesting val c: Int, @get:VisibleForTesting val d: Int, @VisibleForTesting private val e: Int,"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="90"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:RestrictTo`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="        @VisibleForTesting f: Int, @field:VisibleForTesting val g: Int, @RestrictTo val h: Int)"
+        errorLine2="                                                                        ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="91"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Restrict to what? Expected at least one `RestrictTo.Scope` arguments."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="        @VisibleForTesting f: Int, @field:VisibleForTesting val g: Int, @RestrictTo val h: Int)"
+        errorLine2="                                                                        ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="91"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:VisibleForTesting`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="data class DD(@VisibleForTesting val x: Int, @param:VisibleForTesting var y: Int) {"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="92"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:VisibleForTesting`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="data class DD(@VisibleForTesting val x: Int, @param:VisibleForTesting var y: Int) {"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="92"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:VisibleForTesting`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="data class DD(@VisibleForTesting val x: Int, @param:VisibleForTesting var y: Int) {"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="92"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Did you mean `@get:VisibleForTesting`? Without `get:` this annotates the constructor parameter itself instead of the associated getter."
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="data class DD(@VisibleForTesting val x: Int, @param:VisibleForTesting var y: Int) {"
+        errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="92"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="`RestrictTo.Scope.SUBCLASSES` should only be specified on methods and fields"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="    @RestrictTo(RestrictTo.Scope.SUBCLASSES) companion object"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="93"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Use `@kotlin.annotation.Target`, not `@java.lang.annotation.Target` here; these targets will be ignored from Kotlin and the annotation will not be allowed on **any** element types from Java"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@java.lang.annotation.Target(java.lang.annotation.ElementType.METHOD) annotation class JT"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="95"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="SupportAnnotationUsage"
+        severity="Error"
+        message="Do not use `@java.lang.annotation.Target` here; it will cause the annotation to not be allowed on **any** element types from Java"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect support annotation usage"
+        explanation="This lint check makes sure that the support annotations (such as `@IntDef` and `@ColorInt`) are used correctly. For example, it&apos;s an error to specify an `@IntRange` where the `from` value is higher than the `to` value."
+        errorLine1="@java.lang.annotation.Target(java.lang.annotation.ElementType.METHOD) @Target(AnnotationTarget.FUNCTION) annotation class JT2"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/app/pkg/Usage.kt"
+            line="96"
+            column="23"/>
+    </issue>
+
+</issues>

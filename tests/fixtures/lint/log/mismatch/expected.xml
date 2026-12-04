@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, Log.DEBUG)) Log.d(B, &quot;m&quot;)"
+        errorLine2="                                                ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="25"
+            column="49"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="25"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `A` versus `PRIV`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, Log.DEBUG)) Log.d(PRIV, &quot;m&quot;)"
+        errorLine2="                                                ~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="26"
+            column="49"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="26"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `isOn` versus `getIsnt`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(isOn, Log.DEBUG)) Log.d(isnt, &quot;m&quot;)"
+        errorLine2="                                                   ~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="27"
+            column="52"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="27"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `getUrl` versus `JF`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(url, Log.DEBUG)) Log.d(JF, &quot;m&quot;)"
+        errorLine2="                                                  ~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="28"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="28"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `getINT` versus `priv`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(INT, Log.DEBUG)) Log.d(priv, &quot;m&quot;)"
+        errorLine2="                                                  ~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="29"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="29"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `getPub` versus `getCV`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(pub, Log.DEBUG)) Log.d(CV, &quot;m&quot;)"
+        errorLine2="                                                  ~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="30"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="30"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `CP` versus `CT`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(CP, Log.DEBUG)) Log.d(CT, &quot;m&quot;)"
+        errorLine2="                                                 ~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="31"
+            column="50"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="31"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `getCV` versus `CT`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(Mismatch.CV, Log.DEBUG)) Log.d(CT, &quot;m&quot;)"
+        errorLine2="                                                          ~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="33"
+            column="59"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="33"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `priv` versus `getPub`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(this.priv, Log.DEBUG)) Log.d(this.pub, &quot;m&quot;)"
+        errorLine2="                                                        ~~~~~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="35"
+            column="57"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="35"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `p` versus `A`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(p, Log.DEBUG)) Log.d(A, &quot;m&quot;)"
+        errorLine2="                                                ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="37"
+            column="49"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="37"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `local` versus `p`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(local, Log.DEBUG)) Log.d(p, &quot;m&quot;)"
+        errorLine2="                                                    ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="40"
+            column="53"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="40"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `&quot;x&quot;` versus `&quot;x&quot;`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(&quot;x&quot;, Log.DEBUG)) Log.d(&quot;x&quot;, &quot;m&quot;)"
+        errorLine2="                                                  ~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="41"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="41"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `&quot;x&quot;` versus `&quot;&quot;`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(&quot;x&quot;, Log.DEBUG)) Log.d(&quot;&quot;, &quot;m&quot;)"
+        errorLine2="                                                  ~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="42"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="42"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `&quot;x&quot; + &quot;\t&quot; + &quot;y&quot;` versus `&quot;xA&quot;`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(&quot;x\ty&quot;, Log.DEBUG)) Log.d(&quot;xA&quot;, &quot;m&quot;)"
+        errorLine2="                                                     ~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="43"
+            column="54"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="43"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `&quot;raw&quot;` versus `&quot;a&quot; + p`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(&quot;&quot;&quot;raw&quot;&quot;&quot;, Log.DEBUG)) Log.d(&quot;a$p&quot;, &quot;m&quot;)"
+        errorLine2="                                                        ~~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="44"
+            column="57"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="44"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `&quot;a&quot; + p + A` versus `&quot;a&quot; + p`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(&quot;a$p$A&quot;, Log.DEBUG)) Log.d(&quot;a$p&quot;, &quot;m&quot;)"
+        errorLine2="                                                      ~~~~~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="45"
+            column="55"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="45"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `DEBUG`, the corresponding log call should be `Log.d`, not `Log.v`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (isLoggable(A, DEBUG)) Log.v(A, &quot;m&quot;)"
+        errorLine2="                                      ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="46"
+            column="39"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="46"
+            column="27"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `v()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (L.isLoggable(A, L.VERBOSE)) L.v(B, &quot;m&quot;)"
+        errorLine2="                                            ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="47"
+            column="45"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="47"
+            column="26"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `WARN`, the corresponding log call should be `Log.w`, not `Log.e`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, android.util.Log.WARN)) Log.e(A, &quot;m&quot;)"
+        errorLine2="                                                          ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="50"
+            column="59"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="50"
+            column="31"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `ERROR`, the corresponding log call should be `Log.e`, not `Log.w`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, Log.ERROR)) Log.w(A, &quot;m&quot;)"
+        errorLine2="                                              ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="51"
+            column="47"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="51"
+            column="31"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `println()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, Log.ERROR)) Log.println(Log.ERROR, B, &quot;m&quot;)"
+        errorLine2="                                                                 ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="52"
+            column="66"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="52"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `i()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, 3)) Log.i(B, &quot;m&quot;)"
+        errorLine2="                                        ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="54"
+            column="41"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="54"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `i()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, level())) Log.i(B, &quot;m&quot;)"
+        errorLine2="                                              ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="55"
+            column="47"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="55"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `i()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A)) Log.i(B, &quot;m&quot;)"
+        errorLine2="                                     ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="56"
+            column="38"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="56"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `INFO`, the corresponding log call should be `Log.i`, not `Log.d`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        when { Log.isLoggable(A, Log.INFO) -> Log.d(B, &quot;m&quot;); else -> Log.d(B, &quot;m&quot;) }"
+        errorLine2="                                                  ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="57"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="57"
+            column="34"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        when { Log.isLoggable(A, Log.INFO) -> Log.d(B, &quot;m&quot;); else -> Log.d(B, &quot;m&quot;) }"
+        errorLine2="                                                    ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="57"
+            column="53"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="57"
+            column="31"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `INFO`, the corresponding log call should be `Log.i`, not `Log.v`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (b) Log.d(A, &quot;m&quot;) else if (Log.isLoggable(A, Log.INFO)) Log.v(B, &quot;m&quot;)"
+        errorLine2="                                                                       ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="58"
+            column="72"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="58"
+            column="57"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `v()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (b) Log.d(A, &quot;m&quot;) else if (Log.isLoggable(A, Log.INFO)) Log.v(B, &quot;m&quot;)"
+        errorLine2="                                                                         ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="58"
+            column="74"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="58"
+            column="54"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `INFO`, the corresponding log call should be `Log.i`, not `Log.v`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (other.isLoggable(A, Log.INFO)) Log.v(B, &quot;m&quot;)"
+        errorLine2="                                               ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="59"
+            column="48"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="59"
+            column="33"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `v()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (other.isLoggable(A, Log.INFO)) Log.v(B, &quot;m&quot;)"
+        errorLine2="                                                 ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="59"
+            column="50"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="59"
+            column="30"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `DEBUG`, the corresponding log call should be `Log.d`, not `Log.i`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, Log.DEBUG)) { Log.d(B, &quot;m&quot;); Log.i(A, &quot;m&quot;); println(B) }"
+        errorLine2="                                                               ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="60"
+            column="64"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="60"
+            column="31"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `A` versus `B`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(A, Log.DEBUG)) { Log.d(B, &quot;m&quot;); Log.i(A, &quot;m&quot;); println(B) }"
+        errorLine2="                                                  ~">
+        <location
+            file="src/sample/Mismatch.kt"
+            line="60"
+            column="51"/>
+        <location
+            file="src/sample/Mismatch.kt"
+            line="60"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+</issues>

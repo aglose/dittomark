@@ -1,0 +1,667 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        b = findViewById(R.id.a)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="11"
+            column="13"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="10"
+            column="13"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.b` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        a = findViewById(R.id.b)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="14"
+            column="13"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="13"
+            column="13"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.b` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="                val y = findViewById&lt;View>(R.id.b)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="22"
+            column="25"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="21"
+            column="25"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="26"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="25"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="32"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="31"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="41"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="39"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="43"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="39"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val d = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="45"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="39"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="52"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="50"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="61"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="59"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="63"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="59"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="80"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="76"
+            column="21"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="90"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="87"
+            column="25"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="102"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="99"
+            column="25"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="            val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="114"
+            column="21"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="110"
+            column="29"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="116"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="110"
+            column="29"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="                val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="123"
+            column="25"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="120"
+            column="23"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="138"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="131"
+            column="25"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="144"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="142"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="146"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="142"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = findViewById&lt;View>(R.id.a) ?: return"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="151"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="150"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.b` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        findViewById&lt;View>(R.id.b) ?: return"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="153"
+            column="9"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="152"
+            column="9"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.c` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val d = findViewById&lt;View>(R.id.c).rootView ?: return"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="155"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="154"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = v?.findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="165"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="164"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="175"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="174"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id./* x */a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>( R.id./* x */a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="176"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="174"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = findViewById&lt;View>(R.id.a) is View"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="184"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="183"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val c = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="190"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="189"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.b` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val d = findViewById&lt;View>(id = R.id.b)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="197"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="196"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.a` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = findViewById&lt;View>(R.id.a)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="232"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="231"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+    <issue
+        id="CutPasteId"
+        severity="Warning"
+        message="The id `R.id.c` has already been looked up in this method; possible cut &amp; paste error?"
+        category="Correctness"
+        priority="6"
+        summary="Likely cut &amp; paste mistakes"
+        explanation="This lint check looks for cases where you have cut &amp; pasted calls to `findViewById` but have forgotten to update the R.id field. It&apos;s possible that your code is simply (redundantly) looking up the field repeatedly, but lint cannot distinguish that from a case where you for example want to initialize fields `prev` and `next` and you cut &amp; pasted `findViewById(R.id.prev)` and forgot to update the second initialization to `R.id.next`."
+        errorLine1="        val b = findViewById&lt;View>(R.id.c)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="239"
+            column="17"/>
+        <location
+            file="src/app/pkg/Flow.kt"
+            line="238"
+            column="17"
+            message="First usage here"/>
+    </issue>
+
+</issues>

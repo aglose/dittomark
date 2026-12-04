@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="83" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="8" column="5" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="19" column="18" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="34" column="16" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="46" column="14" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="83" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="20" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="25" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of weaverViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="30" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of hiltViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="41" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of injectedViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="48" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of mavericksViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="50" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of tangleViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="57" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="58" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of weaverViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="59" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of hiltViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="60" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of injectedViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="61" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of mavericksViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="62" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of tangleViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="63" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of metroViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="64" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of anvilViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="73" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="95" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="101" column="21" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="88" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="95" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="91" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="85" column="20" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="117" column="13" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="130" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="136" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="139" column="24" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+</file>
+</checkstyle>

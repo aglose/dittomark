@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="21" column="15" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="7" column="15" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="11" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="12" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="13" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="14" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="26" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="27" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="28" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="29" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="42" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="43" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="48" column="42" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="48" column="57" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+</file>
+</checkstyle>

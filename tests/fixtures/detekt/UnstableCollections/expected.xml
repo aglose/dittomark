@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="31" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="7" column="18" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `a: ImmutableList&lt;String&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class AList(val items: List&lt;String&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="10" column="18" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a Set&lt;String&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `a: ImmutableSet&lt;String&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class ASet(val items: Set&lt;String&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="13" column="18" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a Map&lt;String, Int&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `a: ImmutableMap&lt;String, Int&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class AMap(val items: Map&lt;String, Int&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="24" column="8" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;String&gt;? is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `a: ImmutableList&lt;String&gt;?` or create an `@Immutable` wrapper for this class: `@Immutable data class AList(val items: List&lt;String&gt;?)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="25" column="8" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a Map&lt;String, List&lt;Int&gt;&gt;? is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `b: ImmutableMap&lt;String, List&lt;Int&gt;&gt;?` or create an `@Immutable` wrapper for this class: `@Immutable data class BMap(val items: Map&lt;String, List&lt;Int&gt;&gt;?)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="26" column="8" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;*&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `c: ImmutableList&lt;*&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class CList(val items: List&lt;*&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="36" column="10" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a Set&lt;Int&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `l: ImmutableSet&lt;Int&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class LSet(val items: Set&lt;Int&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="37" column="13" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a Map&lt;Int, Set&lt;Int&gt;&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `mItems: ImmutableMap&lt;Int, Set&lt;Int&gt;&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class MItemsMap(val items: Map&lt;Int, Set&lt;Int&gt;&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="38" column="15" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `n: ImmutableList&lt;Int&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class NList(val items: List&lt;Int&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="39" column="13" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt; Int &gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `oRange: ImmutableList&lt; Int &gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class ORangeList(val items: List&lt; Int &gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="40" column="13" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `_under: ImmutableList&lt;Int&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class _underList(val items: List&lt;Int&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="41" column="12" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `Upper: ImmutableList&lt;Int&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class UpperList(val items: List&lt;Int&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+	<error line="46" column="49" severity="error" message="The Compose Compiler cannot infer the stability of a parameter if a List&lt;Int&gt; is used in it, even if the item type is stable.
+You should use Kotlinx Immutable Collections instead: `items: ImmutableList&lt;Int&gt;` or create an `@Immutable` wrapper for this class: `@Immutable data class ItemsList(val items: List&lt;Int&gt;)`
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-using-unstable-collections for more information." source="detekt.UnstableCollections" />
+</file>
+</checkstyle>

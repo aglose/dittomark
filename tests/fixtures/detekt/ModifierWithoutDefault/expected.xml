@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="6" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [modifier: Modifier = Modifier, modifier2: Modifier] but could be [modifier2: Modifier, modifier: Modifier = Modifier].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="6" column="46" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="4" column="15" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="6" column="46" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="15" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [modifier: Modifier = Modifier, title: String] but could be [title: String, modifier: Modifier = Modifier].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+</file>
+<file name="Extra.kt">
+	<error line="34" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [modifier: GlanceModifier, other: Modifier = Modifier, nullable: Modifier?] but could be [modifier: GlanceModifier, nullable: Modifier?, other: Modifier = Modifier].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="34" column="38" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="25" column="19" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="34" column="12" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="36" column="38" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="42" column="19" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+</file>
+</checkstyle>

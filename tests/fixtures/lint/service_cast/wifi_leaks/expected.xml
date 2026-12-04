@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a1 = ctx.getSystemService(Context.ALARM_SERVICE) as WifiManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="22"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a6 = ctx.getSystemService(Context.ALARM_SERVICE) as android.net.wifi.WifiManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="27"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManagerX` for a `WIFI_SERVICE`: expected `WifiManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a7 = ctx.getSystemService(Context.WIFI_SERVICE) as WifiManagerX"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="28"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManagerX` for a `WIFI_SERVICE`: expected `WifiManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a8 = ctx.getSystemService(Context.WIFI_SERVICE) as p.WifiManagerX"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="29"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `AlarmManager` for a `WIFI_SERVICE`: expected `WifiManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a9 = ctx.getSystemService(WIFI_SERVICE) as AlarmManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="30"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a10 = ctx.getSystemService(ALARM_SERVICE) as WifiManager"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="31"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a11 = (ctx.getSystemService(Context.ALARM_SERVICE)) as? WifiManager?"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="32"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `Object` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a13 = ctx.getSystemService(Context.ALARM_SERVICE) as Any"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="34"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `act` to `act.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b2 = act.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="38"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pact` to `pact.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b6 = pact.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="41"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `act.getBaseContext()` to `act.getBaseContext().getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b9 = act.getBaseContext().getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="44"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `l2` to `l2.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b13 = l2.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="48"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `getBaseContext()` to `getBaseContext().getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b16 = getBaseContext().getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="51"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pa` to `pa.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        pa.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `va` to `va.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        va.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `l2` to `l2.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        l2.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerLeak"
+        severity="Error"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `l3` to `l3.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context. Change `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        l3.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="37"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val a3 = ctx.getSystemService(Context.WIFI_SERVICE) as WM"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="24"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val a7 = ctx.getSystemService(Context.WIFI_SERVICE) as WifiManagerX"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="28"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val a8 = ctx.getSystemService(Context.WIFI_SERVICE) as p.WifiManagerX"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="29"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val a9 = ctx.getSystemService(WIFI_SERVICE) as AlarmManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="30"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pctx` to `pctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b4 = pctx.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="39"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `l1` to `l1.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b12 = l1.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="46"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `(ctx)` to `(ctx).getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b14 = (ctx).getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="49"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val b15 = ctx?.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/S.kt"
+            line="50"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `c` to `c.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="fun top4(c: Context) = c.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="10"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pc` to `pc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        pc.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `vc` to `vc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        vc.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `jc` to `jc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        jc.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pvc` to `pvc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        pvc.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `l4` to `l4.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        l4.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="39"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        listOf(1).forEach { x: Int -> ctx.getSystemService(Context.WIFI_SERVICE) }"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="40"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `c` to `c.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        val lam = { c: Context -> c.getSystemService(Context.WIFI_SERVICE) }"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="41"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `c2` to `c2.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        fun local(c2: Context) = c2.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="42"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `ctx` to `ctx.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="        ctx.getSystemService(Context.WIFI_SERVICE).let { }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="43"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pc` to `pc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="    val pp = pc.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="47"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pc` to `pc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="    init { pc.getSystemService(Context.WIFI_SERVICE) }"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="48"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `pc` to `pc.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="    val getter: Any get() = pc.getSystemService(Context.WIFI_SERVICE)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="49"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WifiManagerPotentialLeak"
+        severity="Warning"
+        message="The WIFI_SERVICE must be looked up on the Application context or memory will leak on devices &lt; Android N. Try changing `c` to `c.getApplicationContext()`"
+        category="Correctness"
+        priority="6"
+        summary="WifiManager Potential Leak"
+        explanation="On versions prior to Android N (24), initializing the `WifiManager` via `Context#getSystemService` can cause a memory leak if the context is not the application context.&#xA;&#xA;In many cases, it&apos;s not obvious from the code where the `Context` is coming from (e.g. it might be a parameter to a method, or a field initialized from various method calls). It&apos;s possible that the context being passed in is the application context, but to be on the safe side, you should consider changing `context.getSystemService(...)` to `context.getApplicationContext().getSystemService(...)`."
+        errorLine1="interface Iface { fun d(c: Context) { c.getSystemService(Context.WIFI_SERVICE) } }"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/W.kt"
+            line="57"
+            column="39"/>
+    </issue>
+
+</issues>

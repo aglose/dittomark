@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="7" column="7" severity="error" message="Lambda parameters in a composable function should be in present tense, not past tense.
+Examples: `onClick` and not `onClicked`, `onTextChange` and not `onTextChanged`, etc.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-parameters-properly for more information." source="detekt.ParameterNaming" />
+	<error line="10" column="71" severity="error" message="Lambda parameters in a composable function should be in present tense, not past tense.
+Examples: `onClick` and not `onClicked`, `onTextChange` and not `onTextChanged`, etc.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-parameters-properly for more information." source="detekt.ParameterNaming" />
+	<error line="13" column="28" severity="error" message="Lambda parameters in a composable function should be in present tense, not past tense.
+Examples: `onClick` and not `onClicked`, `onTextChange` and not `onTextChanged`, etc.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-parameters-properly for more information." source="detekt.ParameterNaming" />
+	<error line="18" column="7" severity="error" message="Lambda parameters in a composable function should be in present tense, not past tense.
+Examples: `onClick` and not `onClicked`, `onTextChange` and not `onTextChanged`, etc.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-parameters-properly for more information." source="detekt.ParameterNaming" />
+</file>
+</checkstyle>

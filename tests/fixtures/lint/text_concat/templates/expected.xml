@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three$x four&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="12"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="11"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;four&quot; on the previous line and &quot;five&quot; here? Resulting string is &quot;fourfive&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;five&quot;"
+        errorLine2="         ~~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="16"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="15"
+            column="1"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;six&quot; here? Resulting string is &quot;twosix&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;&quot;&quot;six"
+        errorLine2="           ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="22"
+            column="12"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="21"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;f&quot; here? Resulting string is &quot;twof&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;&quot;&quot;f\g h&quot;&quot;&quot;"
+        errorLine2="           ~">
+        <location
+            file="src/sample/Templates.kt"
+            line="28"
+            column="12"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="27"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="32"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="31"
+            column="21"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;c&quot; here? Resulting string is &quot;twoc&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;&quot;&quot;c&quot;d e&quot;&quot;&quot;"
+        errorLine2="           ~">
+        <location
+            file="src/sample/Templates.kt"
+            line="34"
+            column="12"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="33"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;k&quot; here? Resulting string is &quot;twok&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;&quot;&quot;k$ l&quot;&quot;&quot;"
+        errorLine2="           ~">
+        <location
+            file="src/sample/Templates.kt"
+            line="36"
+            column="12"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="35"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;a&quot; here? Resulting string is &quot;twoa&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;a$1 b&quot;"
+        errorLine2="         ~">
+        <location
+            file="src/sample/Templates.kt"
+            line="38"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="37"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;m&quot; here? Resulting string is &quot;twom&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;m\tn&quot;"
+        errorLine2="         ~">
+        <location
+            file="src/sample/Templates.kt"
+            line="41"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="40"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;def&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;defghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;ghi&quot;}&quot;"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="48"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="47"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;def&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;defghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    }ghi&quot;"
+        errorLine2="     ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="52"
+            column="6"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="51"
+            column="18"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;def&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;defghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;ghi&quot;}&quot;"
+        errorLine2="     ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="54"
+            column="6"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="53"
+            column="18"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;def&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;defghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;ghi&quot;}&quot;&quot;&quot;"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="56"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="55"
+            column="17"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;def&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;defghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;ghi&quot;}&quot;"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="58"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="57"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;def&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;defghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;ghi&quot;)}&quot;"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="60"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="59"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;y&quot; on the previous line and &quot;ghi&quot; here? Resulting string is &quot;yghi&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;ghi&quot;}&quot;"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Templates.kt"
+            line="62"
+            column="10"/>
+        <location
+            file="src/sample/Templates.kt"
+            line="61"
+            column="25"
+            message="Previous text here"/>
+    </issue>
+
+</issues>

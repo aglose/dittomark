@@ -1,27 +1,32 @@
 //! lint's `SdkIntDetector`.
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/SdkIntDetector.kt`.
-//! Issues:
-//! - AnnotateVersionCheck: Annotate SDK_INT checks (kotlin-syntactic)
+//! Issues: none ported. AnnotateVersionCheck is in `UNPORTED`.
+//!
+//! The detector looks at references to `Build.VERSION.SDK_INT` / `SDK_INT_FULL` and calls of
+//! `getBuildSdkInt` / `SdkExtensions.getExtensionVersion`, and asks for `@ChecksSdkIntAtLeast` on
+//! a public method or field that only wraps such a check. Its first test is
+//! `project.isLibrary && project.isAndroidProject`: in an app module it reports nothing. lintel
+//! cannot tell a library module (the build model, or `android.library=true` in a non-Gradle
+//! project's `project.properties`, neither of which lintel reads). Past that gate it resolves
+//! the reference to the `android.os.Build.VERSION` field, evaluates the compared API level with
+//! `ConstantEvaluator` (constants such as `Build.VERSION_CODES.R`), resolves a compared operand to
+//! a parameter and checks the parameter's type for a functional type (`isLambdaType`, through
+//! supertypes and `@FunctionalInterface`), reads existing `@ChecksSdkIntAtLeast` annotations
+//! with their `api` values, and names SDK extensions through the API database
+//! (`ApiLookup.getSdkExtensionField`).
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static ANNOTATE_VERSION_CHECK: RuleMeta = RuleMeta {
-    id: "AnnotateVersionCheck",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&ANNOTATE_VERSION_CHECK];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[(
+    "AnnotateVersionCheck",
+    "reported only in Android library modules, which lintel cannot tell (no build model, no project.properties); also needs resolved SDK_INT fields, constant evaluation of API levels, parameter types and the API database for SDK extensions",
+)];
 
 #[derive(Default)]
 pub struct Check;

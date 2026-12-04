@@ -1,0 +1,3 @@
+# For comparing with detekt runs made without the compose-rules plugin.
+Compose:
+  active: false

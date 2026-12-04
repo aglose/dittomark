@@ -6,8 +6,9 @@
 //!   (none)
 
 use crate::rules::prelude::*;
+use super::compose_missing_non_restartable_composable as cx;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static META: RuleMeta = RuleMeta {
     id: "ModifierNaming",
@@ -19,11 +20,53 @@ pub static META: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-#[derive(Default)]
-pub struct Rule;
+pub struct Rule {
+    types: Vec<String>,
+}
+
+impl Default for Rule {
+    fn default() -> Rule {
+        let mut r = Rule { types: Vec::new() };
+        r.configure(&RuleConfig::empty());
+        r
+    }
+}
+
+const ALONE: &str = "Modifier parameters should be called `modifier`.\nSee https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information.";
+const MULTIPLE: &str = "Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.\nSee https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information.";
 
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
+    }
+
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.types = cx::modifier_type_names(cfg);
+    }
+
+    // `visitComposable`: every `KtFunction` with a `@Composable` annotation (constructors too; a
+    // lambda's function literal never carries one).
+    fn kinds(&self) -> &'static [K] {
+        &[K::Fun, K::PrimaryConstructor, K::SecondaryConstructor]
+    }
+
+    fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if !cx::is_composable(f, n) {
+            return;
+        }
+        let count = value_params(f, n).filter(|&p| cx::is_modifier_param(f, p, &self.types)).count();
+        if count == 1 {
+            let p = value_params(f, n).find(|&p| cx::is_modifier_param(f, p, &self.types)).unwrap();
+            if f.name(p) != Some(b"modifier") {
+                out.name(f, p, ALONE);
+            }
+        } else if count > 1 {
+            for p in value_params(f, n).filter(|&p| cx::is_modifier_param(f, p, &self.types)) {
+                let valid = f.name(p).map_or(false, |name| String::from_utf8_lossy(name).to_lowercase().ends_with("modifier"));
+                if !valid {
+                    out.name(f, p, MULTIPLE);
+                }
+            }
+        }
     }
 }

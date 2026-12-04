@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 31 (ThisTagIsDefinitelyLongerThan23)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;ThisTagIsDefinitelyLongerThan23&quot;, &quot;msg&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="22"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 30 (MyVeryLongTagNameThatIsTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(TAG, &quot;m&quot;)"
+        errorLine2="              ~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="23"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (AnotherVeryLongTagNameHere12)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(TAG2, &quot;m&quot;)"
+        errorLine2="              ~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="24"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 37 (MyVeryLongTagNameThatIsTooLong_suffix)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(TAG5, &quot;m&quot;)"
+        errorLine2="              ~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="27"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (CompanionTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(CTAG, &quot;m&quot;)"
+        errorLine2="              ~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="29"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 31 (CompanionValTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(LT, &quot;m&quot;)"
+        errorLine2="              ~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="30"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 30 (MemberTagValueThatIsTooLong123)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(member, &quot;m&quot;)"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="31"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (CompanionTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(Foo.CTAG, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="33"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 30 (MemberTagValueThatIsTooLong123)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(this.member, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="34"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (PrefixPrefixPrefixPrefix_)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;PrefixPrefixPrefixPrefix_&quot; + p, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="36"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (PrefixPrefixPrefixPrefix_)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;PrefixPrefixPrefixPrefix_$p&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="37"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (PrefixPrefixPrefixPrefix_)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;${p}PrefixPrefixPrefixPrefix_&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="38"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 27 (Tagéééééééééééééééééééééééé)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;Tagéééééééééééééééééééééééé&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="39"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (Tag	TabTabTabTabTabTabTabTab)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;Tag\tTabTabTabTabTabTabTabTab&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="40"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (Tag😀😀😀😀😀😀😀😀😀😀😀)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;Tag😀😀😀😀😀😀😀😀😀😀😀&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="42"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (PrintlnTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.println(Log.INFO, &quot;PrintlnTagThatIsWayTooLong&quot;, &quot;m&quot;)"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="43"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 29 (IsLoggableTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.isLoggable(&quot;IsLoggableTagThatIsWayTooLong&quot;, Log.DEBUG)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="44"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (WarnTagThatIsWayTooLongXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.w(&quot;WarnTagThatIsWayTooLongXX&quot;, Throwable())"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="45"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (WarnTagThatIsWayTooLongX2)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.w(&quot;WarnTagThatIsWayTooLongX2&quot;, &quot;m&quot;, Throwable())"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="46"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (ErrorTagThatIsWayTooLongXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;ErrorTagThatIsWayTooLongXX&quot;, &quot;m&quot;, Throwable())"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="47"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (InfoTagThatIsWayTooLongXXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.i(&quot;InfoTagThatIsWayTooLongXXX&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="48"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (VerboseTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.v(&quot;VerboseTagThatIsWayTooLong&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="49"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (LocalTagThatIsWayTooLongXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(local, &quot;m&quot;)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="54"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (LocalTagThatIsWayTooLongX4)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        if (Log.d(local3, &quot;m&quot;) > 3) { }"
+        errorLine2="                  ~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="58"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (AAAAAAAAAAAAAAAAAAAAAAAAAA)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(n.toString() + &quot;AAAAAAAAAAAAAAAAAAAAAAAAAA&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="62"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (AAAAAAAAAAAAAAAAAAAAAAAAAB)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(p.trim() + &quot;AAAAAAAAAAAAAAAAAAAAAAAAAB&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="63"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (AAAAAAAAAAAAAAAAAAAAAAAAAC)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(foo() + &quot;AAAAAAAAAAAAAAAAAAAAAAAAAC&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="64"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (CCCCCCCCCCCCCCCCCCCCCCCCCCC1)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;CCCCCCCCCCCCCCCCCCCCCCCCCCC&quot; + 1, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="65"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (DDDDDDDDDDDDDDDDDDDDDDDDc)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;DDDDDDDDDDDDDDDDDDDDDDDD&quot; + &apos;c&apos;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="66"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 25 (3EEEEEEEEEEEEEEEEEEEEEEEE)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(1 + 2 + &quot;EEEEEEEEEEEEEEEEEEEEEEEE&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="67"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (QualifiedTagThatIsWayTooLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        android.util.Log.d(&quot;QualifiedTagThatIsWayTooLong&quot;, &quot;m&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="68"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 24 (TwentyFourCharsExactlyXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;TwentyFourCharsExactlyXX&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="70"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (ParenthesizedTagThatIsLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e((&quot;ParenthesizedTagThatIsLong&quot;), &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="71"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 26 (RawTagThatIsWayTooLongXXXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;&quot;&quot;RawTagThatIsWayTooLongXXXX&quot;&quot;&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="72"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 30 (NestedTagThatIsWayTooLongXXXXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;${&quot;Nested&quot;}TagThatIsWayTooLongXXXXX&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="73"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 31 (MyVeryLongTagNameThatIsTooLongX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;${TAG}X&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="74"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (AnotherVeryLongTagNameHere12)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;$TAG2&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="75"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 27 (Escaped$DollarTagThatIsLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;Escaped\$DollarTagThatIsLong&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="79"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (Lone$ DollarTagThatIsWayLong)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.e(&quot;Lone$ DollarTagThatIsWayLong&quot;, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="80"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 28 (AnotherVeryLongTagNameHere12)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        if (TAG2.length > 3) Log.e(TAG2, &quot;m&quot;)"
+        errorLine2="                                   ~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="81"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 27 (LambdaTagThatIsWayTooLongXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        listOf(1).forEach { Log.e(&quot;LambdaTagThatIsWayTooLongXX&quot;, &quot;m&quot;) }"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="82"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 27 (ObjectTagThatIsWayTooLongXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(OTAG, &quot;m&quot;)"
+        errorLine2="              ~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="90"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 27 (ObjectTagThatIsWayTooLongXX)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(Holder.OTAG, &quot;m&quot;)"
+        errorLine2="              ~~~~~~~~~~~">
+        <location
+            file="src/sample/Tags.kt"
+            line="91"
+            column="15"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="6" column="29" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="9" column="29" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="12" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="15" column="47" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="18" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="21" column="35" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="24" column="35" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="27" column="35" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="17" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="8" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="23" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="20" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="26" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="4" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
+<file name="Case02.kt">
+	<error line="6" column="29" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="9" column="29" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="12" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="15" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="18" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="21" column="29" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="11" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="8" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="14" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="17" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="20" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="4" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="4" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="4" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
+<file name="Extra.kt">
+	<error line="47" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [modifier: Modifier = Modifier, banana: BananaModifier] but could be [banana: BananaModifier, modifier: Modifier = Modifier].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="8" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="9" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="10" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="11" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="12" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="21" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="28" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="29" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="30" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="31" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="36" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="37" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="38" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="40" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="43" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="51" column="39" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="53" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="55" column="29" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="58" column="33" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="60" column="22" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="65" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="21" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="20" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="22" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="23" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="24" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="25" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="26" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="27" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="28" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="29" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="30" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="31" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="58" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="51" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="4" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="19" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="35" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="47" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
+</checkstyle>

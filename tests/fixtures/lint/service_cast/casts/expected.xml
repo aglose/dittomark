@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a1 = ctx.getSystemService(Context.ALARM_SERVICE) as WifiManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="19"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a6 = ctx.getSystemService(Context.ALARM_SERVICE) as android.net.wifi.WifiManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="24"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManagerX` for a `WIFI_SERVICE`: expected `WifiManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a7 = ctx.getSystemService(Context.WIFI_SERVICE) as WifiManagerX"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="25"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManagerX` for a `WIFI_SERVICE`: expected `WifiManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a8 = ctx.getSystemService(Context.WIFI_SERVICE) as p.WifiManagerX"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="26"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `AlarmManager` for a `WIFI_SERVICE`: expected `WifiManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a9 = ctx.getSystemService(WIFI_SERVICE) as AlarmManager"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="27"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a10 = ctx.getSystemService(ALARM_SERVICE) as WifiManager"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="28"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a11 = (ctx.getSystemService(Context.ALARM_SERVICE)) as? WifiManager?"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="29"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `Object` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a13 = ctx.getSystemService(Context.ALARM_SERVICE) as Any"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="31"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WindowManager` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a16 = ctx.getSystemService(ALARM) as WindowManager"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="34"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `AlarmManager` for a `WINDOW_SERVICE`: expected `WindowManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a17 = ctx.getSystemService(android.content.Context.WINDOW_SERVICE) as AlarmManager"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="35"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `AlarmManager` for a `WINDOW_SERVICE`: expected `WindowManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a19 = getSystemService(WINDOW_SERVICE) as AlarmManager"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="37"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `AlarmManager2` for a `ALARM_SERVICE`: expected `AlarmManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a20 = ctx?.getSystemService(Context.ALARM_SERVICE) as AlarmManager2"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="38"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ServiceCast"
+        severity="Error"
+        message="Suspicious cast to `WifiManager` for a `WINDOW_SERVICE`: expected `WindowManager`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong system service casts"
+        explanation="When you call `Context#getSystemService()`, the result is typically cast to a specific interface. This lint check ensures that the cast is compatible with the expected type of the return value."
+        errorLine1="        val a23 = (((ctx.getSystemService(Context.WINDOW_SERVICE)))) as WifiManager"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Casts.kt"
+            line="41"
+            column="19"/>
+    </issue>
+
+</issues>

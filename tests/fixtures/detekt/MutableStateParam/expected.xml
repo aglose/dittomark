@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="15" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+</file>
+<file name="Case02.kt">
+	<error line="5" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="6" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="7" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="8" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+</file>
+<file name="Case03.kt">
+	<error line="5" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="6" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="7" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="8" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="9" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="10" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="11" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="12" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="13" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+</file>
+<file name="Case04.kt">
+	<error line="6" column="15" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+</file>
+<file name="Extra.kt">
+	<error line="18" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="5" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="6" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="7" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="8" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="9" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="10" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="11" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="21" column="38" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="14" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+</file>
+</checkstyle>

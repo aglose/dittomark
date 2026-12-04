@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0, n)"
+        errorLine2="                        ~">
+        <location
+            file="src/app/pkg/Fq.kt"
+            line="7"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(1_0 - 10, n)"
+        errorLine2="                        ~~~~~~~~">
+        <location
+            file="src/app/pkg/Fq.kt"
+            line="8"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0x1_0 - 0b1_0000, n)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Fq.kt"
+            line="9"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0X0, n)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/app/pkg/Fq.kt"
+            line="10"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0B0, n)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/app/pkg/Fq.kt"
+            line="11"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0, n)"
+        errorLine2="                        ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="13"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground((0), n)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="15"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        this.startForeground(0, n)"
+        errorLine2="                             ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="16"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        super.startForeground(0, n)"
+        errorLine2="                              ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="17"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0x0, n)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="18"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0b0, n)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="19"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(1 - 1, n)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="22"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(2 * 0, n)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="23"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(-0, n)"
+        errorLine2="                        ~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="24"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(+0, n)"
+        errorLine2="                        ~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="25"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0, n, 0)"
+        errorLine2="                        ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="26"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(id = 0, notification = n)"
+        errorLine2="                             ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="27"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0 / 1, n)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="29"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0 % 2, n)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="30"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(1 / 2, n)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="31"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0 + 0, n)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="32"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(1 + -1, n)"
+        errorLine2="                        ~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="33"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(2147483647 + 1 + 2147483647 + 1, n)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="34"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(65536 * 65536, n)"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="36"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="            0,"
+        errorLine2="            ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="            startForeground(0, n)"
+        errorLine2="                            ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="44"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        get() = startForeground(0, Notification())"
+        errorLine2="                                ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="50"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="        startForeground(0, Notification())"
+        errorLine2="                        ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="53"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="    fun f(n: Notification) = startForeground(0, n)"
+        errorLine2="                                             ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="59"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="    startForeground(0, n)"
+        errorLine2="                    ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="63"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="NotificationId0"
+        severity="Error"
+        message="The notification id **cannot** be 0"
+        category="Correctness"
+        priority="6"
+        summary="Notification Id is 0"
+        explanation="The notification id **cannot** be 0; using 0 here can make the service not run in the foreground."
+        errorLine1="    startForeground(0, n)"
+        errorLine2="                    ~">
+        <location
+            file="src/app/pkg/S.kt"
+            line="67"
+            column="21"/>
+    </issue>
+
+</issues>

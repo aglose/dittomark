@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="// STOPSHIP: line comment"
+        errorLine2="   ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="3"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="/* STOPSHIP in a block */"
+        errorLine2="   ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="4"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // STOPSHIPSTOPSHIP twice"
+        errorLine2="       ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="7"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // STOPSHIPSTOPSHIP twice"
+        errorLine2="               ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="7"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // \x\STOPSHIP"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // \xySTOPSHIP"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="12"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    //STOPSHIP"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="15"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    /*STOPSHIP*/"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="16"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // ends STOPSHIP"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // é STOPSHIP after a non-ASCII letter"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="21"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // \é\STOPSHIP"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    /* outer /* nested STOPSHIP */ STOPSHIP */"
+        errorLine2="                       ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="23"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    /* outer /* nested STOPSHIP */ STOPSHIP */"
+        errorLine2="                                   ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="23"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="        TODO()"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    fun g(): Int = TODO(&quot;later&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="29"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    fun h(): Int = kotlin.TODO(&quot;qualified&quot;)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="31"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="        val x = TODO() // STOPSHIP trailing"
+        errorLine2="                          ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="34"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="        val x = TODO() // STOPSHIP trailing"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="34"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="        val y = listOf(1).map { TODO() }"
+        errorLine2="                                ~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="35"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    /**/ // STOPSHIP after an empty block comment"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="val p: Int get() = TODO()"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="56"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    // STOPSHIP in a parameter list"
+        errorLine2="       ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="70"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`STOPSHIP` comment found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    @Suppress(&quot;StopShip&quot;) a: Int, // STOPSHIP after a parameter"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/app/pkg/Comments.kt"
+            line="71"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    fun f(): Int = TODO()"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/app/own/Other.kt"
+            line="4"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    fun g(): Int = TODO(&quot;x&quot;)"
+        errorLine2="                   ~~~~~~~~~">
+        <location
+            file="src/app/own/Other.kt"
+            line="5"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="StopShip"
+        severity="Fatal"
+        message="`TODO` call found; points to code which must be fixed prior to release"
+        category="Correctness"
+        priority="10"
+        summary="Code contains `STOPSHIP` marker"
+        explanation="Using the comment `// STOPSHIP` can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.&#xA;&#xA;In Kotlin, the `TODO()` method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases."
+        errorLine1="    fun g(): Int = TODO(&quot;std&quot;)"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/app/own/OwnTodo.kt"
+            line="7"
+            column="20"/>
+    </issue>
+
+</issues>

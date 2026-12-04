@@ -34,6 +34,7 @@ Options:
   --no-baseline          Report every finding
   --strict               Also fail if the baseline holds findings that are gone
   --only RULE[,RULE]     Run only these rules
+  --only-set SET         Run only the rules of one rule set (e.g. Compose, style)
   --min-sdk N            minSdkVersion, for the lint checks that need it
   --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
@@ -64,6 +65,7 @@ struct Args {
     no_baseline: bool,
     strict: bool,
     only: Vec<String>,
+    only_sets: Vec<String>,
     min_sdk: Option<u32>,
     lint_config: Option<PathBuf>,
     rule_packs: Vec<PathBuf>,
@@ -95,6 +97,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         no_baseline: false,
         strict: false,
         only: Vec::new(),
+        only_sets: Vec::new(),
         min_sdk: None,
         lint_config: None,
         rule_packs: Vec::new(),
@@ -131,6 +134,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--no-baseline" => a.no_baseline = true,
             "--strict" => a.strict = true,
             "--only" => a.only = value()?.split(',').map(|s| s.trim().to_string()).collect(),
+            "--only-set" => a.only_sets.extend(value()?.split(',').map(|s| s.trim().to_string())),
             "--min-sdk" => a.min_sdk = value()?.parse().ok(),
             "--lint-config" => a.lint_config = Some(PathBuf::from(value()?)),
             "--rules" => a.rule_packs.push(PathBuf::from(value()?)),
@@ -197,6 +201,7 @@ fn build_config(a: &Args) -> Result<Config, String> {
     if !a.only.is_empty() {
         cfg.only = a.only.clone();
     }
+    cfg.only_sets.extend(a.only_sets.iter().cloned());
     if let Some(m) = a.min_sdk {
         cfg.min_sdk = m;
     }

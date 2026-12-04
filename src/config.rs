@@ -39,6 +39,8 @@ pub struct Config {
     pub threads: usize,
     /// If set, only these rule ids run.
     pub only: Vec<String>,
+    /// If set, only rules of these rule sets run (those the configuration turns on).
+    pub only_sets: Vec<String>,
 }
 
 impl Config {
@@ -64,6 +66,7 @@ impl Config {
             min_sdk: 1,
             threads: 0,
             only: Vec::new(),
+            only_sets: Vec::new(),
         }
     }
 
@@ -187,6 +190,10 @@ impl Config {
                 return st;
             }
         }
+        if !self.only_sets.is_empty() && !self.only_sets.iter().any(|s| s == meta.set) {
+            st.active = false;
+            return st;
+        }
         match meta.origin {
             Origin::Detekt => {
                 if !self.detekt_enabled {
@@ -195,6 +202,13 @@ impl Config {
                 }
                 let set = self.detekt.get(meta.set);
                 let rule = set.and_then(|s| s.get(meta.id));
+                // compose-rules is a detekt plugin: detekt runs its rules only where the plugin is
+                // loaded, which a project says by configuring it. lintel runs them only when the
+                // configuration has a `Compose:` section (or `--only` names them).
+                if meta.set == "Compose" && set.is_none() && self.only.is_empty() {
+                    st.active = false;
+                    return st;
+                }
                 if self.only.is_empty() {
                     st.active = if self.detekt_all_rules {
                         true

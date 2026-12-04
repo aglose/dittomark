@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must be less than 40 characters (found 43)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;this_is_a_very_long_event_name_over_forty_c&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must be less than 40 characters (found 41)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;abcdefghij_abcdefghij_abcdefghij_abcdef😀&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name cannot be empty"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must start with an alphabetic character (found 1abc)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;1abc&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must start with an alphabetic character (found _abc)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;_abc&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must only consist of letters, numbers and underscores (found abc def)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;abc def&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must only consist of letters, numbers and underscores (found abc😀)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;abc😀&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name should not start with `firebase_`"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;firebase_x&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`error` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;error&quot;, b)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`app_update` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        analytics.logEvent(&quot;app_update&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`session_start` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        FirebaseAnalytics.getInstance(ctx).logEvent(&quot;session_start&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must only consist of letters, numbers and underscores (found a-b)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        (any as FirebaseAnalytics).logEvent(&quot;a-b&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`os_update` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        (any as? FirebaseAnalytics)?.logEvent(&quot;os_update&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must only consist of letters, numbers and underscores (found x-y)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;x&quot; + &quot;-y&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="Analytics event name must only consist of letters, numbers and underscores (found no space)"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;${&quot;no&quot;} space&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`in_app_purchase` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa.logEvent(&quot;in_app_purchase&quot; + &quot;&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`user_engagement` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        local.logEvent(&quot;user_engagement&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`first_open` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        listOf(fa).forEach { f: FirebaseAnalytics -> f.logEvent(&quot;first_open&quot;, null) }"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="37"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`notification_open` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa!!.logEvent(&quot;notification_open&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="43"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidAnalyticsName"
+        severity="Error"
+        message="`notification_open` is a reserved Analytics event name and cannot be used"
+        category="Correctness"
+        priority="6"
+        summary="Invalid Analytics Name"
+        explanation="Event names and parameters must follow the naming conventions defined in the`FirebaseAnalytics#logEvent()` documentation."
+        url="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        urls="https://firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics#logEvent(java.lang.String,%20android.os.Bundle)"
+        errorLine1="        fa!!.logEvent(&quot;notification_open&quot;, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Events.kt"
+            line="43"
+            column="9"/>
+    </issue>
+
+</issues>

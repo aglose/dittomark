@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="17" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="20" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="23" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="27" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="31" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="34" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="37" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="40" column="25" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="44" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="61" column="22" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+</file>
+</checkstyle>

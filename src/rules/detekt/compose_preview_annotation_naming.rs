@@ -5,9 +5,10 @@
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   (none)
 
+use super::compose_parameter_naming::{is_preview, report_at_name};
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static META: RuleMeta = RuleMeta {
     id: "PreviewAnnotationNaming",
@@ -19,11 +20,30 @@ pub static META: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+const PREVIEW_ANNOTATION_DOES_NOT_START_WITH_PREVIEW: &str = "MultiPreview annotations should start with `Preview` as prefix.\n\
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information.";
+
 #[derive(Default)]
 pub struct Rule;
 
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
+    }
+
+    fn kinds(&self) -> &'static [K] {
+        &[K::Class]
+    }
+
+    fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        // `visitClass`: an `annotation class` carrying a preview annotation.
+        if !f.has_modifier(n, Soft::Annotation) || !is_preview(f, n) {
+            return;
+        }
+        // `nameAsSafeName`: a class without a name is `<no name provided>`.
+        let name = f.name(n).unwrap_or(b"<no name provided>");
+        if !name.starts_with(b"Preview") {
+            report_at_name(f, n, out, PREVIEW_ANNOTATION_DOES_NOT_START_WITH_PREVIEW.to_string());
+        }
     }
 }

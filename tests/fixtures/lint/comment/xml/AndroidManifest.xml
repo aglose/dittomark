@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- STOPSHIP in the manifest -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="app.pkg">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+    <application android:label="x">
+        <!--STOPSHIP-->
+        <!-- hidden \u002a\u002f -->
+        <activity android:name=".A" tools:ignore="StopShip,EasterEgg">
+            <!-- STOPSHIP suppressed --><!-- \u002a\u002f suppressed -->
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 1 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val H2 = 2"
+        errorLine2="               ~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="9"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 2 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val H3 = 4"
+        errorLine2="               ~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="10"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 3 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val H4 = (8)"
+        errorLine2="                ~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="11"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 6 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val M1 = 64"
+        errorLine2="               ~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="20"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 7 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val N1 = 128"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="23"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 8 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val P1 = 256"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="27"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 9 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val P2 = 512"
+        errorLine2="               ~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="28"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 10 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val P3 = 1024"
+        errorLine2="               ~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="29"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 12 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val Q2 = 0x1000"
+        errorLine2="               ~~~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="37"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 13 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val Q3 = 0b10000000000000"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="38"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 21 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val L2 = 0x200000L"
+        errorLine2="               ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="42"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 22 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="const val L3 = 4194304L"
+        errorLine2="               ~~~~~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="43"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 29 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="        const val R2 = 0x20000000"
+        errorLine2="                       ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="49"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ShiftFlags"
+        severity="Warning"
+        message="Consider declaring this constant using 1 shl 28 instead"
+        category="Correctness"
+        priority="3"
+        summary="Dangerous Flag Constant Declaration"
+        explanation="When defining multiple constants for use in flags, the recommended style is to use the form `1 &lt;&lt; 2`, `1 &lt;&lt; 3`, `1 &lt;&lt; 4` and so on to ensure that the constants are unique and non-overlapping."
+        errorLine1="    object Obj { const val R3 = 268435456 }"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Flags.kt"
+            line="51"
+            column="33"/>
+    </issue>
+
+</issues>

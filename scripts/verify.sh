@@ -19,11 +19,14 @@ cargo test --release -q --test fixtures -- --nocapture > "$OUT/fixtures.txt" 2>&
 grep -oE '(detekt|lint|custom) fixtures: .*' "$OUT/fixtures.txt" | sed 's/^/fixtures: /'
 [ "${1:-}" = quick ] && exit $fail
 L=./target/release/lintel
-$L parity "$H" --all-rules --include '*/src/**/*.kt,features/*/src/**/*.kt' --detekt-report $S/oracle/homesafe-detekt-all.xml --examples > "$OUT/hs-detekt.txt" 2>&1 || fail=1
-$L parity "$E" --all-rules --exclude 'tools/**,**/build/**' --detekt-report $S/oracle/elementx-detekt-all.xml --examples > "$OUT/ex-detekt.txt" 2>&1 || fail=1
+$L parity "$H" --all-rules --detekt-config scripts/no-compose.yml --include '*/src/**/*.kt,features/*/src/**/*.kt' --detekt-report $S/oracle/homesafe-detekt-all.xml --examples > "$OUT/hs-detekt.txt" 2>&1 || fail=1
+$L parity "$E" --all-rules --detekt-config scripts/no-compose.yml --exclude 'tools/**,**/build/**' --detekt-report $S/oracle/elementx-detekt-all.xml --examples > "$OUT/ex-detekt.txt" 2>&1 || fail=1
 $L parity $S/bench/homesafe-copy --min-sdk 33 --lint-report $S/oracle/homesafe-lint-full.xml --examples > "$OUT/hs-lint.txt" 2>&1 || fail=1
 $L parity "$E" --exclude 'tools/**' --min-sdk 24 --lint-config "$E/tools/lint/lint.xml" --lint-report $S/oracle/elementx-lint-full.xml --examples > "$OUT/ex-lint.txt" 2>&1 || fail=1
-for f in hs-detekt ex-detekt hs-lint ex-lint; do
+# compose-rules 0.6.8 (detekt 2.0.0-alpha.6 with the plugin, the plugin's default configuration).
+$L parity "$H" --detekt-config $S/compose/default.yml --include '*/src/**/*.kt,features/*/src/**/*.kt' --only-set Compose --detekt-report $S/oracle/homesafe-compose-default.xml --examples > "$OUT/hs-compose.txt" 2>&1 || fail=1
+$L parity "$E" --detekt-config $S/compose/default.yml --exclude 'tools/**,**/build/**' --only-set Compose --detekt-report $S/oracle/elementx-compose-default.xml --examples > "$OUT/ex-compose.txt" 2>&1 || fail=1
+for f in hs-detekt ex-detekt hs-lint ex-lint hs-compose ex-compose; do
   echo "$f: $(tail -1 "$OUT/$f.txt")"
   grep -E 'DIFFERS' "$OUT/$f.txt" | sed "s/^/  $f /"
 done

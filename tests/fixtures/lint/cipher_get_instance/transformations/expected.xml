@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES&quot;)"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="9"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;DES&quot;)"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="10"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;DESede&quot;)"
+        errorLine2="                           ~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="11"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES/ECB/NoPadding&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="18"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES/ECB&quot;)"
+        errorLine2="                           ~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="19"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;/ECB&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;/ECB&quot;)"
+        errorLine2="                           ~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="20"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;rsa/ECB/PKCS1Padding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;rsa/ECB/PKCS1Padding&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="24"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES/&quot; + &quot;ECB/NoPadding&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="32"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES&quot; + &quot;/ECB&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="33"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance((&quot;AES&quot;))"
+        errorLine2="                           ~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="34"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance((&quot;AES/ECB/NoPadding&quot;))"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="35"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;&quot;&quot;AES/ECB/NoPadding&quot;&quot;&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="36"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES/ECB/NoPadding&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="37"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;DESede&quot;)"
+        errorLine2="                           ~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="38"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;${&quot;AES&quot;}/ECB/NoPadding&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="39"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;A&quot;ES/ECB&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;A\&quot;ES/ECB&quot;)"
+        errorLine2="                           ~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="40"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        javax.crypto.Cipher.getInstance(&quot;AES&quot;)"
+        errorLine2="                                        ~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="41"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/PKCS5Padding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Ci.getInstance(&quot;AES/ECB/PKCS5Padding&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="42"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="            .getInstance(&quot;DES&quot;)"
+        errorLine2="                         ~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="44"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES&quot;, &quot;AndroidOpenSSL&quot;)"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="45"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="ECB encryption mode should not be used (was &quot;AES/ECB/NoPadding&quot;)"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES/ECB/NoPadding&quot;, &quot;AndroidOpenSSL&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Transformations.kt"
+            line="46"
+            column="28"/>
+    </issue>
+
+</issues>

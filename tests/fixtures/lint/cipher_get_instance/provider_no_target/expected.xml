@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;)"
+        errorLine2="                                                   ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="10"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        Cipher.getInstance(&quot;AES&quot;, &quot;BC&quot;)"
+        errorLine2="                                  ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="11"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;B&quot; + &quot;C&quot;)"
+        errorLine2="                                                   ~~~~~~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="12"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, Security.getProvider(&quot;BC&quot;))"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="13"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, java.security.Security.getProvider(&quot;BC&quot;))"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="14"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="    val field = Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;)"
+        errorLine2="                                                           ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="34"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="    val lambda = { Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;) }"
+        errorLine2="                                                              ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="36"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;)"
+        errorLine2="                                                   ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="39"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="            Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;)"
+        errorLine2="                                                       ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="44"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="        val c = Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;)"
+        errorLine2="                                                           ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="51"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="DeprecatedProvider"
+        severity="Warning"
+        message="The `BC` provider is deprecated and when `targetSdkVersion` is moved to `P` this method will throw a `NoSuchAlgorithmException`. To fix this you should stop specifying a provider and use the default implementation"
+        category="Security"
+        priority="9"
+        summary="Using BC Provider"
+        explanation="The `BC` provider has been deprecated and will not be provided when `targetSdkVersion` is P or higher."
+        url="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html"
+        urls="https://android-developers.googleblog.com/2018/03/cryptography-changes-in-android-p.html,https://goo.gle/DeprecatedProvider"
+        errorLine1="            fun f() = Cipher.getInstance(&quot;AES/CBC/PKCS5Padding&quot;, &quot;BC&quot;)"
+        errorLine2="                                                                 ~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="55"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="GetInstance"
+        severity="Warning"
+        message="`Cipher.getInstance` should not be called without setting the encryption mode and padding"
+        category="Security"
+        priority="9"
+        summary="Cipher.getInstance with ECB"
+        explanation="`Cipher#getInstance` should not be called with ECB as the cipher mode or without setting the cipher mode because the default mode on android is ECB, which is insecure."
+        url="https://goo.gle/GetInstance"
+        urls="https://goo.gle/GetInstance"
+        errorLine1="        Cipher.getInstance(&quot;AES&quot;, &quot;BC&quot;)"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/p/Providers.kt"
+            line="11"
+            column="28"/>
+    </issue>
+
+</issues>

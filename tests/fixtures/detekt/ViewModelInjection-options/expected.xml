@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="7" column="18" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="8" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of bananaViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="9" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of potatoViewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+	<error line="10" column="9" severity="error" message="Implicit dependencies of composables should be made explicit.
+Usages of viewModel to acquire a ViewModel should be done in composable default parameters, so that it is more testable and flexible.
+See https://mrmans0n.github.io/compose-rules/rules/#viewmodels for more information." source="detekt.ViewModelInjection" />
+</file>
+</checkstyle>

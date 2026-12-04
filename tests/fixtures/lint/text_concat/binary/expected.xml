@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;first&quot; on the previous line and &quot;line&quot; here? Resulting string is &quot;firstline&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;line of text&quot;"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="6"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="5"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three&quot; +"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="11"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="10"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;five&quot; on the previous line and &quot;six&quot; here? Resulting string is &quot;fivesix&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;six&quot;"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="13"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="12"
+            column="10"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        (&quot;three&quot;)"
+        errorLine2="          ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="16"
+            column="11"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="15"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;x&quot; here? Resulting string is &quot;twox&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;x y&quot;) +"
+        errorLine2="         ~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="18"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="17"
+            column="16"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;y&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;ythree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        (&quot;three&quot;)"
+        errorLine2="          ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="19"
+            column="11"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="18"
+            column="10"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="22"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="21"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;2a&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;2athree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="39"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="38"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;twé&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twéthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="43"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="42"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;deuxé&quot; on the previous line and &quot;trois&quot; here? Resulting string is &quot;deuxétrois&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;trois&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="46"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="45"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;deuxé&quot; on the previous line and &quot;étrois&quot; here? Resulting string is &quot;deuxéétrois&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;étrois quatre&quot;"
+        errorLine2="         ~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="48"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="47"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;deux&quot; on the previous line and &quot;日本&quot; here? Resulting string is &quot;deux日本&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;日本 語&quot;"
+        errorLine2="         ~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="50"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="49"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three  four&quot;"
+        errorLine2="         ~~~~~~~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="77"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="76"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;three&quot; here? Resulting string is &quot;twothree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;three&quot;"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/sample/Binary.kt"
+            line="79"
+            column="10"/>
+        <location
+            file="src/sample/Binary.kt"
+            line="78"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+</issues>

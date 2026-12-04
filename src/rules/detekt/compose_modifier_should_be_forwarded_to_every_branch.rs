@@ -4,9 +4,18 @@
 //! detekt wrapper under rules/detekt/). Configured under `Compose:` in a detekt configuration,
 //! as the plugin is. Default options (the plugin's config/config.yml):
 //!   (none)
+//!
+//! This rule is `RequiresAnalysisApi` in the detekt flavour (rules/detekt/.../ModifierShouldBeForwardedToEveryBranchCheck.kt): its
+//! decisions come from the Analysis API (resolved calls, their annotations, return types and
+//! argument mappings). detekt's command line runs in `--analysis-mode light` unless told
+//! otherwise, and in light mode it does not run rules that require the Analysis API at all, so
+//! the rule reports nothing; that is what lintel reproduces (measured: the upstream test cases
+//! report under `--analysis-mode full` and not under the default).
 
 use crate::rules::prelude::*;
 
+/// Off: detekt runs this rule only in full analysis mode (it needs the Analysis API to resolve
+/// calls); in the default light mode it reports nothing. Its logic is kept for when lintel can.
 pub const IMPLEMENTED: bool = false;
 
 pub static META: RuleMeta = RuleMeta {
@@ -26,4 +35,5 @@ impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
     }
+    // Runs only under `--analysis-mode full`, which lintel does not model: nothing to report.
 }

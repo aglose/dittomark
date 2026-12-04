@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="87" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="107" column="20" severity="error" message="Using mutableIntStateOf is recommended over mutableStateOf&lt;Int&gt;, as it uses the Int primitive directly which is more performant.
+See https://mrmans0n.github.io/compose-rules/rules/#use-mutablestateof-type-specific-variants-when-possible for more information." source="detekt.MutableStateAutoboxing" />
+	<error line="117" column="13" severity="error" message="Using mutableIntStateOf is recommended over mutableStateOf&lt;Int&gt;, as it uses the Int primitive directly which is more performant.
+See https://mrmans0n.github.io/compose-rules/rules/#use-mutablestateof-type-specific-variants-when-possible for more information." source="detekt.MutableStateAutoboxing" />
+	<error line="103" column="17" severity="error" message="Using mutableIntStateOf is recommended over mutableStateOf&lt;Int&gt;, as it uses the Int primitive directly which is more performant.
+See https://mrmans0n.github.io/compose-rules/rules/#use-mutablestateof-type-specific-variants-when-possible for more information." source="detekt.MutableStateAutoboxing" />
+	<error line="111" column="21" severity="error" message="Using mutableIntStateOf is recommended over mutableStateOf&lt;Int&gt;, as it uses the Int primitive directly which is more performant.
+See https://mrmans0n.github.io/compose-rules/rules/#use-mutablestateof-type-specific-variants-when-possible for more information." source="detekt.MutableStateAutoboxing" />
+	<error line="12" column="21" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="16" column="45" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="21" column="21" severity="error" message="Using `derivedStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="25" column="46" severity="error" message="Using `derivedStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="42" column="13" severity="error" message="Using `mutableIntListOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="43" column="13" severity="error" message="Using `mutableLongListOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="44" column="13" severity="error" message="Using `mutableFloatListOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="45" column="13" severity="error" message="Using `mutableIntSetOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="46" column="13" severity="error" message="Using `mutableLongSetOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="47" column="13" severity="error" message="Using `mutableFloatSetOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="48" column="13" severity="error" message="Using `mutableIntIntMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="49" column="13" severity="error" message="Using `mutableLongLongMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="50" column="13" severity="error" message="Using `mutableFloatFloatMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="51" column="13" severity="error" message="Using `mutableIntLongMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="52" column="13" severity="error" message="Using `mutableIntFloatMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="53" column="13" severity="error" message="Using `mutableLongIntMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="54" column="13" severity="error" message="Using `mutableLongFloatMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="55" column="13" severity="error" message="Using `mutableFloatIntMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="56" column="13" severity="error" message="Using `mutableFloatLongMapOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="57" column="13" severity="error" message="Using `mutableIntStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="58" column="13" severity="error" message="Using `mutableFloatStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="59" column="13" severity="error" message="Using `mutableDoubleStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="60" column="13" severity="error" message="Using `mutableLongStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="80" column="13" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="78" column="13" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="79" column="17" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="81" column="14" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="76" column="24" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="90" column="17" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="90" column="17" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="93" column="17" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="96" column="24" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="103" column="17" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="107" column="20" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="117" column="13" severity="error" message="Using `mutableStateOf` in a @Composable function without it being inside of a remember function.
+If you don&apos;t remember the state instance, a new state instance will be created when the function is recomposed.
+See https://mrmans0n.github.io/compose-rules/rules/#state-should-be-remembered-in-composables for more information." source="detekt.RememberMissing" />
+	<error line="16" column="18" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="25" column="19" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="30" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+	<error line="31" column="5" severity="error" message="State shouldn&apos;t be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.
+Instead, pass the snapshot state value and provide event callbacks for changes.
+See https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-component-api-guidelines.md#statet-as-a-parameter for more information." source="detekt.StateParam" />
+</file>
+</checkstyle>

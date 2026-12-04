@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- STOPSHIP: values -->
+    <string name="a">STOPSHIP in text is not a comment</string>
+    <!--
+        multi line
+          STOPSHIP on line three   STOPSHIP
+    -->
+    <string name="b">b</string> <!-- \U002A\U002F upper -->
+    <!-- \u002a\u002F mixed --><!-- STOPSHI -->
+    <!-- a\STOPSHIP --><!-- \\STOPSHIP --><!-- \xSTOPSHIP --><!-- \xySTOPSHIP -->
+    <!-- &amp; STOPSHIP after entity -->
+    <!--STOPSHIP-->
+    <!--xSTOPSHIP-->
+    <!-- \u002a\u002 -->
+    <!--\u002a\u002f-->
+    <!-- \\u002a\u002f odd -->
+    <!-- \\\u002a\u002f -->
+    <!-- \uu002a\u002f -->
+    <!--\u002a\u002f\u002a\u002f-->
+    <!-- \é\u002a\u002f -->
+    <!-- é\u002a\u002f -->
+    <string name="c"><![CDATA[ <!-- STOPSHIP in CDATA --> ]]></string>
+    <string name="d" tools:ignore="StopShip" xmlns:tools="http://schemas.android.com/tools"><!-- STOPSHIP suppressed --></string>
+</resources>
