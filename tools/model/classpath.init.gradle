@@ -1,0 +1,36 @@
+// Spike of `dittomark model`: write every module's resolved external compile classpath.
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+
+def outFile = new File(System.getProperty("dittomark.out"))
+def lock = new Object()
+
+allprojects { p ->
+    p.tasks.register("dittomarkClasspath") {
+        doLast {
+            def artifactType = org.gradle.api.attributes.Attribute.of("artifactType", String)
+            def lines = new TreeSet<String>()
+            new ArrayList(p.configurations).each { c ->
+                def n = c.name
+                boolean wanted = n.endsWith("CompileClasspath") && !n.toLowerCase().contains("release")
+                if (!wanted || !c.canBeResolved) return
+                ["android-classes-jar", "jar"].each { type ->
+                    try {
+                        def view = c.incoming.artifactView { v ->
+                            v.lenient(true)
+                            v.attributes { a -> a.attribute(artifactType, type) }
+                            v.componentFilter { id -> id instanceof ModuleComponentIdentifier }
+                        }
+                        view.artifacts.artifacts.each { art ->
+                            def id = art.id.componentIdentifier
+                            lines.add(p.path + "\t" + n + "\t" + id.displayName + "\t" + art.file.absolutePath)
+                        }
+                    } catch (Throwable t) {
+                        lines.add(p.path + "\t" + n + "\tERROR\t" + t.message)
+                    }
+                }
+            }
+            synchronized (lock) { outFile.append(lines.join("\n") + (lines.isEmpty() ? "" : "\n")) }
+        }
+    }
+}
