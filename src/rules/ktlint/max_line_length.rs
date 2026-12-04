@@ -40,10 +40,6 @@ impl KtRule for Rule {
         if !f.src.split(|&b| b == b'\n').any(|l| l.len() > max) {
             return;
         }
-        // ktlint reports nothing but the syntax error in a file that does not parse.
-        if (0..f.tree.len()).any(|n| f.tree.k(n) == K::Error) {
-            return;
-        }
         let ignore_backticked =ec.bool("ktlint_ignore_back_ticked_identifier", false);
         let all = leaves::all(f);
         let has_break = |l: &Leaf| !l.is_comment() && l.text(f).iter().any(|&b| b == b'\n' || b == b'\r');

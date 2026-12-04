@@ -36,6 +36,7 @@ macro_rules! ported {
 
 ported! {
     no_semi,
+    import_ordering,
     max_line_length,
     no_unit_return,
     modifier_order,
