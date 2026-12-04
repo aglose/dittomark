@@ -1,0 +1,4 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_property_naming_constant_naming = bogus

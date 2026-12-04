@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="5" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="5" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="6" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="7" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="8" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="9" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="10" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="11" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="13" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="13" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="14" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="14" column="8" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="15" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="16" column="12" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="17" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="18" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="20" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="20" column="11" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="21" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="21" column="12" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="22" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="22" column="18" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="23" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="23" column="12" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="23" column="23" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="23" column="33" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="24" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="26" column="15" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="26" column="22" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="28" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="29" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="30" column="11" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="31" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="33" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="34" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="34" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="35" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="37" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="37" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="39" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="39" column="18" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="40" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="40" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="JUnit4Test.kt">
+        <error line="1" column="1" severity="error" message="File &apos;JUnit4Test.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;My test class.kt&apos;" source="standard:filename" />
+        <error line="3" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="JUnit5Star.kt">
+        <error line="1" column="1" severity="error" message="File &apos;JUnit5Star.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;Star test.kt&apos;" source="standard:filename" />
+        <error line="1" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+    </file>
+    <file name="JUnit5Test.kt">
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="7" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+    <file name="Script.kts">
+        <error line="1" column="7" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="2" column="8" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+    </file>
+</checkstyle>

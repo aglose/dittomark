@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="13" severity="error" message="Backing property is only allowed when a matching property or function exists" source="standard:backing-property-naming" />
+        <error line="13" column="9" severity="error" message="Backing property not allowed when &apos;private&apos; modifier is missing" source="standard:backing-property-naming" />
+        <error line="19" column="17" severity="error" message="Backing property is only allowed when a matching property or function exists" source="standard:backing-property-naming" />
+        <error line="23" column="17" severity="error" message="Backing property should start with underscore followed by lower camel case" source="standard:backing-property-naming" />
+        <error line="24" column="9" severity="error" message="Property name should start with a lowercase letter and use camel case" source="standard:property-naming" />
+        <error line="25" column="17" severity="error" message="Backing property should start with underscore followed by lower camel case" source="standard:backing-property-naming" />
+        <error line="25" column="17" severity="error" message="Backing property is only allowed when a matching property or function exists" source="standard:backing-property-naming" />
+        <error line="26" column="17" severity="error" message="Backing property should start with underscore followed by lower camel case" source="standard:backing-property-naming" />
+        <error line="27" column="9" severity="error" message="Property name should start with a lowercase letter and use camel case" source="standard:property-naming" />
+        <error line="42" column="17" severity="error" message="Backing property is only allowed when a matching property or function exists" source="standard:backing-property-naming" />
+        <error line="54" column="13" severity="error" message="Backing property not allowed when &apos;private&apos; modifier is missing" source="standard:backing-property-naming" />
+        <error line="54" column="13" severity="error" message="Backing property is only allowed when a matching property or function exists" source="standard:backing-property-naming" />
+        <error line="68" column="14" severity="error" message="Backing property not allowed when &apos;private&apos; modifier is missing" source="standard:backing-property-naming" />
+        <error line="68" column="14" severity="error" message="Backing property is only allowed when a matching property or function exists" source="standard:backing-property-naming" />
+        <error line="82" column="13" severity="error" message="Backing property not allowed when &apos;private&apos; modifier is missing" source="standard:backing-property-naming" />
+    </file>
+</checkstyle>

@@ -1,0 +1,2 @@
+object Obj
+object Other

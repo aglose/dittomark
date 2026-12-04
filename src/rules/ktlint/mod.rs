@@ -20,6 +20,7 @@ use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
 pub mod inventory;
+mod naming_util;
 pub mod util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
@@ -34,18 +35,24 @@ macro_rules! ported {
 }
 
 ported! {
+    backing_property_naming,
+    class_naming,
     colon_spacing,
     comma_spacing,
     curly_spacing,
     dot_spacing,
     double_colon_spacing,
+    enum_entry_name_case,
+    filename,
     final_newline,
+    function_naming,
     keyword_spacing,
     no_consecutive_blank_lines,
     no_multi_spaces,
     no_semi,
     no_trailing_spaces,
     op_spacing,
+    property_naming,
     range_spacing,
     square_brackets_spacing,
     unary_op_spacing,
