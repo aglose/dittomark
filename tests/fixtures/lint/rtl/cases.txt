@@ -1,6 +1,8 @@
 # case    issues given to lint's --check and lintel's --only    lintel's --min-sdk
 # (the minSdkVersion of the case's manifest)
-# `kotlin_java_setter` is the known gap: lint reports each reference twice there.
+# `gap-*` cases are known gaps the fixture test skips: `gap-java_synthetic_setter` (lint reports
+# a value assigned to a Java class's synthetic property twice; telling such a property takes types).
+# `adv-*` cases come from the attack on the port (lint 9.6).
 min21_rtl RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
 min21_no_target RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
 min14_unset RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
@@ -13,3 +15,13 @@ wrong_declaration RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
 uses_gravity_end RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
 uses_none RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
 kotlin_java_setter RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+gap-java_synthetic_setter RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-kotlin RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-kotlin_ctor RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-target_below_min RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-false_entity RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-app_prefix RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-activity_false RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-xml_min14 RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14
+adv-xml_min21 RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 21
+adv-folders RtlHardcoded,RtlCompat,RtlSymmetry,RtlEnabled 14

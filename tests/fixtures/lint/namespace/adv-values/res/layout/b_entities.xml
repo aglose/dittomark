@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res&#45;auto"
+    xmlns:bar="http://schemas.android.com/apk/res/com.bar"
+    xmlns:baz="http://schemas.android.com/apk/res/com.baz"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView xmlns:app="http://schemas.android.com/apk/res-auto" android:text="@bar&#58;string/x" />
+    <TextView xmlns:android="http://schemas.android.com/apk/res/andr&#111;id" baz:x="1" />
+</LinearLayout>

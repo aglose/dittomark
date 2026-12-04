@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="        activity.onBackPressed()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="        activity.onBackPressedDispatcher.onBackPressed()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="        onBackPressed()"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="        this.onBackPressed()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="        run { onBackPressed() }"
+        errorLine2="              ~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="29"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="            onBackPressed()"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="        val anonymous = fun() { onBackPressed() }"
+        errorLine2="                                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="33"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="            val v = onBackPressed()"
+        errorLine2="                    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="45"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="            val y = onBackPressed()"
+        errorLine2="                    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="49"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="    a!!.onBackPressed()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="59"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="    a?.onBackPressed()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="62"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="    (a)!!.onBackPressed()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="63"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidUseOfOnBackPressed"
+        severity="Warning"
+        message="Should not call onBackPressed inside of OnBackPressedCallback.handledOnBackPressed"
+        category="Correctness"
+        priority="5"
+        summary="Do not call onBackPressed() within OnBackPressedDisptacher"
+        explanation="You should not used OnBackPressedCallback for non-UI cases. If you&#xA;                |add a callback, you have to handle back completely in the callback."
+        url="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        urls="https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture#ui-logic"
+        errorLine1="fun handledOnBackPressed(a: Activity, x: Int = run { a.onBackPressed(); 1 }) {"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Back.kt"
+            line="66"
+            column="54"/>
+    </issue>
+
+</issues>

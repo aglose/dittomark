@@ -1,0 +1,9 @@
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <style name="Sized" parent="&#64;style/Base">
+        <item name="android:layout_width">1dp</item>
+        <item name="android:layout_h&#101;ight">1dp</item>
+    </style>
+    <style name="Wide" parent="Other">
+        <item name="android:layout_width">1dp</item>
+    </style>
+</resources>

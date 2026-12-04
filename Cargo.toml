@@ -26,3 +26,7 @@ strip = true
 
 [profile.dev]
 debug = false
+
+[[example]]
+name = "example_plugin"
+crate-type = ["cdylib"]

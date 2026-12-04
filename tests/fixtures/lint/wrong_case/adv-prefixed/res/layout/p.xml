@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="urn:x" xmlns:É="urn:e"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <x:Fragment />
+    <x:Merge />
+    <É:Include />
+    <x:RequestFocus></x:RequestFocus>
+    <FRAGMENT />
+    <x:fragment />
+    <RequestFocus
+        />
+</LinearLayout>

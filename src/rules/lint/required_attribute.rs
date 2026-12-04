@@ -16,6 +16,9 @@
 //!   sizes and reports nothing in the whole project.
 //! - Styles are looked up by bare name: `@style/X`, `@android:style/X` and `X` are the same style.
 //! - A style's items count only when written `android:layout_width` / `android:layout_height`.
+//!
+//! A view's own sizes are found by namespace (`hasAttributeNS(ANDROID_URI, …)`, any prefix), the
+//! percent sizes in the res-auto namespace; names and values are the DOM's (references decoded).
 //! - A layout that is included both with and without a size is reported as certain, unless the
 //!   layout has variations in other `layout*` folders, when the sizes "*may* be missing".
 //!
@@ -78,47 +81,50 @@ impl LintCheck for Check {
     }
 
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
+        // `element.getAttribute(name)`: decoded, empty when absent.
+        let get = |e: u32, name: &[u8]| f.value_of(e, name).unwrap_or(std::borrow::Cow::Borrowed(&b""[..]));
         if f.kind == XmlKind::Values {
             let tag = f.name(e);
             if tag == b"style" {
-                let parent = f.attr_str(e, b"parent").unwrap_or(b"");
-                let name = f.attr_str(e, b"name").unwrap_or(b"");
+                let parent = get(e, b"parent");
+                let name = get(e, b"name");
                 if !parent.is_empty() && !name.is_empty() {
-                    out.fact(STYLE_PARENT, e, f.elem(e).start, name, parent, b"", 0);
+                    out.fact(STYLE_PARENT, e, f.elem(e).start, &name, &parent, b"", 0);
                 }
             } else if tag == b"item" {
                 let Some(style) = f.parent(e).filter(|&p| f.name(p) == b"style") else { return };
-                let n = match f.attr_str(e, b"name") {
-                    Some(b"android:layout_width") => WIDTH,
-                    Some(b"android:layout_height") => HEIGHT,
+                let n = match &*get(e, b"name") {
+                    b"android:layout_width" => WIDTH,
+                    b"android:layout_height" => HEIGHT,
                     _ => return,
                 };
-                out.fact(STYLE_SIZE, e, f.elem(e).start, f.attr_str(style, b"name").unwrap_or(b""), b"", b"", n);
+                out.fact(STYLE_SIZE, e, f.elem(e).start, &get(style, b"name"), b"", b"", n);
             }
             return;
         }
 
         let mut has = 0;
-        for a in f.attrs(e) {
-            match f.attr_name(a) {
-                b"android:layout_width" => has |= WIDTH,
-                b"android:layout_height" => has |= HEIGHT,
-                _ => {}
-            }
+        if f.attr_uri(e, ANDROID_URI, b"layout_width").is_some() {
+            has |= WIDTH;
+        }
+        if f.attr_uri(e, ANDROID_URI, b"layout_height").is_some() {
+            has |= HEIGHT;
         }
         let tag = f.name(e);
         if tag == b"include" {
             // What an include gives the layout it includes.
-            if let Some(layout) = f.attr_str(e, b"layout").filter(|l| !l.is_empty()) {
-                out.fact(INCLUDE, e, f.elem(e).start, layout, b"", b"", has);
+            let layout = get(e, b"layout");
+            if !layout.is_empty() {
+                out.fact(INCLUDE, e, f.elem(e).start, &layout, b"", b"", has);
             }
             return;
         }
         if has == WIDTH | HEIGHT {
             return;
         }
-        // Not views: `<merge>`, and the marker tags (`<requestFocus/>`, `<tag/>`, data binding's).
-        if matches!(tag, b"merge" | b"requestFocus" | b"tag" | b"layout" | b"variable" | b"data" | b"import" | b"aapt:attr") {
+        // Not views: `<merge>`, and the marker tags (`<requestFocus/>`, `<tag/>`, data binding's,
+        // `<aapt:attr>`), which lint knows by their local name (and the last by its namespace).
+        if matches!(tag, b"merge") || is_layout_marker(f, e) {
             return;
         }
         let parent = f.parent(e);
@@ -130,10 +136,10 @@ impl LintCheck for Check {
         let mut flags = 0;
         if parent_tag.starts_with(b"android.support.percent.Percent") {
             flags |= PERCENT;
-            if f.attr_ns(e, b"app", b"layout_widthPercent").is_some() {
+            if f.attr_uri(e, AUTO_URI, b"layout_widthPercent").is_some() {
                 has |= WIDTH;
             }
-            if f.attr_ns(e, b"app", b"layout_heightPercent").is_some() {
+            if f.attr_uri(e, AUTO_URI, b"layout_heightPercent").is_some() {
                 has |= HEIGHT;
             }
             if has == WIDTH | HEIGHT {
@@ -144,9 +150,7 @@ impl LintCheck for Check {
             flags |= ROOT;
         }
         // `getElementLocation`: the element if it fits on one line, else its tag name.
-        let el = f.elem(e);
-        let at = if f.line_of(el.start) == f.line_of(el.close_end) { el.start } else { el.name_start };
-        out.fact(CANDIDATE, e, at, f.attr_str(e, b"style").unwrap_or(b""), b"", b"", has | flags);
+        out.fact(CANDIDATE, e, f.element_location(e), &get(e, b"style"), b"", b"", has | flags);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -270,6 +274,23 @@ impl LintCheck for Check {
                 out.report(&REQUIRED_SIZE, c, message);
             }
         }
+    }
+}
+
+/// lint's `isLayoutMarkerTag(element)`: by the element's local name, `<requestFocus>`, `<tag>`
+/// and data binding's `<layout>`, `<variable>`, `<data>`, `<import>`; and `<attr>` in the aapt
+/// namespace.
+fn is_layout_marker(f: &XmlFile, e: u32) -> bool {
+    const AAPT_URI: &[u8] = b"http://schemas.android.com/aapt";
+    let name = f.name(e);
+    let (prefix, local) = match name.iter().position(|&b| b == b':') {
+        Some(i) => (&name[..i], &name[i + 1..]),
+        None => (&name[..0], name),
+    };
+    match local {
+        b"requestFocus" | b"tag" | b"layout" | b"variable" | b"data" | b"import" => true,
+        b"attr" => f.ns_uri(e, prefix) == Some(AAPT_URI),
+        _ => false,
     }
 }
 

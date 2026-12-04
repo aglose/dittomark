@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="URI is case sensitive: was `&quot;http://ſchemas.android.com/apk/res/android&quot;`, expected `&quot;http://schemas.android.com/apk/res/android&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://ſchemas.android.com/apk/res/android&quot;"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_unicode.xml"
+            line="1"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Possible typo in URL: was `&quot;http://schémäs.android.com/apk/res/foo&quot;`, should probably be `&quot;http://schemas.android.com/apk/res/foo&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:app=&quot;http://schémäs.android.com/apk/res/foo&quot;"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_unicode.xml"
+            line="2"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="URI is case sensitive: was `&quot;http://schemas.android.com/apK/res/android&quot;`, expected `&quot;http://schemas.android.com/apk/res/android&quot;`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="    xmlns:a=&quot;http://schemas.android.com/apK/res/android&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_unicode.xml"
+            line="3"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:h=&quot;https://example.com/h&quot; />"
+        errorLine2="                                                                                  ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/c_https.xml"
+            line="1"
+            column="83"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/tools&quot;/>"
+        errorLine2="                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d.xml"
+            line="1"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace and prefix combination"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:tools=&quot;http://schemas.android.com/apk/res/android&quot; xmlns:app=&quot;http://schemas.android.com/tools&quot;/>"
+        errorLine2="                                                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d.xml"
+            line="1"
+            column="135"/>
+    </issue>
+
+    <issue
+        id="NamespaceTypo"
+        severity="Fatal"
+        message="Suspicious namespace: should start with `http://`"
+        category="Correctness"
+        priority="8"
+        summary="Misspelled namespace declaration"
+        explanation="Accidental misspellings in namespace declarations can lead to some very obscure error messages. This check looks for potential misspellings to help track these down."
+        errorLine1="&lt;resources xmlns:h=&quot;ftp://example.com/h&quot; xmlns:au=&quot;http://schemas.android.com/apk/res/auto&quot;/>"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="1"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="RedundantNamespace"
+        severity="Warning"
+        message="This namespace declaration is redundant"
+        category="Performance"
+        priority="1"
+        summary="Redundant namespace"
+        explanation="In Android XML documents, only specify the namespace on the root/document element. Namespace declarations elsewhere in the document are typically accidental leftovers from copy/pasting XML from other files or documentation."
+        errorLine1="    &lt;TextView xmlns:app=&quot;http://schemas.android.com/apk/res-auto&quot; android:text=&quot;@bar&amp;#58;string/x&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/b_entities.xml"
+            line="6"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RedundantNamespace"
+        severity="Warning"
+        message="This namespace declaration is redundant"
+        category="Performance"
+        priority="1"
+        summary="Redundant namespace"
+        explanation="In Android XML documents, only specify the namespace on the root/document element. Namespace declarations elsewhere in the document are typically accidental leftovers from copy/pasting XML from other files or documentation."
+        errorLine1="    &lt;TextView xmlns:android=&quot;http://schemas.android.com/apk/res/andr&amp;#111;id&quot; baz:x=&quot;1&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/b_entities.xml"
+            line="7"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UnusedNamespace"
+        severity="Warning"
+        message="Unused namespace `au`"
+        category="Performance"
+        priority="1"
+        summary="Unused namespace"
+        explanation="Unused namespace declarations take up space and require processing that is not necessary"
+        errorLine1="&lt;resources xmlns:h=&quot;ftp://example.com/h&quot; xmlns:au=&quot;http://schemas.android.com/apk/res/auto&quot;/>"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="1"
+            column="42"/>
+    </issue>
+
+</issues>

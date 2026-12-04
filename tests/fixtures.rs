@@ -23,8 +23,12 @@ fn dirs(p: &Path) -> Vec<PathBuf> {
     v
 }
 
-/// Run one fixture; the differences, if any, as text.
+/// Run one fixture; the differences, if any, as text. A known-gap case (its directory's name starts
+/// with `gap-`) shows what lintel deliberately does not report (lint's answer needs types there):
+/// it may miss findings, but never report one lint does not, nor at another column or with
+/// another message.
 fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> Option<String> {
+    let gap = root.file_name().is_some_and(|n| n.to_string_lossy().starts_with("gap-"));
     // A case's own settings (`lintel.toml`: lint's `check-test-sources`, a `lint.xml`, SDK levels)
     // stand for the options its real-tool command line was run with.
     let toml = root.join("lintel.toml");
@@ -63,7 +67,8 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
     let table = oracle::compare(&run, &expected, &active, false);
     let mut out = String::new();
     for (rule, p) in &table {
-        if !p.exact() {
+        let wrong = if gap { p.extra != 0 || p.same_col != p.both || p.same_msg != p.both } else { !p.exact() };
+        if wrong {
             out.push_str(&format!(
                 "  {rule}: both {} missed {} extra {} col ok {} msg ok {}\n",
                 p.both, p.missed, p.extra, p.same_col, p.same_msg

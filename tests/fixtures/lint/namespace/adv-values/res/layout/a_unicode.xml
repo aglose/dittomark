@@ -1,0 +1,3 @@
+<LinearLayout xmlns:android="http://ſchemas.android.com/apk/res/android"
+    xmlns:app="http://schémäs.android.com/apk/res/foo"
+    xmlns:a="http://schemas.android.com/apK/res/android" />

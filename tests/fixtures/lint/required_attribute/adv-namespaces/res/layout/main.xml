@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:res="http://schemas.android.com/apk/res-auto"
+    xmlns:app="urn:not-auto"
+    xmlns:x="urn:x"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    xmlns:other="urn:other"
+    a:layout_width="match_parent" a:layout_height="match_parent">
+    <TextView a:layout_width="1dp" />
+    <x:requestFocus />
+    <x:tag />
+    <other:attr />
+    <aapt:attr name="android:src" />
+    <android.support.percent.PercentFrameLayout a:layout_width="1dp" a:layout_height="1dp">
+        <View res:layout_widthPercent="50%" res:layout_heightPercent="50%" />
+        <View app:layout_widthPercent="50%" app:layout_heightPercent="50%" />
+        <View
+            a:layout_height="2dp"
+            res:layout_heightPercent="1%" />
+    </android.support.percent.PercentFrameLayout>
+    <include layout="@layout/inc&#108;uded" a:layout_width="1dp" a:layout_height="1dp" />
+    <include layout="@layout/included_once" android:layout_width="1dp" />
+    <TextView style="@style/Sized&#46;Child" />
+    <TextView style="@style/Wide" a:layout_height="3dp" />
+</LinearLayout>

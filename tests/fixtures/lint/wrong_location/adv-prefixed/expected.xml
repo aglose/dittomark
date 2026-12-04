@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WrongFolder"
+        severity="Fatal"
+        message="This file should be placed in a `values`/ folder, not a `layout`/ folder"
+        category="Correctness"
+        priority="8"
+        summary="Resource file in the wrong `res` folder"
+        explanation="Resource files are sometimes placed in the wrong folder, and it can lead to subtle bugs that are hard to understand. This check looks for problems in this area, such as attempting to place a layout &quot;alias&quot; file in a `layout/` folder rather than the `values/` folder where it belongs."
+        errorLine1="&lt;resources>&lt;!-- comment"
+        errorLine2=" ~~~~~~~~~">
+        <location
+            file="res/layout/comment.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="WrongFolder"
+        severity="Fatal"
+        message="This file should be placed in a `values`/ folder, not a `layout`/ folder"
+        category="Correctness"
+        priority="8"
+        summary="Resource file in the wrong `res` folder"
+        explanation="Resource files are sometimes placed in the wrong folder, and it can lead to subtle bugs that are hard to understand. This check looks for problems in this area, such as attempting to place a layout &quot;alias&quot; file in a `layout/` folder rather than the `values/` folder where it belongs."
+        errorLine1="&lt;resources"
+        errorLine2=" ~~~~~~~~~">
+        <location
+            file="res/layout-land/split.xml"
+            line="1"
+            column="2"/>
+    </issue>
+
+</issues>

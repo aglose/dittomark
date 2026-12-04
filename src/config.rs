@@ -32,6 +32,10 @@ pub struct Config {
     pub import_detekt: Vec<PathBuf>,
     /// Custom rule packs (YAML), loaded on every run.
     pub rule_packs: Vec<PathBuf>,
+    /// Plugins (shared libraries exporting `lintel_plugin_v1`), loaded on every run.
+    pub plugins: Vec<PathBuf>,
+    /// The detekt configuration's text, as read (plugins parse it with their own lintel).
+    pub detekt_text: String,
     pub import_lint: Vec<PathBuf>,
     /// Things in the configuration lintel read but cannot honour, to be shown to the user.
     pub warnings: Vec<String>,
@@ -67,6 +71,8 @@ impl Config {
             lint_check_tests: false,
             import_detekt: Vec::new(),
             rule_packs: Vec::new(),
+            plugins: Vec::new(),
+            detekt_text: String::new(),
             import_lint: Vec::new(),
             warnings: Vec::new(),
             min_sdk: 1,
@@ -115,6 +121,7 @@ impl Config {
                 ("", "include") => cfg.include = toml_list(value),
                 ("", "exclude") => cfg.exclude = toml_list(value),
                 ("", "baseline") => cfg.baseline = Some(cfg.root.join(toml_str(value))),
+                ("", "plugins") => cfg.plugins = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("", "rules") => cfg.rule_packs = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("", "threads") => cfg.threads = value.parse().unwrap_or(0),
                 ("detekt", "enabled") => cfg.detekt_enabled = value == "true",
@@ -122,6 +129,7 @@ impl Config {
                     let p = cfg.root.join(toml_str(value));
                     let y = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
                     cfg.detekt = yaml::parse(&y);
+                    cfg.detekt_text = y;
                 }
                 ("detekt", "build-upon-default-config") => cfg.detekt_defaults = value == "true",
                 ("detekt", "all-rules") => cfg.detekt_all_rules = value == "true",
@@ -421,6 +429,7 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "UnusedSharedTransitionModifierParameter",
     "UnusedTransitionTargetStateParameter",
     "UseOfNonLambdaOffsetOverload",
+    "NoCollectCallFound",
 ];
 
 /// Test source sets, which lint does not check unless `checkTestSources` is on.
@@ -476,6 +485,12 @@ pub struct RuleConfig<'a> {
 }
 
 impl<'a> RuleConfig<'a> {
+    /// The options under one rule's node of a detekt-style YAML document (a plugin's rules read
+    /// theirs this way).
+    pub fn for_node(node: Option<&'a Yaml>) -> RuleConfig<'a> {
+        RuleConfig { node, ..RuleConfig::empty() }
+    }
+
     pub fn empty() -> RuleConfig<'static> {
         RuleConfig {
             node: None,

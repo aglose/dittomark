@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="    fun a(c: Context) = from(c)"
+        errorLine2="                        ~~~~~~~">
+        <location
+            file="src/foo/Imported.kt"
+            line="9"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="    fun b(c: Context) = LI.from(c)"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="src/foo/Imported.kt"
+            line="10"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="        val li = LayoutInflater.from(requireContext())"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="        val view = LayoutInflater.from(requireContext()).inflate(android.R.layout.simple_list_item_1, container, false)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="15"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="        run { android.view.LayoutInflater.from(context) }"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="16"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="    val prop = LayoutInflater.from(null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="33"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="    fun make(c: Context) = LayoutInflater.from(c)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="47"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="    fun make(c: Context) = LayoutInflater.from(c)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="51"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="class Defaults(val x: Any? = LayoutInflater.from(null), y: Any? = LayoutInflater.from(null)) : DialogFragment()"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="57"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="class Defaults(val x: Any? = LayoutInflater.from(null), y: Any? = LayoutInflater.from(null)) : DialogFragment()"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="57"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="class Defaults(val x: Any? = LayoutInflater.from(null), y: Any? = LayoutInflater.from(null)) : DialogFragment()"
+        errorLine2="                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Inflaters.kt"
+            line="57"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="UseGetLayoutInflater"
+        severity="Warning"
+        message="Use of LayoutInflater.from(Context) detected. Consider using layoutInflater instead"
+        category="Correctness"
+        priority="9"
+        summary="Use getLayoutInflater() to get the LayoutInflater instead of calling LayoutInflater.from(Context)."
+        explanation="Using LayoutInflater.from(Context) can return a LayoutInflater                  that does not have the correct theme."
+        errorLine1="    fun a(c: Context) = LayoutInflater.from(c)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/OwnDialogFragment.kt"
+            line="10"
+            column="25"/>
+    </issue>
+
+</issues>

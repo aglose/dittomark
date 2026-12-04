@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;x:Fragment>`; should be `&lt;x:Fragment>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;x:Fragment />"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/layout/p.xml"
+            line="4"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;x:Merge>`; should be `&lt;x:Merge>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;x:Merge />"
+        errorLine2="     ~~~~~~~">
+        <location
+            file="res/layout/p.xml"
+            line="5"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;É:Include>`; should be `&lt;é:Include>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;É:Include />"
+        errorLine2="     ~~~~~~~~~">
+        <location
+            file="res/layout/p.xml"
+            line="6"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;x:RequestFocus>`; should be `&lt;x:RequestFocus>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;x:RequestFocus>&lt;/x:RequestFocus>"
+        errorLine2="     ~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/p.xml"
+            line="7"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCase"
+        severity="Fatal"
+        message="Invalid tag `&lt;RequestFocus>`; should be `&lt;requestFocus>`"
+        category="Correctness"
+        priority="4"
+        summary="Wrong case for view tag"
+        explanation="Most layout tags, such as `&lt;Button>`, refer to actual view classes and are therefore capitalized. However, there are exceptions such as `&lt;fragment>` and `&lt;include>`. This lint check looks for incorrect capitalizations."
+        url="https://developer.android.com/guide/components/fragments.html"
+        urls="https://developer.android.com/guide/components/fragments.html"
+        errorLine1="    &lt;RequestFocus"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="res/layout/p.xml"
+            line="10"
+            column="6"/>
+    </issue>
+
+</issues>

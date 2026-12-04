@@ -1,13 +1,16 @@
 //! lint's `NamespaceDetector`.
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/NamespaceDetector.kt`.
-//! Issues: NamespaceTypo, ResAuto, UnusedNamespace, RedundantNamespace (ported);
-//! LibraryCustomView (not ported).
+//! Issues: NamespaceTypo, ResAuto, UnusedNamespace, RedundantNamespace, LibraryCustomView.
 //!
 //! Everything is decided from the `xmlns:` declarations: those on the document element (typos,
-//! suspicious URIs, custom namespaces that nothing uses) and those repeated further in.
+//! suspicious URIs, custom namespaces that nothing uses) and those repeated further in. Values
+//! are the DOM's (references decoded), strings are compared as Java compares them (UTF-16 units;
+//! `equalsIgnoreCase` folds `ſ`, `ı` and the Kelvin sign to ASCII letters), and the files are
+//! those lint parses: every resource folder but `raw`, and manifests.
 //!
-//! Two things here are lint's quirks, kept because they are what lint reports:
+//! Three things here are lint's quirks or its project model, kept because they are what lint
+//! reports:
 //!
 //! - **Unused namespaces leak from file to file.** The detector keeps its map of custom
 //!   namespaces not yet seen in use in a field and never clears it. A prefix left unused in one
@@ -21,9 +24,11 @@
 //!   `RedundantNamespace` by this detector, and as `UnusedNamespace` ("already declared on the
 //!   root element") by `MissingPrefixDetector`, which leaves out custom views and `<fragment>`.
 //!   That second finding is here because the issue is. lint makes it only while `MissingPrefix`
-//!   is enabled too (the detector that makes it runs for that issue); a lintel check cannot ask
-//!   whether another issue is on, so lintel makes it whenever `UnusedNamespace` is on. With
-//!   lint's defaults both are.
+//!   is enabled too (the detector that makes it runs for that issue), and so does lintel.
+//! - **A custom namespace URI in a library** (`http://schemas.android.com/apk/res/<package>`) is
+//!   `ResAuto` in a Gradle module and `LibraryCustomView` in a library of lint's command-line
+//!   layout (`project.properties` says `android.library=true`); in an application of that layout
+//!   it is neither.
 //!
 //! Only attributes count as uses of a prefix (an element `<foo:bar>` does not), as in lint.
 
@@ -71,19 +76,23 @@ pub static UNUSED_NAMESPACE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&REDUNDANT_NAMESPACE, &RES_AUTO, &NAMESPACE_TYPO, &UNUSED_NAMESPACE];
+pub static LIBRARY_CUSTOM_VIEW: RuleMeta = RuleMeta {
+    id: "LibraryCustomView",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&REDUNDANT_NAMESPACE, &RES_AUTO, &NAMESPACE_TYPO, &UNUSED_NAMESPACE, &LIBRARY_CUSTOM_VIEW];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "LibraryCustomView",
-    "reported only in library projects that are not Gradle projects, which lint knows from project.properties (android.library=true); in a Gradle project the same declaration is ResAuto",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
-const ANDROID_URI: &[u8] = b"http://schemas.android.com/apk/res/android";
 /// What the namespace of an application's own attributes used to start with.
 const URI_PREFIX: &[u8] = b"http://schemas.android.com/apk/res/";
-const AUTO_URI: &[u8] = b"http://schemas.android.com/apk/res-auto";
-const TOOLS_URI: &[u8] = b"http://schemas.android.com/tools";
 
 /// A custom namespace declared on a document element, at the declaration: `a` is the prefix.
 const DECLARED: u16 = 1;
@@ -94,15 +103,40 @@ const DECLARED_VALUE: u16 = 2;
 const USED: u16 = 3;
 
 #[derive(Default)]
-pub struct Check;
+pub struct Check {
+    /// Whether `MissingPrefix` is on, without which lint does not run the detector that makes the
+    /// "already declared on the root element" findings.
+    missing_prefix: bool,
+}
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
 
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.missing_prefix = cfg.is_id_enabled("MissingPrefix");
+    }
+
     fn xml_kinds(&self) -> &'static [XmlKind] {
-        ALL_XML
+        // Every folder type lint parses (not `raw`, whose files lint does not read as XML, nor
+        // folders of no known type), and manifests.
+        &[
+            XmlKind::Manifest,
+            XmlKind::Layout,
+            XmlKind::Values,
+            XmlKind::Drawable,
+            XmlKind::Mipmap,
+            XmlKind::Menu,
+            XmlKind::Xml,
+            XmlKind::Navigation,
+            XmlKind::Color,
+            XmlKind::Anim,
+            XmlKind::Animator,
+            XmlKind::Transition,
+            XmlKind::Font,
+            XmlKind::Interpolator,
+        ]
     }
 
     fn wants_xml_file(&self) -> bool {
@@ -111,10 +145,6 @@ impl LintCheck for Check {
 
     fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
         let Some(root) = f.root() else { return };
-        if f.kind == XmlKind::Other && split_folder(f.folder()).0 != "interpolator" {
-            // Not a resource folder lint knows.
-            return;
-        }
         let root_attrs = f.attrs(root);
         let mut custom = false;
         for a in root_attrs {
@@ -122,7 +152,8 @@ impl LintCheck for Check {
             if !name.starts_with(b"xmlns:") {
                 continue;
             }
-            let value = f.attr_value(a);
+            let value = f.value(a);
+            let value: &[u8] = &value;
             if value == ANDROID_URI {
                 if name == b"xmlns:tools" || name == b"xmlns:app" {
                     out.report_value(&NAMESPACE_TYPO, root, a, "Suspicious namespace and prefix combination");
@@ -159,14 +190,16 @@ impl LintCheck for Check {
             if !name.starts_with(b"xmlns:") {
                 continue;
             }
-            // Redundant: the document element says the same.
-            if f.attr_str(root, name) != Some(f.attr_value(a)) {
+            // Redundant: the document element says the same (`root.getAttribute(name)`, which
+            // is empty when the root has no such attribute).
+            let on_root = f.value_of(root, name);
+            if *on_root.as_deref().unwrap_or(b"") != *f.value(a) {
                 continue;
             }
             let e = f.doc.elems.partition_point(|el| el.attr_end as usize <= i) as u32;
             out.report_attr(&REDUNDANT_NAMESPACE, e, a, "This namespace declaration is redundant");
             // What `MissingPrefixDetector` adds, in layouts (see the head of this file).
-            if f.kind == XmlKind::Layout {
+            if self.missing_prefix && on_root.is_some() && f.kind == XmlKind::Layout {
                 let tag = f.name(e);
                 if !is_custom_view(tag) && tag != b"fragment" && !name[6..].starts_with(b"layout_") {
                     out.report_attr(
@@ -191,8 +224,10 @@ impl LintCheck for Check {
             };
             for a in all.iter() {
                 add(f.prefix(a));
-                if let Some(ns) = url_namespace(f.attr_value(a)) {
-                    add(ns);
+                // `ResourceUrl.parse(nodeValue)?.namespace`.
+                let value = f.value(a);
+                if let Some(r) = parse_ref(&value) {
+                    add(r.package);
                 }
             }
             out.fact(USED, u32::MAX, 0, &used, b"", b"", 0);
@@ -208,10 +243,17 @@ impl LintCheck for Check {
         if declared.is_empty() {
             return;
         }
-        // In a Gradle project the package in such a URI is not the one the build ends up with.
+        // In a Gradle project the package in such a URI is not the one the build ends up with;
+        // in a library of the command-line layout, it is not the app's.
         for at in p.own(DECLARED_VALUE) {
             if p.module(at.file) != u32::MAX {
                 out.report(&RES_AUTO, at, "In Gradle projects, always use `http://schemas.android.com/apk/res-auto` for custom attributes");
+            } else if p.android_library {
+                out.report(
+                    &LIBRARY_CUSTOM_VIEW,
+                    at,
+                    "When using a custom namespace attribute in a library project, use the namespace `\"http://schemas.android.com/apk/res-auto\"` instead",
+                );
             }
         }
 
@@ -266,7 +308,7 @@ fn typo(root: u32, a: &Attr, name: &[u8], value: &[u8], out: &mut Sink) {
     if name != b"xmlns:android" && name != b"xmlns:a" {
         let Some(res) = value.windows(5).position(|w| w == b"/res/") else { return };
         let url_prefix = &value[..res + 5];
-        if url_prefix != URI_PREFIX && edit_distance(URI_PREFIX, url_prefix, 3) <= 3 {
+        if url_prefix != URI_PREFIX && is_editable_to(URI_PREFIX, url_prefix, 3) {
             out.report_value(
                 &NAMESPACE_TYPO,
                 root,
@@ -278,10 +320,10 @@ fn typo(root: u32, a: &Attr, name: &[u8], value: &[u8], out: &mut Sink) {
     }
     // `android` is always expected to be the Android namespace; `a` only when what it is bound
     // to is close to it.
-    if name == b"xmlns:a" && edit_distance(ANDROID_URI, value, 4) > 4 {
+    if name == b"xmlns:a" && !is_editable_to(ANDROID_URI, value, 4) {
         return;
     }
-    if value.eq_ignore_ascii_case(ANDROID_URI) {
+    if java_equals_ignore_case(&text(value), &text(ANDROID_URI)) {
         out.report_value(&NAMESPACE_TYPO, root, a, format!("URI is case sensitive: was `\"{}\"`, expected `\"{}\"`", text(value), text(ANDROID_URI)));
     } else {
         out.report_value(
@@ -293,9 +335,32 @@ fn typo(root: u32, a: &Attr, name: &[u8], value: &[u8], out: &mut Sink) {
     }
 }
 
+/// lint's `isEditableTo(s, t, max)`: `editDistance(s, t, max) <= max`, over UTF-16 units.
+fn is_editable_to(s: &[u8], t: &[u8], max: usize) -> bool {
+    let units = |b: &[u8]| String::from_utf8_lossy(b).encode_utf16().collect::<Vec<u16>>();
+    edit_distance(&units(s), &units(t), max) <= max
+}
+
+/// Java's `String.equalsIgnoreCase`: the same length in UTF-16 units, and each pair of characters
+/// equal, equal in upper case, or equal in the lower case of their upper case (so `ſ` is `s`,
+/// `ı` is `i` and the Kelvin sign is `k`).
+fn java_equals_ignore_case(a: &str, b: &str) -> bool {
+    fn one(mut it: impl Iterator<Item = char>, c: char) -> char {
+        match (it.next(), it.next()) {
+            (Some(x), None) => x,
+            _ => c,
+        }
+    }
+    let upper = |c: char| one(c.to_uppercase(), c);
+    let lower = |c: char| one(c.to_lowercase(), c);
+    java::utf16_len(a) == java::utf16_len(b)
+        && a.chars().count() == b.chars().count()
+        && a.chars().zip(b.chars()).all(|(x, y)| x == y || upper(x) == upper(y) || lower(upper(x)) == lower(upper(y)))
+}
+
 /// lint's `editDistance(s, t, max)`: the Levenshtein distance, or something larger than `max`
 /// when the lengths alone differ by more than `max`.
-fn edit_distance(s: &[u8], t: &[u8], max: usize) -> usize {
+fn edit_distance(s: &[u16], t: &[u16], max: usize) -> usize {
     if s == t {
         return 0;
     }
@@ -312,73 +377,6 @@ fn edit_distance(s: &[u8], t: &[u8], max: usize) -> usize {
         std::mem::swap(&mut prev, &mut cur);
     }
     prev[s.len()]
-}
-
-/// The namespace of a resource reference, as `ResourceUrl.parse(value).namespace`: `foo` of
-/// `@foo:string/name`, `@+foo:id/name`, `@*foo:string/name`, `?foo:attr/name`, `?foo:name`, and
-/// of the older spelling with the package after the type, `@string/foo:name`. `None` where
-/// `ResourceUrl` does not parse the value: an unknown resource type, an empty name, a reference
-/// without a type that is not a theme attribute.
-fn url_namespace(v: &[u8]) -> Option<&[u8]> {
-    let theme = match v.first()? {
-        b'@' => false,
-        b'?' => true,
-        _ => return None,
-    };
-    let mut i = 1;
-    if !theme && v.get(i) == Some(&b'+') {
-        i += 1;
-    }
-    if v.get(i) == Some(&b'*') {
-        i += 1;
-    }
-    let rest = &v[i..];
-    let colon = rest.iter().position(|&b| b == b':')?;
-    let (ns, ty, name) = match rest.iter().position(|&b| b == b'/') {
-        // `?foo:name` is `?foo:attr/name`.
-        None if theme => (&rest[..colon], &b"attr"[..], &rest[colon + 1..]),
-        None => return None,
-        Some(slash) if colon < slash => (&rest[..colon], &rest[colon + 1..slash], &rest[slash + 1..]),
-        Some(slash) => (&rest[slash + 1..colon], &rest[..slash], &rest[colon + 1..]),
-    };
-    if ns.is_empty() || name.is_empty() || !is_resource_type(ty) {
-        return None;
-    }
-    Some(ns)
-}
-
-/// The types a resource reference can name (`ResourceType.fromXmlValue`).
-fn is_resource_type(ty: &[u8]) -> bool {
-    matches!(
-        ty,
-        b"anim"
-            | b"animator"
-            | b"array"
-            | b"attr"
-            | b"bool"
-            | b"color"
-            | b"dimen"
-            | b"drawable"
-            | b"font"
-            | b"fraction"
-            | b"id"
-            | b"integer"
-            | b"interpolator"
-            | b"layout"
-            | b"menu"
-            | b"mipmap"
-            | b"navigation"
-            | b"plurals"
-            | b"raw"
-            | b"string"
-            | b"style"
-            | b"transition"
-            | b"xml"
-            | b"sample"
-            | b"macro"
-            | b"overlayable"
-            | b"_aapt"
-    )
 }
 
 /// As `MissingPrefixDetector.isCustomView`: `<view class="…">`, or a tag with a package that is

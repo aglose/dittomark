@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from MyActivity.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/MyActivity.kt"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from MyActivity.onResume."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="        repeatOnLifecycle(Lifecycle.State.STARTED) { }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/MyActivity.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from MyFragment.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="            repeatOnLifecycle(Lifecycle.State.STARTED) { }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/MyFragment.kt"
+            line="21"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from MyFragment.onResume."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/MyFragment.kt"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from Visits.onResume."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="            listOf(1).forEach { _ -> lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { } }"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Visits.kt"
+            line="23"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from Visits.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="            listOf(1).forEach { _ -> lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { } }"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Visits.kt"
+            line="23"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from Visits.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Visits.kt"
+            line="28"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from Visits.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.CREATED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Visits.kt"
+            line="33"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from Visits.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Visits.kt"
+            line="37"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RepeatOnLifecycleWrongUsage"
+        severity="Error"
+        message="Wrong usage of repeatOnLifecycle from null.onStart."
+        category="Correctness"
+        priority="5"
+        summary="Wrong usage of repeatOnLifecycle."
+        explanation="The repeatOnLifecycle APIs should be used when the View is created,                 that is in the `onCreate` lifecycle method for Activities, or `onViewCreated` in                 case you&apos;re using Fragments."
+        errorLine1="            lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Visits.kt"
+            line="54"
+            column="37"/>
+    </issue>
+
+</issues>

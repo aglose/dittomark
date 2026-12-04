@@ -39,15 +39,27 @@ impl LintCheck for Check {
     }
 
     fn elements(&self) -> &'static [&'static str] {
+        // Matched, as lint matches `getApplicableElements()`, by the element's DOM local name:
+        // `<x:Fragment>` comes here too.
         &["Fragment", "RequestFocus", "Include", "Merge"]
     }
 
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
-        // `context.getNameLocation(element)`: the tag name, after the `<`.
+        // `context.getNameLocation(element)`: the tag name, after the `<`. The message has the
+        // tag name as written, prefix included (`<x:Fragment>` "should be" `<x:Fragment>`).
         let tag = f.name_str(e);
+        // `Character.toLowerCase(tag.charAt(0)) + tag.substring(1)`: the first character (of a
+        // prefix, if there is one) in lower case.
+        let mut chars = tag.chars();
+        let first = chars.next().unwrap_or(' ');
+        let mut lower = first.to_lowercase();
+        let first = match (lower.next(), lower.next()) {
+            (Some(c), None) => c,
+            _ => first,
+        };
         let mut correct = String::with_capacity(tag.len());
-        correct.push(tag.as_bytes()[0].to_ascii_lowercase() as char);
-        correct.push_str(&tag[1..]);
+        correct.push(first);
+        correct.push_str(chars.as_str());
         out.report(&WRONG_CASE, e, f.elem(e).name_start, format!("Invalid tag `<{tag}>`; should be `<{correct}>`"));
     }
 }

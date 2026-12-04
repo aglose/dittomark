@@ -1,16 +1,17 @@
 package app.pkg
 
 import android.view.Gravity
-import android.widget.LinearLayout
 import android.widget.TextView
 
+class KHolder { var gravity: Int = 0 }
 fun take(g: Int) = g
 
-// lint reports each of these twice: the value assigned to a synthetic property of a Java class
-// (`setGravity`) is shown to the detector a second time, as the setter's argument.
-fun apply(view: TextView, layout: LinearLayout) {
-    view.gravity = Gravity.LEFT
-    layout.gravity = Gravity.LEFT or Gravity.RIGHT
-    view.gravity = (Gravity.RIGHT)
-    view.gravity = take(Gravity.LEFT)
+// Not synthetic Java properties: lint sees each reference once.
+fun portable(view: TextView, h: KHolder) {
+    view.setGravity(Gravity.LEFT)
+    h.gravity = Gravity.RIGHT
+    var local = 0
+    local = Gravity.LEFT
+    view.gravity += Gravity.RIGHT
+    take(local)
 }

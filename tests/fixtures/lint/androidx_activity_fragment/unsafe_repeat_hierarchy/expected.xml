@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Same.kt"
+            line="13"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="18"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="30"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="36"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="42"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="48"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="68"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="75"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="82"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeRepeatOnLifecycleDetector"
+        severity="Error"
+        message="The repeatOnLifecycle API should be used with viewLifecycleOwner"
+        category="Correctness"
+        priority="5"
+        summary="RepeatOnLifecycle should be used with viewLifecycleOwner in Fragments."
+        explanation="The repeatOnLifecycle APIs should be used with the viewLifecycleOwner                 in Fragments as opposed to lifecycleOwner."
+        errorLine1="                lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { } }"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/ui/Screens.kt"
+            line="97"
+            column="41"/>
+    </issue>
+
+</issues>

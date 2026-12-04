@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <fragment android:name="p.F" android:id="@+id/a" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <fragment
+        android:name="p.G"
+        android:id="@+id/b"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    <Fragment android:layout_width="match_parent" android:layout_height="match_parent"/>
+    <androidx.fragment.app.FragmentContainerView android:name="p.H" android:id="@+id/c" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <fragment android:name="p.I" android:id="@+id/d" android:layout_width="match_parent" android:layout_height="match_parent"></fragment>
+    </FrameLayout>
+    <fragment tools:ignore="FragmentTagUsage" android:name="p.J" android:id="@+id/e" android:layout_width="match_parent" android:layout_height="match_parent" />
+</LinearLayout>

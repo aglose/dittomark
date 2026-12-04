@@ -37,9 +37,7 @@ impl LintCheck for Check {
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
-        // `Other` for `interpolator`, the one folder type of lint's list that has no kind of its
-        // own; the folder name is checked below.
-        &[XmlKind::Manifest, XmlKind::Layout, XmlKind::Menu, XmlKind::Drawable, XmlKind::Anim, XmlKind::Animator, XmlKind::Color, XmlKind::Other]
+        &[XmlKind::Manifest, XmlKind::Layout, XmlKind::Menu, XmlKind::Drawable, XmlKind::Anim, XmlKind::Animator, XmlKind::Color, XmlKind::Interpolator]
     }
 
     fn attributes(&self) -> &'static [&'static str] {
@@ -47,8 +45,9 @@ impl LintCheck for Check {
     }
 
     fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
-        // Only attributes in no namespace: no prefix. (`xmlns` itself, the default namespace
-        // declaration, is in the namespace of namespace declarations.)
+        // Only attributes in no namespace (`attribute.namespaceURI` empty): those without a
+        // prefix, as every prefix of a file lint parses is bound. (`xmlns` itself, the default
+        // namespace declaration, is in the namespace of namespace declarations.)
         let name = f.attr_name(a);
         if name.contains(&b':') || matches!(name, b"class" | b"style" | b"layout" | b"package" | b"coreApp" | b"split" | b"xmlns") {
             return;
@@ -58,12 +57,7 @@ impl LintCheck for Check {
             XmlKind::Manifest => {}
             XmlKind::Layout => {
                 // A data binding layout: its directives look like views but are not.
-                if is_custom_view(f.name(e)) || f.name(0) == b"layout" {
-                    return;
-                }
-            }
-            XmlKind::Other => {
-                if split_folder(f.folder()).0 != "interpolator" || is_custom_view(f.name(e)) {
+                if is_custom_view(f.name(e)) || f.root().is_some_and(|r| f.name(r) == b"layout") {
                     return;
                 }
             }
@@ -103,18 +97,8 @@ fn is_custom_view(tag: &[u8]) -> bool {
     !tag.starts_with(b"android.") || tag.starts_with(b"android.support.")
 }
 
-/// Whether the element is in some namespace: its tag has a prefix, or a default namespace
-/// (`xmlns="…"`, not empty) is declared on it or, nearest first, on an element around it.
+/// Whether the element is in some namespace (`element.namespaceURI` not empty): its tag has a
+/// prefix, or the default namespace in scope (`xmlns="…"` on it or around it) is not empty.
 fn in_namespace(f: &XmlFile, e: u32) -> bool {
-    if f.name(e).contains(&b':') {
-        return true;
-    }
-    let mut cur = Some(e);
-    while let Some(el) = cur {
-        if let Some(v) = f.attr_str(el, b"xmlns") {
-            return !v.is_empty();
-        }
-        cur = f.parent(el);
-    }
-    false
+    f.name(e).contains(&b':') || f.ns_uri(e, b"").is_some_and(|v| !v.is_empty())
 }

@@ -10,24 +10,33 @@
 //! candidate as a fact, having decided what the element decides, and `finish` applies the
 //! project's conditions and writes the message.
 //!
+//! Attributes are matched by namespace, as lint does (`ANDROID_URI.equals(getNamespaceURI())`,
+//! `hasAttributeNS(ANDROID_URI, …)`), whatever prefix the file binds it to; values are the DOM's
+//! (references decoded).
+//!
 //! The project's side, as lint has it:
 //!
-//! - **Right-to-left applies** when `targetSdkVersion` is at least 17 and the merged manifest's
-//!   `<application>` does not say `android:supportsRtl="false"`. An application that says nothing
-//!   counts as enabled (lint tests `!"false".equals(value)`), a value such as `@bool/rtl` too, and
-//!   so does a manifest with no `<application>` at all (the merged manifest always has one). No
-//!   manifest: does not apply.
-//! - `minSdkVersion` is lintel's `min-sdk`. `targetSdkVersion` is what the module's build script
-//!   sets in `defaultConfig` with a number, else the manifest's `<uses-sdk>`, else the
-//!   `minSdkVersion`, which is also lint's fallback. In a Gradle build lint has both from the
-//!   build model; a target set through a version catalog or a convention plugin lintel cannot
-//!   read, and then takes to be at least 17 (the number matters only in the "Redundant
-//!   attribute" message, which then prints the `minSdkVersion`). The lint command line refuses
-//!   Gradle projects, so this part has no fixture.
+//! - **Right-to-left applies** when the main project's `targetSdkVersion` is at least 17 and the
+//!   merged manifest's `<application>` does not say `android:supportsRtl="false"`. An application
+//!   that says nothing counts as enabled (lint tests `!"false".equals(value)`), a value such as
+//!   `@bool/rtl` too, and so does a manifest with no `<application>` at all (the merged manifest
+//!   always has one). No manifest: does not apply. lint decides this from the merged manifest
+//!   with a fresh detector, so an `android:supportsRtl="false"` on an `<activity>` changes
+//!   nothing (verified).
+//! - The levels are lint's `Project.getMinSdk()` / `getTargetSdk()`: in the command-line layout
+//!   the configured ones or the root manifest's `<uses-sdk>` (the target falls back to the
+//!   minimum, and is -1 when neither is stated); in a Gradle build the main module's build script
+//!   (`security::main_target_sdk`). A target lintel cannot read there (a version catalog lintel
+//!   does not resolve, a convention plugin) is taken to be at least 17, which every build of the
+//!   last decade is; the "Redundant attribute … targetSdkVersion N" message then prints the
+//!   `minSdkVersion`. The lint command line refuses Gradle projects, so that part has no
+//!   fixture.
 //! - lint filters by the manifest of the app being analysed, merged with its libraries'. lintel
-//!   has no dependency graph: it takes the main manifests of the whole tree together (the first
-//!   `<application>` that sets `android:supportsRtl` decides), and the highest
-//!   `targetSdkVersion`.
+//!   takes the main manifests of the whole tree together (the first `<application>` that sets
+//!   `android:supportsRtl` decides).
+//! - A folder's API level is its configuration's version qualifier, as sdk-common's
+//!   `FolderConfiguration` reads the folder name: `layout-v17-land` is not a valid configuration,
+//!   so it has none (-1), while `layout-land-v17` is 17 (verified).
 //!
 //! Quirks kept, because they are what lint reports:
 //!
@@ -39,15 +48,33 @@
 //!   (`layout_toStartOf="@id/btnStart"` suggests `layout_toLeftOf="@id/btnLeft"`);
 //! - any attribute value merely containing `left` or `right` counts for `gravity`.
 //!
-//! Kotlin: `Gravity.LEFT` / `Gravity.RIGHT`, where lint resolves the field to
-//! `android.view.Gravity`; here by the file's imports (`Gravity`, an alias of it, the constant
-//! itself, or the fully qualified name). Not reproduced: lint reports the reference *twice* when
-//! it is in the value assigned to a synthetic property of a Java class (`view.gravity =
-//! Gravity.LEFT`), because UAST shows it the value once more as the setter's argument; knowing
-//! that `gravity` is such a property takes types. lintel reports it once. Java sources are not
-//! read.
+//! Kotlin: `Gravity.LEFT` / `Gravity.RIGHT`, where lint resolves the name to a field of
+//! `android.view.Gravity`. Here: the qualifier names `android.view.Gravity` (by the file's
+//! imports, fully qualified, or a type alias of the file), or the name alone is the imported
+//! constant or is used inside a class that extends `Gravity`; and nothing nearer (a local, a
+//! parameter, a member, an enum entry, a companion's property) declares the name. A named
+//! argument's name and a callable reference are not references.
+//!
+//! UAST shows some code to the detector more than once, and lint reports it each time:
+//!
+//! - the default value of a primary constructor's `val`/`var` parameter: once as the parameter's
+//!   and once as the property's initializer (not in an annotation class or a value class);
+//! - the `init` blocks and the superclass constructor call's arguments of a class for which
+//!   Kotlin adds a parameterless constructor on the JVM (every parameter of a non-private primary
+//!   constructor has a default value; not an inner, enum, sealed, annotation or value class, nor
+//!   `@JvmOverloads`, nor when the class declares a constructor without parameters itself);
+//! - and, not reproduced (it takes types): the value assigned to a synthetic property of a Java
+//!   class (`view.gravity = Gravity.LEFT`), which UAST shows again as the setter's argument.
+//!   Fixture `rtl/gap-java_synthetic_setter` shows it.
+//!
+//! A value class's `init` blocks and property accessors are not shown to the detector at all.
+//! Java sources are not read.
 
 use crate::rules::prelude::*;
+
+use super::chrome_os_source::{resolve_local, type_name};
+use super::locale_folder::folder_config;
+use super::security::main_target_sdk;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -99,6 +126,8 @@ pub static UNPORTED: &[(&str, &str)] = &[];
 /// API level in which right-to-left support was added.
 const RTL_API: u32 = 17;
 
+const GRAVITY: &str = "android.view.Gravity";
+
 /// A finding that depends on the project: `n` is the kind (below) and flags; `a`, `b` what the
 /// message needs (for most kinds the attribute's name as written and its value).
 const CANDIDATE: u16 = 1;
@@ -107,10 +136,8 @@ const USES_RTL: u16 = 2;
 /// The file has an `android:supportsRtl` attribute.
 const SPECIFIES_RTL: u16 = 3;
 /// A manifest: `a` is its `<application>`'s `android:supportsRtl`; `n` bit 0 says whether it has
-/// one, and the bits from 8 up are `<uses-sdk>`'s `targetSdkVersion` plus one (0: not given).
+/// one.
 const MANIFEST: u16 = 4;
-/// A build script sets `targetSdk` in `defaultConfig`: `n`.
-const GRADLE_TARGET: u16 = 5;
 
 // Kinds of candidate.
 /// `supportsRtl="true"`: needs a target of 17. At the value.
@@ -131,17 +158,19 @@ const K_ADD: u64 = 7;
 const K_REPLACE: u64 = 8;
 /// Start/end attribute alone, below API 17.
 const K_ALSO_OLD: u64 = 9;
-/// `Gravity.LEFT` in Kotlin.
+/// `Gravity.LEFT` in Kotlin; bits from `TIMES_SHIFT` up: how many times UAST shows it.
 const K_KOTLIN: u64 = 10;
 const KIND_MASK: u64 = 0xff;
 /// The file is in a folder for API 17 or later (`layout-v17`).
 const F_V17: u64 = 1 << 8;
 /// Left rather than right.
 const F_LEFT: u64 = 1 << 9;
+const TIMES_SHIFT: u32 = 16;
 
 #[derive(Default)]
 pub struct Check {
-    /// The configured `minSdkVersion` (0: not told), to leave out candidates it rules out.
+    /// lint's `project.minSdk` as the configuration has it (1 when not stated: lint's -1 compares
+    /// the same against 17).
     min_sdk: u32,
 }
 
@@ -196,15 +225,16 @@ impl LintCheck for Check {
     }
 
     fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
-        if !f.is_android(a) {
+        if f.attr_ns_uri(e, a) != Some(ANDROID_URI) {
             // Not a framework attribute: `MissingPrefix`'s business, if anyone's.
             return;
         }
         let name = f.local(a);
-        let value = f.attr_value(a);
-        // What the configured minSdkVersion allows: told nothing, everything.
-        let below_17 = self.min_sdk == 0 || self.min_sdk < RTL_API;
-        let from_17 = self.min_sdk == 0 || self.min_sdk >= RTL_API;
+        let value = f.value(a);
+        let value: &[u8] = &value;
+        // `element.getAttributeNodeNS(ANDROID_URI, name)`.
+        let android = |local: &[u8]| f.attr_uri(e, ANDROID_URI, local);
+        let below_17 = self.min_sdk < RTL_API;
         match name {
             b"supportsRtl" => {
                 out.fact(SPECIFIES_RTL, e, a.name_start, b"", b"", b"", 0);
@@ -233,17 +263,18 @@ impl LintCheck for Check {
                     // `inherit`, `gravity`, …
                     return;
                 };
-                match f.android(e, b"gravity").or_else(|| f.android(e, b"layout_gravity")) {
+                match android(b"gravity").or_else(|| android(b"layout_gravity")) {
                     Some(gravity) => {
-                        let spec = f.attr_value(gravity);
-                        // `center` stands for both of its directions.
+                        let spec = f.value(gravity);
+                        // `center` stands for both of its directions (and `fill` for its, which
+                        // no text alignment expects).
                         let agrees = spec.split(|&b| b == b'|').map(java_trim).any(|g| g == expected || (g == b"center" && expected == b"center_horizontal"));
                         if !agrees {
-                            out.fact(CANDIDATE, e, a.value_start, spec, expected, b"", K_INCONSISTENT);
+                            out.fact(CANDIDATE, e, a.value_start, &spec, expected, b"", K_INCONSISTENT);
                         }
                     }
                     None => {
-                        if below_17 && folder_version(f.folder()) < RTL_API {
+                        if below_17 && folder_version(f.folder()) < RTL_API as i32 {
                             out.fact(CANDIDATE, e, a.name_start, expected, b"", b"", K_ALSO_GRAVITY);
                         }
                     }
@@ -263,9 +294,9 @@ impl LintCheck for Check {
                 let Some((twin, old)) = twin(name) else { return };
                 if let Some(opposite) = opposite(name) {
                     // A padding or margin attribute.
-                    match f.android(e, opposite.as_bytes()) {
+                    match android(opposite.as_bytes()) {
                         Some(o) => {
-                            if f.attr_value(o) == value {
+                            if *f.value(o) == *value {
                                 // Symmetric: lint says nothing more about it.
                                 return;
                             }
@@ -273,28 +304,28 @@ impl LintCheck for Check {
                         None => {
                             // The opposite side may be given in the other vocabulary.
                             let other = self::twin(opposite.as_bytes()).map(|t| t.0).unwrap_or("");
-                            if name.starts_with(b"padding") && f.android(e, other.as_bytes()).is_none() {
+                            if name.starts_with(b"padding") && android(other.as_bytes()).is_none() {
                                 out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), b"", b"", K_SYMMETRY);
                             }
                         }
                     }
                 }
-                let has_twin = f.android(e, twin.as_bytes()).is_some();
+                let has_twin = android(twin.as_bytes()).is_some();
+                let folder = folder_version(f.folder());
                 if old {
                     if has_twin {
-                        let v17 = folder_version(f.folder()) >= RTL_API;
-                        if from_17 || v17 {
+                        let v17 = folder >= RTL_API as i32;
+                        if !below_17 || v17 {
                             out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), b"", b"", K_REDUNDANT | if v17 { F_V17 } else { 0 });
                         }
-                    } else {
-                        if below_17 && folder_version(f.folder()) < RTL_API {
+                    } else if below_17 {
+                        if folder < RTL_API as i32 {
                             out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_ADD);
                         }
-                        if from_17 {
-                            out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_REPLACE);
-                        }
+                    } else {
+                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_REPLACE);
                     }
-                } else if below_17 && !has_twin && folder_version(f.folder()) < RTL_API {
+                } else if below_17 && !has_twin && folder < RTL_API as i32 {
                     out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_ALSO_OLD);
                 }
             }
@@ -310,21 +341,15 @@ impl LintCheck for Check {
             return;
         }
         let mut n = 0u64;
-        let mut supports: &[u8] = b"";
-        // `getFirstSubTagByName(root, "application")`.
+        let mut supports = std::borrow::Cow::Borrowed(&b""[..]);
+        // `getFirstSubTagByName(root, "application")`, `getAttributeNS(ANDROID_URI, …)`.
         if let Some(app) = f.children(e).find(|&c| f.name(c) == b"application") {
-            if let Some(v) = f.android_str(app, b"supportsRtl") {
+            if let Some(v) = f.attr_uri(app, ANDROID_URI, b"supportsRtl") {
                 n |= 1;
-                supports = v;
+                supports = f.value(v);
             }
         }
-        // The first `<uses-sdk>` anywhere, as `getElementsByTagName` finds it.
-        if let Some(sdk) = f.elems().find(|&c| f.name(c) == b"uses-sdk") {
-            if let Some(target) = f.android_str(sdk, b"targetSdkVersion").and_then(|v| std::str::from_utf8(v).ok()).and_then(|v| v.parse::<u64>().ok()) {
-                n |= (target + 1) << 8;
-            }
-        }
-        out.fact(MANIFEST, u32::MAX, 0, supports, b"", b"", n);
+        out.fact(MANIFEST, u32::MAX, 0, &supports, b"", b"", n);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -339,8 +364,9 @@ impl LintCheck for Check {
         }
         let Some(parent) = f.tree.parent_of(n) else { return };
         let qualifier = match f.tree.k(parent) {
-            // `Gravity::LEFT` is a reference to the property, not a use of the constant.
-            K::CallableRef => return,
+            // `Gravity::LEFT` is a reference to the property, and a named argument's name is no
+            // reference at all: UAST has no simple name for either.
+            K::CallableRef | K::ValueArgumentName => return,
             K::DotQualified => match qualified_parts(f, parent) {
                 Some((receiver, selector)) if selector == n => Some(receiver),
                 _ => None,
@@ -349,53 +375,22 @@ impl LintCheck for Check {
         };
         let is_gravity = match qualifier {
             Some(r) => match f.tree.k(r) {
-                K::NameRef => refers_to(f, f.text(r), "android.view.Gravity"),
-                K::DotQualified => f.text(r) == b"android.view.Gravity",
+                K::NameRef => names_gravity(f, r),
+                K::DotQualified => f.text(r) == GRAVITY.as_bytes(),
                 _ => false,
             },
-            // The constant imported by name.
-            None => refers_to(f, text, if left { "android.view.Gravity.LEFT" } else { "android.view.Gravity.RIGHT" }),
+            // The constant by its simple name: imported, or inherited by a subclass of `Gravity`,
+            // unless something nearer has that name.
+            None => {
+                !shadowed(f, n, text) && (in_gravity_subclass(f, n) || refers_to(f, text, if left { "android.view.Gravity.LEFT" } else { "android.view.Gravity.RIGHT" }))
+            }
         };
-        if is_gravity {
-            out.fact(CANDIDATE, n, f.span(n).0, b"", b"", b"", K_KOTLIN | if left { F_LEFT } else { 0 });
-        }
-    }
-
-    fn gradle_kinds(&self) -> &'static [K] {
-        &[K::Binary, K::Call]
-    }
-
-    fn gradle_node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        // `targetSdk = 35`, `targetSdkVersion(35)`, `targetSdk(35)`, in `defaultConfig { }`.
-        let value = if f.tree.k(n) == K::Binary {
-            if f.op_kind(n) != T::Eq {
-                return;
-            }
-            let (Some(target), Some(value)) = (f.tree.first_child(n), f.tree.last_child(n)) else { return };
-            if f.tree.k(target) != K::NameRef || f.text(target) != b"targetSdk" {
-                return;
-            }
-            value
-        } else {
-            if !matches!(callee_name(f, n), Some(b"targetSdkVersion") | Some(b"targetSdk")) {
-                return;
-            }
-            let mut args = value_args(f, n);
-            let (Some(arg), None) = (args.next(), args.next()) else { return };
-            let Some(value) = arg_expression(f, arg) else { return };
-            value
-        };
-        if f.tree.k(value) != K::IntConst {
+        if !is_gravity {
             return;
         }
-        let Some(level) = f.text_str(value).parse::<u64>().ok() else { return };
-        let mut p = f.tree.parent_of(n);
-        while let Some(a) = p {
-            if f.tree.k(a) == K::Call && callee_name(f, a) == Some(b"defaultConfig") {
-                out.fact(GRADLE_TARGET, n, f.span(n).0, b"", b"", b"", level);
-                return;
-            }
-            p = f.tree.parent_of(a);
+        let times = uast_visits(f, n);
+        if times > 0 {
+            out.fact(CANDIDATE, n, f.span(n).0, b"", b"", b"", K_KOTLIN | if left { F_LEFT } else { 0 } | times << TIMES_SHIFT);
         }
     }
 
@@ -411,48 +406,28 @@ impl LintCheck for Check {
         }
         let min = p.min_sdk;
 
-        // Each module's main manifest, and the target it or the build script gives.
-        let mut modules: Vec<Module> = Vec::new();
+        // Each module's main manifest.
+        let mut modules: Vec<(u32, u8, &Fact)> = Vec::new();
         for m in p.own(MANIFEST) {
             let module = p.module(m.file);
             let rank = manifest_rank(p.path(m.file), if module == u32::MAX { "" } else { p.modules[module as usize].as_str() });
-            match modules.iter_mut().find(|x| x.module == module) {
+            match modules.iter_mut().find(|x| x.0 == module) {
                 Some(x) => {
-                    if rank < x.rank {
-                        x.rank = rank;
-                        x.manifest = Some(m);
+                    if rank < x.1 {
+                        *x = (module, rank, m);
                     }
                 }
-                None => modules.push(Module { module, rank, manifest: Some(m), gradle_target: None }),
+                None => modules.push((module, rank, m)),
             }
         }
-        for g in p.own(GRADLE_TARGET) {
-            let module = p.module(g.file);
-            match modules.iter_mut().find(|x| x.module == module) {
-                Some(x) => {
-                    x.gradle_target.get_or_insert(g.n as u32);
-                }
-                None => modules.push(Module { module, rank: u8::MAX, manifest: None, gradle_target: Some(g.n as u32) }),
-            }
-        }
-        // What a module says its target is; lint falls back to the minSdkVersion.
-        let known_target = |m: &Module| m.gradle_target.or_else(|| m.manifest.and_then(|f| ((f.n >> 8) as u32).checked_sub(1)));
-        let target_of = |module: u32| -> u32 { modules.iter().find(|x| x.module == module).and_then(known_target).unwrap_or(min) };
-
         // The app's merged manifest, as far as lintel can tell: any manifest at all, and the
         // first `<application>` that says something about `supportsRtl`.
-        let any_manifest = modules.iter().any(|m| m.manifest.is_some());
-        let says_false = modules.iter().filter_map(|m| m.manifest).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
-        // The app's target: the highest one stated. In a Gradle build that states none where
-        // lintel can read it (a version catalog, a convention plugin), lint has the real number
-        // from the build model and lintel does not: it is then taken to be at least 17, which
-        // every build of the last decade is, rather than the minSdkVersion.
-        let stated = modules.iter().filter_map(known_target).max();
-        let target_17 = match stated {
-            Some(t) => t.max(min) >= RTL_API,
-            None => !p.modules.is_empty() || min >= RTL_API,
-        };
-        let rtl = target_17 && any_manifest && !says_false;
+        let any_manifest = !modules.is_empty();
+        let says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
+        // `mainProject.targetSdk >= 17`; a level lintel cannot read is taken to be (see the head
+        // of the file).
+        let target_17 = |file: u32| main_target_sdk(p, file).map_or(true, |t| t >= RTL_API as i64);
+        let rtl = |file: u32| any_manifest && !says_false && target_17(file);
 
         for c in candidates {
             let kind = c.n & KIND_MASK;
@@ -465,12 +440,12 @@ impl LintCheck for Check {
             let twin_name = twin(name.as_bytes()).map(|t| t.0).unwrap_or("");
             match kind {
                 K_TARGET => {
-                    if min < RTL_API && !target_17 {
+                    if min < RTL_API && !target_17(c.file) {
                         out.report(&RTL_ENABLED, c, "You must set `android:targetSdkVersion` to at least 17 when enabling RTL support");
                     }
                 }
                 K_ALSO_GRAVITY => {
-                    if rtl && min < RTL_API {
+                    if rtl(c.file) && min < RTL_API {
                         out.report(
                             &RTL_COMPAT,
                             c,
@@ -479,7 +454,7 @@ impl LintCheck for Check {
                     }
                 }
                 K_INCONSISTENT => {
-                    if rtl {
+                    if rtl(c.file) {
                         out.report(
                             &RTL_COMPAT,
                             c,
@@ -488,20 +463,20 @@ impl LintCheck for Check {
                     }
                 }
                 K_GRAVITY => {
-                    if rtl {
+                    if rtl(c.file) {
                         let (new, old) = if left { ("start", "left") } else { ("end", "right") };
                         out.report(&RTL_HARDCODED, c, format!("Use \"`{new}`\" instead of \"`{old}`\" to ensure correct behavior in right-to-left locales"));
                     }
                 }
                 K_SYMMETRY => {
-                    if rtl {
+                    if rtl(c.file) {
                         let opposite = opposite(name.as_bytes()).unwrap_or("");
                         out.report(&RTL_SYMMETRY, c, format!("When you define `{name}` you should probably also define `{opposite}` for right-to-left symmetry"));
                     }
                 }
                 K_REDUNDANT => {
-                    if rtl && (min >= RTL_API || v17) {
-                        let target = target_of(p.module(c.file));
+                    if rtl(c.file) && (min >= RTL_API || v17) {
+                        let target = own_target(p, c.file);
                         out.report(&RTL_HARDCODED, c, format!("Redundant attribute `{name}`; already defining `{twin_name}` with `targetSdkVersion` {target}"));
                     }
                 }
@@ -512,7 +487,7 @@ impl LintCheck for Check {
                     }
                 }
                 K_REPLACE => {
-                    if rtl && min >= RTL_API {
+                    if rtl(c.file) && min >= RTL_API {
                         out.report(
                             &RTL_HARDCODED,
                             c,
@@ -521,7 +496,7 @@ impl LintCheck for Check {
                     }
                 }
                 K_ALSO_OLD => {
-                    if rtl && min < RTL_API {
+                    if rtl(c.file) && min < RTL_API {
                         // `convertNewToOld` on the value too.
                         let old_value = if value.contains("Start") { value.replace("Start", "Left") } else { value.replace("End", "Right") };
                         out.report(
@@ -532,9 +507,11 @@ impl LintCheck for Check {
                     }
                 }
                 K_KOTLIN => {
-                    if rtl {
+                    if rtl(c.file) {
                         let (new, old) = if left { ("START", "LEFT") } else { ("END", "RIGHT") };
-                        out.report(&RTL_HARDCODED, c, format!("Use \"`Gravity.{new}`\" instead of \"`Gravity.{old}`\" to ensure correct behavior in right-to-left locales"));
+                        for _ in 0..c.n >> TIMES_SHIFT {
+                            out.report(&RTL_HARDCODED, c, format!("Use \"`Gravity.{new}`\" instead of \"`Gravity.{old}`\" to ensure correct behavior in right-to-left locales"));
+                        }
                     }
                 }
                 _ => {}
@@ -543,35 +520,36 @@ impl LintCheck for Check {
 
         // A module that uses right-to-left attributes and nowhere says `supportsRtl`: at its
         // manifest, if it has one.
-        if rtl {
-            let specifies = p.own(SPECIFIES_RTL);
-            let mut seen: Vec<u32> = Vec::new();
-            for u in uses {
-                let module = p.module(u.file);
-                if seen.contains(&module) {
-                    continue;
-                }
-                seen.push(module);
-                if specifies.iter().any(|s| p.module(s.file) == module) {
-                    continue;
-                }
-                let Some(manifest) = modules.iter().find(|x| x.module == module).and_then(|x| x.manifest) else { continue };
-                out.report_file(
-                    &RTL_ENABLED,
-                    manifest.file,
-                    "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
-                );
+        let specifies = p.own(SPECIFIES_RTL);
+        let mut seen: Vec<u32> = Vec::new();
+        for u in uses {
+            let module = p.module(u.file);
+            if seen.contains(&module) {
+                continue;
             }
+            seen.push(module);
+            if !rtl(u.file) || specifies.iter().any(|s| p.module(s.file) == module) {
+                continue;
+            }
+            let Some(manifest) = modules.iter().find(|x| x.0 == module).map(|x| x.2) else { continue };
+            out.report_file(
+                &RTL_ENABLED,
+                manifest.file,
+                "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
+            );
         }
     }
 }
 
-struct Module<'a> {
-    module: u32,
-    /// How good a candidate for the main manifest `manifest` is (lower is better).
-    rank: u8,
-    manifest: Option<&'a Fact>,
-    gradle_target: Option<u32>,
+/// lint's `context.project.targetSdk` for a file, as the "Redundant attribute" message prints
+/// it: the module's own level (not the main project's), with lint's fallbacks; where lintel
+/// cannot read it, the configured `minSdkVersion`.
+fn own_target(p: &Project, file: u32) -> i64 {
+    let run = p.target_sdk.or(if p.min_sdk_known { Some(p.min_sdk) } else { None });
+    match p.module_info(file) {
+        Some(info) => info.target_sdk.or(info.min_sdk).or(p.target_sdk).map_or(p.min_sdk as i64, i64::from),
+        None => run.map_or(-1, i64::from),
+    }
 }
 
 /// Which of a module's manifests is the main one: the one of the `main` source set (or, in the
@@ -584,6 +562,161 @@ fn manifest_rank(path: &str, module_dir: &str) -> u8 {
         _ => 2,
     }
 }
+
+// --- Kotlin --------------------------------------------------------------------------------------
+
+/// Whether a simple name used as a qualifier means the class `android.view.Gravity`: imported
+/// (or in scope as the compiler resolves it), or a type alias of it in this file, and not a
+/// local, parameter or property of that name.
+fn names_gravity(f: &KtFile, r: u32) -> bool {
+    let name = f.text(r);
+    if resolve_local(f, r, name).is_some() {
+        return false;
+    }
+    refers_to(f, name, GRAVITY) || f.tree.children(0).any(|d| f.tree.k(d) == K::TypeAlias && f.name(d) == Some(name) && aliases_gravity(f, d))
+}
+
+/// Whether a type alias stands for `android.view.Gravity`.
+fn aliases_gravity(f: &KtFile, alias: u32) -> bool {
+    let Some(ty) = f.tree.child(alias, K::TypeReference) else { return false };
+    match type_name(f, ty) {
+        Some(written) => written == GRAVITY.as_bytes() || (!written.contains(&b'.') && refers_to_type(f, written, GRAVITY)),
+        None => false,
+    }
+}
+
+/// Whether a simple name is declared nearer than an import: a local or parameter, a property of
+/// an enclosing class or object, an enum entry of an enclosing enum, or a property of an
+/// enclosing class's companion object.
+fn shadowed(f: &KtFile, n: u32, name: &[u8]) -> bool {
+    if resolve_local(f, n, name).is_some() {
+        return true;
+    }
+    let tree = f.tree;
+    let mut p = tree.parent_of(n);
+    while let Some(a) = p {
+        if tree.k(a) == K::ClassBody {
+            for m in tree.children(a) {
+                match tree.k(m) {
+                    K::EnumEntry if f.name(m) == Some(name) => return true,
+                    K::ObjectDeclaration if is_companion(f, m) => {
+                        if members(f, m).any(|x| tree.k(x) == K::Property && f.name(x) == Some(name)) {
+                            return true;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        p = tree.parent_of(a);
+    }
+    false
+}
+
+/// Whether a name is used inside a class or object whose supertypes name `android.view.Gravity`:
+/// Kotlin lets a subclass use a Java superclass's static fields by their simple names.
+fn in_gravity_subclass(f: &KtFile, n: u32) -> bool {
+    let tree = f.tree;
+    let mut p = tree.parent_of(n);
+    while let Some(a) = p {
+        if matches!(tree.k(a), K::Class | K::ObjectDeclaration) {
+            if let Some(list) = tree.child(a, K::SuperTypeList) {
+                for entry in tree.children(list) {
+                    let Some(ty) = tree.child(entry, K::TypeReference) else { continue };
+                    let Some(written) = type_name(f, ty) else { continue };
+                    if written == GRAVITY.as_bytes() || (!written.contains(&b'.') && refers_to_type(f, written, GRAVITY)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        p = tree.parent_of(a);
+    }
+    false
+}
+
+/// How many times lint's UAST visitor meets an expression (see the head of the file): 1 for most
+/// code, twice for each enclosing construct UAST shows twice, 0 inside a value class's `init`
+/// blocks and property accessors.
+fn uast_visits(f: &KtFile, n: u32) -> u64 {
+    let tree = f.tree;
+    let mut times = 1;
+    let mut child = n;
+    while let Some(p) = tree.parent_of(child) {
+        match tree.k(p) {
+            K::ValueParameter => {
+                // The default value of a primary constructor's property parameter is also the
+                // property's initializer.
+                if is_expression(tree.k(child)) && (f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()) {
+                    let class = tree.parent_of(p).filter(|&l| tree.k(l) == K::ValueParameterList).and_then(|l| tree.parent_of(l)).filter(|&c| tree.k(c) == K::PrimaryConstructor).and_then(|c| tree.parent_of(c));
+                    if let Some(class) = class {
+                        if !f.has_modifier(class, Soft::Annotation) && !is_value_class(f, class) {
+                            times *= 2;
+                        }
+                    }
+                }
+            }
+            K::ClassInitializer => {
+                if let Some(class) = tree.parent_of(p).and_then(|b| tree.parent_of(b)) {
+                    if is_value_class(f, class) {
+                        return 0;
+                    }
+                    if has_jvm_no_arg_constructor(f, class) {
+                        times *= 2;
+                    }
+                }
+            }
+            K::SuperTypeCallEntry => {
+                if tree.k(child) == K::ValueArgumentList {
+                    if let Some(class) = tree.parent_of(p).and_then(|l| tree.parent_of(l)) {
+                        if has_jvm_no_arg_constructor(f, class) {
+                            times *= 2;
+                        }
+                    }
+                }
+            }
+            K::PropertyAccessor => {
+                let class = tree.parent_of(p).and_then(|prop| tree.parent_of(prop)).filter(|&b| tree.k(b) == K::ClassBody).and_then(|b| tree.parent_of(b));
+                if class.is_some_and(|c| is_value_class(f, c)) {
+                    return 0;
+                }
+            }
+            _ => {}
+        }
+        child = p;
+    }
+    times
+}
+
+fn is_value_class(f: &KtFile, class: u32) -> bool {
+    f.tree.k(class) == K::Class && (f.has_modifier(class, Soft::Value) || f.has_modifier(class, Soft::Inline))
+}
+
+/// Whether Kotlin gives the class an extra constructor without parameters on the JVM, which
+/// UAST shows with the `init` blocks and the superclass call as its body: every parameter of the
+/// primary constructor has a default value (and there is at least one), the constructor is not
+/// private nor `@JvmOverloads`, the class declares no constructor without parameters itself and
+/// is not an interface, enum, annotation, sealed, inner or value class (measured with lint).
+fn has_jvm_no_arg_constructor(f: &KtFile, class: u32) -> bool {
+    let tree = f.tree;
+    if tree.k(class) != K::Class || is_interface(f, class) || is_enum(f, class) || is_value_class(f, class) {
+        return false;
+    }
+    if f.has_modifier(class, Soft::Annotation) || f.has_modifier(class, Soft::Sealed) || f.has_modifier(class, Soft::Inner) {
+        return false;
+    }
+    let Some(ctor) = tree.child(class, K::PrimaryConstructor) else { return false };
+    if f.has_modifier(ctor, Soft::Private) || f.has_annotation(ctor, &[b"JvmOverloads"]) {
+        return false;
+    }
+    let mut params = value_params(f, ctor).peekable();
+    if params.peek().is_none() || !params.all(|prm| tree.children(prm).any(|c| is_expression(tree.k(c)))) {
+        return false;
+    }
+    !members(f, class).any(|m| tree.k(m) == K::SecondaryConstructor && value_params(f, m).next().is_none())
+}
+
+// --- attributes ----------------------------------------------------------------------------------
 
 /// The start/end attribute of a left/right one and the other way round, and whether the name
 /// given is the old (left/right) one.
@@ -640,30 +773,18 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
     haystack.windows(needle.len()).any(|w| w == needle)
 }
 
-/// `String.trim()`: everything up to the space character goes.
-fn java_trim(mut s: &[u8]) -> &[u8] {
-    while let [first, rest @ ..] = s {
-        if *first <= b' ' {
-            s = rest;
-        } else {
-            break;
-        }
+/// The API level of a resource folder (`layout-v17`, `layout-land-v21`): its configuration's
+/// version qualifier, the last one in a valid configuration; -1 when there is none or the name is
+/// not a valid configuration (`layout-v17-land`), as `FolderConfiguration` reads it.
+fn folder_version(folder: &str) -> i32 {
+    let Some(last) = folder.rsplit('-').next().filter(|_| folder.contains('-')) else { return -1 };
+    let b = last.as_bytes();
+    if b.len() < 2 || !b[0].eq_ignore_ascii_case(&b'v') || !b[1].is_ascii_digit() {
+        return -1;
     }
-    while let [rest @ .., last] = s {
-        if *last <= b' ' {
-            s = rest;
-        } else {
-            break;
-        }
+    if folder_config(folder).is_none() {
+        return -1;
     }
-    s
-}
-
-/// The API level a resource folder is for (`layout-v17`, `layout-land-v21`), or 0.
-fn folder_version(folder: &str) -> u32 {
-    folder
-        .split('-')
-        .skip(1)
-        .find_map(|q| q.strip_prefix('v').filter(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit())).and_then(|d| d.parse().ok()))
-        .unwrap_or(0)
+    let digits = b[1..].iter().take_while(|c| c.is_ascii_digit()).fold(0i64, |n, &d| (n * 10 + (d - b'0') as i64).min(i32::MAX as i64));
+    digits as i32
 }

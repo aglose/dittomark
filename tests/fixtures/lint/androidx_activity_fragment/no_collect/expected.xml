@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow it"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    Pbh { }"
+        errorLine2="        ~~~">
+        <location
+            file="src/foo/Alias.kt"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    Pbh { progress -> }"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/foo/Alias.kt"
+            line="9"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { progress -> }"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="15"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow it"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { }"
+        errorLine2="                          ~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="20"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { progress -> progress.map { it } }"
+        errorLine2="                                        ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="33"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { it.map { x -> x } }"
+        errorLine2="                            ~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="34"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { progress: Flow&lt;BackEventCompat> -> progress.map { it } }"
+        errorLine2="                                      ~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="35"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { a -> !(a == a) }"
+        errorLine2="                                 ~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="36"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(enabled) { progress -> }"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="41"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(enabled = enabled) { progress -> }"
+        errorLine2="                                               ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="42"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(onBack = { progress -> })"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="43"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(enabled, { progress -> })"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="44"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(onBack = fun(p) { p.collect() })"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="46"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow it"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    androidx.activity.compose.PredictiveBackHandler { }"
+        errorLine2="                                                    ~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="49"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { (a) -> }"
+        errorLine2="                          ~~~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="54"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { -> }"
+        errorLine2="                          ~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="55"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { progress -> listOf(1).forEach { progress -> progress } }"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="56"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow it"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { it -> listOf(1).forEach { it -> it } }"
+        errorLine2="                            ~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="58"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow null"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler { it.map { x -> it } }"
+        errorLine2="                            ~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="59"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow p"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="        PredictiveBackHandler { p -> this@Host.toString() }"
+        errorLine2="                                ~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="65"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow p"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="        PredictiveBackHandler { p -> super.toString() }"
+        errorLine2="                                ~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="66"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow progress"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(onBack = @Suppress(&quot;UNUSED_ANONYMOUS_PARAMETER&quot;) { progress -> })"
+        errorLine2="                                                                             ~~~~~~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="72"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="NoCollectCallFound"
+        severity="Error"
+        message="You must call collect() on Flow it"
+        category="Correctness"
+        priority="3"
+        summary="You must call collect on the given progress flow when using PredictiveBackHandler"
+        explanation="You must call collect on the progress in the onBack function. The collect call is what properly splits the callback so it knows what to do when the back gestures is started vs when it is completed. Failing to call collect will cause all code in the block to run when the gesture is started."
+        errorLine1="    PredictiveBackHandler(onBack = @Suppress(&quot;x&quot;) { })"
+        errorLine2="                                                  ~~~">
+        <location
+            file="src/foo/Handlers.kt"
+            line="73"
+            column="51"/>
+    </issue>
+
+</issues>

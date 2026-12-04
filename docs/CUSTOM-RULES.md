@@ -148,14 +148,27 @@ original tool are in `docs/PORTING.md` and `docs/PORTING-LINT.md`; 300-odd built
 
 ## 3. Plugins
 
-A plugin is a Rust rule crate built as a shared library (`crate-type = ["cdylib"]`) that exports
-its rules with `lintel::export_plugin!`. `lintel.toml` lists plugins (`plugins = ["…/libmyrules.dylib"]`)
-and lintel loads them at start, like detekt loads plugin jars: the plugin can be rebuilt and
-redistributed without rebuilding lintel, and one plugin works with any lintel that speaks the same
-plugin interface version.
+A plugin is a Rust rule crate built as a shared library that lintel loads at start, as detekt
+loads plugin jars and lint loads a library's `lint.jar`: the plugin can be rebuilt and shipped
+without rebuilding lintel. In the plugin crate (`crate-type = ["cdylib"]`, `lintel` as a
+dependency), write rules exactly as for a Rust rule crate and export them in one line:
 
-The interface is deliberately small: lintel hands the plugin each file it asks for (its path and
-bytes), the plugin parses it with its own copy of lintel's parser and runs its rules, and reports
-findings back (rule, offset, message) through a C ABI. Nothing about the tree's memory layout
-crosses the boundary, so a plugin built against one lintel version keeps working with the next.
-The cost is one extra parse of the files the plugin wants, a few milliseconds on a large project.
+```rust
+lintel::export_plugin!("my-rules", "1.0.0", |registry| {
+    registry.kt.push(Box::new(NoGlobalScopeLaunch::default()));
+});
+```
+
+Load it with `plugins = ["libs/libmy_rules.dylib"]` in `lintel.toml` (or `--plugin PATH`). Its rules
+read their options from the detekt-style configuration under their rule set and id, run in the
+same pass as everything else, and are suppressed, baselined and reported like lintel's own.
+`examples/example_plugin.rs` is a complete plugin; `tests/plugin.rs` loads it.
+
+The interface (`src/plugin.rs`, version 1) is deliberately small and owns no memory layout but
+its own: lintel gives the plugin a file (its path and bytes), the plugin parses it with its own
+copy of lintel's parser, runs its rules, and calls back with each finding (rule, byte offset or
+line and column, message). Nothing about lintel's tree crosses the boundary, so a plugin built
+against one lintel keeps working with the next that speaks version 1; a plugin of another version
+is refused rather than guessed at. The cost is one more parse of each Kotlin file the plugin's
+rules run on, a few milliseconds on a large project. Plugins work on macOS and Linux (lintel's
+Linux release is dynamically linked for this reason).

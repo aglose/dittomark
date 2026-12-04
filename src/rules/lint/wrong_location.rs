@@ -42,13 +42,12 @@ impl LintCheck for Check {
     }
 
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
-        // lint looks at the document element only (`visitDocument`).
-        if f.root() == Some(e) {
-            // `getElementLocation(root)`: the whole element when it fits on one line (so the
-            // `<`), otherwise only its tag name.
-            let el = f.elem(e);
-            let at = if f.line_of(el.start) == f.line_of(el.close_end) { el.start } else { el.name_start };
-            out.report(&WRONG_FOLDER, e, at, "This file should be placed in a `values`/ folder, not a `layout`/ folder");
+        // lint looks at the document element only (`visitDocument`), and compares its tag name
+        // as written: `<x:resources>` (which the engine sends here by its local name) is not one.
+        if f.root() == Some(e) && f.name(e) == b"resources" {
+            // `getElementLocation(root)`: the `<` when the whole element fits on one line,
+            // otherwise its tag name.
+            out.report_element(&WRONG_FOLDER, f, e, "This file should be placed in a `values`/ folder, not a `layout`/ folder");
         }
     }
 }

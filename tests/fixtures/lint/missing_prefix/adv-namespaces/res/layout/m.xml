@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="urn:x"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <x:Fragment text="a" />
+    <x:Merge />
+    <androidx.constraintlayout.widget.ConstraintLayout text="b" />
+    <androidx.constraintlayout.widget.Guideline text="b2" />
+    <androidx.appcompat.widget.Toolbar text="c" />
+    <view class="a.B" text="d" />
+    <include layout="@layout/x" Class="y" />
+    <merge text="e" coreApp="true" split="s" />
+    <FrameLayout xmlns="urn:z" text="f">
+        <TextView text="g" />
+        <TextView xmlns="" text="h" />
+    </FrameLayout>
+    <fragment xmlns:x="urn:x" />
+    <TextView xmlns:x="urn:x" xmlns:layout_y="urn:y" />
+    <TextView xmlns:x="urn:&#120;" />
+    <com.foo.Bar xmlns:android="http://schemas.android.com/apk/res/android" />
+</LinearLayout>

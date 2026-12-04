@@ -1,7 +1,12 @@
 # case    issues given to lint's --check and lintel's --only    lintel's --min-sdk
-# `redundant` needs MissingPrefix on: lint makes the "already declared on the root element"
-# findings of UnusedNamespace only while that issue's detector runs.
+# The fixture test runs every issue of the module and nothing else, so each case was run with the
+# five. Without MissingPrefix, lint makes none of UnusedNamespace's "already declared on the root
+# element" findings (`redundant` shows it); with it (`lint --check` adding MissingPrefix to the
+# same case) it makes six, which lintel reproduces (checked with `lintel parity --only`, which the
+# fixture test cannot express).
 typos NamespaceTypo,ResAuto,UnusedNamespace,RedundantNamespace -
-redundant UnusedNamespace,RedundantNamespace,MissingPrefix -
+redundant NamespaceTypo,ResAuto,UnusedNamespace,RedundantNamespace,LibraryCustomView -
 unused UnusedNamespace -
 manifest_first ResAuto,UnusedNamespace,NamespaceTypo,RedundantNamespace -
+adv-values NamespaceTypo,ResAuto,UnusedNamespace,RedundantNamespace,LibraryCustomView -
+adv-library NamespaceTypo,ResAuto,UnusedNamespace,RedundantNamespace,LibraryCustomView -

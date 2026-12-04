@@ -216,6 +216,12 @@ impl Engine {
         }
         let mut registry = Registry::all();
         // Custom rule packs; `Config` users load them once first (`custom::load`) to report errors.
+        for p in &cfg.plugins {
+            if let Ok(plugin) = crate::plugin::load(p) {
+                plugin.configure(&cfg.detekt_text);
+                registry.checks.push(Box::new(plugin));
+            }
+        }
         for p in &cfg.rule_packs {
             if let Ok(pack) = crate::custom::load(p) {
                 registry.kt.extend(pack.kt);

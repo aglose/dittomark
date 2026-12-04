@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView a:gravity="left" a:paddingLeft="4dp" />
+    <TextView android:gravity="&#108;eft" />
+    <TextView android:paddingLeft="4dp" android:paddingRight="4&#100;p" />
+    <TextView android:paddingLeft="4dp" a:paddingRight="5dp" />
+    <TextView app:gravity="left" app:paddingLeft="3dp" app:textAlignment="viewStart" />
+    <TextView android:textAlignment="viewStart" a:gravity="end" />
+    <TextView android:textAlignment="center" android:gravity="fill" />
+    <TextView android:textAlignment="textEnd" android:gravity=" end | top " />
+    <TextView android:layout_marginLeft="1dp" a:layout_marginStart="1dp" />
+    <TextView android:drawableStart="@drawable/xStart" />
+    <TextView android:layout_toEndOf="@id/btnEnd" android:layout_toStartOf="@id/x&#83;tart" />
+    <TextView android:paddingStart="1dp" android:paddingRight="2dp" />
+    <TextView android:paddingEnd="1dp" a:paddingStart="2dp" />
+    <TextView android:textAlignment="viewEnd" />
+    <TextView android:listPreferredItemPaddingLeft="1dp" android:listPreferredItemPaddingRight="1dp" />
+    <TextView android:drawableLeft="@drawable/l" android:drawableRight="@drawable/l" />
+    <TextView android:layout_gravity="right|center_vertical" android:gravity="CENTER|RIGHT" />
+    <TextView
+        android:paddingLeft="1dp"
+        android:layout_alignParentRight="true" />
+</LinearLayout>

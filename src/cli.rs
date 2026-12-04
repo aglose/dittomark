@@ -41,6 +41,7 @@ Options:
   --target-sdk N         targetSdkVersion, likewise
   --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
+  --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
   --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
   --format FORMAT        text (default), github, json, sarif
@@ -73,6 +74,7 @@ struct Args {
     target_sdk: Option<u32>,
     lint_config: Option<PathBuf>,
     rule_packs: Vec<PathBuf>,
+    plugins: Vec<PathBuf>,
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
     format: Format,
@@ -107,6 +109,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         target_sdk: None,
         lint_config: None,
         rule_packs: Vec::new(),
+        plugins: Vec::new(),
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
         format: Format::Text,
@@ -146,6 +149,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--target-sdk" => a.target_sdk = Some(value()?.parse().map_err(|_| "--target-sdk needs a number".to_string())?),
             "--lint-config" => a.lint_config = Some(PathBuf::from(value()?)),
             "--rules" => a.rule_packs.push(PathBuf::from(value()?)),
+            "--plugin" => a.plugins.push(PathBuf::from(value()?)),
             "--import-lint" => a.import_lint.push(PathBuf::from(value()?)),
             "--import-detekt" => a.import_detekt.push(PathBuf::from(value()?)),
             "--format" => {
@@ -189,6 +193,7 @@ fn build_config(a: &Args) -> Result<Config, String> {
     if let Some(p) = &a.detekt_config {
         let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
         cfg.detekt = crate::yaml::parse(&text);
+        cfg.detekt_text = text;
     }
     if a.all_rules {
         cfg.detekt_all_rules = true;
@@ -222,6 +227,10 @@ fn build_config(a: &Args) -> Result<Config, String> {
         cfg.threads = a.threads;
     }
     cfg.rule_packs.extend(a.rule_packs.iter().cloned());
+    cfg.plugins.extend(a.plugins.iter().cloned());
+    for p in &cfg.plugins {
+        crate::plugin::load(p)?;
+    }
     for p in &cfg.rule_packs {
         crate::custom::load(p)?;
     }
@@ -365,6 +374,9 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
         let pack = crate::custom::load(p)?;
         registry.kt.extend(pack.kt);
         registry.checks.extend(pack.checks);
+    }
+    for p in &a.plugins {
+        registry.checks.push(Box::new(crate::plugin::load(p)?));
     }
     for m in registry.metas() {
         if !known.iter().any(|(k, _)| k.id == m.id && k.set == m.set) {
