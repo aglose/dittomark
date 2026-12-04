@@ -4,8 +4,8 @@ detekt's rules, Android lint's checks and compose-rules as one fast check, with 
 
 dittomark is a single Rust crate with no dependencies: its own Kotlin lexer and parser (a flat tree
 shaped like the Kotlin compiler's PSI), its own XML parser, and every rule running in one pass over
-each file on every core. There is no daemon, no cache and no build step: a whole Android project is
-checked in tens of milliseconds, cold.
+each file on every core. There is no daemon, no source cache and no build step: a whole Android project
+is checked in tens of milliseconds, cold.
 
 Fidelity is the point. A dittomark rule reports exactly what the original rule of the same id
 reports: the same file, line, column and message. Each port is checked against the original tool's
@@ -50,6 +50,25 @@ lint = ["build/reports/lint-results-debug.xml"]
 ```
 
 On GitHub Actions, findings are reported as annotations on the pull request's diff.
+
+### Library types
+
+A few rules need to know what the project's libraries declare. Gradle says which those are, once:
+
+```bash
+./target/release/dittomark model PROJECT_DIR                 # runs ./gradlew; writes .dittomark/model
+```
+
+`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change
+(`check` warns, and until then treats library types as unknown, which only means fewer findings).
+The file holds paths into this machine's Gradle cache and SDK: it is not committed, and CI caches it
+together with them. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
+The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
+`[types] classpath` name the libraries by hand instead.
+
+Not in the model yet: the classpaths of included builds and `buildSrc`, each module's classpath on
+its own (the rules see their union), merged manifests, `resValue`, lint options and compiler
+plugins.
 
 ## Docs
 
