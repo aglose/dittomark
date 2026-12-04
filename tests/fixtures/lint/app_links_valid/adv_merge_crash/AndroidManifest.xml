@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.app">
+
+    <application>
+        <!-- A split filter: reported only when the merged manifest can be read. An element with a
+             default namespace declaration makes lint's manifest merger throw, so nothing is. -->
+        <activity android:name=".Split" android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="example.com" />
+            </intent-filter>
+        </activity>
+        <meta-data android:name="x" android:value="y">
+            <extra xmlns="http://example.com/x" />
+        </meta-data>
+    </application>
+</manifest>

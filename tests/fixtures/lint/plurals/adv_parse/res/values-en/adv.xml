@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="only_comment"><!-- nothing --> text </plurals>
+    <plurals name="other_child"><foo/></plurals>
+    <plurals name="upper">
+        <item quantity="ONE">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="spaced">
+        <item quantity=" one">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="no_quantity">
+        <item>%d</item>
+        <item quantity="">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="entity_quantity">
+        <item quantity="&#111;ne">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="prefixed_item" xmlns:x="urn:x">
+        <x:item quantity="one">%d</x:item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="android_quantity" xmlns:android="http://schemas.android.com/apk/res/android">
+        <item android:quantity="one">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <group>
+        <plurals name="nested">
+            <item quantity="other">%d</item>
+        </plurals>
+    </group>
+    <plurals name="dup">
+        <item quantity="one">%d</item>
+        <item quantity="one">%d</item>
+        <item quantity="zero">%d</item>
+        <item quantity="zero">%d</item>
+        <item quantity="many">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <x:plurals name="prefixed_plurals" xmlns:x="urn:x">
+        <item quantity="other">%d</item>
+    </x:plurals>
+    <plurals
+        name="multiline">
+        <item quantity="other">%d</item>
+    </plurals>
+</resources>

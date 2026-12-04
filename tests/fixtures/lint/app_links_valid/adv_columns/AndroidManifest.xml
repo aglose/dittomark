@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+    <application>
+        <!-- Columns in UTF-16 units: characters outside the BMP before a finding on its line. -->
+        <activity android:name=".😀" android:exported="true"><intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="𝒽ttps" android:host="𝒽.com" android:port="𝟖" /><data android:path="😀" /></intent-filter><tools:validation testUrl="𝒽ttp://x" /></activity>
+    </application>
+</manifest>

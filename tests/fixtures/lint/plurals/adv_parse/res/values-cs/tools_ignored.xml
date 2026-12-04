@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="ja">
+    <plurals name="folder_wins">
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="suppressed" tools:ignore="MissingQuantity">
+        <item quantity="other">%d</item>
+    </plurals>
+</resources>

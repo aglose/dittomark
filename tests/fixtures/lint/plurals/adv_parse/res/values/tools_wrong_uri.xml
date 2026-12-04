@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="urn:not-tools" tools:locale="cs">
+    <plurals name="wrong_uri">
+        <item quantity="other">%d</item>
+    </plurals>
+</resources>

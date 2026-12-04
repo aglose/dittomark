@@ -9,9 +9,8 @@
 //! with a letter, digit or other identifier character in it; text that is punctuation only is
 //! reported once per file, and does not stop the walk. Nothing below an `<item>` or an
 //! `<aapt:…>` element is looked at, and CDATA sections are not text nodes.
-//!
-//! Not the same as lint: lint reports the punctuation-only case as a warning rather than with
-//! the issue's own severity (error); a finding here has its issue's severity.
+//! The punctuation-only case is reported as a warning, as lint overrides its severity; the
+//! rest have the issue's own (error).
 
 use super::typography::{decode, is_java_space, is_kotlin_space, is_letter_or_digit, is_plain, nodes, text_offset, to_string, NodeKind, Seq};
 use crate::rules::prelude::*;
@@ -123,7 +122,9 @@ fn visit(f: &XmlFile, e: u32, st: &mut State, out: &mut Sink) -> bool {
                     text(&st.buf[..], st.ty, st.warned).map(|(msg, warn_only)| (msg, warn_only, text_offset(f, &node, &st.buf[..], None)))
                 };
                 if let Some((msg, warn_only, off)) = hit {
-                    out.report(&EXTRA_TEXT, e, off, msg);
+                    // lint downgrades punctuation-only text to a warning (`overrideSeverity`).
+                    let severity = if warn_only { Some(Severity::Warning) } else { None };
+                    out.report_with(&EXTRA_TEXT, e, off, severity, msg);
                     if !warn_only {
                         return true;
                     }

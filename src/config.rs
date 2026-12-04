@@ -20,6 +20,13 @@ pub struct Config {
     pub detekt_all_rules: bool,
     pub detekt_enabled: bool,
     pub lint_enabled: bool,
+    /// `[detekt] include` / `exclude`: the files detekt's rules look at, within the project's
+    /// (detekt's `source` and `excludes`, when lint reads more of the project than detekt does).
+    pub detekt_include: Vec<String>,
+    pub detekt_exclude: Vec<String>,
+    /// `[lint] include` / `exclude`: likewise for lint's checks.
+    pub lint_include: Vec<String>,
+    pub lint_exclude: Vec<String>,
     pub lint_disable: Vec<String>,
     pub lint_enable: Vec<String>,
     /// What the project's `lint.xml` says about each issue it names.
@@ -65,6 +72,10 @@ impl Config {
             detekt_all_rules: false,
             detekt_enabled: true,
             lint_enabled: true,
+            detekt_include: Vec::new(),
+            detekt_exclude: Vec::new(),
+            lint_include: Vec::new(),
+            lint_exclude: Vec::new(),
             lint_disable: Vec::new(),
             lint_enable: Vec::new(),
             lint_issues: Vec::new(),
@@ -134,6 +145,10 @@ impl Config {
                 ("detekt", "build-upon-default-config") => cfg.detekt_defaults = value == "true",
                 ("detekt", "all-rules") => cfg.detekt_all_rules = value == "true",
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
+                ("detekt", "include") => cfg.detekt_include = toml_list(value),
+                ("detekt", "exclude") => cfg.detekt_exclude = toml_list(value),
+                ("lint", "include") => cfg.lint_include = toml_list(value),
+                ("lint", "exclude") => cfg.lint_exclude = toml_list(value),
                 ("lint", "disable") => cfg.lint_disable = toml_list(value),
                 ("lint", "enable") => cfg.lint_enable = toml_list(value),
                 ("lint", "min-sdk") => {
@@ -457,6 +472,9 @@ pub struct RuleState {
     pub severity: Option<Severity>,
     pub excludes: Vec<String>,
     pub includes: Vec<String>,
+    /// The tool's own `include` (`[detekt] include`): when not empty, a file must match one of
+    /// these as well as the rule's `includes`.
+    pub within: Vec<String>,
     /// detekt's `ignoreAnnotated`: findings inside a declaration carrying one of these are dropped.
     pub ignore_annotated: Vec<String>,
     /// detekt's `ignoreFunction`: findings inside a function with one of these names are dropped.

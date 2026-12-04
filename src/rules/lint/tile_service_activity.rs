@@ -23,7 +23,8 @@
 //!
 //! lint reports the same incident twice, as a warning while the target SDK is below 34 and as an
 //! error from 34 on (`targetSdkLessThan` / `targetSdkAtLeast`): exactly one survives. lintel
-//! notes the finding and decides its severity in `finish`, from the module's target SDK.
+//! notes the finding and decides its severity in `finish`, from the main project's target SDK
+//! (`security::main_target_sdk`).
 
 use crate::rules::prelude::*;
 
@@ -116,10 +117,10 @@ impl LintCheck for Check {
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         for fact in p.own(CALL) {
-            // lint's `project.targetSdk`: the module's, else the configured one, else minSdk; -1
-            // (unknown) is below every level.
-            let target = p.module_info(fact.file).and_then(|m| m.target_sdk.or(m.min_sdk)).or(p.target_sdk).or(if p.min_sdk_known { Some(p.min_sdk) } else { None });
-            let severity = if target.is_some_and(|t| t >= API_34) { None } else { Some(Severity::Warning) };
+            // lint decides `targetSdkAtLeast` with the main project's target SDK (the app's, when
+            // a library is analysed as its dependency); unknown is below every level.
+            let target = super::security::main_target_sdk(p, fact.file);
+            let severity = if target.is_some_and(|t| t >= i64::from(API_34)) { None } else { Some(Severity::Warning) };
             out.report_with(&START_ACTIVITY_AND_COLLAPSE_DEPRECATED, fact, severity, MESSAGE);
         }
     }

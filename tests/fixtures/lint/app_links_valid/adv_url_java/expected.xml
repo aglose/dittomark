@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkWarning"
+        severity="Warning"
+        message="This intent filter has the format of an Android App Link but is missing the `autoVerify` attribute; add `android:autoVerify=&quot;true&quot;` to ensure your domain will be validated and enable App Link-related Lint warnings. If you do not want clicked URLs to bring the user to your app, remove the `android.intent.category.BROWSABLE` category, or set `android:autoVerify=&quot;false&quot;` to make it clear this is not intended to be an Android App Link."
+        category="Correctness"
+        priority="5"
+        summary="App Link warning"
+        explanation="From Android 12, intent filters that use the HTTP and HTTPS schemes will no longer               bring the user to your app when the user clicks a link, unless the intent filter is               an Android App Link. Such intent filters must include certain elements, and at least               one Android App Link for each domain must have `android:autoVerify=&quot;true&quot;` to verify               ownership of the domain. We recommend adding `android:autoVerify=&quot;true&quot;` to any intent               filter that is intended to be an App Link, in case the other App Links are modified."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="            &lt;intent-filter>"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://example.com:٨١/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Error at index 0 in: &quot;𝟖𝟎&quot;"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://example.com:𝟖𝟎/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Error at index 1 in: &quot;8𝟎&quot;"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://example.com:8𝟎/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid port number :-80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://example.com:-٨٠/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Error at index 0 in: &quot;x&quot;"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://é:x/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: no protocol: Ⅻ:x"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;Ⅻ:x&quot; />"
+        errorLine2="                                       ~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: no protocol: ⅻ1:x"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;ⅻ1:x&quot; />"
+        errorLine2="                                       ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: unknown protocol: h٣"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;h٣:x&quot; />"
+        errorLine2="                                       ~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: unknown protocol: ǆ"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;ǅ:x&quot; />"
+        errorLine2="                                       ~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid authority field: [é]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[é]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [éé]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[éé]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="31"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::1%]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1%]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="32"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1%eth0]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="33"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::١]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::١]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::ａ]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::ａ]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::Ａ]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::Ａ]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="36"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [1:2:3:4:5:6:7:8:9]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[1:2:3:4:5:6:7:8:9]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="37"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::ffff:1.2.3.4]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="38"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [1.2.3.4]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[1.2.3.4]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="39"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::1.2.3]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1.2.3]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="40"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::01234]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="41"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [1::2::3]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[1::2::3]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="42"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [:1]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[:1]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="43"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [1:]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[1:]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="44"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="45"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::1.2.3.4.5]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1.2.3.4.5]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="46"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [::1.2.3.256]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1.2.3.256]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="47"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1.2.3.04]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="48"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[1:2:3:4:5:6:1.2.3.4]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="49"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid host: [1:2:3:4:5:6:7:1.2.3.4]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[1:2:3:4:5:6:7:1.2.3.4]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="50"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Test URL did not match host+port example.com:80"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1]:٨٠/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="51"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid authority field: [::1]x"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[::1]x/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="52"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid authority field: []"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="53"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: Invalid authority field: [a]"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="            &lt;tools:validation testUrl=&quot;https://[a]/a&quot; />"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="54"
+            column="40"/>
+    </issue>
+
+</issues>

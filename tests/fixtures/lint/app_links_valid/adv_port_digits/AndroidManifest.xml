@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <!-- `port.toInt()` is Integer.parseInt over UTF-16 units: any script's digits in the BMP
+             count, a digit outside it is two surrogates and no number. -->
+        <activity android:name=".Ports" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="myapp" />
+                <data android:host="a" android:port="٨٠" />
+                <data android:host="b" android:port="𝟖𝟎" />
+                <data android:host="c" android:port="8𝟎" />
+                <data android:host="d" android:port="６５５３５" />
+                <data android:host="e" android:port="６５５３６" />
+                <data android:host="f" android:port="+٨" />
+            </intent-filter>
+            <tools:validation testUrl="https://a/" />
+            <tools:validation testUrl="https://a:80/" />
+        </activity>
+    </application>
+</manifest>

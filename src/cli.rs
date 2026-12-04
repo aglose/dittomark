@@ -505,13 +505,17 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             } else if p.exact() {
                 "exact"
             } else if p.missed == 0 && p.extra == 0 {
-                // Every finding found, but some at another column or with another message.
-                "DIFFERS (col/msg)"
+                // Every finding found, but some at another column, with another message or at
+                // another severity.
+                if p.same_sev != p.both && p.same_col == p.both && p.same_msg == p.both { "DIFFERS (severity)" } else { "DIFFERS (col/msg)" }
             } else {
                 "DIFFERS"
             }
         ));
         if a.examples {
+            for e in &p.sev_examples {
+                out.push_str(&format!("    severity  {e}\n"));
+            }
             for e in &p.missed_examples {
                 out.push_str(&format!("    missed  {e}\n"));
             }

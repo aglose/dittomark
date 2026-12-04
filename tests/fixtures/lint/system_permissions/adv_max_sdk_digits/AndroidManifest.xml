@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:x="http://example.com/x"
+    package="com.example.app">
+
+    <!-- maxSdkVersion as Integer.parseInt reads it: any script's digits, one UTF-16 unit at a
+         time (a digit outside the BMP is two surrogates, and no number). -->
+    <uses-permission android:name="android.permission.READ_LOGS" android:maxSdkVersion="١٥" />
+    <uses-permission android:name="android.permission.SET_DEBUG_APP" android:maxSdkVersion="𝟏𝟓" />
+    <uses-permission android:name="android.permission.SET_ALWAYS_FINISH" android:maxSdkVersion="1𝟓" />
+    <uses-permission android:name="android.permission.SET_PROCESS_LIMIT" android:maxSdkVersion="+15" />
+    <uses-permission android:name="android.permission.SET_ANIMATION_SCALE" android:maxSdkVersion="-0" />
+    <uses-permission android:name="android.permission.SIGNAL_PERSISTENT_PROCESSES" android:maxSdkVersion="１５" />
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" android:maxSdkVersion="16 " />
+    <uses-permission android:name="android.permission.MOUNT_FORMAT_FILESYSTEMS" android:maxSdkVersion="&#x31;6" />
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" x:maxSdkVersion="22" />
+    <uses-permission android:name="android.permission.CLEAR_APP_CACHE" android:maxSdkVersion="23" />
+    <uses-permission android:name="android.permission.SET_TIME_ZONE" android:maxSdkVersion="-2147483648" />
+    <uses-permission android:name="android.permission.SUBSCRIBE_TO_KEYGUARD_LOCKED_STATE" android:maxSdkVersion="2147483648" />
+    <uses-permission x:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name=" android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES"></uses-permission>
+    <permission android:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission-sdk-23 android:name="android.permission.INSTALL_PACKAGES" />
+    <application>
+        <uses-permission android:name="android.permission.DELETE_PACKAGES" />
+    </application>
+</manifest>

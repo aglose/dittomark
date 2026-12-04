@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <!-- java.net.URL's own reading of test URLs: ports and IPv6 hex digits by
+             Character.digit (any script's digits, one UTF-16 unit at a time), protocols by
+             Character.isLetter, indexes in UTF-16 units. -->
+        <activity android:name=".Urls" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="example.com" android:port="80" />
+                <data android:path="/a" />
+            </intent-filter>
+            <tools:validation testUrl="https://example.com:٨٠/a" />
+            <tools:validation testUrl="https://example.com:٨١/a" />
+            <tools:validation testUrl="https://example.com:𝟖𝟎/a" />
+            <tools:validation testUrl="https://example.com:8𝟎/a" />
+            <tools:validation testUrl="https://example.com:+٨٠/a" />
+            <tools:validation testUrl="https://example.com:-٨٠/a" />
+            <tools:validation testUrl="https://é:x/a" />
+            <tools:validation testUrl="Ⅻ:x" />
+            <tools:validation testUrl="ⅻ1:x" />
+            <tools:validation testUrl="h٣:x" />
+            <tools:validation testUrl="ǅ:x" />
+            <tools:validation testUrl="https://[é]/a" />
+            <tools:validation testUrl="https://[éé]/a" />
+            <tools:validation testUrl="https://[::1%]/a" />
+            <tools:validation testUrl="https://[::1%eth0]/a" />
+            <tools:validation testUrl="https://[::١]/a" />
+            <tools:validation testUrl="https://[::ａ]/a" />
+            <tools:validation testUrl="https://[::Ａ]/a" />
+            <tools:validation testUrl="https://[1:2:3:4:5:6:7:8:9]/a" />
+            <tools:validation testUrl="https://[::ffff:1.2.3.4]/a" />
+            <tools:validation testUrl="https://[1.2.3.4]/a" />
+            <tools:validation testUrl="https://[::1.2.3]/a" />
+            <tools:validation testUrl="https://[::01234]/a" />
+            <tools:validation testUrl="https://[1::2::3]/a" />
+            <tools:validation testUrl="https://[:1]/a" />
+            <tools:validation testUrl="https://[1:]/a" />
+            <tools:validation testUrl="https://[::]/a" />
+            <tools:validation testUrl="https://[::1.2.3.4.5]/a" />
+            <tools:validation testUrl="https://[::1.2.3.256]/a" />
+            <tools:validation testUrl="https://[::1.2.3.04]/a" />
+            <tools:validation testUrl="https://[1:2:3:4:5:6:1.2.3.4]/a" />
+            <tools:validation testUrl="https://[1:2:3:4:5:6:7:1.2.3.4]/a" />
+            <tools:validation testUrl="https://[::1]:٨٠/a" />
+            <tools:validation testUrl="https://[::1]x/a" />
+            <tools:validation testUrl="https://[]/a" />
+            <tools:validation testUrl="https://[a]/a" />
+        </activity>
+    </application>
+</manifest>

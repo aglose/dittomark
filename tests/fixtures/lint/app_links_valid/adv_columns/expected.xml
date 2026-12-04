@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="`android:path` attribute should start with `/`, but it is `😀`"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="        &lt;activity android:name=&quot;.😀&quot; android:exported=&quot;true&quot;>&lt;intent-filter>&lt;action android:name=&quot;android.intent.action.VIEW&quot; />&lt;category android:name=&quot;android.intent.category.DEFAULT&quot; />&lt;data android:scheme=&quot;𝒽ttps&quot; android:host=&quot;𝒽.com&quot; android:port=&quot;𝟖&quot; />&lt;data android:path=&quot;😀&quot; />&lt;/intent-filter>&lt;tools:validation testUrl=&quot;𝒽ttp://x&quot; />&lt;/activity>"
+        errorLine2="                                                                                                                                                                                                                                                                                       ~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="280"/>
+    </issue>
+
+    <issue
+        id="AppLinkUrlError"
+        severity="Error"
+        message="not a valid port number"
+        category="Correctness"
+        priority="5"
+        summary="URI invalid"
+        explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links."
+        url="https://developer.android.com/training/app-links"
+        urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio"
+        errorLine1="        &lt;activity android:name=&quot;.😀&quot; android:exported=&quot;true&quot;>&lt;intent-filter>&lt;action android:name=&quot;android.intent.action.VIEW&quot; />&lt;category android:name=&quot;android.intent.category.DEFAULT&quot; />&lt;data android:scheme=&quot;𝒽ttps&quot; android:host=&quot;𝒽.com&quot; android:port=&quot;𝟖&quot; />&lt;data android:path=&quot;😀&quot; />&lt;/intent-filter>&lt;tools:validation testUrl=&quot;𝒽ttp://x&quot; />&lt;/activity>"
+        errorLine2="                                                                                                                                                                                                                                                             ~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="254"/>
+    </issue>
+
+    <issue
+        id="IntentFilterUniqueDataAttributes"
+        severity="Warning"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        category="Correctness"
+        priority="5"
+        summary="Data tags should only declare unique attributes"
+        explanation="`&lt;intent-filter>` `&lt;data>` tags should only declare a single unique attribute (i.e. scheme OR host, but not both). This better matches the runtime behavior of intent filters, as they combine all of the declared data attributes into a single matcher which is allowed to handle any combination across attribute types.&#xA;&#xA;For example, the following two `&lt;intent-filter>` declarations are the same:&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot; android:host=&quot;example.com&quot; />&#xA;    &lt;data android:scheme=&quot;https&quot; android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;```xml&#xA;&lt;intent-filter>&#xA;    &lt;data android:scheme=&quot;http&quot;/>&#xA;    &lt;data android:scheme=&quot;https&quot;/>&#xA;    &lt;data android:host=&quot;example.com&quot; />&#xA;    &lt;data android:host=&quot;example.org&quot; />&#xA;&lt;/intent-filter>&#xA;```&#xA;&#xA;They both handle all of the following:&#xA;* http://example.com&#xA;* https://example.com&#xA;* http://example.org&#xA;* https://example.org&#xA;&#xA;The second one better communicates the combining behavior and is clearer to an external reader that one should not rely on the scheme/host being self contained. It is not obvious in the first that http://example.org is also matched, which can lead to confusion (or incorrect behavior) with a more complex set of schemes/hosts.&#xA;&#xA;Note that this does not apply to host + port, as those must be declared in the same `&lt;data>` tag and are only associated with each other."
+        url="https://developer.android.com/guide/components/intents-filters"
+        urls="https://developer.android.com/guide/components/intents-filters"
+        errorLine1="        &lt;activity android:name=&quot;.😀&quot; android:exported=&quot;true&quot;>&lt;intent-filter>&lt;action android:name=&quot;android.intent.action.VIEW&quot; />&lt;category android:name=&quot;android.intent.category.DEFAULT&quot; />&lt;data android:scheme=&quot;𝒽ttps&quot; android:host=&quot;𝒽.com&quot; android:port=&quot;𝟖&quot; />&lt;data android:path=&quot;😀&quot; />&lt;/intent-filter>&lt;tools:validation testUrl=&quot;𝒽ttp://x&quot; />&lt;/activity>"
+        errorLine2="                                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="188"/>
+    </issue>
+
+    <issue
+        id="TestAppLink"
+        severity="Fatal"
+        message="Invalid test URL: no protocol: 𝒽ttp://x"
+        category="Correctness"
+        priority="5"
+        summary="Unmatched URLs"
+        explanation="Using one or more `tools:validation testUrl=&quot;some url&quot;/>` elements in your manifest allows the link attributes in your intent filter to be checked for matches."
+        errorLine1="        &lt;activity android:name=&quot;.😀&quot; android:exported=&quot;true&quot;>&lt;intent-filter>&lt;action android:name=&quot;android.intent.action.VIEW&quot; />&lt;category android:name=&quot;android.intent.category.DEFAULT&quot; />&lt;data android:scheme=&quot;𝒽ttps&quot; android:host=&quot;𝒽.com&quot; android:port=&quot;𝟖&quot; />&lt;data android:path=&quot;😀&quot; />&lt;/intent-filter>&lt;tools:validation testUrl=&quot;𝒽ttp://x&quot; />&lt;/activity>"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                        ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="7"
+            column="329"/>
+    </issue>
+
+</issues>

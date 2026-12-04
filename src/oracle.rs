@@ -5,6 +5,7 @@
 //! both made, the ones only it made (missed) and the ones only lintel made (extra).
 
 use crate::engine::Run;
+use crate::rules::Severity;
 use crate::xml::{XmlDoc, XmlFile};
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -169,7 +170,10 @@ pub struct RuleParity {
     pub same_col: u32,
     /// Of `both`, how many also agree on the message.
     pub same_msg: u32,
+    /// Of `both`, how many also agree on the severity (where the report states one).
+    pub same_sev: u32,
     pub msg_examples: Vec<String>,
+    pub sev_examples: Vec<String>,
     pub missed_examples: Vec<String>,
     pub extra_examples: Vec<String>,
 }
@@ -177,7 +181,18 @@ pub struct RuleParity {
 impl RuleParity {
     /// Every finding matched, at the same column, with the same message.
     pub fn exact(&self) -> bool {
-        self.missed == 0 && self.extra == 0 && self.same_col == self.both && self.same_msg == self.both
+        self.missed == 0 && self.extra == 0 && self.same_col == self.both && self.same_msg == self.both && self.same_sev == self.both
+    }
+}
+
+/// A severity as a report writes it: lint's `Fatal`/`Error`/`Warning`/`Information`, detekt's
+/// checkstyle `error`/`warning`/`info`. lintel has no fatal level: lint's `Fatal` is `Error`.
+fn report_severity(s: &str) -> Option<Severity> {
+    match s.to_ascii_lowercase().as_str() {
+        "fatal" | "error" => Some(Severity::Error),
+        "warning" => Some(Severity::Warning),
+        "information" | "info" | "informational" => Some(Severity::Info),
+        _ => None,
     }
 }
 
@@ -191,11 +206,11 @@ impl RuleParity {
 pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, all: bool) -> BTreeMap<String, RuleParity> {
     let mut table: BTreeMap<String, RuleParity> = BTreeMap::new();
     // (rule, file, line) -> (expected (col, msg), lintel's (col, msg))
-    type Side<'a> = Vec<(u32, &'a str)>;
+    type Side<'a> = Vec<(u32, &'a str, Option<Severity>)>;
     let mut at: HashMap<(&str, &str, u32), (Side, Side)> = HashMap::new();
     for e in expected {
         if all || active(&e.rule) {
-            at.entry((e.rule.as_str(), e.file.as_str(), e.line)).or_default().0.push((e.col, e.msg.as_str()));
+            at.entry((e.rule.as_str(), e.file.as_str(), e.line)).or_default().0.push((e.col, e.msg.as_str(), report_severity(&e.severity)));
             table.entry(e.rule.clone()).or_default();
         }
     }
@@ -203,7 +218,7 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         let id = run.metas[f.rule as usize].id;
         let file = run.files[f.file as usize].rel.as_str();
         table.entry(id.to_string()).or_default();
-        at.entry((id, file, f.line)).or_default().1.push((f.col, f.msg.as_str()));
+        at.entry((id, file, f.line)).or_default().1.push((f.col, f.msg.as_str(), Some(run.severity(f))));
     }
     let mut keys: Vec<&(&str, &str, u32)> = at.keys().collect();
     keys.sort();
@@ -213,7 +228,7 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         let entry = table.get_mut(rule).unwrap();
         let mut t_used = vec![false; theirs.len()];
         let mut o_used = vec![false; ours.len()];
-        let passes: [&dyn Fn(&(u32, &str), &(u32, &str)) -> bool; 4] =
+        let passes: [&dyn Fn(&(u32, &str, Option<Severity>), &(u32, &str, Option<Severity>)) -> bool; 4] =
             [&|t, o| t.0 == o.0 && t.1 == o.1, &|t, o| t.0 == o.0, &|t, o| t.1 == o.1, &|_, _| true];
         for pass in passes {
             for (oi, o) in ours.iter().enumerate() {
@@ -227,6 +242,12 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
                     entry.both += 1;
                     if t.0 == o.0 {
                         entry.same_col += 1;
+                    }
+                    // A report that states no severity agrees with any.
+                    if t.2.is_none() || t.2 == o.2 {
+                        entry.same_sev += 1;
+                    } else if entry.sev_examples.len() < 3 {
+                        entry.sev_examples.push(format!("{}:{}:{} theirs {:?}, ours {:?}", file, line, t.0, t.2.unwrap(), o.2.unwrap()));
                     }
                     if t.1 == o.1 {
                         entry.same_msg += 1;

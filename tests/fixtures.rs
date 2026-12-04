@@ -67,12 +67,15 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
     let table = oracle::compare(&run, &expected, &active, false);
     let mut out = String::new();
     for (rule, p) in &table {
-        let wrong = if gap { p.extra != 0 || p.same_col != p.both || p.same_msg != p.both } else { !p.exact() };
+        let wrong = if gap { p.extra != 0 || p.same_col != p.both || p.same_msg != p.both || p.same_sev != p.both } else { !p.exact() };
         if wrong {
             out.push_str(&format!(
-                "  {rule}: both {} missed {} extra {} col ok {} msg ok {}\n",
-                p.both, p.missed, p.extra, p.same_col, p.same_msg
+                "  {rule}: both {} missed {} extra {} col ok {} msg ok {} severity ok {}\n",
+                p.both, p.missed, p.extra, p.same_col, p.same_msg, p.same_sev
             ));
+            for e in &p.sev_examples {
+                out.push_str(&format!("    severity {e}\n"));
+            }
             for e in &p.missed_examples {
                 out.push_str(&format!("    missed  {e}\n"));
             }

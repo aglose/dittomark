@@ -36,8 +36,9 @@
 //! App Link filter there (values as written: the merger substitutes placeholders, not resources).
 //! lintel takes for the merged manifest the manifests of the module and of the modules it depends
 //! on (in lint's command-line layout, the project's), and reports nothing for a library, a module
-//! whose kind it cannot tell, or one whose merged manifest it cannot know (placeholders under
-//! Gradle, `tools:node` rules).
+//! whose kind it cannot tell, one whose merged manifest it cannot know (placeholders under
+//! Gradle, `tools:node` rules), or one whose merge makes lint's merger throw (a default namespace
+//! declaration, `xmlns="…"`, on any element of those manifests).
 //!
 //! An exception thrown by the detector ends lint's visit of the whole file (`ResourceVisitor
 //! .visitFile` catches it and reports a LintError): a prefixed `<x:activity>` (the detector's
@@ -161,6 +162,16 @@ const VALUE: u16 = 5;
 /// A manifest whose merged form lintel cannot know under Gradle (a placeholder the merger would
 /// substitute where the App Links are read, or a `tools:node` rule).
 const UNMERGEABLE: u16 = 6;
+/// A manifest that makes lint's manifest merger throw: an element declares a default namespace
+/// (`xmlns="…"`, even an empty one). `XmlAttribute.createXmlAttribute` builds a namespace-aware
+/// name for every attribute with a namespace, and such a declaration (in the `xmlns` namespace)
+/// has no prefix: `Preconditions.checkNotNull` throws a NullPointerException out of
+/// `ManifestMerger2.load`, which `LintCliClient.getMergedManifest` does not catch (only a
+/// `MergeFailureException` falls back to the raw manifest). `checkPartialResults` then ends with
+/// lint's LintError, and no split filter of that project is reported. Likewise a manifest lint's
+/// parser rejects (`duplicate_namespaced_attrs`): neither the merger nor the fallback (the raw
+/// manifest) gives a document, and `checkPartialResults` returns.
+const MERGE_CRASH: u16 = 7;
 
 #[derive(Default)]
 pub struct Check;
@@ -179,6 +190,14 @@ impl LintCheck for Check {
     }
 
     fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
+        if duplicate_namespaced_attrs(f) {
+            // lint's parser rejects the file: no element of it is visited, and a manifest that
+            // does not parse leaves its project without a merged manifest (no split reported).
+            if f.kind == XmlKind::Manifest {
+                out.fact(MERGE_CRASH, u32::MAX, 0, b"", b"", b"", 0);
+            }
+            return;
+        }
         if f.kind == XmlKind::Values {
             note_values(f, out);
             return;
@@ -211,7 +230,7 @@ impl LintCheck for Check {
             let f = XmlFile { path: p.path(fact.file), src: text, doc: &doc, kind: XmlKind::Manifest };
             let lo = places.partition_point(|pl| pl.file < fact.file);
             let hi = places.partition_point(|pl| pl.file <= fact.file);
-            let table = Table { p, gradle, modules: visible_modules(p, fact.file) };
+            let table = Table { p, gradle, modules: visible_modules(p, fact.file), manifest: fact.file };
             let mut later = Later { f: &f, file: fact.file, places: &places[lo..hi], out: &mut *out, splits: Vec::new() };
             walk(&Cx { f: &f, res: &table }, &mut later);
             for (filter, hosts) in later.splits {
@@ -245,6 +264,10 @@ impl LintCheck for Check {
 /// of the filters that are App Links as they should be, with values as written.
 fn note_merged(f: &XmlFile, out: &mut Sink) {
     let Some(root) = f.root() else { return };
+    // The merger builds every element of the document (`initMergeableChildren`), whatever it is.
+    if f.elems().any(|e| f.attrs(e).iter().any(|a| f.attr_name(a) == b"xmlns")) {
+        out.fact(MERGE_CRASH, u32::MAX, 0, b"", b"", b"", 0);
+    }
     let cx = Cx { f, res: &Literal };
     let mut unmergeable = false;
     for app in f.children(root).filter(|&c| f.name(c) == b"application") {
@@ -324,6 +347,10 @@ impl<'p> Verified<'p> {
             return false;
         }
         let visible = visible_modules(p, file);
+        // The merger throws on any manifest it merges: nothing is reported.
+        if p.own(MERGE_CRASH).iter().any(|u| sees(&visible, p, u.file)) {
+            return false;
+        }
         if self.gradle && p.own(UNMERGEABLE).iter().any(|u| sees(&visible, p, u.file)) {
             return false;
         }
@@ -335,7 +362,9 @@ impl<'p> Verified<'p> {
 // --- the file pass ----------------------------------------------------------------------------
 
 /// lint's visit of the manifest's elements, in document order: `visitElement` dispatches on the
-/// local name and the detector on the tag name.
+/// local name and the detector on the tag name. The check walks the elements itself rather than
+/// take them from the engine's `elements()` (which also dispatches by local name) because an
+/// exception ends the visit: nothing after the element that threw may be judged.
 fn walk<R: Resources, E: Emit>(cx: &Cx<R>, em: &mut E) {
     let f = cx.f;
     for e in f.elems() {
@@ -388,6 +417,25 @@ fn is_substitutable(f: &XmlFile, e: u32, a: &Attr) -> bool {
     }
     let v = f.value(a);
     (matches!(v.first(), Some(b'@' | b'?')) || has_placeholder(&v)) && f.attr_ns_uri(e, a) == Some(ANDROID_URI)
+}
+
+/// Whether an element has two attributes of one namespace and local name under different
+/// prefixes (`android:scheme` and `a:scheme`, both prefixes bound to the Android URI). lint's
+/// namespace-aware parser rejects such a document ("Attribute … was already specified"); lintel's
+/// parser checks duplicates by the name as written only.
+fn duplicate_namespaced_attrs(f: &XmlFile) -> bool {
+    f.elems().any(|e| {
+        let attrs = f.attrs(e);
+        attrs.len() > 1
+            && attrs.iter().enumerate().any(|(k, a)| {
+                let p = f.prefix(a);
+                !p.is_empty()
+                    && attrs[k + 1..].iter().any(|b| {
+                        let q = f.prefix(b);
+                        !q.is_empty() && q != p && f.local(a) == f.local(b) && f.attr_ns_uri(e, a) == f.attr_ns_uri(e, b)
+                    })
+            })
+    })
 }
 
 /// Whether `resolvePlaceHolders` would look a placeholder up: a `${` with a `}` after it.
@@ -553,6 +601,30 @@ struct Table<'p> {
     gradle: bool,
     /// The modules whose resources the manifest's module sees (`ALL_DEPENDENCIES`).
     modules: Option<Vec<bool>>,
+    /// The manifest whose values are looked up.
+    manifest: u32,
+}
+
+impl Table<'_> {
+    /// Whether lint's resource repository holds a definition in this file: `Some(true)` it does,
+    /// `Some(false)` it does not, `None` lintel cannot tell. In lint's command-line layout the
+    /// project's one resource folder is `res` beside its manifest (`other/res`, `src/main/res`
+    /// are not read). In a Gradle module the variant's source sets are: lintel takes a
+    /// definition in `main` and cannot tell for the others (a build type's or a flavor's may
+    /// win, or not be in the variant lint analyses at all).
+    fn holds(&self, file: u32) -> Option<bool> {
+        let p = self.p;
+        let path = p.path(file);
+        if !self.gradle {
+            let manifest = p.path(self.manifest);
+            let dir = &manifest[..manifest.rfind('/').map_or(0, |i| i + 1)];
+            return Some(path.strip_prefix(dir).is_some_and(|rest| rest.starts_with("res/")));
+        }
+        let m = p.module(file);
+        let module_dir = if m == u32::MAX { "" } else { p.modules[m as usize].as_str() };
+        let inner = path.strip_prefix(module_dir).unwrap_or(path).trim_start_matches('/');
+        (inner.starts_with("src/main/res/") || inner.starts_with("src/androidMain/res/")).then_some(true)
+    }
 }
 
 impl Resources for Table<'_> {
@@ -571,7 +643,12 @@ impl Resources for Table<'_> {
         }
         let p = self.p;
         let visible = |file: u32| sees(&self.modules, p, file);
-        let defined = p.core(core::RES_DEF).iter().filter(|d| p.s(d.a) == r.ty && p.s(d.b) == r.name && visible(d.file)).count();
+        let mut defined = 0;
+        for d in p.core(core::RES_DEF).iter().filter(|d| p.s(d.a) == r.ty && p.s(d.b) == r.name && visible(d.file)) {
+            if self.holds(d.file)? {
+                defined += 1;
+            }
+        }
         if defined == 0 {
             // lint finds nothing and keeps the value; under Gradle the resource may still come
             // from the build (`resValue`) or a library, which lintel does not see.
@@ -579,16 +656,18 @@ impl Resources for Table<'_> {
         }
         // lint takes the first item its repository lists. Which that is among several is not
         // lintel's to know, so they must all be plain words, and agree.
-        let mut values = p.own(VALUE).iter().filter(|v| p.s(v.a) == r.ty && p.s(v.b) == r.name && visible(v.file));
-        let first = values.next()?;
-        let mut count = 1;
-        for v in values {
-            if p.s(v.c) != p.s(first.c) {
-                return None;
+        let mut first: Option<&[u8]> = None;
+        let mut count = 0;
+        for v in p.own(VALUE).iter().filter(|v| p.s(v.a) == r.ty && p.s(v.b) == r.name && visible(v.file) && self.holds(v.file) == Some(true)) {
+            match first {
+                None => first = Some(p.s(v.c)),
+                Some(f) if f != p.s(v.c) => return None,
+                Some(_) => {}
             }
             count += 1;
         }
-        (count == defined).then(|| Cow::Owned(p.s(first.c).to_vec()))
+        let first = first?;
+        (count == defined).then(|| Cow::Owned(first.to_vec()))
     }
 }
 
@@ -691,41 +770,74 @@ fn push_unique<T: PartialEq>(v: &mut Vec<T>, item: T) {
     }
 }
 
-/// `Integer.parseInt(s)` (Kotlin's `toInt`): an optional sign, then decimal digits as
-/// `Character.digit(c, 10)` reads them (any script's), within `int`'s range.
+/// `Integer.parseInt(s)` (Kotlin's `toInt`).
 fn parse_int(s: &str) -> Option<i32> {
-    let (negative, digits) = match s.as_bytes().first()? {
-        b'-' => (true, &s[1..]),
-        b'+' => (false, &s[1..]),
-        _ => (false, s),
-    };
-    if digits.is_empty() {
-        return None;
-    }
-    let mut v: i64 = 0;
-    for c in digits.chars() {
-        v = v * 10 + java_digit(c)? as i64;
-        if v > i32::MAX as i64 + 1 {
-            return None;
-        }
-    }
-    i32::try_from(if negative { -v } else { v }).ok()
+    let units: Vec<u16> = s.encode_utf16().collect();
+    java_parse_int(&units, 10).ok()
 }
 
-/// `Character.digit(c, 10)`: Unicode lays each script's decimal digits out as runs of whole
-/// blocks of ten, zero first.
-fn java_digit(c: char) -> Option<u32> {
-    if c.is_ascii() {
-        return c.to_digit(10);
+/// `Integer.parseInt` over UTF-16 units, statement for statement: an optional sign, then digits
+/// as `Character.digit(unit, radix)` reads them (any script's decimal digits; a character outside
+/// the BMP is two surrogates, neither a digit), accumulated negatively within `int`'s range.
+/// `Err`: the index (from the start of `s`) where it throws, as its message gives it.
+fn java_parse_int(s: &[u16], radix: u32) -> Result<i32, usize> {
+    let Some(&first) = s.first() else { return Err(0) };
+    let mut i = 0;
+    let mut negative = false;
+    let mut limit = -i32::MAX;
+    if first < b'0' as u16 {
+        if first == b'-' as u16 {
+            negative = true;
+            limit = i32::MIN;
+        } else if first != b'+' as u16 {
+            return Err(0);
+        }
+        i = 1;
+        if s.len() == 1 {
+            return Err(1);
+        }
     }
-    if !java::is_digit(c) {
-        return None;
+    let multmin = limit / radix as i32;
+    let mut result: i32 = 0;
+    while i < s.len() {
+        let Some(digit) = java_digit_unit(s[i], radix) else { return Err(i) };
+        let digit = digit as i32;
+        if result < multmin {
+            return Err(i);
+        }
+        result *= radix as i32;
+        if result < limit + digit {
+            return Err(i);
+        }
+        i += 1;
+        result -= digit;
     }
-    let mut start = c as u32;
-    while start > 0 && char::from_u32(start - 1).is_some_and(java::is_digit) {
-        start -= 1;
-    }
-    Some((c as u32 - start) % 10)
+    Ok(if negative { result } else { -result })
+}
+
+/// `Character.digit(unit, radix)` for radix 10 or 16: a decimal digit of any script (Unicode lays
+/// each script's out as runs of whole blocks of ten, zero first), or above ten the Latin letters,
+/// in ASCII or full width.
+fn java_digit_unit(unit: u16, radix: u32) -> Option<u32> {
+    let c = char::from_u32(unit as u32)?;
+    let value = if c.is_ascii_digit() {
+        unit as u32 - b'0' as u32
+    } else if java::is_digit(c) {
+        let mut start = c as u32;
+        while start > 0 && char::from_u32(start - 1).is_some_and(java::is_digit) {
+            start -= 1;
+        }
+        (c as u32 - start) % 10
+    } else {
+        match unit {
+            0x41..=0x5A => unit as u32 - 0x41 + 10,
+            0x61..=0x7A => unit as u32 - 0x61 + 10,
+            0xFF21..=0xFF3A => unit as u32 - 0xFF21 + 10,
+            0xFF41..=0xFF5A => unit as u32 - 0xFF41 + 10,
+            _ => return None,
+        }
+    };
+    (value < radix).then_some(value)
 }
 
 // --- the detector -----------------------------------------------------------------------------
@@ -865,7 +977,14 @@ fn check_activity<R: Resources, E: Emit>(cx: &Cx<R>, activity: u32, em: &mut E) 
         let spec = f.value(a);
         match Url::parse(&text(&spec)) {
             Err(Malformed::Message(message)) => em.report(&TEST_APP_LINK, v, Loc::Value(*a), format!("Invalid test URL: {message}")),
-            Err(Malformed::NotModelled) => {}
+            Err(Malformed::NotModelled(protocol)) => {
+                // lint matches the URL as the JDK's own handler parses it, which lintel does not
+                // know. Where that matching could throw (ending lint's visit of the file), lintel
+                // stops here rather than report what lint might not reach.
+                if !all_known || matching_may_throw(cx, activity, &protocol) {
+                    return Err(Thrown);
+                }
+            }
             Ok(url) => {
                 if !all_known {
                     continue;
@@ -877,6 +996,24 @@ fn check_activity<R: Resources, E: Emit>(cx: &Cx<R>, activity: u32, em: &mut E) 
         }
     }
     Ok(())
+}
+
+/// Whether `checkTestUrlMatchesAtLeastOneInfo` could throw for a test URL of this protocol whose
+/// other parts lintel does not know: a filter takes the scheme, and then meets an advanced pattern
+/// `AndroidPatternMatcher` rejects, or a group's query or fragment (decoded by `URLDecoder`).
+fn matching_may_throw<R: Resources>(cx: &Cx<R>, activity: u32, protocol: &str) -> bool {
+    let rejected = |patterns: Vec<(usize, Value)>| patterns.iter().any(|(kind, v)| *kind == ADVANCED && !is_substituted(v) && Pattern::new(*kind, &text(v)).is_err());
+    cx.filters(activity).any(|filter| {
+        let schemes: Vec<Value> = cx.data_values(filter, b"scheme").collect();
+        let scheme_ok = if schemes.is_empty() && cx.data_values(filter, b"mimeType").next().is_some() {
+            protocol == "file" || protocol == "content"
+        } else {
+            schemes.iter().any(|s| &**s == protocol.as_bytes() || is_substituted(s))
+        };
+        scheme_ok
+            && (rejected(cx.patterns(filter, &PATHS))
+                || cx.kids(filter, GROUP).any(|g| !cx.patterns(g, &QUERIES).is_empty() || !cx.patterns(g, &FRAGMENTS).is_empty() || rejected(cx.patterns(g, &PATHS))))
+    })
 }
 
 /// `handleIntentFilterInActivity`.
@@ -1344,38 +1481,45 @@ fn split_amp(s: &str) -> Vec<&str> {
     parts
 }
 
-/// `URLDecoder.decode(s, UTF_8)`, which throws on a `%` that two hex digits do not follow.
+/// `URLDecoder.decode(s, UTF_8)` over UTF-16 units: each run of `%xx` escapes is decoded as
+/// UTF-8 on its own, and it throws on a `%` that two units `Integer.parseInt(…, 16)` reads do not
+/// follow (any script's decimal digits and full-width letters count; a sign is read too: `%+5`
+/// is 5, `%-0` is 0, `%-5` is refused as negative).
 fn url_decode(s: &str) -> Result<String, Thrown> {
     if !s.contains(['%', '+']) {
         return Ok(s.to_string());
     }
-    let bytes = s.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
+    let units: Vec<u16> = s.encode_utf16().collect();
+    let n = units.len();
+    let percent = b'%' as u16;
+    let mut out: Vec<u16> = Vec::with_capacity(n);
     let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b'+' => {
-                out.push(b' ');
-                i += 1;
-            }
-            b'%' => {
-                let hex = bytes.get(i + 1..i + 3).ok_or(Thrown)?;
-                // `Integer.parseInt(…, 16)` also takes a sign: `%+5` is 5, `%-5` is refused.
-                let v = match hex {
-                    [b'+', d] => (*d as char).to_digit(16).ok_or(Thrown)?,
-                    [a, b] => (*a as char).to_digit(16).ok_or(Thrown)? * 16 + (*b as char).to_digit(16).ok_or(Thrown)?,
-                    _ => return Err(Thrown),
-                };
-                out.push(v as u8);
+    while i < n {
+        let c = units[i];
+        if c == b'+' as u16 {
+            out.push(b' ' as u16);
+            i += 1;
+        } else if c == percent {
+            let mut bytes = Vec::new();
+            while i + 2 < n && units[i] == percent {
+                let v = java_parse_int(&units[i + 1..i + 3], 16).map_err(|_| Thrown)?;
+                if v < 0 {
+                    return Err(Thrown);
+                }
+                bytes.push(v as u8);
                 i += 3;
             }
-            b => {
-                out.push(b);
-                i += 1;
+            // An incomplete escape at the end.
+            if i < n && units[i] == percent {
+                return Err(Thrown);
             }
+            out.extend(String::from_utf8_lossy(&bytes).encode_utf16());
+        } else {
+            out.push(c);
+            i += 1;
         }
     }
-    Ok(String::from_utf8_lossy(&out).into_owned())
+    Ok(String::from_utf16_lossy(&out))
 }
 
 fn pattern_matches(kind: usize, pattern: &str, s: &str) -> Result<bool, Thrown> {
@@ -1593,15 +1737,16 @@ fn parse_advanced(pattern: &[u16]) -> Result<Vec<i32>, Thrown> {
             }
         } else if in_range {
             let end = pattern[ip.min(lp)..].iter().position(|&ch| ch == b'}' as u16).map(|i| i + ip).ok_or(Thrown)?;
-            let range = String::from_utf16_lossy(&pattern[ip..end]);
-            let (min, max) = match range.find(',') {
+            let range = &pattern[ip..end];
+            let int = |s: &[u16]| java_parse_int(s, 10).map_err(|_| Thrown);
+            let (min, max) = match range.iter().position(|&ch| ch == b',' as u16) {
                 None => {
-                    let n = parse_int(&range).ok_or(Thrown)?;
+                    let n = int(range)?;
                     (n, n)
                 }
                 Some(comma) => {
-                    let min = parse_int(&range[..comma]).ok_or(Thrown)?;
-                    let max = if comma == range.len() - 1 { i32::MAX } else { parse_int(&range[comma + 1..]).ok_or(Thrown)? };
+                    let min = int(&range[..comma])?;
+                    let max = if comma == range.len() - 1 { i32::MAX } else { int(&range[comma + 1..])? };
                     (min, max)
                 }
             };
@@ -1722,7 +1867,7 @@ enum Malformed {
     Message(String),
     /// A protocol the JDK has a handler of its own for (`jar:`, `mailto:`, `jrt:`, `jmod:`),
     /// which parses in its own way; lintel says nothing about such a test URL.
-    NotModelled,
+    NotModelled(String),
 }
 
 impl Url {
@@ -1747,9 +1892,13 @@ impl Url {
             let mut i = start;
             while i < limit && b[i] != b'/' {
                 if b[i] == b':' {
+                    // `isValidProtocol`, after lower-casing: `Character.isLetter` and
+                    // `isLetterOrDigit` of UTF-16 units (a character outside the BMP is two
+                    // surrogates, neither).
                     let s = original[start..i].to_lowercase();
+                    let bmp = |c: char| (c as u32) < 0x10000;
                     let mut chars = s.chars();
-                    if chars.next().is_some_and(char::is_alphabetic) && chars.all(|c| c.is_alphanumeric() || matches!(c, '.' | '+' | '-')) {
+                    if chars.next().is_some_and(|c| bmp(c) && java::is_letter(c)) && chars.all(|c| (bmp(c) && java::is_letter_or_digit(c)) || matches!(c, '.' | '+' | '-')) {
                         protocol = Some(s);
                         start = i + 1;
                     }
@@ -1761,7 +1910,7 @@ impl Url {
         let Some(protocol) = protocol else { return Err(message(format!("no protocol: {original}"))) };
         match protocol.as_str() {
             "http" | "https" | "ftp" | "file" => {}
-            "jar" | "mailto" | "jrt" | "jmod" => return Err(Malformed::NotModelled),
+            "jar" | "mailto" | "jrt" | "jmod" => return Err(Malformed::NotModelled(protocol)),
             _ => return Err(message(format!("unknown protocol: {protocol}"))),
         }
         let mut fragment = None;
@@ -1804,11 +1953,11 @@ impl Url {
             if let Some(h) = server {
                 host = h;
                 if h.starts_with('[') {
-                    // An IPv6 address in brackets.
-                    let Some(end) = h.find(']').filter(|&end| end > 2) else { return Err(message(format!("Invalid authority field: {auth}"))) };
+                    // An IPv6 address in brackets (`indexOf(']') > 2`, in UTF-16 units).
+                    let Some(end) = h.find(']').filter(|&end| h[..end].encode_utf16().count() > 2) else { return Err(message(format!("Invalid authority field: {auth}"))) };
                     host = &h[..=end];
-                    let address = &h[1..end];
-                    if address.split('%').next().unwrap_or("").parse::<std::net::Ipv6Addr>().is_err() {
+                    let address: Vec<u16> = h[1..end].encode_utf16().collect();
+                    if !is_ipv6_literal(&address) {
                         return Err(message(format!("Invalid host: {host}")));
                     }
                     if h.len() > end + 1 {
@@ -1843,40 +1992,126 @@ impl Url {
     }
 }
 
-/// `Integer.parseInt(host, from, to, 10)`, with the message of the exception it throws.
+/// `Integer.parseInt(host, from, to, 10)` (never empty here), with the message of the exception
+/// it throws (`NumberFormatException.forCharSequence`: the index in UTF-16 units).
 fn parse_port(s: &str) -> Result<i32, String> {
-    let chars: Vec<char> = s.chars().collect();
-    let error = |i: usize| format!("Error at index {i} in: \"{s}\"");
-    let mut i = 0;
-    let mut negative = false;
-    let mut limit = -i32::MAX;
-    if chars[0] < '0' {
-        if chars[0] == '-' {
-            negative = true;
-            limit = i32::MIN;
-        } else if chars[0] != '+' {
-            return Err(error(0));
+    let units: Vec<u16> = s.encode_utf16().collect();
+    java_parse_int(&units, 10).map_err(|i| format!("Error at index {i} in: \"{s}\""))
+}
+
+/// `IPAddressUtil.isIPv6LiteralAddress` (`textToNumericFormatV6` of JDK 21, whose digits are
+/// ASCII ones): groups of any number of hex digits worth at most `0xffff`, one `::`, an optional
+/// dotted IPv4 tail, and an optional `%scope` that is not empty.
+fn is_ipv6_literal(src: &[u16]) -> bool {
+    const ADDRESS: usize = 16;
+    let unit = |c: u8| c as u16;
+    let hex = |c: u16| -> Option<u32> {
+        match c {
+            0x30..=0x39 => Some(c as u32 - 0x30),
+            0x41..=0x46 => Some(c as u32 - 0x41 + 10),
+            0x61..=0x66 => Some(c as u32 - 0x61 + 10),
+            _ => None,
         }
+    };
+    if src.len() < 2 {
+        return false;
+    }
+    let pc = src.iter().position(|&c| c == unit(b'%'));
+    if pc == Some(src.len() - 1) {
+        return false;
+    }
+    let len = pc.unwrap_or(src.len());
+    let mut colonp: Option<usize> = None;
+    let (mut i, mut j) = (0, 0);
+    // A leading `::`.
+    if src[0] == unit(b':') {
         i = 1;
-        if chars.len() == 1 {
-            return Err(error(1));
+        if src[1] != unit(b':') {
+            return false;
         }
     }
-    let multmin = limit / 10;
-    let mut result: i32 = 0;
-    while i < chars.len() {
-        let Some(digit) = chars[i].to_digit(10).map(|d| d as i32) else { return Err(error(i)) };
-        if result < multmin {
-            return Err(error(i));
-        }
-        result *= 10;
-        if result < limit + digit {
-            return Err(error(i));
-        }
+    let mut curtok = i;
+    let mut saw_xdigit = false;
+    let mut val: u32 = 0;
+    while i < len {
+        let ch = src[i];
         i += 1;
-        result -= digit;
+        if let Some(v) = hex(ch) {
+            val = (val << 4) | v;
+            if val > 0xffff {
+                return false;
+            }
+            saw_xdigit = true;
+            continue;
+        }
+        if ch == unit(b':') {
+            curtok = i;
+            if !saw_xdigit {
+                if colonp.is_some() {
+                    return false;
+                }
+                colonp = Some(j);
+                continue;
+            } else if i == len {
+                return false;
+            }
+            if j + 2 > ADDRESS {
+                return false;
+            }
+            j += 2;
+            saw_xdigit = false;
+            val = 0;
+            continue;
+        }
+        if ch == unit(b'.') && j + 4 <= ADDRESS {
+            let ia4 = &src[curtok..len];
+            if ia4.iter().filter(|&&c| c == unit(b'.')).count() != 3 || !is_ipv4_literal(ia4) {
+                return false;
+            }
+            j += 4;
+            saw_xdigit = false;
+            break;
+        }
+        return false;
     }
-    Ok(if negative { result } else { -result })
+    if saw_xdigit {
+        if j + 2 > ADDRESS {
+            return false;
+        }
+        j += 2;
+    }
+    if colonp.is_some() {
+        if j == ADDRESS {
+            return false;
+        }
+        j = ADDRESS;
+    }
+    j == ADDRESS
+}
+
+/// `IPAddressUtil.textToNumericFormatV4(…) != null`, with ASCII digits.
+fn is_ipv4_literal(src: &[u16]) -> bool {
+    if src.is_empty() || src.len() > 15 {
+        return false;
+    }
+    let mut value: i64 = 0;
+    let mut byte = 0;
+    let mut new_octet = true;
+    for &c in src {
+        if c == b'.' as u16 {
+            if new_octet || value > 0xff || byte == 3 {
+                return false;
+            }
+            byte += 1;
+            value = 0;
+            new_octet = true;
+        } else {
+            let Some(digit) = (c as u8 as char).to_digit(10).filter(|_| c < 0x80) else { return false };
+            value = value * 10 + digit as i64;
+            new_octet = false;
+        }
+    }
+    !new_octet && value < 1i64 << ((4 - byte) * 8)
 }
 
 #[cfg(test)]
@@ -1915,6 +2150,30 @@ mod tests {
         assert_eq!(parse_int("\u{0668}\u{0660}"), Some(80));
         assert_eq!(parse_int("0x50"), None);
         assert_eq!(parse_int(""), None);
+    }
+
+    #[test]
+    fn integers_by_utf16_units() {
+        let units = |s: &str| s.encode_utf16().collect::<Vec<u16>>();
+        assert_eq!(parse_int("\u{1D7D6}\u{1D7CE}"), None);
+        assert_eq!(java_parse_int(&units("-0"), 16), Ok(0));
+        assert_eq!(java_parse_int(&units("\u{FF21}\u{0661}"), 16), Ok(0xA1));
+        assert_eq!(java_parse_int(&units("8\u{1D7CE}"), 10), Err(1));
+        assert!(matches!(Url::parse("https://h:\u{0668}\u{0660}/"), Ok(u) if u.port == 80));
+    }
+
+    #[test]
+    fn ipv6_as_the_jdk() {
+        let v6 = |s: &str| is_ipv6_literal(&s.encode_utf16().collect::<Vec<u16>>());
+        assert!(v6("::1") && v6("::01234") && v6("::1.2.3.04") && v6("::1%eth0") && v6("::ffff:1.2.3.4"));
+        assert!(!v6("::1%") && !v6("::\u{0661}") && !v6("1.2.3.4") && !v6("1::2::3") && !v6(":1") && !v6("1:"));
+    }
+
+    #[test]
+    fn decodes_as_url_decoder() {
+        assert_eq!(url_decode("a%+41%-0b+").ok().as_deref(), Some("a\u{4}1\0b "));
+        assert_eq!(url_decode("%\u{0662}\u{0661}").ok().as_deref(), Some("!"));
+        assert!(url_decode("%-5").is_err() && url_decode("%4").is_err() && url_decode("%41%").is_err());
     }
 
     #[test]

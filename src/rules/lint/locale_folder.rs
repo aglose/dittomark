@@ -276,6 +276,11 @@ fn suggest_bcp47_correction(folder: &str) -> Option<String> {
 /// for one language (and region) that differ in script only are one folder there.
 ///
 /// lint keeps one folder per folder *name* for the project it checks, which is a module.
+///
+/// Quirk kept: lint then maps each folder's configuration to its folder in a `HashMap`, so of
+/// folders whose configurations are equal (`values-b+sr+Latn` and `drawable-b+sr+Latn`) one
+/// stands for all of them: the last the map of folder names gives (`last_in_hash_order`). Such
+/// folders count once each, all with that folder's name, even when no other script is there.
 fn same_language_scripts(p: &Project, folders: &mut Vec<(u32, u32, &str)>, out: &mut ProjectSink) {
     // Of two source sets with a folder of one name, the one lint visits first.
     folders.sort_by(|a, b| (a.0, a.2, p.lint_rank(a.1)).cmp(&(b.0, b.2, p.lint_rank(b.1))));
@@ -300,6 +305,25 @@ fn same_language_scripts(p: &Project, folders: &mut Vec<(u32, u32, &str)>, out: 
     }
     // `Collections.sort(candidates)`: by the locale's folder segment.
     candidates.sort_by(|a, b| (a.0, &a.1, &a.2).cmp(&(b.0, &b.1, &b.2)));
+    // `configToFile`: equal configurations (equal segments) are one key, the last folder put
+    // there its value.
+    for i in 0..candidates.len() {
+        let mut j = i;
+        while j + 1 < candidates.len() && candidates[j + 1].0 == candidates[i].0 && candidates[j + 1].2 == candidates[i].2 {
+            j += 1;
+        }
+        if j > i {
+            let module = candidates[i].0;
+            let entries = folders.iter().filter(|f| f.0 == module).count();
+            let winner = candidates[i..=j].iter().max_by_key(|c| last_in_hash_order(c.4, p.lint_rank(c.3), entries)).map(|c| (c.3, c.4));
+            if let Some((file, folder)) = winner {
+                for c in &mut candidates[i..=j] {
+                    c.3 = file;
+                    c.4 = folder;
+                }
+            }
+        }
+    }
     let mut i = 0;
     while i < candidates.len() {
         let mut j = i + 1;
@@ -325,6 +349,19 @@ fn same_language_scripts(p: &Project, folders: &mut Vec<(u32, u32, &str)>, out: 
         }
         i = j;
     }
+}
+
+/// Where a folder name comes in the iteration of a `java.util.HashMap` of `entries` folder names
+/// put in lint's visiting order (`rank`): by bucket, then in the order put. (A bucket of 8 or
+/// more names in a table of 64 or more becomes a tree, which can order it otherwise.)
+fn last_in_hash_order(name: &str, rank: u32, entries: usize) -> (u32, u32) {
+    // The table: 16 buckets, doubled whenever there are more names than three quarters of them.
+    let mut buckets: usize = 16;
+    while entries > buckets * 3 / 4 {
+        buckets *= 2;
+    }
+    let h = name.encode_utf16().fold(0i32, |h, u| h.wrapping_mul(31).wrapping_add(u as i32)) as u32;
+    ((h ^ (h >> 16)) & (buckets as u32 - 1), rank)
 }
 
 // --- sdk-common's FolderConfiguration ----------------------------------------------------------

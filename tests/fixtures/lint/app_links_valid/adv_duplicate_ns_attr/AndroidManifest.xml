@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    package="com.example.app">
+    <application>
+        <!-- Two attributes of one namespace and local name: lint's parser rejects the file, and
+             nothing in it is reported (the split filter neither). -->
+        <activity android:name=".A" android:exported="false">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="myapp" />
+                <data android:host="example.com" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="HTTP" a:scheme="X" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

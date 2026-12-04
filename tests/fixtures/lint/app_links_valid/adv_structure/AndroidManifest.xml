@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <!-- An activity outside <application>: still an activity to lint's visitor. -->
+    <activity android:name=".Outside" android:exported="false">
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="HTTP" android:host="Outside.com" />
+            <data android:path="x" />
+        </intent-filter>
+    </activity>
+
+    <application>
+        <!-- Filters of a service: only the one-attribute-per-data advice. -->
+        <service android:name=".Svc" android:exported="false">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="HTTP" android:host="Svc.com" />
+                <data android:scheme="x" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".Rcv">
+            <intent-filter>
+                <data android:scheme="a" android:host="b" android:port="1" />
+                <data android:host="c" android:port="2" />
+                <data android:port="3" />
+            </intent-filter>
+        </receiver>
+        <!-- Nested: an activity in an activity, a filter in a filter, a group in a group. -->
+        <activity android:name=".Outer" android:exported="true">
+            <intent-filter android:autoVerify="TRUE">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="outer.com" />
+                <intent-filter>
+                    <action android:name="android.intent.action.VIEW" />
+                    <data android:scheme="https" android:host="inner" />
+                    <data android:pathPrefix="p" />
+                </intent-filter>
+                <uri-relative-filter-group>
+                    <data android:path="g" />
+                    <data android:scheme="https" />
+                    <uri-relative-filter-group>
+                        <data android:query="" android:host="h" />
+                    </uri-relative-filter-group>
+                </uri-relative-filter-group>
+            </intent-filter>
+            <activity android:name=".Inner" android:exported="false">
+                <intent-filter>
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="https" />
+                </intent-filter>
+            </activity>
+            <activity-alias android:name=".Alias" android:exported="0">
+                <intent-filter android:autoVerify=" true">
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.DEFAULT" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="http" />
+                    <data android:host="*" />
+                    <data android:host="*.Example.com" />
+                    <data android:host="a.*" />
+                    <data android:host="." android:port="0" />
+                    <data android:host="nodot" android:port="65536" />
+                    <data android:host="x.y" android:port="+80" />
+                    <data android:host="x.z" android:port="080" />
+                    <data android:host="x.w" android:port=" 80" />
+                    <data android:host="x.v" android:port="-1" />
+                    <data android:host="x.u" android:port="&#9;" />
+                    <data android:pathSuffix="noslash" />
+                    <data android:pathPattern="a?b" />
+                    <data android:pathAdvancedPattern="/a?b" />
+                    <data android:pathAdvancedPattern="noslash" />
+                    <data android:path="/q?a=1&amp;b=2#frag" />
+                    <data android:pathPrefix="/q?#" />
+                    <data android:path="/q#a?b" />
+                </intent-filter>
+            </activity-alias>
+        </activity>
+        <activity android:name=".Mime" android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="m.com" android:mimeType="Text/Plain" />
+                <data tools:mimeType="x" />
+                <data android:mimeType="${mime}" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+            </intent-filter>
+            <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /></intent-filter>
+            <intent-filter android:autoVerify="true" />
+        </activity>
+    </application>
+</manifest>

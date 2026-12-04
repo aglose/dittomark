@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <plurals name="only_other">
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="all">
+        <item quantity="zero">%d</item>
+        <item quantity="one">%d</item>
+        <item quantity="two">%d</item>
+        <item quantity="few">%d</item>
+        <item quantity="many">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="one_other">
+        <item quantity="one">one</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="one_few_other">
+        <item quantity="one">%d</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="one_two_other">
+        <item quantity="one">%d</item>
+        <item quantity="two">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="ignored" tools:ignore="MissingQuantity,UnusedQuantity">
+        <item quantity="many">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+</resources>

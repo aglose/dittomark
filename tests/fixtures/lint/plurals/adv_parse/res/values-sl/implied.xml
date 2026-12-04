@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="i_comment_split">
+        <item quantity="one">%<!-- c -->d</item>
+        <item quantity="two">^<!-- c -->1</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_pi_split">
+        <item quantity="one">%<?pi x?>d</item>
+        <item quantity="two">^<?pi x?>1</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_entities">
+        <item quantity="one">^&#49;</item>
+        <item quantity="two">&#37;d</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_entities2">
+        <item quantity="one">%&#x64;</item>
+        <item quantity="two">&amp;#37;d</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_unicode_digits">
+        <item quantity="one">^١</item>
+        <item quantity="two">^𝟏</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_unicode_digits2">
+        <item quantity="one">^٣ items</item>
+        <item quantity="two">^&#x0663;</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_cdata_markup">
+        <item quantity="one"><![CDATA[%d]]></item>
+        <item quantity="two"><b>%d</b></item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_cdata_entity">
+        <item quantity="one"><![CDATA[&#37;d]]></item>
+        <item quantity="two"><b><i>^2</i></b></item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_zero_index">
+        <item quantity="one">%0$d</item>
+        <item quantity="two">%00$d %0$s</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_zero_then">
+        <item quantity="one">%0$d %s</item>
+        <item quantity="two">%0$d %1$s</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_escaped">
+        <item quantity="one">\%d</item>
+        <item quantity="two">%%d</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_newline">
+        <item quantity="one">%n</item>
+        <item quantity="two">%n%d</item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_dates">
+        <item quantity="one">%tY</item>
+        <item quantity="two">%t</item>
+        <item quantity="few">%t%</item>
+        <item quantity="other">%T</item>
+    </plurals>
+    <plurals name="i_flags">
+        <item quantity="one">%1$-5.2f</item>
+        <item quantity="two">%(d</item>
+        <item quantity="few">% d</item>
+        <item quantity="other">%&lt;s</item>
+    </plurals>
+    <plurals name="i_incomplete">
+        <item quantity="one">%-</item>
+        <item quantity="two">%5</item>
+        <item quantity="few">%.d</item>
+        <item quantity="other">%1$1$d</item>
+    </plurals>
+    <plurals name="i_empty">
+        <item quantity="one"/>
+        <item quantity="two"></item>
+        <item quantity="few">%<b>d</b></item>
+        <item quantity="other">^</item>
+    </plurals>
+    <plurals name="i_misc">
+        <item quantity="one">%1.5d</item>
+        <item quantity="two">%.5</item>
+        <item quantity="few">^^1</item>
+        <item quantity="other">%5$</item>
+    </plurals>
+    <plurals name="i_attr">
+        <item quantity="one"><a href="%d">x</a></item>
+        <item quantity="two"><a title='>%d'>x</a></item>
+        <item quantity="few">%d</item>
+        <item quantity="other">%d</item>
+    </plurals>
+    <plurals name="i_escapes">
+        <item quantity="one">\\%d</item>
+        <item quantity="two">%\d</item>
+        <item quantity="few">%1$tY</item>
+        <item quantity="other">%1$t</item>
+    </plurals>
+</resources>

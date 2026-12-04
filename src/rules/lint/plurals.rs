@@ -11,13 +11,15 @@
 //! name as sdk-common's `FolderConfiguration` reads it (see `locale_folder.rs`), else from the
 //! root element's `tools:locale`.
 //!
-//! Where this differs from lint:
-//! - lint takes the CLDR table of the project's `targetSdkVersion` (CLDR 36 up to API 30, 38
-//!   for 31 and 32, 41 for 33, 42 from 34 and when it is not known; a project that only gives a
-//!   `minSdkVersion` has that as its target). lintel is not told the target SDK, so it is taken
-//!   as not known: CLDR 42. The tables differ for ca, es, fr, he, it, iw, mt and pt.
-//! - lint lowers a MissingQuantity to a warning when none of the missing quantities was used by
-//!   the language in CLDR 36. The finding is the same; lintel has one severity per issue.
+//! The CLDR table is that of the project's `targetSdkVersion` (CLDR 36 up to API 30, 38 for 31
+//! and 32, 41 for 33, 42 from 34 and when it is not known). The tables differ only for ca, es,
+//! fr, he, it, iw, mt and pt, so only those languages wait for `finish`, where the target is
+//! known (see `target_sdk`); every other plural is decided as it goes by.
+//!
+//! Where this can differ from lint: in a Gradle build lintel knows a module's target only when
+//! its build script states it with a literal (or `--target-sdk` / the configuration says it);
+//! otherwise it takes CLDR 42, which is what lint gave Element X's libraries (no `targetSdk`)
+//! and what every module targeting API 34 or later gets.
 
 use super::locale_folder::{folder_config, language_name, locale_qualifier, qualifier_config};
 use crate::rules::prelude::*;
@@ -63,17 +65,12 @@ pub static UNPORTED: &[(&str, &str)] = &[];
 /// `Project.getTargetSdk()` when the project does not say.
 const TARGET_SDK_UNKNOWN: i32 = -1;
 
-pub struct Check {
-    /// The project's `targetSdkVersion`, which picks the CLDR table. Nothing tells a check what
-    /// it is yet, so it stays unknown.
-    target_sdk: i32,
-}
+/// A `<plurals>` of a language whose quantities depend on the CLDR table: `a` the language, `n`
+/// the quantities it defines (`FLAG_*`).
+const DEFERRED: u16 = 1;
 
-impl Default for Check {
-    fn default() -> Check {
-        Check { target_sdk: TARGET_SDK_UNKNOWN }
-    }
-}
+#[derive(Default)]
+pub struct Check;
 
 // `PluralsDatabase.FLAG_*`: the quantities a language uses, and those that more than one number
 // takes.
@@ -104,6 +101,18 @@ impl LintCheck for Check {
         &["plurals"]
     }
 
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        for fact in p.own(DEFERRED) {
+            let Ok(language) = std::str::from_utf8(p.s(fact.a)) else { continue };
+            let Some(flags) = plural_flags(target_sdk(p, fact.file), language) else { continue };
+            report_quantities(language, flags & QUANTITY_FLAGS, fact.n as u8, |issue, severity, msg| out.report_with(issue, fact, severity, msg));
+        }
+    }
+
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
         if !f.elem(e).has_child_elems {
             out.report_elem(&MISSING_QUANTITY, f, e, "There should be at least one quantity string in this `<plural>` definition");
@@ -111,15 +120,18 @@ impl LintCheck for Check {
         }
         let Some(language) = language_of_file(f) else { return };
         let language: &str = &language;
-        // A language lint has no plural rules for is not checked.
-        let Some(flags) = plural_flags(self.target_sdk, language) else { return };
-        let relevant = flags & QUANTITY_FLAGS;
+        // A language lint has no plural rules for is not checked. Which quantities are relevant
+        // can depend on the target SDK, but not whether more than one number takes the `zero`,
+        // `one` or `two` form, nor the numbers that do (the same in every table lint has).
+        let Some(flags) = plural_flags(TARGET_SDK_UNKNOWN, language) else { return };
         let mut defined = 0u8;
         for item in f.children(e) {
+            // `tagName`: the name as written, prefix included.
             if f.name(item) != b"item" {
                 continue;
             }
-            let quantity = match f.attr_str(item, b"quantity") {
+            // `getAttribute`: by the name as written, decoded.
+            let quantity = match f.value_of(item, b"quantity").as_deref() {
                 Some(b"zero") => FLAG_ZERO,
                 Some(b"one") => FLAG_ONE,
                 Some(b"two") => FLAG_TWO,
@@ -156,59 +168,87 @@ impl LintCheck for Check {
                 );
             }
         }
-        if relevant == defined {
+        if TABLE_DEPENDENT.contains(&language) {
+            out.fact(DEFERRED, e, f.doc.elems[e as usize].start, language.as_bytes(), b"", b"", defined as u64);
             return;
         }
-        let missing = relevant & !defined;
-        if missing != 0 {
-            let examples = EXAMPLES.binary_search_by(|x| x.0.cmp(language)).ok().map(|i| &EXAMPLES[i].1);
-            let mut list = String::new();
-            for (i, (name, flag)) in QUANTITIES_IN_ORDER.iter().enumerate() {
-                if missing & flag == 0 {
-                    continue;
-                }
-                if !list.is_empty() {
-                    list.push_str(", ");
-                }
-                list.push('`');
-                list.push_str(name);
-                list.push('`');
-                if let Some(example) = examples.map(|x| x[i]).filter(|x| !x.is_empty()) {
-                    list.push_str(" (e.g. \"");
-                    list.push_str(example);
-                    list.push_str("\")");
-                }
+        report_quantities(language, flags & QUANTITY_FLAGS, defined, |issue, severity, msg| {
+            out.report_with(issue, e, f.doc.elems[e as usize].start, severity, msg)
+        });
+    }
+}
+
+/// The languages whose quantities differ between the CLDR tables lint has.
+const TABLE_DEPENDENT: [&str; 8] = ["ca", "es", "fr", "he", "it", "iw", "mt", "pt"];
+
+/// lint's `project.targetSdk` for a file, as far as lintel can know it. In lint's command-line
+/// layout (no Gradle build): the stated one (the configuration, `--target-sdk`, the root
+/// manifest's `targetSdkVersion`), else the `minSdkVersion`, which lint takes as the target when
+/// there is no other. In a Gradle build: the module's `targetSdk` as its build script states it,
+/// else the stated one, else not known (the latest table). A module's `minSdk` is not its target
+/// there: Element X's libraries say `minSdk = 24` and no `targetSdk`, and lint gave them CLDR 42.
+fn target_sdk(p: &Project, file: u32) -> i32 {
+    let level = if p.modules.is_empty() {
+        p.target_sdk.or(if p.min_sdk_known { Some(p.min_sdk) } else { None })
+    } else {
+        p.module_info(file).and_then(|m| m.target_sdk).or(p.target_sdk)
+    };
+    level.map_or(TARGET_SDK_UNKNOWN, |t| t as i32)
+}
+
+/// The MissingQuantity and UnusedQuantity findings of a `<plurals>` that defines the quantities
+/// `defined`, for a language that uses `relevant`.
+fn report_quantities(language: &str, relevant: u8, defined: u8, mut report: impl FnMut(&'static RuleMeta, Option<Severity>, String)) {
+    if relevant == defined {
+        return;
+    }
+    let missing = relevant & !defined;
+    if missing != 0 {
+        let examples = EXAMPLES.binary_search_by(|x| x.0.cmp(language)).ok().map(|i| &EXAMPLES[i].1);
+        let mut list = String::new();
+        for (i, (name, flag)) in QUANTITIES_IN_ORDER.iter().enumerate() {
+            if missing & flag == 0 {
+                continue;
             }
-            let noun = if missing.count_ones() == 1 { "quantity" } else { "quantities" };
-            out.report_elem(
-                &MISSING_QUANTITY,
-                f,
-                e,
-                format!("For locale {} the following {noun} should also be defined: {list}", language_description(language)),
-            );
-        }
-        let extra = defined & !relevant;
-        if extra != 0 {
-            // `Quantity.formatSet` sorts the names, which is the enum's order.
-            let mut list = String::new();
-            for (name, flag) in QUANTITIES_IN_ORDER {
-                if extra & flag == 0 {
-                    continue;
-                }
-                if !list.is_empty() {
-                    list.push_str(", ");
-                }
-                list.push('`');
-                list.push_str(name);
-                list.push('`');
+            if !list.is_empty() {
+                list.push_str(", ");
             }
-            out.report_elem(
-                &UNUSED_QUANTITY,
-                f,
-                e,
-                format!("For language {} the following quantities are not relevant: {list}", language_description(language)),
-            );
+            list.push('`');
+            list.push_str(name);
+            list.push('`');
+            if let Some(example) = examples.map(|x| x[i]).filter(|x| !x.is_empty()) {
+                list.push_str(" (e.g. \"");
+                list.push_str(example);
+                list.push_str("\")");
+            }
         }
+        let noun = if missing.count_ones() == 1 { "quantity" } else { "quantities" };
+        // lint makes it a warning when the language used none of the missing quantities in
+        // its oldest table, CLDR 36 (which has every language the others have).
+        let oldest = plural_flags(0, language).unwrap_or(0);
+        let severity = if missing & oldest == 0 { Some(Severity::Warning) } else { None };
+        report(
+            &MISSING_QUANTITY,
+            severity,
+            format!("For locale {} the following {noun} should also be defined: {list}", language_description(language)),
+        );
+    }
+    let extra = defined & !relevant;
+    if extra != 0 {
+        // `Quantity.formatSet` sorts the names, which is the enum's order.
+        let mut list = String::new();
+        for (name, flag) in QUANTITIES_IN_ORDER {
+            if extra & flag == 0 {
+                continue;
+            }
+            if !list.is_empty() {
+                list.push_str(", ");
+            }
+            list.push('`');
+            list.push_str(name);
+            list.push('`');
+        }
+        report(&UNUSED_QUANTITY, None, format!("For language {} the following quantities are not relevant: {list}", language_description(language)));
     }
 }
 
@@ -222,14 +262,14 @@ fn language_of_file<'a>(f: &XmlFile<'a>) -> Option<Cow<'a, str>> {
             return Some(locale.language);
         }
     }
-    let locale = std::str::from_utf8(f.attr_ns(f.root()?, b"tools", b"locale").map(|a| f.attr_value(a))?).ok()?;
+    // `getAttributeNS(TOOLS_URI, "locale")`: by the namespace, whatever its prefix; decoded.
+    let value = f.value(f.tools_attr(f.root()?, b"locale")?);
+    let locale = std::str::from_utf8(&value).ok()?;
     if locale.is_empty() {
         return None;
     }
-    if !locale.contains('-') {
-        return locale_qualifier(locale, false).map(|l| l.language);
-    }
-    qualifier_config(locale)?.locale.map(|l| l.language)
+    let language = if !locale.contains('-') { locale_qualifier(locale, false).map(|l| l.language) } else { qualifier_config(locale)?.locale.map(|l| l.language) };
+    Some(Cow::Owned(language?.into_owned()))
 }
 
 /// `PluralsDatabase[targetSdk]` and its flags for a language: `None` for a language it does not
@@ -261,102 +301,47 @@ fn language_description(language: &str) -> String {
     }
 }
 
-/// `haveFormattingParameter`: whether any text of the item, markup inside it included, has a
-/// formatting argument (`%d`, `%1$s`) or a `TextUtils.expandTemplate` one (`^1`).
-///
-/// lint asks each text node and CDATA section of the DOM in turn, so an argument split by a
-/// comment or a tag is not one.
-fn have_formatting_parameter(f: &XmlFile, item: u32) -> bool {
-    let s = f.content(item);
-    let mut i = 0;
-    let mut text = 0;
-    while i < s.len() {
-        if s[i] != b'<' {
-            i += 1;
-            continue;
-        }
-        if text < i && text_has_parameter(&s[text..i], false) {
+/// `haveFormattingParameter`: whether any text or CDATA node of the item, or of an element
+/// inside it, has a formatting argument (`%d`, `%1$s`) or a `TextUtils.expandTemplate` one (`^1`).
+/// Each node is asked alone, so an argument split by a comment or a tag is not one (a processing
+/// instruction does not split a text node in lint's DOM).
+fn have_formatting_parameter(f: &XmlFile, e: u32) -> bool {
+    for n in f.text_nodes(e) {
+        let text = f.node_value(&n);
+        if contains_expand_template(&text) || (text.contains(&b'%') && has_format_argument(&text)) {
             return true;
         }
-        let rest = &s[i..];
-        if rest.starts_with(b"<![CDATA[") {
-            let end = find(rest, b"]]>").unwrap_or(rest.len());
-            if text_has_parameter(&rest[9.min(end)..end], true) {
+    }
+    f.children(e).any(|c| have_formatting_parameter(f, c))
+}
+
+/// `containsExpandTemplate`: a `^` with a digit after it, by `Char.isDigit` (any Unicode decimal
+/// digit of the BMP; a supplementary character's first UTF-16 unit is not a digit).
+fn contains_expand_template(text: &[u8]) -> bool {
+    let mut i = 0;
+    while let Some(p) = text[i..].iter().position(|&b| b == b'^') {
+        let next = i + p + 1;
+        if next < text.len() {
+            let c = &text[next..];
+            if c[0].is_ascii_digit() {
                 return true;
             }
-            i += (end + 3).min(rest.len());
-        } else if rest.starts_with(b"<!--") {
-            i += find(rest, b"-->").map_or(rest.len(), |p| p + 3);
-        } else if rest.starts_with(b"<?") {
-            i += find(rest, b"?>").map_or(rest.len(), |p| p + 2);
-        } else {
-            // A tag: to its `>`, which a quoted attribute value may also contain.
-            let mut quote = 0;
-            let mut j = 1;
-            while j < rest.len() {
-                let c = rest[j];
-                if quote != 0 {
-                    if c == quote {
-                        quote = 0;
-                    }
-                } else if c == b'"' || c == b'\'' {
-                    quote = c;
-                } else if c == b'>' {
-                    break;
-                }
-                j += 1;
-            }
-            i += (j + 1).min(rest.len());
-        }
-        text = i;
-    }
-    text < s.len() && text_has_parameter(&s[text..], false)
-}
-
-fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    haystack.windows(needle.len()).position(|w| w == needle)
-}
-
-/// One text node's value: the text as written in a CDATA section, with its character and
-/// entity references replaced elsewhere.
-fn text_has_parameter(raw: &[u8], cdata: bool) -> bool {
-    let text: Cow<[u8]> = if cdata || !raw.contains(&b'&') { Cow::Borrowed(raw) } else { Cow::Owned(decode_references(raw)) };
-    contains_expand_template(&text) || (text.contains(&b'%') && has_format_argument(&text))
-}
-
-fn decode_references(raw: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(raw.len());
-    let mut i = 0;
-    while i < raw.len() {
-        if raw[i] == b'&' {
-            if let Some(len) = raw[i..].iter().take(12).position(|&b| b == b';') {
-                let name = &raw[i + 1..i + len];
-                let c = match name {
-                    b"amp" => Some('&'),
-                    b"lt" => Some('<'),
-                    b"gt" => Some('>'),
-                    b"quot" => Some('"'),
-                    b"apos" => Some('\''),
-                    [b'#', b'x', hex @ ..] => std::str::from_utf8(hex).ok().and_then(|h| u32::from_str_radix(h, 16).ok()).and_then(char::from_u32),
-                    [b'#', dec @ ..] => std::str::from_utf8(dec).ok().and_then(|d| d.parse().ok()).and_then(char::from_u32),
-                    _ => None,
+            if c[0] >= 0x80 {
+                let len = match c[0] {
+                    0xc0..=0xdf => 2,
+                    0xe0..=0xef => 3,
+                    _ => 0,
                 };
-                if let Some(c) = c {
-                    out.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes());
-                    i += len + 1;
-                    continue;
+                if let Some(ch) = c.get(..len).and_then(|b| std::str::from_utf8(b).ok()).and_then(|s| s.chars().next()) {
+                    if java::is_digit(ch) {
+                        return true;
+                    }
                 }
             }
         }
-        out.push(raw[i]);
-        i += 1;
+        i = next;
     }
-    out
-}
-
-/// `containsExpandTemplate`: a `^` with a digit after it.
-fn contains_expand_template(text: &[u8]) -> bool {
-    text.windows(2).any(|w| w[0] == b'^' && w[1].is_ascii_digit())
+    false
 }
 
 /// `StringFormatDetector.getFormatArgumentCount(text, null) >= 1`: whether the text has a

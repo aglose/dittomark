@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <!-- URLDecoder.decode of a test URL's query parameters and fragment: Integer.parseInt(…, 16)
+             reads each escape, signs and any script's digits included. -->
+        <activity android:name=".Decode" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" />
+                <data android:host="example.com" />
+                <uri-relative-filter-group>
+                    <data android:query="k=v!" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group>
+                    <data android:fragment="é" />
+                </uri-relative-filter-group>
+            </intent-filter>
+            <tools:validation testUrl="https://example.com/?k=v%21" />
+            <tools:validation testUrl="https://example.com/?k=v%٢١" />
+            <tools:validation testUrl="https://example.com/?k=v%２１" />
+            <tools:validation testUrl="https://example.com/?k=v%+21" />
+            <tools:validation testUrl="https://example.com/?k=v%-0" />
+            <tools:validation testUrl="https://example.com/?a=1&amp;k=v%21;x" />
+            <tools:validation testUrl="https://example.com/?a=1;k=v%21" />
+            <tools:validation testUrl="https://example.com/?a=1&amp;amp;k=v%21" />
+            <tools:validation testUrl="https://example.com/#%C3%A9" />
+            <tools:validation testUrl="https://example.com/#%c3%a9" />
+            <tools:validation testUrl="https://example.com/#%C3+%A9" />
+            <tools:validation testUrl="https://example.com/#%Ｃ３%Ａ９" />
+            <tools:validation testUrl="https://example.com/#%C3%A9%" />
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.app">
+
+    <application>
+        <!-- `%-5` decodes to a negative value: URLDecoder throws, and lint's visit of the file
+             ends there (nothing after it is reported). -->
+        <activity android:name=".Decode" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="https" />
+                <data android:host="example.com" />
+                <uri-relative-filter-group>
+                    <data android:query="k=v!" />
+                </uri-relative-filter-group>
+            </intent-filter>
+            <tools:validation testUrl="https://example.com/?k=v%22" />
+            <tools:validation testUrl="https://example.com/?k=v%-5" />
+            <tools:validation testUrl="https://example.com/?k=v%22" />
+        </activity>
+        <activity android:name=".After" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <data android:scheme="HTTPS" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

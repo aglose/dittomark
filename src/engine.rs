@@ -193,7 +193,7 @@ pub struct Engine {
     /// The distinct (excludes, includes) path scopes among the active rules, and each rule's.
     /// Hundreds of rules share a handful of scopes, so a file is matched against each scope once,
     /// not against each rule's globs.
-    scopes: Vec<(Vec<String>, Vec<String>)>,
+    scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)>,
     rule_scope: Vec<u16>,
     /// `LINTEL_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
@@ -233,7 +233,17 @@ impl Engine {
             }
         }
         let metas = registry.metas();
-        let states: Vec<RuleState> = metas.iter().map(|m| cfg.rule_state(m)).collect();
+        let mut states: Vec<RuleState> = metas.iter().map(|m| cfg.rule_state(m)).collect();
+        // A tool's own include/exclude narrows each of its rules' scopes.
+        for (m, st) in metas.iter().zip(states.iter_mut()) {
+            let (inc, ex) = match m.origin {
+                Origin::Detekt => (&cfg.detekt_include, &cfg.detekt_exclude),
+                Origin::Lint => (&cfg.lint_include, &cfg.lint_exclude),
+                Origin::Custom => continue,
+            };
+            st.within = inc.clone();
+            st.excludes.extend(ex.iter().cloned());
+        }
         let enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
         let mut config_errors = Vec::new();
         let kt_count = registry.kt.len();
@@ -324,15 +334,15 @@ impl Engine {
             }
         }
         let root_str = cfg.root.to_string_lossy().into_owned();
-        let mut scopes: Vec<(Vec<String>, Vec<String>)> = Vec::new();
+        let mut scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)> = Vec::new();
         let mut rule_scope = Vec::with_capacity(states.len());
         for st in &states {
             if !st.active {
                 rule_scope.push(0);
                 continue;
             }
-            let at = scopes.iter().position(|(ex, inc)| *ex == st.excludes && *inc == st.includes).unwrap_or_else(|| {
-                scopes.push((st.excludes.clone(), st.includes.clone()));
+            let at = scopes.iter().position(|(ex, inc, within)| *ex == st.excludes && *inc == st.includes && *within == st.within).unwrap_or_else(|| {
+                scopes.push((st.excludes.clone(), st.includes.clone(), st.within.clone()));
                 scopes.len() - 1
             });
             rule_scope.push(at as u16);
@@ -667,7 +677,15 @@ impl Engine {
 
 #[inline]
 fn file_on(st: &RuleState, rel: &[u8]) -> bool {
-    !st.excludes.iter().any(|g| glob_match(g.as_bytes(), rel)) && (st.includes.is_empty() || st.includes.iter().any(|g| glob_match(g.as_bytes(), rel)))
+    in_scope(&st.excludes, &st.includes, &st.within, rel)
+}
+
+/// A path is in a scope: no exclude matches, and an include (if any) and a tool include (if any)
+/// do.
+#[inline]
+fn in_scope(ex: &[String], inc: &[String], within: &[String], rel: &[u8]) -> bool {
+    let any = |l: &[String]| l.iter().any(|g| glob_match(g.as_bytes(), rel));
+    !any(ex) && (inc.is_empty() || any(inc)) && (within.is_empty() || any(within))
 }
 
 /// Whether a directory is a resource folder: a directory directly inside a `res` directory.
@@ -832,8 +850,8 @@ impl<'e> Worker<'e> {
         }
         self.stats.bytes += self.buf.len() as u64;
         let rel = file.rel.as_bytes();
-        for (i, (ex, inc)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = !ex.iter().any(|g| glob_match(g.as_bytes(), rel)) && (inc.is_empty() || inc.iter().any(|g| glob_match(g.as_bytes(), rel)));
+        for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
+            self.scope_on[i] = in_scope(ex, inc, within, rel);
         }
         for (i, st) in e.states.iter().enumerate() {
             self.on[i] = st.active && self.scope_on[e.rule_scope[i] as usize];

@@ -47,20 +47,13 @@ impl LintCheck for Check {
         &[XmlKind::Manifest]
     }
 
-    // lint's visitor dispatches on the element's local name, so a prefixed `<x:uses-permission>`
-    // is visited too; the engine's `elements()` goes by the whole tag name. Walk them here.
-    fn wants_xml_file(&self) -> bool {
-        true
+    // By local name, as lint's visitor dispatches: a prefixed `<x:uses-permission>` too.
+    fn elements(&self) -> &'static [&'static str] {
+        &["uses-permission"]
     }
 
-    fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
-        for e in f.elems() {
-            let name = f.name(e);
-            let local = name.iter().position(|&b| b == b':').map_or(name, |i| &name[i + 1..]);
-            if local == b"uses-permission" {
-                self.check_permission(f, e, out);
-            }
-        }
+    fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
+        self.check_permission(f, e, out);
     }
 }
 
@@ -85,8 +78,30 @@ impl Check {
                 return;
             }
         }
+        if duplicate_namespaced_attrs(f) {
+            return;
+        }
         out.report_attr(&PROTECTED_PERMISSIONS, e, name, "Permission is only granted to system apps");
     }
+}
+
+/// Whether an element of the file has two attributes of one namespace and local name under
+/// different prefixes (`android:name` and `a:name`, both bound to the Android URI). lint's
+/// namespace-aware parser rejects such a document, and no detector sees any of it; lintel's
+/// parser checks duplicates by the name as written only. Asked only before reporting.
+fn duplicate_namespaced_attrs(f: &XmlFile) -> bool {
+    f.elems().any(|e| {
+        let attrs = f.attrs(e);
+        attrs.len() > 1
+            && attrs.iter().enumerate().any(|(k, a)| {
+                let p = f.prefix(a);
+                !p.is_empty()
+                    && attrs[k + 1..].iter().any(|b| {
+                        let q = f.prefix(b);
+                        !q.is_empty() && q != p && f.local(a) == f.local(b) && f.attr_ns_uri(e, a) == f.attr_ns_uri(e, b)
+                    })
+            })
+    })
 }
 
 /// `getLastNonSignatureApiLevel`: the last API level at which the permission was not a
@@ -108,7 +123,8 @@ fn last_non_signature_api_level(name: &[u8]) -> Option<i32> {
 }
 
 /// `Integer.parseInt(s)`: an optional sign, then decimal digits as `Character.digit(c, 10)` reads
-/// them (any Unicode decimal digit), within `int`'s range.
+/// them (any Unicode decimal digit), within `int`'s range. Java reads UTF-16 units: a digit
+/// outside the BMP is two surrogates, neither of them a digit.
 fn parse_int(s: &[u8]) -> Option<i32> {
     let s = std::str::from_utf8(s).ok()?;
     let (negative, digits) = match s.as_bytes().first()? {
@@ -121,6 +137,9 @@ fn parse_int(s: &[u8]) -> Option<i32> {
     }
     let mut v: i64 = 0;
     for c in digits.chars() {
+        if c as u32 > 0xFFFF {
+            return None;
+        }
         v = v * 10 + java_digit(c)? as i64;
         if v > i32::MAX as i64 + 1 {
             return None;
@@ -909,6 +928,7 @@ mod tests {
         assert_eq!(parse_int(b""), None);
         assert_eq!(parse_int(b"+"), None);
         assert_eq!(parse_int("\u{662}\u{662}".as_bytes()), Some(22));
+        assert_eq!(parse_int("\u{1D7CF}\u{1D7D3}".as_bytes()), None);
         assert_eq!(parse_int(b"2147483648"), None);
         assert_eq!(parse_int(b"-2147483648"), Some(i32::MIN));
     }
