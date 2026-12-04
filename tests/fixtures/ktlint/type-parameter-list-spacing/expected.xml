@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="13" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="5" column="21" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="7" column="13" severity="error" message="Unexpected spacing before &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="7" column="13" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="7" column="18" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="7" column="26" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="9" column="15" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="9" column="17" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="9" column="25" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="11" column="22" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="12" column="2" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="12" column="10" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="14" column="27" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="14" column="35" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="16" column="17" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="16" column="18" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="16" column="31" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="16" column="39" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="19" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="19" column="13" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="19" column="21" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="21" column="19" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="21" column="27" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="21" column="40" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="21" column="48" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="23" column="22" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="23" column="22" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="23" column="23" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="23" column="31" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="23" column="44" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="23" column="52" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="25" column="15" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="28" column="19" severity="error" message="Missing spacing before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="28" column="19" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="28" column="19" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="31" column="17" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="31" column="18" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="31" column="19" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="31" column="19" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="34" column="21" severity="error" message="Expected a single space instead of newline" source="standard:type-parameter-list-spacing" />
+        <error line="35" column="1" severity="error" message="Unexpected newline before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="35" column="1" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="35" column="1" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="40" column="30" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="43" column="16" severity="error" message="Unexpected spacing before &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="43" column="16" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="45" column="23" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="45" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="45" column="25" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="45" column="25" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="48" column="14" severity="error" message="Unexpected spacing after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="48" column="14" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="48" column="16" severity="error" message="Unexpected spacing before &quot;&gt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="48" column="16" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="48" column="19" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="48" column="27" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="53" column="3" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="53" column="13" severity="error" message="Parameter should start on a newline" source="standard:class-signature" />
+        <error line="53" column="21" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="55" column="22" severity="error" message="Unexpected spacing after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="55" column="22" severity="error" message="Expected a newline" source="standard:type-parameter-list-spacing" />
+        <error line="55" column="23" severity="error" message="A newline was expected before &apos;T&apos;" source="standard:wrapping" />
+        <error line="56" column="6" severity="error" message="Unexpected spacing before &quot;&gt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="56" column="6" severity="error" message="Expected a newline" source="standard:type-parameter-list-spacing" />
+        <error line="56" column="6" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="56" column="7" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="56" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="56" column="19" severity="error" message="Parameter should start on a newline" source="standard:class-signature" />
+        <error line="56" column="27" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="58" column="19" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="58" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="58" column="29" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="58" column="37" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="62" column="22" severity="error" message="Unexpected spacing before &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="62" column="22" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="64" column="24" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="64" column="25" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="66" column="26" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="66" column="26" severity="error" message="Expected a single space instead of newline" source="standard:type-parameter-list-spacing" />
+        <error line="67" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="71" column="4" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="73" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="73" column="4" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="73" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="75" column="8" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="77" column="8" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="77" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="79" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="79" column="4" severity="error" message="Expected a single space instead of newline" source="standard:type-parameter-list-spacing" />
+        <error line="82" column="8" severity="error" message="Expected a single space instead of newline" source="standard:type-parameter-list-spacing" />
+        <error line="85" column="8" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="85" column="8" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="87" column="5" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="87" column="12" severity="error" message="Unexpected spacing before &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="89" column="6" severity="error" message="Unexpected spacing after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="89" column="6" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="89" column="8" severity="error" message="Unexpected spacing before &quot;&gt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="89" column="8" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="93" column="8" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="97" column="6" severity="error" message="Unexpected spacing after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="97" column="6" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="97" column="8" severity="error" message="Unexpected spacing before &quot;&gt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="97" column="8" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="100" column="12" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="100" column="13" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="102" column="22" severity="error" message="Unexpected spacing before &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="102" column="22" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+    </file>
+</checkstyle>

@@ -47,6 +47,7 @@ ported! {
     paren_spacing,
     spacing_around_angle_brackets,
     type_argument_list_spacing,
+    type_parameter_list_spacing,
     spacing_between_function_name_and_opening_parenthesis,
 }
 
