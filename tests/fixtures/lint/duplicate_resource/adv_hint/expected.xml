@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k7` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-1280x800`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k7&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-1280x800.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="9"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k8` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-en`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k8&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-EN.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="10"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k14` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-land`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k14&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/k-LAND.x.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="16"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k15` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k15&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/k-Strings.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="17"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k3` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-b+sr+Latn`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k3&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-b+sr+latn.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="5"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k6` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-car`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k6&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-car.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="8"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k9` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-es-rMX`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k9&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-es-rMX.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="11"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k13` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k13&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/k-hdpi-night.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="15"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k4` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k4&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-land-port.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="6"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k12` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k12&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/k-mcc050.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="14"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k5` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-mcc310-mnc004`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k5&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-mcc310-mnc4.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="7"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k1` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-night-v4`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k1&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-night-v4.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="3"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k11` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k11&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/k-port-en.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="13"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k2` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-sw600dp`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k2&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/k-sw600dp.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="4"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`k10` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-v21`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;k10&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/k-v21.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/base.xml"
+            line="12"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`h1` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-de`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;h1&quot;>a&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/strings-de.xml"
+            line="3"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`h2` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;h2&quot;>a&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="13"/>
+        <location
+            file="res/values/my-strings.xml"
+            line="3"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`h3` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-en-rGB-night`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;h3&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/x-en-rgb-night.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`h3` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-en-rGB-night`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;h3&quot;>c&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/x-en-rgb-night.xml"
+            line="4"
+            column="13"/>
+        <location
+            file="res/values/strings.xml"
+            line="5"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`h4` has already been defined in this folder. If you are trying to create qualified resources, they should be created in separate directories, such as `values-mdpi`. See https://developer.android.com/guide/topics/resources/providing-resources.html#AlternativeResources."
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;h4&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/y-160dpi.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/strings.xml"
+            line="6"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+</issues>

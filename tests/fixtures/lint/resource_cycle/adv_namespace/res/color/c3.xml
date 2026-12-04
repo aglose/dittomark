@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="&#64;color/c3" />
+    <item android:color="@color/c3 " />
+    <item android:color="@color/c4" />
+</selector>

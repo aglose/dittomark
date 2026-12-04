@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android">
+    <include layout="&#64;layout/l3" />
+    <View android:id="@+id/a" android:tag="@layout:id/l3" />
+    <View android:tag="@layout:id/l5" />
+</LinearLayout>

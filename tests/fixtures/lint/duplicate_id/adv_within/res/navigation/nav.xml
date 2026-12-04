@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/n">
+    <fragment android:id="@+id/f1" />
+    <navigation android:id="@+id/inner">
+        <fragment android:id="@+id/f1" />
+        <fragment android:id="@+id/f1" />
+        <action android:id="@+id/f2" />
+    </navigation>
+    <fragment android:id="@+id/f1" />
+    <fragment android:id="@+id/f2" />
+    <navigation android:id="@+id/inner2">
+        <fragment android:id="@+id/f1" />
+    </navigation>
+    <fragment android:id="@id/f3" />
+    <fragment android:id="@+id/f3" />
+</navigation>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s` requires `1` but format call supplies `2`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="     Timber.tag(&quot;tag&quot;).d(&quot;%s&quot;, &quot;arg1&quot;, &quot;arg2&quot;)"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/tooManyArgsInTag_0.kt"
+            line="5"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s %s` requires `2` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="     Timber.tag(&quot;tag&quot;).d(&quot;%s %s&quot;, &quot;arg1&quot;)"
+        errorLine2="     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/tooManyFormatArgsInTag_0.kt"
+            line="5"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="     Timber.tag(&quot;tag&quot;).d(&quot;%d&quot;, &quot;arg1&quot;)"
+        errorLine2="                               ~~~~~~">
+        <location
+            file="src/wrongArgTypesInTag_0.kt"
+            line="5"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="    Log.d(&quot;TAG&quot;, &quot;msg&quot;, Exception())"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/usingAndroidLogWithThreeArguments_0.kt"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="    Log.d(&quot;TAG&quot;, &quot;msg&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/usingAndroidLogWithTwoArguments_0.kt"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="    android.util.Log.d(&quot;TAG&quot;, &quot;msg&quot;, Exception())"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/usingFullyQualifiedAndroidLogWithThreeArguments_0.kt"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="    android.util.Log.d(&quot;TAG&quot;, &quot;msg&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/usingFullyQualifiedAndroidLogWithTwoArguments_0.kt"
+            line="4"
+            column="5"/>
+    </issue>
+
+</issues>

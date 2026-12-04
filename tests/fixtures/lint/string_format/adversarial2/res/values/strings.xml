@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="xl">Hello <xliff:g id="n">%1$s</xliff:g> and <xliff:g id="c">%2$d</xliff:g></string>
+    <string name="m_comment">%1$d</string>
+    <string name="c_comment">%1$s %2$s</string>
+    <string name="m_tools">%1$d</string>
+    <string name="amp">A &amp; %1$d</string>
+    <string name="cdata"><![CDATA[%1$d <b>x</b>]]></string>
+    <string name="quoted">"%1$d it's"</string>
+    <string name="esc">100\%% and %1$d</string>
+    <string name="mcc">%1$d</string>
+    <string name="txt">Plain</string>
+    <string name="multi">%1$d
+        and %2$s</string>
+</resources>

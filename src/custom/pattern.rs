@@ -5,11 +5,13 @@
 //! statements, members), with `$_` and `$$$` as anonymous holes. The same name used twice must
 //! match the same text both times.
 //!
-//!     runCatching($$$)                 a call of runCatching, any arguments or trailing lambda
-//!     $X == null                       a comparison with null; $X is the other side
-//!     @Composable fun $F($$$) { $$$ }  a composable function with a block body
-//!     LaunchedEffect(Unit) { $$$ }
-//!     val $V = mutableStateOf($$$)
+//! ```text
+//! runCatching($$$)                 a call of runCatching, any arguments or trailing lambda
+//! $X == null                       a comparison with null; $X is the other side
+//! @Composable fun $F($$$) { $$$ }  a composable function with a block body
+//! LaunchedEffect(Unit) { $$$ }
+//! val $V = mutableStateOf($$$)
+//! ```
 //!
 //! The pattern is parsed by lintel's own parser, so it means what the same text means in a file:
 //! there is no second grammar to learn. Matching walks the pattern's tree against a node of the

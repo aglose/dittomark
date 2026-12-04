@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="urn:not-tools" tools:locale="de">
+    <string name="not_tools">%d Dateien</string>
+</resources>

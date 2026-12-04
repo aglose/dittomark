@@ -1,0 +1,14 @@
+--quiet
+--sdk-home
+/Users/aglose/Library/Android/sdk
+--compile-sdk-version
+35
+--libraries
+/Users/aglose/Library/Android/sdk/platforms/android-35/android.jar:/Users/aglose/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar:/Users/aglose/.gradle/caches/9.9.3/transforms/725ac1d4f8850346ea3b3e5d8f6eddaa/transformed/accompanist-permissions-0.37.3/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/816246475dd0231f1074532b79151c54/transformed/runtime/jars/classes.jar
+--lint-rule-jars
+/Users/aglose/.gradle/caches/9.9.3/transforms/725ac1d4f8850346ea3b3e5d8f6eddaa/transformed/accompanist-permissions-0.37.3/jars/lint.jar
+--check
+PermissionLaunchedDuringComposition
+--xml
+expected.xml
+.

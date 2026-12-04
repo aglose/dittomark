@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ent&amp;name">Entity name</string>
+    <string name="plain_name">Entity name</string>
+    <string name="plain_name2">Plain name</string>
+    <string name="tr_ent" translatable="&#102;alse">Entity translatable</string>
+    <string name="tr_ent2">Entity translatable</string>
+    <string name="tr_caps" translatable="FALSE">Caps translatable</string>
+    <string name="tr_caps2">Caps translatable</string>
+    <string name="cat_ign" tools:ignore="Performance">Category ignored</string>
+    <string name="cat_ign2">Category ignored</string>
+    <string name="case_ign" tools:ignore="duplicatestrings">Case ignored</string>
+    <string name="case_ign2">Case ignored</string>
+    <string name="mid_ign">Middle ignored</string>
+    <string name="mid_ign2" tools:ignore="DuplicateStrings">Middle ignored</string>
+    <string name="mid_ign3">Middle ignored</string>
+    <string name="four_d">Four</string>
+    <string name="four_c">four</string>
+    <string name="four_b">FOUR</string>
+    <string name="four_a">Four</string>
+    <string name="same">Same name</string>
+    <string name="same">Same name</string>
+    <string name="only_comment"><!-- c --></string>
+    <string name="only_comment2"><!-- c --></string>
+    <string name="cdata_mix">A <![CDATA[b]]> c</string>
+    <string name="cdata_mix2">A b c</string>
+    <string name="crlf_ws">Tab	sep</string>
+    <string name="crlf_ws2">Tab	SEP</string>
+    <string name="nbsp">No&#160;break</string>
+    <string name="nbsp2">No break</string>
+    <string name="esc">Line\nbreak</string>
+    <string name="esc2">line\nbreak</string>
+    <string name="esc_caps">LINE\NBREAK</string>
+    <string name="ref">@string/same</string>
+    <string name="ref2">@string/same</string>
+    <!-- suppress DuplicateStrings -->
+    <string name="sup_comment">By comment</string>
+    <string name="sup_comment2">By comment</string>
+    <!--suppress DuplicateStrings -->
+    <string name="sup_comment3">Tight comment</string>
+    <string name="sup_comment4">Tight comment</string>
+</resources>

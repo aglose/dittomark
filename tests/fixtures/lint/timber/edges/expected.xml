@@ -1,0 +1,736 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Use single-argument log method instead of null/empty message"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(e, &quot;&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Explicitly logging exception message is redundant"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        Timber.tag(&quot;x&quot;).e(e.message)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="50"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s` requires `1` but format call supplies `0`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%s&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s %s` requires `2` but format call supplies `0`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%s %s&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="43"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s %s` requires `2` but format call supplies `0`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%s %s&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="43"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%1$d %1$s %2$c` requires `2` but format call supplies `2`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%1\$d %1\$s %2\$c&quot;, 1, &apos;c&apos;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="44"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%d %c` requires `2` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%d %c&quot;, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="45"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s %d` requires `2` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%s %d&quot;, &quot;a&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="46"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `x` requires `0` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(notAnException, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `1` requires `0` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;&quot; + 1, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="54"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `x` requires `0` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        listOf(1).forEach { Timber.tag(&quot;x&quot;).d(&quot;x&quot;, e) }"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="59"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%c`: conversion is &apos;`c`&apos;, received `long` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%c&quot;, n)"
+        errorLine2="                     ~">
+        <location
+            file="src/p/C.kt"
+            line="17"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%c`: conversion is &apos;`c`&apos;, received `long` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        if (n != null) tree.d(&quot;%c&quot;, n)"
+        errorLine2="                                    ~">
+        <location
+            file="src/p/C.kt"
+            line="18"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        dt.d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                   ~~~">
+        <location
+            file="src/p/C.kt"
+            line="23"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        DebugTree().d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                            ~~~">
+        <location
+            file="src/p/C.kt"
+            line="24"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.DebugTree().d(e, &quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                      ~~~">
+        <location
+            file="src/p/C.kt"
+            line="25"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        timber.log.Timber.DebugTree().d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                              ~~~">
+        <location
+            file="src/p/C.kt"
+            line="26"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.Forest.tag(&quot;x&quot;).d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                       ~~~">
+        <location
+            file="src/p/C.kt"
+            line="27"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;)?.d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                 ~~~">
+        <location
+            file="src/p/C.kt"
+            line="28"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        (Timber.tag(&quot;x&quot;) as Timber.Tree).d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                                 ~~~">
+        <location
+            file="src/p/C.kt"
+            line="29"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        re.d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                   ~~~">
+        <location
+            file="src/p/C.kt"
+            line="32"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).v(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                ~~~">
+        <location
+            file="src/p/C.kt"
+            line="36"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).i(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                ~~~">
+        <location
+            file="src/p/C.kt"
+            line="37"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).w(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                ~~~">
+        <location
+            file="src/p/C.kt"
+            line="38"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).e(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                ~~~">
+        <location
+            file="src/p/C.kt"
+            line="39"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).wtf(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/p/C.kt"
+            line="40"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `%d %c`: conversion is &apos;`c`&apos;, received `int` (argument #3 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%d %c&quot;, 1)"
+        errorLine2="                                   ~">
+        <location
+            file="src/p/C.kt"
+            line="45"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#2&apos; in `%s %d`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;%s %d&quot;, &quot;a&quot;)"
+        errorLine2="                                   ~~~">
+        <location
+            file="src/p/C.kt"
+            line="46"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;&quot; + 1, e)"
+        errorLine2="                          ~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="54"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;a&quot; + e)"
+        errorLine2="                          ~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="55"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="            fun m() = Timber.tag(&quot;x&quot;).d(&quot;x&quot; + e)"
+        errorLine2="                                        ~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="63"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.v(&quot;T&quot;, &quot;m&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="68"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.i(&quot;T&quot;, &quot;m&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="69"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.w(&quot;T&quot;, &quot;m&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="70"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.wtf(&quot;T&quot;, &quot;m&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="71"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.wtf(&quot;T&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="72"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.e(&quot;T&quot;, &quot;m&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="73"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.d(tag = &quot;T&quot;, msg = &quot;m&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="74"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        android.util.Log.d(&quot;T&quot;, &quot;m&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="75"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        fun local() { Timber.tag(&quot;x&quot;).d(String.format(&quot;%s&quot;, 1)) }"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="60"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        val r = Runnable { Timber.tag(&quot;x&quot;).d(&quot;%s&quot;.format(1)) }"
+        errorLine2="                                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="61"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        Timber.tag(&quot;x&quot;).e(e.message, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="51"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(notAnException, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        Timber.tag(&quot;x&quot;).d(&quot;&quot; + 1, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="54"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        listOf(1).forEach { Timber.tag(&quot;x&quot;).d(&quot;x&quot;, e) }"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/C.kt"
+            line="59"
+            column="29"/>
+    </issue>
+
+</issues>

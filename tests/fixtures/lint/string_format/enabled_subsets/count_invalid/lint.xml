@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <issue id="all" severity="ignore" />
+    <issue id="StringFormatCount" severity="warning" />
+    <issue id="StringFormatInvalid" severity="error" />
+    <issue id="PluralsCandidate" severity="warning" />
+</lint>

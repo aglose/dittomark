@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:x="urn:x">
+    <macro name="m1">@string/s</macro>
+    <macro name="m1">foo</macro>
+    <overlayable name="o1"/>
+    <overlayable name="o1"/>
+    <item type="macro" name="im">x</item>
+    <item type="macro" name="im">y</item>
+    <item type="foo" name="f">x</item>
+    <item type="foo" name="f">y</item>
+    <item type="public" name="p">x</item>
+    <item type="public" name="p">x</item>
+    <item type="sample" name="sm">x</item>
+    <item type="sample" name="sm">x</item>
+    <item type="styleable" name="st">x</item>
+    <item type="styleable" name="st">x</item>
+    <declare-styleable name="st"/>
+    <x:string name="xs">a</x:string>
+    <x:string name="xs">b</x:string>
+    <string-array name="arr"><item>a</item></string-array>
+    <integer-array name="arr"><item>1</item></integer-array>
+    <array name="arr"/>
+    <public name="pub" type="string"/>
+    <public name="pub" type="string"/>
+    <eat-comment name="ec"/>
+    <eat-comment name="ec"/>
+    <skip name="sk"/>
+    <skip name="sk"/>
+    <item type="string" name="s1" product="tablet">a</item>
+    <item type="string" name="s1">a</item>
+    <string name="s1">b</string>
+    <item type="&#115;tring" name="s2">a</item>
+    <string name="s2">b</string>
+    <item type="id" name="i1"/>
+    <id name="i1"/>
+</resources>

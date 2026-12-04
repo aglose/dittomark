@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`a` has already been defined in this `&lt;style>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;item name=&quot;a&quot;>2&lt;/item>"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="6"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="5"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`a` has already been defined in this `&lt;style>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;item name=&quot;a&quot;>2&lt;/item>"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="6"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="5"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`c.d` has already been defined in this `&lt;style>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;item name=&quot;c.d&quot;>2&lt;/item>"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="15"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="14"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`z` has already been defined in this `&lt;declare-styleable>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;attr name=&quot;z&quot; format=&quot;string&quot;/>"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="19"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="18"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`z` has already been defined in this `&lt;declare-styleable>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;enum name=&quot;z&quot;/>"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="20"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="18"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`y` has already been defined in this `&lt;declare-styleable>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;attr name=&quot;y&quot;/>"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="24"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="23"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`h` has already been defined in this `&lt;style>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="        &lt;item name=&quot;h&quot;>2&lt;/item>"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="39"
+            column="15"/>
+        <location
+            file="res/values/styles.xml"
+            line="38"
+            column="9"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`i` has already been defined in this `&lt;style>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;style name=&quot;S8&quot;>&lt;item name=&quot;i&quot;>1&lt;/item>&lt;item name=&quot;i&quot;>2&lt;/item>&lt;item name=&quot;i&quot;>3&lt;/item>&lt;/style>"
+        errorLine2="                                                  ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="47"
+            column="51"/>
+        <location
+            file="res/values/styles.xml"
+            line="47"
+            column="22"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`i` has already been defined in this `&lt;style>`"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;style name=&quot;S8&quot;>&lt;item name=&quot;i&quot;>1&lt;/item>&lt;item name=&quot;i&quot;>2&lt;/item>&lt;item name=&quot;i&quot;>3&lt;/item>&lt;/style>"
+        errorLine2="                                                                         ~~~~~~~~">
+        <location
+            file="res/values/styles.xml"
+            line="47"
+            column="74"/>
+        <location
+            file="res/values/styles.xml"
+            line="47"
+            column="22"
+            message="Previously defined here"/>
+    </issue>
+
+</issues>

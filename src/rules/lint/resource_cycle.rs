@@ -20,16 +20,18 @@
 //!   whenever that pass happens, which is whenever a cycle was found;
 //! - the sets of the depth-first search are shared between its starting points, and the nodes of
 //!   a found cycle are never taken off the `visiting` set;
-//! - a cycle is reported at the first reference lint recorded for its last member.
+//! - a cycle is reported at the first reference lint recorded for its last member;
+//! - attributes are asked by namespace (`android:color` of a color `<item>`, `android:font`,
+//!   and `tools:` attributes, which are skipped), values and texts are the DOM's (references
+//!   decoded), a text node runs across a processing instruction, and CDATA is not text;
+//! - in a layout or drawable file the attribute visitor also follows `@layout:id/x` (namespace
+//!   `layout`, type `id`): `id` is among the folder's related types;
+//! - `AaptCrash` looks at the first text child of the item only, and after a report stops.
 //!
 //! Not reproduced: `<string name="x">@string</string>` (a reference with nothing after the type)
-//! makes lint throw in `substring`; lintel reports nothing for it. And the order of a module's
-//! source sets, which lint takes from the build (main first) and lintel from their paths: it
-//! decides which of two definitions of one resource a cycle is reported at.
+//! makes lint throw in `substring`; lintel reports nothing for it.
 
 use crate::rules::prelude::*;
-use std::borrow::Cow;
-use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub const IMPLEMENTED: bool = true;
@@ -85,16 +87,19 @@ impl LintCheck for Check {
     }
 
     fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
-        // The resource type a file of this folder is, which is also the only type of reference
-        // the attribute visitor follows in it. Values files have none: there the elements say.
-        let primary: &[u8] = match f.kind {
-            XmlKind::Layout => b"layout",
-            XmlKind::Drawable => b"drawable",
-            XmlKind::Color => b"color",
-            XmlKind::Font => b"font",
-            _ => b"",
+        // The types the attribute visitor follows in a file of this folder
+        // (`FolderTypeRelationship.getRelatedResourceTypes`): the folder's own, which a value
+        // must name right after its `@`, and for layouts and drawables also `id`, which a value
+        // such as `@layout:id/x` (namespace `layout`, type `id`) reaches. Values files have
+        // none: there the elements say.
+        let (primary, with_id): (&[u8], bool) = match f.kind {
+            XmlKind::Layout => (b"layout", true),
+            XmlKind::Drawable => (b"drawable", true),
+            XmlKind::Color => (b"color", false),
+            XmlKind::Font => (b"font", false),
+            _ => (b"", false),
         };
-        let stem = f.stem().as_bytes();
+        let stem = base_name(f.path);
         for e in f.elems() {
             // lint visits an element, then its attributes, then its children: the element's
             // index, then what was seen on it, is that order.
@@ -109,20 +114,20 @@ impl LintCheck for Check {
                 b"style" => style(f, e, seq, out),
                 b"include" => {
                     if let Some(a) = f.attr(e, b"layout") {
-                        let v = f.attr_value(a);
+                        let v = f.value(a);
                         if v.starts_with(b"@layout/") {
                             // The whole value is handed on, so it never equals the layout's name
                             // here; the attribute visitor below reports the self include.
-                            reference(e, a.name_start, b"layout", stem, v, seq, out);
+                            reference(e, a.name_start, b"layout", stem, &v, seq, out);
                         }
                     }
                 }
                 tag @ (b"color" | b"string" | b"dimen") => value_text(f, e, tag, seq, out),
                 b"font" => {
-                    if let Some(a) = f.android(e, b"font") {
-                        let v = f.attr_value(a);
+                    if let Some(a) = f.attr_uri(e, ANDROID_URI, b"font") {
+                        let v = f.value(a);
                         if v.starts_with(b"@font/") {
-                            reference(e, a.name_start, b"font", stem, &trim(v)[6..], seq, out);
+                            reference(e, a.name_start, b"font", stem, &java_trim(&v)[6..], seq, out);
                         }
                     }
                 }
@@ -131,19 +136,32 @@ impl LintCheck for Check {
             if primary.is_empty() {
                 continue;
             }
-            for a in f.attrs(e) {
-                let v = f.attr_value(a);
-                if v.len() <= primary.len() + 1 || v[0] != b'@' || !v[1..].starts_with(primary) {
+            // lint meets an element's attributes in the order of their names, after the element.
+            for (rank, a) in f.attrs_lint_order(e).enumerate() {
+                let raw = f.attr_value(a);
+                // Cheap test on the bytes first: a reference starts with `@` (or a reference to
+                // a character that is one).
+                if raw.first() != Some(&b'@') && raw.first() != Some(&b'&') {
                     continue;
                 }
-                let Some((ty, name)) = parse_url(v) else { continue };
-                if ty != primary || f.prefix(a) == b"tools" {
+                let v = f.value(a);
+                if v.len() < primary.len() + 1 || v[0] != b'@' || !v[1..].starts_with(primary) {
+                    // (`@+id/` and `@id/` never start with a folder's type.)
                     continue;
                 }
-                // lint meets an element's attributes in the order of their names (its DOM keeps
-                // them sorted), after the element itself.
-                let rank = f.attrs(e).iter().filter(|o| f.attr_name(o) < f.attr_name(a)).count() as u64;
-                reference(e, a.name_start, primary, stem, name, seq | 0x8000 | rank, out);
+                let Some(url) = parse_ref(&v) else { continue };
+                let ty: &[u8] = if url.ty == primary {
+                    primary
+                } else if with_id && url.ty == b"id" {
+                    b"id"
+                } else {
+                    continue;
+                };
+                // tools: attributes (`tools:showIn`) are not references, by namespace.
+                if f.attr_ns_uri(e, a) == Some(TOOLS_URI) {
+                    continue;
+                }
+                reference(e, a.name_start, ty, stem, url.name, seq | 0x8000 | rank as u64, out);
             }
         }
     }
@@ -157,11 +175,10 @@ impl LintCheck for Check {
         if facts.is_empty() {
             return;
         }
-        // lint's order: a module at a time, folders by name, files by name, then as visited.
+        // lint's order: a module at a time, its source sets, folders by name, files by name,
+        // then as visited in the file.
         let mut refs: Vec<&Fact> = facts.iter().collect();
-        refs.sort_by(|x, y| {
-            p.module(x.file).cmp(&p.module(y.file)).then_with(|| visit_order(p.path(x.file), p.path(y.file))).then(x.n.cmp(&y.n))
-        });
+        refs.sort_by_key(|r| (p.module(r.file), p.lint_rank(r.file), r.n));
         let mut start = 0;
         while start < refs.len() {
             let module = p.module(refs[start].file);
@@ -195,32 +212,39 @@ fn reference(e: u32, off: u32, ty: &[u8], from: &[u8], to: &[u8], seq: u64, out:
 }
 
 /// `<item android:color="@color/x">` in a color file, `<item android:drawable="@drawable/x">` in
-/// a drawable file: reported at the element.
+/// a drawable file (`getAttributeNS(ANDROID_URI, …)`): reported at the element.
 fn file_item(f: &XmlFile, e: u32, ty: &[u8], prefix: &[u8], stem: &[u8], seq: u64, out: &mut Sink) {
-    if let Some(v) = f.android_str(e, ty) {
+    if let Some(a) = f.attr_uri(e, ANDROID_URI, ty) {
+        let v = f.value(a);
         if v.starts_with(prefix) {
             reference(e, f.elem(e).start, ty, stem, &v[prefix.len()..], seq, out);
         }
     }
 }
 
+/// The element's text children (not CDATA), each with its value.
+fn text_children<'a>(f: &'a XmlFile, e: u32) -> impl Iterator<Item = (TextNode, std::borrow::Cow<'a, [u8]>)> + 'a {
+    f.text_nodes(e).filter(|n| !n.cdata).map(move |n| {
+        let value = f.node_value(&n);
+        (n, value)
+    })
+}
+
 /// `<item type="string" name="a">@string/b</item>`: an alias. lint records it without asking
 /// whether it points at itself.
 fn alias_item(f: &XmlFile, e: u32, seq: u64, out: &mut Sink) {
-    let Some(ty) = f.attr_str(e, b"type") else { return };
-    if !is_resource_type(ty) {
+    let Some(ty) = f.value_of(e, b"type") else { return };
+    if !is_resource_type(&ty) {
         return;
     }
-    let Some(name) = f.attr_str(e, b"name") else { return };
-    let mut k = 0;
-    text_nodes(f, e, |off, raw| {
-        let text = decode(raw);
-        if text.first() == Some(&b'@') && text[1..].starts_with(ty) {
-            out.fact(REFERENCE, e, off, ty, name, trim(&text), seq | k);
+    let Some(name) = f.value_of(e, b"name") else { return };
+    for (k, (node, text)) in text_children(f, e).enumerate() {
+        if text.first() == Some(&b'@') && text[1..].starts_with(&ty) {
+            // Where lint's `getLocation(textNode)` puts it.
+            let off = f.text_location(&node).off;
+            out.fact(REFERENCE, e, off, &ty, &name, java_trim(&text), seq | k as u64);
         }
-        k += 1;
-        true
-    });
+    }
 }
 
 /// `<color name="a">@color/b</color>`, and the same for `string` and `dimen`.
@@ -229,34 +253,32 @@ fn value_text(f: &XmlFile, e: u32, tag: &[u8], seq: u64, out: &mut Sink) {
     if el.content_end == el.open_end {
         return;
     }
-    let mut k = 0;
-    text_nodes(f, e, |off, raw| {
-        let text = decode(raw);
+    for (k, (node, text)) in text_children(f, e).enumerate() {
         if text.first() == Some(&b'@') && text[1..].starts_with(tag) {
-            let t = trim(&text);
+            let off = f.text_location(&node).off;
+            let t = java_trim(&text);
             // lint takes what follows `@color/` by position; with nothing there it throws.
             if t.len() >= tag.len() + 2 {
-                reference(e, off, tag, f.attr_str(e, b"name").unwrap_or(b""), &t[tag.len() + 2..], seq | k, out);
+                let name = f.value_of(e, b"name").unwrap_or_default();
+                reference(e, off, tag, &name, &t[tag.len() + 2..], seq | k as u64, out);
             }
         }
-        k += 1;
-        true
-    });
+    }
 }
 
 fn style(f: &XmlFile, e: u32, seq: u64, out: &mut Sink) {
     let name_attr = f.attr(e, b"name");
     let parent_attr = f.attr(e, b"parent");
     if let (Some(pa), Some(na)) = (parent_attr, name_attr) {
-        let (name, parent) = (f.attr_value(na), f.attr_value(pa));
-        if parent.starts_with(b"@style/") && parent[7..].starts_with(name) && parent[7 + name.len()..].starts_with(b".") {
+        let (name, parent) = (f.value(na), f.value(pa));
+        if parent.starts_with(b"@style/") && parent[7..].starts_with(&name) && parent[7 + name.len()..].starts_with(b".") {
             out.report_attr(
                 &RESOURCE_CYCLE,
                 e,
                 pa,
                 format!(
                     "Potential cycle: `{}` is the implied parent of `{}` and this defines the opposite",
-                    String::from_utf8_lossy(name),
+                    String::from_utf8_lossy(&name),
                     String::from_utf8_lossy(&parent[7..])
                 ),
             );
@@ -266,54 +288,48 @@ fn style(f: &XmlFile, e: u32, seq: u64, out: &mut Sink) {
         if !parent.is_empty() && !parent.starts_with(b"@android:style/") {
             let parent_name = match parent.iter().rposition(|&b| b == b'/') {
                 Some(i) => &parent[i + 1..],
-                None => parent,
+                None => &parent[..],
             };
-            reference(e, pa.name_start, b"style", name, parent_name, seq, out);
-            if parent[0] == b'@' && !contains(parent, b"style/") {
+            reference(e, pa.name_start, b"style", &name, parent_name, seq, out);
+            if parent[0] == b'@' && !contains(&parent, b"style/") {
                 out.report_attr(&RESOURCE_CYCLE, e, pa, INVALID_PARENT_MESSAGE);
                 out.fact(INVALID_PARENT, e, pa.name_start, b"", b"", b"", 0);
             }
         }
     } else if let Some(na) = name_attr {
         // No parent attribute: `A.B` extends `A`.
-        let name = f.attr_value(na);
+        let name = f.value(na);
         if let Some(i) = name.iter().rposition(|&b| b == b'.') {
             if i > 0 {
-                out.fact(REFERENCE, e, na.name_start, b"style", name, &name[..i], seq);
+                out.fact(REFERENCE, e, na.name_start, b"style", &name, &name[..i], seq);
             }
         }
     }
     for item in f.children(e) {
-        if f.attr_str(item, b"name") == Some(b"android:id") {
+        if f.value_of(item, b"name").as_deref() == Some(b"android:id") {
             crash_item(f, item, out);
         }
     }
 }
 
-/// `<item name="android:id">@+id/x</item>` in a style.
+/// `<item name="android:id">@+id/x</item>` in a style. lint looks at the first text child only
+/// (CDATA is not text): at its first character, anything but `@+id/` ends the look, and after a
+/// report the next character, `+`, ends it too.
 fn crash_item(f: &XmlFile, item: u32, out: &mut Sink) {
-    text_nodes(f, item, |_, raw| {
-        if raw.is_empty() {
-            return true;
-        }
-        let text = decode(raw);
-        // Anything else at the start of a text node, whitespace included, ends lint's look at
-        // the item.
-        if !text.starts_with(b"@+id/") {
-            return false;
-        }
-        let name = String::from_utf8_lossy(&trim(&text)[5..]).into_owned();
-        out.report_elem(
-            &AAPT_CRASH,
-            f,
-            item,
-            format!(
-                "This construct can potentially crash `aapt` during a build. Change `@+id/{name}` to `@id/{name}` and define the id explicitly using `<item type=\"id\" name=\"{name}\"/>` instead."
-            ),
-        );
-        // The next character is `+`, which ends the scan of this node; later nodes are scanned.
-        true
-    });
+    let Some(node) = f.text_nodes(item).find(|n| !n.cdata) else { return };
+    let text = f.node_value(&node);
+    if !text.starts_with(b"@+id/") {
+        return;
+    }
+    let name = String::from_utf8_lossy(&java_trim(&text)[5..]).into_owned();
+    out.report_elem(
+        &AAPT_CRASH,
+        f,
+        item,
+        format!(
+            "This construct can potentially crash `aapt` during a build. Change `@+id/{name}` to `@id/{name}` and define the id explicitly using `<item type=\"id\" name=\"{name}\"/>` instead."
+        ),
+    );
 }
 
 /// Find the cycles among one module's references and report them. Whether there were any.
@@ -400,175 +416,21 @@ fn dfs<'a>(
     None
 }
 
-/// The order in which lint visits two resource files: folders sorted by name (`values` before
-/// `values-v21`), then the files of a folder sorted by name.
-pub(super) fn visit_order(a: &str, b: &str) -> Ordering {
-    fn split(p: &str) -> (&str, &str) {
-        match p.rfind('/') {
-            Some(i) => (&p[..i], &p[i + 1..]),
-            None => ("", p),
-        }
+/// `Lint.getBaseName` of a file: its name up to the first dot (unless the name starts with one).
+fn base_name(path: &str) -> &[u8] {
+    let file = path.rsplit('/').next().unwrap_or(path);
+    match file.find('.') {
+        Some(i) if i > 0 => file[..i].as_bytes(),
+        _ => file.as_bytes(),
     }
-    if a == b {
-        return Ordering::Equal;
-    }
-    split(a).cmp(&split(b))
-}
-
-/// The text nodes directly inside an element, as a DOM has them: runs of characters between
-/// child elements, comments, processing instructions and CDATA sections (which are nodes of
-/// their own, and not text to lint). `each` gets a node's offset and raw text, and says whether
-/// to go on.
-pub(super) fn text_nodes(f: &XmlFile, e: u32, mut each: impl FnMut(u32, &[u8]) -> bool) {
-    let el = f.elem(e);
-    let (mut i, end) = (el.open_end as usize, el.content_end as usize);
-    let src = f.src;
-    let mut child = e + 1;
-    while i < end {
-        let j = src[i..end].iter().position(|&b| b == b'<').map_or(end, |d| i + d);
-        if j > i && !each(i as u32, &src[i..j]) {
-            return;
-        }
-        if j >= end {
-            break;
-        }
-        let rest = &src[j..end];
-        let skip = |close: &[u8]| rest.windows(close.len()).position(|w| w == close).map_or(end, |d| j + d + close.len());
-        i = if rest.starts_with(b"<!--") {
-            skip(b"-->")
-        } else if rest.starts_with(b"<![CDATA[") {
-            skip(b"]]>")
-        } else if rest.starts_with(b"<?") {
-            skip(b"?>")
-        } else if rest.starts_with(b"<!") {
-            skip(b">")
-        } else if child < el.end && f.elem(child).start as usize == j {
-            let c = f.elem(child);
-            child = c.end;
-            c.close_end as usize
-        } else {
-            j + 1
-        };
-    }
-}
-
-/// Text as a DOM gives it: character and predefined entity references replaced.
-pub(super) fn decode(raw: &[u8]) -> Cow<'_, [u8]> {
-    if !raw.contains(&b'&') {
-        return Cow::Borrowed(raw);
-    }
-    let mut out = Vec::with_capacity(raw.len());
-    let mut i = 0;
-    while i < raw.len() {
-        if raw[i] == b'&' {
-            if let Some(len) = raw[i..].iter().take(12).position(|&b| b == b';') {
-                let name = &raw[i + 1..i + len];
-                let ch = match name {
-                    b"amp" => Some('&'),
-                    b"lt" => Some('<'),
-                    b"gt" => Some('>'),
-                    b"quot" => Some('"'),
-                    b"apos" => Some('\''),
-                    [b'#', b'x', hex @ ..] => std::str::from_utf8(hex).ok().and_then(|h| u32::from_str_radix(h, 16).ok()).and_then(char::from_u32),
-                    [b'#', dec @ ..] => std::str::from_utf8(dec).ok().and_then(|d| d.parse().ok()).and_then(char::from_u32),
-                    _ => None,
-                };
-                if let Some(ch) = ch {
-                    out.extend_from_slice(ch.encode_utf8(&mut [0; 4]).as_bytes());
-                    i += len + 1;
-                    continue;
-                }
-            }
-        }
-        out.push(raw[i]);
-        i += 1;
-    }
-    Cow::Owned(out)
-}
-
-/// Java's `String.trim`: characters up to and including the space are whitespace.
-pub(super) fn trim(mut t: &[u8]) -> &[u8] {
-    while let [first, rest @ ..] = t {
-        if *first <= b' ' {
-            t = rest;
-        } else {
-            break;
-        }
-    }
-    while let [rest @ .., last] = t {
-        if *last <= b' ' {
-            t = rest;
-        } else {
-            break;
-        }
-    }
-    t
 }
 
 fn contains(hay: &[u8], needle: &[u8]) -> bool {
     hay.windows(needle.len()).any(|w| w == needle)
 }
 
-/// `ResourceUrl.parse`, as far as its type and name: `@[+][*][namespace:]type/name` or
-/// `?[namespace:][type/]name`. The parser takes the first `/` as the end of the type and the first
-/// `:` as the end of the namespace, in either order, and the name is what follows the later one.
-pub(super) fn parse_url(url: &[u8]) -> Option<(&[u8], &[u8])> {
-    let len = url.len();
-    let mut pos = 1;
-    let theme = match *url.first()? {
-        b'?' => true,
-        b'@' => {
-            if *url.get(pos)? == b'+' {
-                pos += 1;
-            }
-            false
-        }
-        _ => return None,
-    };
-    if *url.get(pos)? == b'*' {
-        pos += 1;
-    }
-    let mut name_begin = pos;
-    let mut ty: Option<(usize, usize)> = None;
-    let mut namespace = false;
-    while (ty.is_none() || !namespace) && pos < len {
-        match url[pos] {
-            b'/' if ty.is_none() => {
-                ty = Some((name_begin, pos));
-                name_begin = pos + 1;
-            }
-            b':' if !namespace => {
-                if name_begin == pos {
-                    return None;
-                }
-                namespace = true;
-                name_begin = pos + 1;
-            }
-            b'[' => {
-                while url[pos] != b']' && pos < len - 1 {
-                    pos += 1;
-                }
-            }
-            _ => {}
-        }
-        pos += 1;
-    }
-    if len <= name_begin {
-        return None;
-    }
-    let name = &url[name_begin..];
-    match ty {
-        Some((s, e)) if e > s => {
-            let ty = &url[s..e];
-            is_resource_type(ty).then_some((ty, name))
-        }
-        _ if theme => Some((b"attr", name)),
-        _ => None,
-    }
-}
-
 /// `ResourceType.fromXmlValue(…) != null`.
-pub(super) fn is_resource_type(ty: &[u8]) -> bool {
+fn is_resource_type(ty: &[u8]) -> bool {
     matches!(
         ty,
         b"anim"
@@ -635,32 +497,3 @@ fn display_name(ty: &[u8]) -> &'static str {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn urls() {
-        let name = |u: &'static [u8]| parse_url(u).map(|(ty, name)| (std::str::from_utf8(ty).unwrap(), std::str::from_utf8(name).unwrap()));
-        assert_eq!(name(b"@layout/main"), Some(("layout", "main")));
-        assert_eq!(name(b"@+id/x"), Some(("id", "x")));
-        assert_eq!(name(b"@+android:id/x"), Some(("id", "x")));
-        assert_eq!(name(b"@*android:id/x"), Some(("id", "x")));
-        assert_eq!(name(b"@dimen/pkg:named"), Some(("dimen", "named")));
-        assert_eq!(name(b"?attr/x"), Some(("attr", "x")));
-        assert_eq!(name(b"?x"), Some(("attr", "x")));
-        assert_eq!(name(b"@macro/x"), Some(("macro", "x")));
-        for bad in [&b"foo"[..], b"@", b"@+", b"@id", b"@string/", b"@:id/x", b"@foo/bar", b"@declare-styleable/x", b"@{a.b}"] {
-            assert_eq!(parse_url(bad), None, "{}", String::from_utf8_lossy(bad));
-        }
-    }
-
-    #[test]
-    fn order_and_text() {
-        assert_eq!(visit_order("res/values/a.xml", "res/values-v21/a.xml"), Ordering::Less);
-        assert_eq!(visit_order("res/layout/z.xml", "res/values/a.xml"), Ordering::Less);
-        assert_eq!(visit_order("res/values/b.xml", "res/values/a.xml"), Ordering::Greater);
-        assert_eq!(&*decode(b"&#64;color/a&amp;b&#x32;"), b"@color/a&b2");
-        assert_eq!(trim(b" \n@a \t"), b"@a");
-    }
-}

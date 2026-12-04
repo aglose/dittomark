@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r1&quot;>&lt;!-- c -->@color/x&lt;/string>"
+        errorLine2="                                ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="3"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r2&quot;>   @color/x&lt;/string>"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="4"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r3&quot;>&amp;#64;color/x&lt;/string>"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="5"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r4&quot;>&lt;![CDATA[@color/x]]&gt;&lt;/string>"
+        errorLine2="                               ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="6"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="        @color/x"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@dimen/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;dimen name=&quot;r6&quot;>&lt;b/>@color/x&lt;/dimen>"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="10"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@array/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string-array name=&quot;r9&quot;>@string/x&lt;/string-array>"
+        errorLine2="                            ~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="13"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@styleable/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;declare-styleable name=&quot;r11&quot;>@attr/x&lt;/declare-styleable>"
+        errorLine2="                                  ~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="15"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;item type=&quot;string&quot; name=&quot;r12&quot;>@color/x&lt;/item>"
+        errorLine2="                                   ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="16"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@drawable/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;item type=&quot;drawable&quot; name=&quot;r14&quot;>@layout/x&lt;/item>"
+        errorLine2="                                     ~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="18"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r17&quot;>@android:color/x&lt;/string>"
+        errorLine2="                       ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="21"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r19&quot;>@color/x&lt;!-- c -->&lt;/string>"
+        errorLine2="                       ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="23"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r21&quot;> &amp;#64;color/x&lt;/string>"
+        errorLine2="                        ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="25"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r22&quot;>@color/x&lt;b>@string/y&lt;/b>&lt;/string>"
+        errorLine2="                       ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="26"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r23&quot;>&lt;![CDATA[  @color/x]]&gt;&lt;/string>"
+        errorLine2="                                  ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="27"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r26&quot;>@+color/x&lt;/string>"
+        errorLine2="                       ~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="30"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r27&quot;>@*android:color/x&lt;/string>"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="31"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@bool/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;bool name=&quot;r28&quot;>@integer/x&lt;/bool>"
+        errorLine2="                     ~~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="32"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@plurals/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;plurals name=&quot;r30&quot;>@string/x&lt;/plurals>"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="34"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ReferenceType"
+        severity="Fatal"
+        message="Unexpected resource reference type; expected value of type `@string/`"
+        category="Correctness"
+        priority="8"
+        summary="Incorrect reference types"
+        explanation="When you generate a resource alias, the resource you are pointing to must be of the same type as the alias"
+        errorLine1="    &lt;string name=&quot;r31&quot;>  @color/x&lt;/string>"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="res/values/text.xml"
+            line="35"
+            column="26"/>
+    </issue>
+
+</issues>

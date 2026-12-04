@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">%d apples</string>
+    <string name="b">%1$s and %3$s</string>
+    <string name="c">%1$d pears</string>
+</resources>

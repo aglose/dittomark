@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w1"><!-- a > b -->@color/w1</color>
+    <color name="w2"><!-- x>y -->@color/w3</color>
+    <color name="w3"><b attr=">">t</b>@color/w2</color>
+    <item type="color" name="w4"><!--
+      > -->@color/w5</item>
+    <color name="w5">@color/w4</color>
+    <string name="w6">&#64;string/w6</string>
+    <string name="w7">&#x40;string/w8</string>
+    <string name="w8">@string/w7</string>
+    <dimen name="w9"><?pi x?>@dimen/w9</dimen>
+    <style name="T1" parent="T2" />
+    <style name="T2" parent="@style/T3" />
+    <style name="T3" parent="T1" />
+    <style name="T&#52;" parent="&#64;style/T4" />
+</resources>

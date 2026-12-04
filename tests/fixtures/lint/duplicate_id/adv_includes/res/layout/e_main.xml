@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:id="@+id/two" />
+    <include layout="@layout/e_menu" />
+    <include layout="@layout/e_xml" />
+    <include layout="@layout/e_draw" />
+    <include layout="@layout/e_menu" />
+</merge>

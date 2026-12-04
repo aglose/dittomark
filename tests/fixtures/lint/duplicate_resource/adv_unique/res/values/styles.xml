@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="S1">
+        <!-- c -->
+        <item name="a" tools:name="q">1</item>
+        <item name="a">2</item>
+    </style>
+    <style name="S2">
+        <item>no name</item>
+        <item name="b">1</item>
+        <item name="b">2</item>
+    </style>
+    <style name="S3">
+        <item name="c&#46;d">1</item>
+        <item name="c.d">2</item>
+    </style>
+    <declare-styleable name="DS1">
+        <attr name="z"/>
+        <attr name="z" format="string"/>
+        <enum name="z"/>
+    </declare-styleable>
+    <declare-styleable name="DS2">
+        <item type="attr" name="y"/>
+        <attr name="y"/>
+    </declare-styleable>
+    <style name="S4">
+        <item type="dimen" name="e">1dp</item>
+        <item name="e">2</item>
+    </style>
+    <style name="S5">
+        <item name="f">1</item>
+    </style>
+    <style name="S6">
+        <item name="g" product="x">1</item>
+        <item name="g">2</item>
+    </style>
+    <style name="S7">
+        <item name="h" type="">1</item>
+        <item name="h">2</item>
+        <item tools:name="h">3</item>
+    </style>
+    <declare-styleable name="DS3">
+        <eat-comment/>
+        <attr name="w"/>
+        <attr name="w"/>
+    </declare-styleable>
+    <style name="S8"><item name="i">1</item><item name="i">2</item><item name="i">3</item></style>
+</resources>

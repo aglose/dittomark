@@ -13,6 +13,7 @@
 //!
 //! What lint does and this file therefore does too:
 //! - the attribute is found by its local name: `app:id` and a bare `id` count like `android:id`;
+//! - ids and `layout` values are the DOM's: references decoded (`&#64;+id/a` is `@+id/a`);
 //! - an element's attributes are met in the order of their names, not as written;
 //! - an `<include>`'s own id is not recorded, but is reported if it repeats a recorded one;
 //! - an included layout is looked up by file name among every file that has ids or includes,
@@ -24,7 +25,7 @@
 //!
 //! Not reproducible: when an include can mean several same-named files (none in the including
 //! file's own folder), lint takes them in the iteration order of a `HashMap` keyed by `File`,
-//! which depends on the absolute path of the checkout. lintel takes them in path order. The
+//! which depends on the absolute path of the checkout. lintel takes them in lint's visiting order. The
 //! order matters only if those variants in turn include a common layout.
 
 use crate::rules::prelude::*;
@@ -65,7 +66,7 @@ const INCLUDE: u16 = 2;
 
 thread_local! {
     /// The ids met so far in the file being checked: the hash of the value, and the attribute
-    /// (its index in the document) and element that had it. Kept between files to keep its
+    /// (the offset of its name) and element that had it. Kept between files to keep its
     /// allocation.
     static FILE_IDS: RefCell<HashMap<u64, (u32, u32), crate::rules::IdHash>> = RefCell::new(HashMap::default());
 }
@@ -98,34 +99,33 @@ impl LintCheck for Check {
                 }
                 let name = f.name(e);
                 if local_name(name) == b"include" {
-                    // Not in the android: namespace.
-                    if let Some(layout) = f.attr_str(e, b"layout") {
+                    // Not in the android: namespace; the DOM's value.
+                    if let Some(layout) = f.value_of(e, b"layout") {
                         if let Some(target) = layout.strip_prefix(b"@layout/") {
                             out.fact(INCLUDE, e, el.start, target, b"", b"", 0);
                         }
                     }
                 }
-                let mut first: Option<u32> = None;
-                let mut more = false;
-                for i in el.attr_start..el.attr_end {
-                    let n = f.attr_name(&f.doc.attrs[i as usize]);
-                    if n.ends_with(b"id") && (n.len() == 2 || n[n.len() - 3] == b':') {
-                        if first.is_none() {
-                            first = Some(i);
-                        } else {
-                            more = true;
-                        }
+                // Attributes whose local name (or, without a prefix, name) is `id`.
+                let is_id = |a: &Attr| {
+                    let n = f.attr_name(a);
+                    n.ends_with(b"id") && (n.len() == 2 || n[n.len() - 3] == b':')
+                };
+                let mut count = 0;
+                let mut first: Option<&Attr> = None;
+                for a in f.attrs(e) {
+                    if is_id(a) {
+                        count += 1;
+                        first.get_or_insert(a);
                     }
                 }
                 let Some(first) = first else { continue };
-                if !more {
+                if count == 1 {
                     id_attribute(f, e, first, &mut ids, out);
                 } else {
                     // Several id attributes on one element: lint meets them sorted by name.
-                    let mut all: Vec<u32> = (el.attr_start..el.attr_end).filter(|&i| f.local(&f.doc.attrs[i as usize]) == b"id").collect();
-                    all.sort_by_key(|&i| f.attr_name(&f.doc.attrs[i as usize]));
-                    for i in all {
-                        id_attribute(f, e, i, &mut ids, out);
+                    for a in f.attrs_lint_order(e).filter(|a| is_id(a)) {
+                        id_attribute(f, e, a, &mut ids, out);
                     }
                 }
             }
@@ -160,9 +160,12 @@ fn local_name(name: &[u8]) -> &[u8] {
 }
 
 /// `visitAttribute` in lint's first phase.
-fn id_attribute(f: &XmlFile, e: u32, attr: u32, ids: &mut HashMap<u64, (u32, u32), crate::rules::IdHash>, out: &mut Sink) {
-    let a = &f.doc.attrs[attr as usize];
-    let id = f.attr_value(a);
+fn id_attribute(f: &XmlFile, e: u32, a: &Attr, ids: &mut HashMap<u64, (u32, u32), crate::rules::IdHash>, out: &mut Sink) {
+    // The attribute is known by where its name starts.
+    let attr = a.name_start;
+    // The DOM's value: references decoded.
+    let id = f.value(a);
+    let id = &id[..];
     let owner = f.name(e);
     let parent = f.parent(e);
     let parent_is = |names: &[&[u8]]| parent.is_some_and(|p| names.contains(&f.name(p)));
@@ -195,7 +198,8 @@ fn id_attribute(f: &XmlFile, e: u32, attr: u32, ids: &mut HashMap<u64, (u32, u32
     loop {
         match ids.get(&key) {
             Some(&(first, first_elem)) => {
-                if f.attr_value(&f.doc.attrs[first as usize]) != id {
+                let first_attr = f.attrs(first_elem).iter().find(|o| o.name_start == first);
+                if first_attr.is_none_or(|o| f.value(o).as_ref() != id) {
                     key = key.wrapping_add(1);
                     continue;
                 }
@@ -272,9 +276,9 @@ impl<'a> Graph<'a> {
                 nodes[n].ids.insert(p.s(fact.a));
             }
         }
-        // Same-named files, in path order (lint: in the order of a hash map of files).
+        // Same-named files, in lint's visiting order (lint: in the order of a hash map of files).
         let mut order: Vec<usize> = (0..nodes.len()).collect();
-        order.sort_by(|&x, &y| super::resource_cycle::visit_order(p.path(nodes[x].file), p.path(nodes[y].file)));
+        order.sort_by(|&x, &y| p.lint_rank(nodes[x].file).cmp(&p.lint_rank(nodes[y].file)));
         let mut by_name: HashMap<&str, Vec<usize>> = HashMap::new();
         for &n in &order {
             by_name.entry(nodes[n].name).or_default().push(n);
@@ -362,8 +366,8 @@ impl<'a> Graph<'a> {
         let mut seen = vec![false; self.nodes.len()];
         let mut stack = Vec::new();
         self.find_id(layout, id, &id_text, &mut stack, &mut seen, &mut occurrences);
-        // By length, then by text.
-        occurrences.sort_by(|x, y| x.encode_utf16().count().cmp(&y.encode_utf16().count()).then_with(|| x.cmp(y)));
+        // By length, then by text (Java's `String.compareTo`: UTF-16 units).
+        occurrences.sort_by(|x, y| x.encode_utf16().count().cmp(&y.encode_utf16().count()).then_with(|| x.encode_utf16().cmp(y.encode_utf16())));
         let message = format!("Duplicate id {id_text}, defined or included multiple times in {}: [{}]", node.display, occurrences.join(", "));
         // lint's second pass leaves the report at the last include of that name in the file.
         let at = self.include_facts.iter().rev().find(|f| f.file == node.file && p.s(f.a) == included_name.as_bytes());

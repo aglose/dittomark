@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="big">%1$s</string>
+    <string name="skip">%1$d</string>
+    <string name="after">%1$s</string>
+</resources>

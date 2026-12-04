@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:t="http://schemas.android.com/tools" t:locale="de">
+    <string name="de_prefix">%d Dateien</string>
+</resources>

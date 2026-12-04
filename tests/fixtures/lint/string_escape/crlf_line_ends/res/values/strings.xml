@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">first
+   second
+  it's</string>
+    <string name="b"><![CDATA[x
+y's]]></string>
+    <string name="c">
+
+   z's</string>
+    <string name="d">\u12
+G4</string>
+    <string name="e"><b>x</b>
+  it's</string>
+</resources>

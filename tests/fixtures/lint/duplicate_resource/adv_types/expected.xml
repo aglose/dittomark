@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`m1` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;macro name=&quot;m1&quot;>foo&lt;/macro>"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="4"
+            column="12"/>
+        <location
+            file="res/values/types.xml"
+            line="3"
+            column="12"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`o1` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;overlayable name=&quot;o1&quot;/>"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="6"
+            column="18"/>
+        <location
+            file="res/values/types.xml"
+            line="5"
+            column="18"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`st` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;item type=&quot;styleable&quot; name=&quot;st&quot;>x&lt;/item>"
+        errorLine2="                           ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="16"
+            column="28"/>
+        <location
+            file="res/values/types.xml"
+            line="15"
+            column="28"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`st` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;declare-styleable name=&quot;st&quot;/>"
+        errorLine2="                       ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="17"
+            column="24"/>
+        <location
+            file="res/values/types.xml"
+            line="15"
+            column="28"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`xs` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;x:string name=&quot;xs&quot;>b&lt;/x:string>"
+        errorLine2="              ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="19"
+            column="15"/>
+        <location
+            file="res/values/types.xml"
+            line="18"
+            column="15"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`arr` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;integer-array name=&quot;arr&quot;>&lt;item>1&lt;/item>&lt;/integer-array>"
+        errorLine2="                   ~~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="21"
+            column="20"/>
+        <location
+            file="res/values/types.xml"
+            line="20"
+            column="19"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`arr` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;array name=&quot;arr&quot;/>"
+        errorLine2="           ~~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="22"
+            column="12"/>
+        <location
+            file="res/values/types.xml"
+            line="20"
+            column="19"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`s1` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;s1&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="31"
+            column="13"/>
+        <location
+            file="res/values/types.xml"
+            line="30"
+            column="25"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`s2` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;s2&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="33"
+            column="13"/>
+        <location
+            file="res/values/types.xml"
+            line="32"
+            column="30"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`i1` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;id name=&quot;i1&quot;/>"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="res/values/types.xml"
+            line="35"
+            column="9"/>
+        <location
+            file="res/values/types.xml"
+            line="34"
+            column="21"
+            message="Previously defined here"/>
+    </issue>
+
+</issues>

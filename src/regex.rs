@@ -19,12 +19,14 @@
 //! sees a non-spacing mark after a letter or digit as part of the word); case-insensitivity is
 //! ASCII-only unless `(?u)`, and then uses Java's simple case mappings; `\p{…}` has Java's
 //! categories (`Lu`, `L`, `IsL`, `gc=Lu`, …), POSIX classes (`Alpha`, `Punct`: ASCII unless
-//! `(?U)`), binary properties (`IsAlphabetic`, `IsWhite_Space`, …) and `java…` methods, all from
-//! JDK 21's `Character` tables. Flags: `i m s d u x U` inline, and `with_flags` for Java's
-//! `Pattern.compile(p, flags)` (with `LITERAL`).
+//! `(?U)`), binary properties (`IsAlphabetic`, `IsWhite_Space`, …), `java…` methods, scripts
+//! (`IsLatin`, `IsLatn`, `sc=Grek`, `script=…`: `UnicodeScript.forName`, tried after the
+//! properties and categories) and blocks (`InGreek`, `InBasic Latin`, `blk=GreekAndCoptic`,
+//! `block=…`: `UnicodeBlock.forName`'s names, historical ones included), all from JDK 21's
+//! `Character` tables. As in Java, scripts and blocks ignore case-insensitivity. Flags:
+//! `i m s d u x U` inline, and `with_flags` for Java's `Pattern.compile(p, flags)` (with `LITERAL`).
 //!
-//! Not supported, and `Regex::new` says so with an error rather than guess: Unicode scripts and
-//! blocks (`\p{IsLatin}`, `\p{InGreek}`, `\p{sc=…}`, `\p{blk=…}`), `\p{IsEmoji…}`,
+//! Not supported, and `Regex::new` says so with an error rather than guess: `\p{IsEmoji…}`,
 //! `\p{IsIdeographic}`, `\p{javaIdeographic}`, `\p{javaMirrored}`, `\p{javaUnicodeIdentifier…}`,
 //! `\X`, `\b{g}`, `\N{name}`, `CANON_EQ` / `(?c)`, and backreferences in a pattern with more than
 //! 63 groups.
@@ -90,6 +92,10 @@ enum Pred {
     /// A mask of `java.util.regex.ASCII` types, for characters below 128.
     Ctype(u32),
     Fn(fn(char) -> bool),
+    /// `UnicodeScript.of(ch) == script` (`\p{IsLatin}`, `\p{sc=Latn}`).
+    Script(crate::java::UnicodeScript),
+    /// `UnicodeBlock.of(ch) == block` (`\p{InGreek}`, `\p{blk=Greek}`).
+    Block(crate::java::UnicodeBlock),
     Not(Box<Pred>),
     Or(Box<Pred>, Box<Pred>),
     And(Box<Pred>, Box<Pred>),
@@ -1271,30 +1277,41 @@ impl<'a> Parser<'a> {
             self.t[i..j - 1].iter().filter_map(|&x| char::from_u32(x)).collect()
         };
         let ci = self.has(CASE_INSENSITIVE);
+        // Scripts and blocks ignore CASE_INSENSITIVE: Java's predicates for them take no flags.
+        let unknown = |name: &str| format!("Unknown character property name {{{name}}}");
         let p = if let Some(eq) = name.find('=') {
             let value = &name[eq + 1..];
-            match name[..eq].to_lowercase().as_str() {
-                "sc" | "script" => return self.unsupported("Unicode scripts"),
-                "blk" | "block" => return self.unsupported("Unicode blocks"),
-                "gc" | "general_category" => match for_property(value, ci) {
-                    Prop::Some(p) => p,
-                    Prop::Unsupported => return self.unsupported(&format!("\\p{{{name}}}")),
-                    Prop::None => return self.err(&format!("Unknown Unicode property {{name=<{}>, value=<{value}>}}", &name[..eq])),
-                },
-                other => return self.err(&format!("Unknown Unicode property {{name=<{other}>, value=<{value}>}}")),
-            }
-        } else if name.starts_with("In") {
-            return self.unsupported("Unicode blocks");
-        } else if let Some(short) = name.strip_prefix("Is") {
-            match for_unicode_property(short, ci) {
+            let key = name[..eq].to_lowercase();
+            let found = match key.as_str() {
+                "sc" | "script" => script(value),
+                "blk" | "block" => block(value),
+                "gc" | "general_category" => for_property(value, ci),
+                _ => Prop::None,
+            };
+            match found {
                 Prop::Some(p) => p,
                 Prop::Unsupported => return self.unsupported(&format!("\\p{{{name}}}")),
-                Prop::None => match for_property(short, ci) {
-                    Prop::Some(p) => p,
-                    Prop::Unsupported => return self.unsupported(&format!("\\p{{{name}}}")),
-                    // A script, or nothing at all.
-                    Prop::None => return self.unsupported(&format!("\\p{{{name}}} (a Unicode script, or no property)")),
-                },
+                Prop::None => return self.err(&format!("Unknown Unicode property {{name=<{key}>, value=<{value}>}}")),
+            }
+        } else if let Some(block_name) = name.strip_prefix("In") {
+            match block(block_name) {
+                Prop::Some(p) => p,
+                _ => return self.err(&unknown(&name)),
+            }
+        } else if let Some(short) = name.strip_prefix("Is") {
+            // `\p{IsX}`: a binary property, else a category, else a script (`CharPredicates`'
+            // order in `Pattern.family`).
+            let mut found = for_unicode_property(short, ci);
+            if let Prop::None = found {
+                found = for_property(short, ci);
+            }
+            if let Prop::None = found {
+                found = script(short);
+            }
+            match found {
+                Prop::Some(p) => p,
+                Prop::Unsupported => return self.unsupported(&format!("\\p{{{name}}}")),
+                Prop::None => return self.err(&unknown(&name)),
             }
         } else {
             let mut found = Prop::None;
@@ -1307,7 +1324,7 @@ impl<'a> Parser<'a> {
             match found {
                 Prop::Some(p) => p,
                 Prop::Unsupported => return self.unsupported(&format!("\\p{{{name}}}")),
-                Prop::None => return self.err(&format!("Unknown character property name {{{name}}}")),
+                Prop::None => return self.err(&unknown(&name)),
             }
         };
         Ok(if comp { not(p) } else { p })
@@ -1832,6 +1849,16 @@ fn posix(name: &str, ci: bool) -> Prop {
     })
 }
 
+/// `CharPredicates.forUnicodeScript`: `UnicodeScript.forName`.
+fn script(name: &str) -> Prop {
+    crate::java::UnicodeScript::for_name(name).map_or(Prop::None, |s| Prop::Some(Pred::Script(s)))
+}
+
+/// `CharPredicates.forUnicodeBlock`: `UnicodeBlock.forName`.
+fn block(name: &str) -> Prop {
+    crate::java::UnicodeBlock::for_name(name).map_or(Prop::None, |b| Prop::Some(Pred::Block(b)))
+}
+
 /// `CharPredicates.forUnicodeProperty` (the name after `Is`).
 fn for_unicode_property(name: &str, ci: bool) -> Prop {
     let upper = name.to_uppercase();
@@ -2035,6 +2062,8 @@ impl Pred {
             Pred::Cat(mask) => is_type(ch, *mask),
             Pred::Ctype(mask) => ascii_type(x) & mask != 0,
             Pred::Fn(f) => f(ch),
+            Pred::Script(s) => crate::java::UnicodeScript::of(ch) == *s,
+            Pred::Block(b) => crate::java::UnicodeBlock::of(ch) == Some(*b),
             Pred::Not(p) => !p.is(ch, bits),
             Pred::Or(a, b) => a.is(ch, bits) || b.is(ch, bits),
             Pred::And(a, b) => a.is(ch, bits) && b.is(ch, bits),
@@ -2972,7 +3001,7 @@ mod tests {
     }
 
     /// Patterns Java accepts that lintel deliberately refuses (`Regex::new` errs, so a rule knows).
-    const UNSUPPORTED: &[&str] = &["(?c)a", "\\p{IsLatin}", "\\p{InGreek}", "\\X", "\\N{LATIN SMALL LETTER A}", "\\b{g}", "\\p{IsEmoji}", "\\p{javaMirrored}"];
+    const UNSUPPORTED: &[&str] = &["(?c)a", "\\X", "\\N{LATIN SMALL LETTER A}", "\\b{g}", "\\p{IsEmoji}", "\\p{IsIdeographic}", "\\p{javaMirrored}"];
 
     /// Generated by Cases.java (in the hand-back) from the real `Pattern`.
     #[rustfmt::skip]
@@ -3333,6 +3362,203 @@ mod tests {
         ("\\W", "a b", J::Ok(false, Some((1, 2)))),
         ("\\S+", " x\u{a0}y", J::Ok(false, Some((1, 5)))),
         ("\\D", "1a", J::Ok(false, Some((1, 2)))),
+        // Unicode scripts and blocks (JDK 21.0.6: Unicode 15.0).
+        ("\\p{IsLatin}", "1", J::Ok(false, None)),
+        ("\\p{IsLatin}", "\u{e9}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsLatin}+", "\u{dc}n\u{ef}c\u{f6}d\u{e9}", J::Ok(true, Some((0, 11)))),
+        ("\\p{IsLATIN}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{Islatin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsLaTiN}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsLatn}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsLATN}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{Islatn}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsLat\u{131}n}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsLatin }", "a", J::Err),
+        ("\\p{Is Latin}", "a", J::Err),
+        ("\\p{isLatin}", "a", J::Err),
+        ("\\p{ISLatin}", "a", J::Err),
+        ("\\p{Is}", "a", J::Err),
+        ("\\p{IsFoo}", "a", J::Err),
+        ("\\p{sc=Latin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{sc=Latn}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{sc=latn}", "\u{3b1}", J::Ok(false, None)),
+        ("\\p{SC=latn}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{Sc=LATIN}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{script=Latin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{Script=LATIN}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{SCRIPT=latn}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{sc=}", "a", J::Err),
+        ("\\p{sc=Foo}", "a", J::Err),
+        ("\\p{Sc=Foo}", "a", J::Err),
+        ("\\p{script= Latin}", "a", J::Err),
+        ("\\p{scx=Latin}", "a", J::Err),
+        ("\\p{IsGreek}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsGrek}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsGreek}", "\u{3e2}", J::Ok(false, None)),
+        ("\\p{IsCoptic}", "\u{3e2}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsCopt}", "\u{2c80}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsQaac}", "\u{2c80}", J::Err),
+        ("\\p{IsGreek}", "\u{378}", J::Ok(false, None)),
+        ("\\p{IsGreek}", "\u{2126}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsOld_Italic}", "\u{10300}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsOLD_ITALIC}", "\u{10300}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsOld Italic}", "\u{10300}", J::Err),
+        ("\\p{IsOldItalic}", "\u{10300}", J::Err),
+        ("\\p{IsOld-Italic}", "\u{10300}", J::Err),
+        ("\\p{sc=Ital}", "\u{10300}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsCommon}", "1", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsCommon}", "a", J::Ok(false, None)),
+        ("\\p{IsZyyy}", "\u{20ac}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsInherited}", "\u{300}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsZinh}", "\u{300}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsQaai}", "\u{300}", J::Err),
+        ("\\p{IsUnknown}", "\u{378}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsZzzz}", "\u{378}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsUnknown}", "\u{e01f0}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsUnknown}", "\u{10ffff}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsUnknown}", "\u{e000}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsUnknown}", "a", J::Ok(false, None)),
+        ("\\p{IsHan}", "\u{65e5}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsHan}", "\u{20000}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsHani}", "\u{2a6df}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsHan}", "\u{2a6e0}", J::Ok(false, None)),
+        ("\\P{IsHan}", "\u{20000}", J::Ok(false, None)),
+        ("\\p{IsHan}+", "a\u{20000}\u{65e5}b", J::Ok(false, Some((1, 8)))),
+        ("\\p{IsHiragana}", "\u{3042}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsKatakana}", "\u{30a2}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsHangul}", "\u{ac00}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsCyrillic}", "\u{416}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsArabic}", "\u{627}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsHebrew}", "\u{5d0}", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsDevanagari}", "\u{915}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsKawi}", "\u{11f04}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsNag_Mundari}", "\u{1e4d0}", J::Ok(true, Some((0, 4)))),
+        ("\\p{IsBraille}", "\u{2800}", J::Ok(true, Some((0, 3)))),
+        ("\\p{IsL}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsLu}", "a", J::Ok(false, None)),
+        ("\\p{IsLetter}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{IsIdeographic}", "a", J::Ok(false, None)),
+        ("\\P{IsLatin}", "1", J::Ok(true, Some((0, 1)))),
+        ("\\P{IsLatin}", "a", J::Ok(false, None)),
+        ("\\P{IsLatin}+", "ab12\u{3b1}c", J::Ok(false, Some((2, 6)))),
+        ("[^\\p{IsLatin}]", "a", J::Ok(false, None)),
+        ("[^\\p{IsLatin}]+", "ab12\u{3b1}c", J::Ok(false, Some((2, 6)))),
+        ("[\\p{IsLatin}\\p{IsGreek}]+", "a\u{3b1}b1", J::Ok(false, Some((0, 4)))),
+        ("[\\p{IsLatin}&&\\p{Lu}]", "a", J::Ok(false, None)),
+        ("[\\p{IsLatin}&&\\p{Lu}]", "A", J::Ok(true, Some((0, 1)))),
+        ("[\\p{IsLatin}&&[^a-z]]+", "xyZ\u{c0}q", J::Ok(false, Some((2, 5)))),
+        ("[\\p{InGreek}&&[^\\p{IsGreek}]]", "\u{3e2}", J::Ok(true, Some((0, 2)))),
+        ("[\\p{InGreek}&&[^\\p{IsGreek}]]", "\u{3b1}", J::Ok(false, None)),
+        ("[\\p{InGreek}&&\\p{IsGreek}&&\\p{Ll}]+", "\u{391}\u{3b1}\u{3b2}\u{3e3}", J::Ok(false, Some((2, 6)))),
+        ("[a-z&&[^\\p{InBasic_Latin}]]", "a", J::Ok(false, None)),
+        ("[\\P{IsLatin}a]", "a", J::Ok(true, Some((0, 1)))),
+        ("[^\\P{IsLatin}]", "a", J::Ok(true, Some((0, 1)))),
+        ("[\\p{sc=Grek}x-z]+", "x\u{3b1}y", J::Ok(true, Some((0, 4)))),
+        ("\\p{InGreek}", "\u{370}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGreek}", "\u{36f}", J::Ok(false, None)),
+        ("\\p{InGreek}", "\u{3ff}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGreek}", "\u{400}", J::Ok(false, None)),
+        ("\\p{InGreek}", "\u{378}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGreek}", "\u{1f00}", J::Ok(false, None)),
+        ("\\p{InGreek_and_Coptic}", "\u{3b1}", J::Err),
+        ("\\p{InGreekAndCoptic}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGreek and Coptic}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGREEK_AND_COPTIC}", "\u{3b1}", J::Err),
+        ("\\p{Ingreek}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGreekandcoptic}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InGreek_And Coptic}", "\u{3b1}", J::Err),
+        ("\\p{InGreek-and-Coptic}", "\u{3b1}", J::Err),
+        ("\\p{InGreek Extended}", "\u{1f00}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InGreekExtended}", "\u{1f00}", J::Ok(true, Some((0, 3)))),
+        ("\\p{inGreek}", "\u{3b1}", J::Err),
+        ("\\p{INGreek}", "\u{3b1}", J::Err),
+        ("\\p{In}", "a", J::Err),
+        ("\\p{InFoo}", "a", J::Err),
+        ("\\p{In Greek}", "\u{3b1}", J::Err),
+        ("\\p{blk=Greek}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{blk=greek_and_coptic}", "\u{3b1}", J::Err),
+        ("\\p{block=Greek And Coptic}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{BLOCK=GreekAndCoptic}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("\\p{Blk=Basic Latin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{blk=}", "a", J::Err),
+        ("\\p{blk=Foo}", "a", J::Err),
+        ("\\p{InBasicLatin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{InBasic_Latin}", "\u{7f}", J::Ok(true, Some((0, 1)))),
+        ("\\p{InBasic_Latin}", "\u{80}", J::Ok(false, None)),
+        ("\\p{InBasic Latin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{InBa\u{17f}ic_Latin}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{InLatin-1 Supplement}", "\u{e9}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatin-1Supplement}", "\u{e9}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatin_1_Supplement}", "\u{e9}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatin1Supplement}", "\u{e9}", J::Err),
+        ("\\p{InLatin-1_Supplement}", "\u{e9}", J::Err),
+        ("\\p{InLatin_1_Supplement}", "\u{ff}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatin_1_Supplement}", "\u{100}", J::Ok(false, None)),
+        ("\\p{InLatin_Extended_A}", "\u{100}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatin Extended-A}", "\u{17f}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatinExtended-A}", "\u{17f}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InLatin_Extended-A}", "\u{17f}", J::Err),
+        ("\\p{InCyrillic_Supplementary}", "\u{500}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InCyrillic Supplementary}", "\u{500}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InCyrillicSupplementary}", "\u{500}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InCyrillic Supplement}", "\u{500}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InCyrillic_Supplement}", "\u{500}", J::Err),
+        ("\\p{InCyrillicSupplement}", "\u{500}", J::Ok(true, Some((0, 2)))),
+        ("\\p{InCombining_Marks_For_Symbols}", "\u{20d0}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InCombining Diacritical Marks for Symbols}", "\u{20d0}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InCombiningDiacriticalMarksForSymbols}", "\u{20d0}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InCombining_Diacritical_Marks_For_Symbols}", "\u{20d0}", J::Err),
+        ("\\p{InSurrogates_Area}", "a", J::Ok(false, None)),
+        ("\\P{InSurrogates_Area}", "a", J::Ok(true, Some((0, 1)))),
+        ("\\p{InHigh_Surrogates}", "a", J::Ok(false, None)),
+        ("\\p{InNo_Block}", "\u{2fe0}", J::Err),
+        ("\\P{InCJK_Radicals_Supplement}", "\u{2fe0}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InCJK_Radicals_Supplement}", "\u{2fdf}", J::Ok(false, None)),
+        ("\\p{InKangxi_Radicals}", "\u{2fdf}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InIdeographic_Description_Characters}", "\u{2ff0}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InEmoticons}", "\u{1f600}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InEmoticons}", "a\u{1f600}b", J::Ok(false, Some((1, 5)))),
+        ("\\p{InCJK_Unified_Ideographs_Extension_B}", "\u{20000}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InCJKUnifiedIdeographsExtensionB}", "\u{2a6df}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InCJK Unified Ideographs Extension B}", "\u{2a6e0}", J::Ok(false, None)),
+        ("\\p{InSupplementary_Private_Use_Area_B}", "\u{10ffff}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InSupplementary Private Use Area-B}", "\u{10ffff}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InSupplementaryPrivateUseArea-B}", "\u{100000}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InPrivate_Use_Area}", "\u{e000}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InPrivateUse}", "\u{e000}", J::Err),
+        ("\\p{InSpecials}", "\u{fffd}", J::Ok(true, Some((0, 3)))),
+        ("\\p{InArabic_Extended_C}", "\u{10ec0}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InCJK_Unified_Ideographs_Extension_H}", "\u{31350}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InKawi}", "\u{11f00}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InNag_Mundari}", "\u{1e4d0}", J::Ok(true, Some((0, 4)))),
+        ("\\p{InCJK_Unified_Ideographs_Extension_I}", "\u{2ebf0}", J::Err),
+        ("\\p{InTags}", "\u{e0001}", J::Ok(true, Some((0, 4)))),
+        ("(?i)\\p{IsLatin}", "A", J::Ok(true, Some((0, 1)))),
+        ("(?i)\\p{IsGreek}", "A", J::Ok(false, None)),
+        ("(?iu)\\p{IsGreek}", "\u{345}", J::Ok(false, None)),
+        ("(?iu)\\p{IsGreek}", "\u{3b1}", J::Ok(true, Some((0, 2)))),
+        ("(?iu)\\p{IsLatin}", "\u{212a}", J::Ok(true, Some((0, 3)))),
+        ("(?iu)\\p{InBasic_Latin}", "\u{212a}", J::Ok(false, None)),
+        ("(?i)\\p{InBasic_Latin}", "\u{212a}", J::Ok(false, None)),
+        ("(?iu)\\p{InBasic_Latin}", "\u{17f}", J::Ok(false, None)),
+        ("(?iu)[\\p{InBasic_Latin}]", "\u{17f}", J::Ok(false, None)),
+        ("(?iu)\\p{InGreek}", "\u{2126}", J::Ok(false, None)),
+        ("(?iu)\\p{IsGreek}", "\u{2126}", J::Ok(true, Some((0, 3)))),
+        ("(?iu)\\p{InGreek}", "\u{1f80}", J::Ok(false, None)),
+        ("(?iu)\\p{InLatin_1_Supplement}", "\u{178}", J::Ok(false, None)),
+        ("(?iu)\\p{InLatin_Extended_A}", "\u{ff}", J::Ok(false, None)),
+        ("(?iu)[^\\p{InBasic_Latin}]", "\u{212a}", J::Ok(true, Some((0, 3)))),
+        ("(?iu)\\P{IsLatin}", "\u{212a}", J::Ok(false, None)),
+        ("(?i)\\p{InCyrillic}", "\u{416}", J::Ok(true, Some((0, 2)))),
+        ("(?iu)\\p{sc=Cyrl}", "\u{1c80}", J::Ok(true, Some((0, 3)))),
+        ("(?iu)\\p{InCyrillic}", "\u{1c80}", J::Ok(false, None)),
+        ("(?iu)\\p{InCyrillic_Extended_C}", "\u{432}", J::Ok(false, None)),
+        ("(?U)\\p{IsLatin}", "a", J::Ok(true, Some((0, 1)))),
+        ("(?x)\\p{IsLatin}", "a", J::Ok(true, Some((0, 1)))),
+        ("(?x)\\p{Is Latin}", "a", J::Err),
+        ("\\pL\\p{IsLatin}", "aa", J::Ok(true, Some((0, 2)))),
+        ("\\p{IsLatin}{2,}", "ab\u{3b1}", J::Ok(false, Some((0, 2)))),
+        ("(\\p{IsGreek}+)\\p{IsLatin}", "\u{3b1}\u{3b2}a", J::Ok(true, Some((0, 5)))),
     ];
 
     #[test]
@@ -3359,6 +3585,60 @@ mod tests {
             }
         }
         assert!(wrong.is_empty(), "{} of {} differ from Java:\n{}", wrong.len(), JAVA.len(), wrong.join("\n"));
+    }
+
+    /// Script and block names Java refuses, with its `PatternSyntaxException`'s description and
+    /// index (from the same JDK).
+    #[rustfmt::skip]
+    const JAVA_ERRORS: &[(&str, &str, usize)] = &[
+        ("\\p{IsLatin }", "Unknown character property name {IsLatin }", 11),
+        ("\\p{Is Latin}", "Unknown character property name {Is Latin}", 11),
+        ("\\p{isLatin}", "Unknown character property name {isLatin}", 10),
+        ("\\p{ISLatin}", "Unknown character property name {ISLatin}", 10),
+        ("\\p{Is}", "Unknown character property name {Is}", 5),
+        ("\\p{IsFoo}", "Unknown character property name {IsFoo}", 8),
+        ("\\p{sc=}", "Unknown Unicode property {name=<sc>, value=<>}", 6),
+        ("\\p{sc=Foo}", "Unknown Unicode property {name=<sc>, value=<Foo>}", 9),
+        ("\\p{Sc=Foo}", "Unknown Unicode property {name=<sc>, value=<Foo>}", 9),
+        ("\\p{script= Latin}", "Unknown Unicode property {name=<script>, value=< Latin>}", 16),
+        ("\\p{scx=Latin}", "Unknown Unicode property {name=<scx>, value=<Latin>}", 12),
+        ("\\p{IsQaac}", "Unknown character property name {IsQaac}", 9),
+        ("\\p{IsOld Italic}", "Unknown character property name {IsOld Italic}", 15),
+        ("\\p{IsOldItalic}", "Unknown character property name {IsOldItalic}", 14),
+        ("\\p{IsOld-Italic}", "Unknown character property name {IsOld-Italic}", 15),
+        ("\\p{IsQaai}", "Unknown character property name {IsQaai}", 9),
+        ("\\p{InGreek_and_Coptic}", "Unknown character property name {InGreek_and_Coptic}", 21),
+        ("\\p{InGREEK_AND_COPTIC}", "Unknown character property name {InGREEK_AND_COPTIC}", 21),
+        ("\\p{InGreek_And Coptic}", "Unknown character property name {InGreek_And Coptic}", 21),
+        ("\\p{InGreek-and-Coptic}", "Unknown character property name {InGreek-and-Coptic}", 21),
+        ("\\p{inGreek}", "Unknown character property name {inGreek}", 10),
+        ("\\p{INGreek}", "Unknown character property name {INGreek}", 10),
+        ("\\p{In}", "Unknown character property name {In}", 5),
+        ("\\p{InFoo}", "Unknown character property name {InFoo}", 8),
+        ("\\p{In Greek}", "Unknown character property name {In Greek}", 11),
+        ("\\p{blk=greek_and_coptic}", "Unknown Unicode property {name=<blk>, value=<greek_and_coptic>}", 23),
+        ("\\p{blk=}", "Unknown Unicode property {name=<blk>, value=<>}", 7),
+        ("\\p{blk=Foo}", "Unknown Unicode property {name=<blk>, value=<Foo>}", 10),
+        ("\\p{InLatin1Supplement}", "Unknown character property name {InLatin1Supplement}", 21),
+        ("\\p{InLatin-1_Supplement}", "Unknown character property name {InLatin-1_Supplement}", 23),
+        ("\\p{InLatin_Extended-A}", "Unknown character property name {InLatin_Extended-A}", 21),
+        ("\\p{InCyrillic_Supplement}", "Unknown character property name {InCyrillic_Supplement}", 24),
+        ("\\p{InCombining_Diacritical_Marks_For_Symbols}", "Unknown character property name {InCombining_Diacritical_Marks_For_Symbols}", 44),
+        ("\\p{InNo_Block}", "Unknown character property name {InNo_Block}", 13),
+        ("\\p{InPrivateUse}", "Unknown character property name {InPrivateUse}", 15),
+        ("\\p{InCJK_Unified_Ideographs_Extension_I}", "Unknown character property name {InCJK_Unified_Ideographs_Extension_I}", 39),
+        ("(?x)\\p{Is Latin}", "Unknown character property name {Is Latin}", 15),
+    ];
+
+    #[test]
+    fn errors_as_java_words_them() {
+        for (pattern, description, index) in JAVA_ERRORS {
+            let want = format!("{description} near index {index} in pattern");
+            match Regex::new(pattern) {
+                Err(e) => assert!(e.starts_with(&want), "{pattern:?}: {e} (java: {want})"),
+                Ok(_) => panic!("{pattern:?} compiled; java: {want}"),
+            }
+        }
     }
 
     #[test]

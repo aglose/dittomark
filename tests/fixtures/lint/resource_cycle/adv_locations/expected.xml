@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout Resource definition cycle: lay_a => lay_b => lay_a"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    t:z=&quot;@layout/lay_b&quot; android:tag=&quot;@layout/lay_b&quot;>"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/lay_a.xml"
+            line="3"
+            column="25"
+            message="Reference from @layout/lay_a to layout/lay_a here"/>
+        <location
+            file="res/layout/lay_b.xml"
+            line="3"
+            column="14"
+            message="Reference from @layout/lay_b to layout/lay_a here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `w1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;w1&quot;>&lt;!-- a > b -->@color/w1&lt;/color>"
+        errorLine2="                             ~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="3"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color Resource definition cycle: w2 => w3 => w2"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;color name=&quot;w2&quot;>&lt;!-- x>y -->@color/w3&lt;/color>"
+        errorLine2="                            ~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="4"
+            column="29"
+            message="Reference from @color/w2 to color/w2 here"/>
+        <location
+            file="res/values/v.xml"
+            line="5"
+            column="34"
+            message="Reference from @color/w3 to color/w2 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color Resource definition cycle: w4 => w5 => w4"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="      > -->@color/w5&lt;/item>"
+        errorLine2="       ~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="7"
+            column="8"
+            message="Reference from @color/w4 to color/w4 here"/>
+        <location
+            file="res/values/v.xml"
+            line="8"
+            column="22"
+            message="Reference from @color/w5 to color/w4 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="String `w6` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;string name=&quot;w6&quot;>&amp;#64;string/w6&lt;/string>"
+        errorLine2="                      ~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="9"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="String Resource definition cycle: w7 => w8 => w7"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;string name=&quot;w7&quot;>&amp;#x40;string/w8&lt;/string>"
+        errorLine2="                      ~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="10"
+            column="23"
+            message="Reference from @string/w7 to string/w7 here"/>
+        <location
+            file="res/values/v.xml"
+            line="11"
+            column="23"
+            message="Reference from @string/w8 to string/w7 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Dimension `w9` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;dimen name=&quot;w9&quot;>&lt;?pi x?>@dimen/w9&lt;/dimen>"
+        errorLine2="                     ~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="12"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style Resource definition cycle: T1 => T2 => T3 => T1"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;T1&quot; parent=&quot;T2&quot; />"
+        errorLine2="                     ~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="13"
+            column="22"
+            message="Reference from @style/T1 to style/T1 here"/>
+        <location
+            file="res/values/v.xml"
+            line="15"
+            column="22"
+            message="Reference from @style/T3 to style/T1 here"/>
+        <location
+            file="res/values/v.xml"
+            line="14"
+            column="22"
+            message="Reference from @style/T2 to style/T3 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Style `T4` should not extend itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;style name=&quot;T&amp;#52;&quot; parent=&quot;&amp;#64;style/T4&quot; />"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/v.xml"
+            line="16"
+            column="26"/>
+    </issue>
+
+</issues>

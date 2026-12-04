@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="S1" parent="&#64;style/S1.x" />
+    <style name="S&#50;" parent="S2" />
+    <style name="S3" parent="&#64;string/x" />
+    <color name="v&#50;">@color/v2</color>
+    <item type="&#99;olor" name="v4">@color/v5</item>
+    <color name="v5">@color/v4</color>
+    <color name="v6">x<?pi?>@color/v6</color>
+    <color name="v7"><?pi?>@color/v7</color>
+    <color name="v8"><!-- c -->@color/v8</color>
+    <color name="v9"><![CDATA[@color/v9]]></color>
+    <color name="v10">&#64;color/v10</color>
+    <dimen name="v11">@dimen/v11<!-- c -->@dimen/v11</dimen>
+    <string name="v12"><b>x</b>@string/v12</string>
+    <item type="string" name="v13"><!-- c -->@string/v14</item>
+    <item type="string" name="v14">@string/v13<?pi?></item>
+    <string name="v15">@string/v15&#32;</string>
+    <string name="v16">@string/v16&#10;x</string>
+    <x:string xmlns:x="urn:x" name="v17">@string/v17</x:string>
+    <style name="S4.a.b" />
+    <style name="S4" parent="S4.a.b" />
+    <style name="S4.a" parent="S4" />
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<font-family xmlns:a="http://schemas.android.com/apk/res/android">
+    <font a:font="@font/f1" />
+</font-family>

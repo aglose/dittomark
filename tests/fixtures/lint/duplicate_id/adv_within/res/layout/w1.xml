@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:x="urn:x"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View android:id="@+id/a" />
+    <View android:id="&#64;+id/a" />
+    <View a:id="@+id/b" />
+    <View android:id="@+id/b" />
+    <View xmlns:id="@+id/c" />
+    <View android:id="@+id/c" />
+    <x:include layout="@layout/inc" android:id="@+id/b" />
+    <include android:id="@+id/d" layout="@layout/inc" />
+    <View android:id="@+id/d" />
+    <x:include android:id="@+id/e" layout="@layout/inc" />
+    <View android:id="@+id/e" />
+    <View android:id="@+id/f " />
+    <View android:id="@+id/f" />
+    <View android:id="@+id/g&#10;" />
+    <View android:id="@+id/g
+" />
+    <View android:id="@+id/g " />
+    <x:Constraint android:id="@+id/a" />
+    <Constraint android:id="@+id/a" />
+    <x:tag android:id="@+id/a" />
+    <x:View x:id="@+id/h" android:id="@+id/h" />
+</LinearLayout>

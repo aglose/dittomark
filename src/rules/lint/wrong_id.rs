@@ -28,19 +28,21 @@
 //! The suggestion in `UnknownId` comes from the first 102 ids of a Java `HashSet`, in its
 //! iteration order; `finish` reproduces that order (string hash, table size, insertion order).
 //!
+//! Ids and layouts are found by namespace (`android:id` is any attribute in the Android
+//! namespace, a `layout_*` reference one in the Android or the res-auto namespace), and values
+//! are the DOM's (references decoded); the ids of `constraint_referenced_ids` are trimmed as
+//! Guava trims (Unicode white space, a no-break space included).
+//!
 //! Where lint itself is of two minds:
 //! - lint's command line reads the id `@*android:id/x` as `@android:id/x`; lint under Gradle
-//!   (`LintClient.isGradle()`) does not, and reports it as an invalid id. lintel does what lint
-//!   does under Gradle. The fixtures' reports come from the command line, so none has such an id;
+//!   (`LintClient.isGradle()`) does not, and reports it as an invalid id. lintel does the first
+//!   for a file outside any Gradle module (lint's command-line layout, as the fixtures are) and
+//!   the second for a file in one;
 //! - which of the four issues are enabled changes what lint reports for the others (with
-//!   `UnknownId` off, an unknown id comes out as `UnknownIdInLayout` or `NotSibling`). A check
-//!   cannot see that here; lintel reports as lint does with all four on, which is the default.
-//!   The fixtures' reports were made with all four: `--check
-//!   InvalidId,NotSibling,UnknownId,UnknownIdInLayout`.
+//!   `UnknownId` off, an unknown id comes out as `NotSibling`); `finish` asks, as lint does.
 //!
 //! Not reproduced: a hash bucket of eight or more ids, which Java turns into a tree with an order
-//! of its own (it takes thousands of ids, or ids chosen for it); and the order of a module's
-//! source sets, which lint takes from the build (main first) and lintel from their paths.
+//! of its own (it takes thousands of ids, or ids chosen for it).
 
 use crate::rules::prelude::*;
 use std::cell::RefCell;
@@ -111,6 +113,10 @@ const CONSTRAINT: u64 = 8;
 /// An `<include>` without an id: lint drops every reference it kept.
 const FORGET: u64 = 16;
 
+/// An `android:id` written `@*android:…`: `a` what lint's command line says about it, `b` what
+/// lint under Gradle says (each empty for nothing).
+const STAR_ID: u16 = 3;
+
 const CONSTRAINT_OLD: &str = "android.support.constraint.ConstraintLayout";
 const CONSTRAINT_NEW: &str = "androidx.constraintlayout.widget.ConstraintLayout";
 
@@ -136,10 +142,11 @@ impl LintCheck for Check {
 
     fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
         if f.name(e) == b"item" {
-            if f.attr_str(e, b"type") == Some(b"id") {
+            if f.value_of(e, b"type").as_deref() == Some(b"id") {
                 if let Some(name) = f.attr(e, b"name") {
-                    if name.value_end > name.value_start {
-                        out.fact(GLOBAL_ID, e, name.name_start, f.attr_value(name), b"", b"", 1);
+                    let value = f.value(name);
+                    if !value.is_empty() {
+                        out.fact(GLOBAL_ID, e, name.name_start, &value, b"", b"", 1);
                     }
                 }
             }
@@ -149,28 +156,25 @@ impl LintCheck for Check {
     }
 
     fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
-        if f.kind != XmlKind::Layout || !f.is_android(a) {
+        // `android:id` by namespace, whatever the prefix.
+        if f.kind != XmlKind::Layout || f.attr_ns_uri(e, a) != Some(ANDROID_URI) {
             return;
         }
-        let id = f.attr_value(a);
-        out.fact(GLOBAL_ID, e, a.name_start, id, b"", b"", 0);
-        if id.starts_with(b"@+id/") {
-            if id.len() == 5 {
-                out.report_attr(&INVALID_ID, e, a, "Invalid id: missing value");
-            } else if id[5..].contains(&b'/') {
-                invalid_form(e, a, &id[5..], out);
+        let id = f.value(a);
+        out.fact(GLOBAL_ID, e, a.name_start, &id, b"", b"", 0);
+        if let Some(rest) = id.strip_prefix(b"@*android:") {
+            // lint's command line reads `@*android:x` as `@android:x` (`!LintClient.isGradle()`),
+            // lint under Gradle does not. Which one ran is known in `finish`, by whether the file
+            // is in a Gradle module. (The ids lint keeps are rewritten too, but no reference it
+            // compares with them can be either spelling.)
+            let rewritten = [&b"@"[..], rest].concat();
+            let (cli, gradle) = (invalid_message(&rewritten), invalid_message(&id));
+            if cli.is_some() || gradle.is_some() {
+                out.fact(STAR_ID, e, a.name_start, cli.unwrap_or_default().as_bytes(), gradle.unwrap_or_default().as_bytes(), b"", 0);
             }
-        } else if id == b"@id/" {
-            out.report_attr(&INVALID_ID, e, a, "Invalid id: missing value");
-        } else if id.starts_with(b"@+") && !id.starts_with(b"@+android:id/") {
-            invalid_form(e, a, &id[2..], out);
-        } else if !id.starts_with(b"@id/") && !id.starts_with(b"@android:id/") {
-            let mut message = String::from("Invalid id; ID definitions **must** be of the form `@+id/name`");
-            if let Some((_, name)) = super::resource_cycle::parse_url(id) {
-                message.push_str("; did you mean `@+id/");
-                message.push_str(&String::from_utf8_lossy(name));
-                message.push_str("`?");
-            }
+            return;
+        }
+        if let Some(message) = invalid_message(&id) {
             out.report_attr(&INVALID_ID, e, a, message);
         }
     }
@@ -180,6 +184,13 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        for fact in p.own(STAR_ID) {
+            // In a Gradle module, lint ran under Gradle.
+            let message = if p.module(fact.file) == u32::MAX { p.s(fact.a) } else { p.s(fact.b) };
+            if !message.is_empty() {
+                out.report(&INVALID_ID, fact, String::from_utf8_lossy(message).into_owned());
+            }
+        }
         let events = p.own(EVENT);
         if events.is_empty() {
             return;
@@ -189,7 +200,7 @@ impl LintCheck for Check {
         order.sort_by(|x, y| {
             p.module(x.file)
                 .cmp(&p.module(y.file))
-                .then_with(|| super::resource_cycle::visit_order(p.path(x.file), p.path(y.file)))
+                .then_with(|| p.lint_rank(x.file).cmp(&p.lint_rank(y.file)))
                 .then_with(|| p.s(x.c).cmp(p.s(y.c)))
         });
         let mut start = 0;
@@ -202,24 +213,49 @@ impl LintCheck for Check {
     }
 }
 
-fn invalid_form(e: u32, a: &Attr, name: &[u8], out: &mut Sink) {
-    let suggested: Vec<u8> = name.iter().map(|&b| if b == b'/' { b'_' } else { b }).collect();
-    out.report_attr(
-        &INVALID_ID,
-        e,
-        a,
-        format!("ID definitions **must** be of the form `@+id/name`; try using `@+id/{}`", String::from_utf8_lossy(&suggested)),
-    );
+/// What `visitAttribute` says about an `android:id` value, if anything.
+fn invalid_message(id: &[u8]) -> Option<String> {
+    let form = |name: &[u8]| {
+        let suggested: Vec<u8> = name.iter().map(|&b| if b == b'/' { b'_' } else { b }).collect();
+        format!("ID definitions **must** be of the form `@+id/name`; try using `@+id/{}`", String::from_utf8_lossy(&suggested))
+    };
+    if id == b"@+id/" || id == b"@id/" {
+        Some("Invalid id: missing value".to_string())
+    } else if let Some(name) = id.strip_prefix(b"@+id/") {
+        name.contains(&b'/').then(|| form(name))
+    } else if id.starts_with(b"@+") && !id.starts_with(b"@+android:id/") {
+        Some(form(&id[2..]))
+    } else if !id.starts_with(b"@id/") && !id.starts_with(b"@android:id/") {
+        let mut message = String::from("Invalid id; ID definitions **must** be of the form `@+id/name`");
+        if let Some(ResRef { name, .. }) = parse_ref(id) {
+            message.push_str("; did you mean `@+id/");
+            message.push_str(&String::from_utf8_lossy(name));
+            message.push_str("`?");
+        }
+        Some(message)
+    } else {
+        None
+    }
 }
 
 fn strip_id_prefix(id: &[u8]) -> &[u8] {
     id.strip_prefix(b"@+id/").or_else(|| id.strip_prefix(b"@id/")).unwrap_or(id)
 }
 
+/// The `android:id` of an element (`getAttributeNS(ANDROID_URI, "id")`), as the DOM has it.
+fn android_id<'a>(f: &XmlFile<'a>, e: u32) -> Option<std::borrow::Cow<'a, [u8]>> {
+    f.attr_uri(e, ANDROID_URI, b"id").map(|a| f.value(a))
+}
+
+/// Guava's `CharMatcher.whitespace()`, which `Splitter.trimResults()` trims.
+fn guava_whitespace(c: char) -> bool {
+    matches!(c, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{85}' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}')
+}
+
 thread_local! {
-    /// The ids of the children of the layout being checked, as byte ranges of their values. Kept
-    /// between layouts to keep its allocation.
-    static SIBLINGS: RefCell<Vec<(u32, u32)>> = const { RefCell::new(Vec::new()) };
+    /// The children's `android:id` attributes of the layout being checked, as indices into the
+    /// document's attributes. Kept between layouts to keep its allocation.
+    static SIBLINGS: RefCell<Vec<u32>> = const { RefCell::new(Vec::new()) };
 }
 
 /// lint's `checkLayout`, for one `RelativeLayout` or `ConstraintLayout`: the references among
@@ -232,13 +268,17 @@ fn check_layout(f: &XmlFile, layout: u32, out: &mut Sink) {
         let mut siblings = siblings.borrow_mut();
         siblings.clear();
         for child in f.children(layout) {
-            match f.android(child, b"id") {
-                Some(id) if id.value_end > id.value_start => siblings.push((id.value_start, id.value_end)),
+            let id = f.attr_uri(child, ANDROID_URI, b"id");
+            match id {
+                Some(a) if !f.value(a).is_empty() => {
+                    let index = f.elem(child).attr_start + f.attrs(child).iter().position(|o| std::ptr::eq(o, a)).unwrap_or(0) as u32;
+                    siblings.push(index);
+                }
                 _ => {
                     // An include without an id (and with some layout named): lint looks the
                     // layout up by the whole value, `@layout/x`, finds nothing, gives up on this
                     // layout, and forgets every reference it had kept.
-                    if f.name(child) == b"include" && f.attr_str(child, b"layout").is_some_and(|l| !l.is_empty()) {
+                    if f.name(child) == b"include" && f.value_of(child, b"layout").is_some_and(|l| !l.is_empty()) {
                         out.fact(EVENT, layout, f.elem(layout).start, b"", b"", &order_key(layout, 0, 0, 0), FORGET);
                         return;
                     }
@@ -249,16 +289,27 @@ fn check_layout(f: &XmlFile, layout: u32, out: &mut Sink) {
         let constraint = name == CONSTRAINT_OLD.as_bytes() || name == CONSTRAINT_NEW.as_bytes();
         for child in f.children(layout) {
             for a in f.attrs(child) {
-                let value = f.attr_value(a);
+                let local = f.dom_local_name(a);
+                let raw = f.attr_value(a);
+                // Cheap tests on the bytes first: an id reference (or a character reference that
+                // may be its `@`) in a `layout_` attribute, or the referenced ids.
+                let reference = local.is_some_and(|l| l.starts_with(b"layout_")) && matches!(raw.first(), Some(b'@' | b'&'));
+                let referenced = constraint && local == Some(b"constraint_referenced_ids");
+                if !reference && !referenced {
+                    continue;
+                }
+                let value = f.value(a);
                 if value.starts_with(b"@+id/") || value.starts_with(b"@id/") {
-                    let prefix = f.prefix(a);
-                    if f.local(a).starts_with(b"layout_") && (prefix == b"android" || prefix == b"app") {
-                        check_reference(f, layout, child, a, value, 0, constraint, &siblings, out);
+                    let ns = f.attr_ns_uri(child, a);
+                    if reference && (ns == Some(ANDROID_URI) || ns == Some(AUTO_URI)) {
+                        check_reference(f, layout, child, a, &value, 0, constraint, &siblings, out);
                     }
-                } else if constraint && f.local(a) == b"constraint_referenced_ids" && !f.prefix(a).is_empty() {
-                    // (An attribute without a prefix has no local name in lint's DOM.)
-                    for (i, id) in value.split(|&b| b == b',').map(|s| s.trim_ascii()).filter(|s| !s.is_empty()).enumerate() {
-                        check_reference(f, layout, child, a, id, i as u32, true, &siblings, out);
+                } else if referenced {
+                    // Split on commas, each part trimmed (as Guava trims), empty parts dropped.
+                    let Ok(text) = std::str::from_utf8(&value) else { continue };
+                    let parts = text.split(',').map(|s| s.trim_matches(guava_whitespace)).filter(|s| !s.is_empty());
+                    for (i, id) in parts.enumerate() {
+                        check_reference(f, layout, child, a, id.as_bytes(), i as u32, true, &siblings, out);
                     }
                 }
             }
@@ -268,37 +319,40 @@ fn check_layout(f: &XmlFile, layout: u32, out: &mut Sink) {
 
 /// lint's `checkIdReference`. Nothing is reported here: what it finds becomes an event.
 #[allow(clippy::too_many_arguments)]
-fn check_reference(f: &XmlFile, layout: u32, child: u32, a: &Attr, id: &[u8], index: u32, constraint: bool, siblings: &[(u32, u32)], out: &mut Sink) {
+fn check_reference(f: &XmlFile, layout: u32, child: u32, a: &Attr, id: &[u8], index: u32, constraint: bool, siblings: &[u32], out: &mut Sink) {
     let bare = strip_id_prefix(id);
-    // The siblings' ids, as written: the same text, or the same id written the other way.
+    // The siblings' ids: the same text, or the same id written the other way.
     let mut exact = false;
     let mut other_form = false;
-    for &(start, end) in siblings {
-        let sid = &f.src[start as usize..end as usize];
-        if sid == id {
+    for &s in siblings {
+        let sid = f.value(&f.doc.attrs[s as usize]);
+        if sid.as_ref() == id {
             exact = true;
             break;
         }
         // `@+id/x` for `@id/x` and the reverse; either for a bare `x`: a sibling id with a
         // prefix and the same name, which is not `id` itself.
-        if sid.len() != bare.len() && strip_id_prefix(sid) == bare {
+        if sid.len() != bare.len() && strip_id_prefix(&sid) == bare {
             other_form = true;
         }
     }
     let mut what = 0;
     if exact {
         // A reference to itself is noticed only when written exactly as the view's own id.
-        let self_id = strip_id_prefix(f.android_str(child, b"id").unwrap_or(b""));
+        let own = android_id(f, child).unwrap_or_default();
+        let self_id = strip_id_prefix(&own);
         if !self_id.is_empty() && bare == self_id {
             what |= SELF;
         }
-    } else if !other_form && !(constraint && strip_id_prefix(f.android_str(layout, b"id").unwrap_or(b"")) == bare) {
+    } else if !other_form && !(constraint && strip_id_prefix(&android_id(f, layout).unwrap_or_default()) == bare) {
         // (A ConstraintLayout's children may refer to the layout itself.)
         what |= NOT_A_SIBLING;
     }
-    // A sibling written the same way, or the other way with a prefix on both sides, is in the
-    // file; anything else needs a look at the whole file.
-    let in_file = exact || (other_form && id.len() != bare.len()) || file_defines(f, id);
+    // lint's `idDefined(mFileIds, id)`: the ids of the file are those its attribute visitor
+    // collected, which it does in layout files only. A sibling written the same way, or the
+    // other way with a prefix on both sides, is among them; anything else needs a look at the
+    // whole file.
+    let in_file = f.kind == XmlKind::Layout && (exact || (other_form && id.len() != bare.len()) || file_defines(f, id));
     if !in_file {
         what |= KEEP;
     }
@@ -316,13 +370,15 @@ fn check_reference(f: &XmlFile, layout: u32, child: u32, a: &Attr, id: &[u8], in
 /// lint's `idDefined(mFileIds, id)`: some view of the file has the id, as written or, for a
 /// prefixed id, written the other way; a bare name counts as `@+id/name` only.
 fn file_defines(f: &XmlFile, id: &[u8]) -> bool {
-    if f.kind != XmlKind::Layout {
-        return false;
-    }
     let bare = strip_id_prefix(id);
     let prefixed = bare.len() != id.len();
     f.elems().any(|e| {
-        f.android_str(e, b"id").is_some_and(|v| v == id || if prefixed { strip_id_prefix(v) == bare && v.len() != bare.len() } else { v.strip_prefix(b"@+id/") == Some(id) })
+        f.attrs(e).iter().any(|a| {
+            f.local(a) == b"id" && f.attr_ns_uri(e, a) == Some(ANDROID_URI) && {
+                let v = f.value(a);
+                v.as_ref() == id || if prefixed { strip_id_prefix(&v) == bare && v.len() != bare.len() } else { v.strip_prefix(b"@+id/") == Some(id) }
+            }
+        })
     })
 }
 
@@ -411,13 +467,18 @@ fn replay(p: &Project, module: u32, events: &[&Fact], out: &mut ProjectSink) {
     }
     let mut global = Global { new: HashSet::new(), other: HashSet::new(), added: Vec::new() };
     let mut ids: Vec<&Fact> = p.own(GLOBAL_ID).iter().filter(|f| p.module(f.file) == module).collect();
-    ids.sort_by(|x, y| super::resource_cycle::visit_order(p.path(x.file), p.path(y.file)).then(x.off.cmp(&y.off)));
+    ids.sort_by_key(|x| (p.lint_rank(x.file), x.off));
     for fact in ids {
         global.add(p.s(fact.a), fact.n == 1);
     }
     let mut dictionary: Option<Vec<&[u8]>> = None;
+    // `checkHandles` asks which of its issues are on: with `UnknownId` off an unknown id falls
+    // through to the sibling error kept for it, and with `UnknownIdInLayout` off so does an id
+    // defined in another layout.
+    let (check_exists, check_same_layout) = (out.is_enabled(&UNKNOWN_ID), out.is_enabled(&UNKNOWN_ID_IN_LAYOUT));
     for (id, at) in handles {
-        if !global.defines(id) {
+        let bound = global.defines(id);
+        if !bound && check_exists {
             let name = strip_id_prefix(id);
             let dictionary = dictionary.get_or_insert_with(|| spelling_dictionary(&global));
             let suggestions = spelling_suggestions(name, dictionary);
@@ -437,7 +498,7 @@ fn replay(p: &Project, module: u32, events: &[&Fact], out: &mut ProjectSink) {
                 message.push_str(" ?");
             }
             out.report(&UNKNOWN_ID, at, message);
-        } else if id.starts_with(b"@+id/") {
+        } else if check_same_layout && bound && id.starts_with(b"@+id/") {
             out.report(
                 &UNKNOWN_ID_IN_LAYOUT,
                 at,

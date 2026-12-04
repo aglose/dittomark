@@ -12,15 +12,20 @@
 //! - The text is the element's text with quotes stripped (`StringFormatDetector.stripQuotes`),
 //!   compared after lower-casing in the folder's locale (Turkish and Azeri have their own `i`,
 //!   Lithuanian its own accents).
-//! - A folder without a locale qualifier (`values`, `values-night`, `values-v21`) is in the one
-//!   group lint calls "default", unless the file's root says `tools:locale`.
+//! - Strings are grouped by their locale's `full` form (`en`, `en-rUS`; `tools:locale="EN"` is
+//!   `en` too). A folder without a locale qualifier (`values`, `values-night`, `values-v21`), or
+//!   whose name is not a valid configuration (`values-en-foo`), is in the one group lint calls
+//!   "default", unless the file's root says `tools:locale`.
+//! - The name and `translatable` are the DOM's attribute values (references decoded).
+//! - The report is suppressed by `tools:ignore` on the first string (or around it), not by a
+//!   `<!--suppress -->` comment: lint reports it after the files, with no file's comments to ask.
 //! - The message quotes the text of the *last* string of the group and lists the names sorted;
-//!   "first" and "last" are in the order lint visits files: folders by name, then files by name.
+//!   "first" and "last" are in the order lint visits files (`Project::lint_rank`).
 //!
 //! Lower-casing follows Java's: Unicode's default, with the rules of its own that Lithuanian has
 //! for an accented `i` (see `lowercase`).
 
-use super::string_format::{locale, strip_quotes, text_content};
+use super::string_format::{ignored, locale, strip_quotes};
 use crate::rules::prelude::*;
 use crate::rules::IdHash;
 use std::borrow::Cow;
@@ -44,7 +49,7 @@ pub static ISSUES: &[&RuleMeta] = &[&DUPLICATE_STRINGS];
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A translatable `<string>` without markup: `a` its name, `b` its text with quotes stripped,
-/// `c` its locale (empty for none). Noted at the element.
+/// `c` its locale's `full` form (empty for none). Noted at the element.
 const STRING: u16 = 1;
 
 #[derive(Default)]
@@ -59,23 +64,33 @@ impl LintCheck for Check {
         &[XmlKind::Values]
     }
 
-    fn elements(&self) -> &'static [&'static str] {
-        &["string"]
+    fn wants_xml_file(&self) -> bool {
+        true
     }
 
-    fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
-        let el = f.elem(e);
-        // Nothing for an empty string, one with markup, or one that is not translated.
-        if el.content_end == el.open_end || el.has_child_elems || f.attr_str(e, b"translatable") == Some(b"false") {
+    fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
+        if !out.is_enabled(&DUPLICATE_STRINGS) {
             return;
         }
-        let text = text_content(f, e);
-        if text.is_empty() {
-            return;
+        let mut locale_full: Option<String> = None;
+        for e in f.elems() {
+            if f.name(e) != b"string" {
+                continue;
+            }
+            let el = f.elem(e);
+            // Nothing for an empty string, one with markup, or one that is not translated.
+            if el.content_end == el.open_end || el.has_child_elems || f.value_of(e, b"translatable").as_deref() == Some(b"false") {
+                continue;
+            }
+            let text = f.text_content(e);
+            if text.is_empty() {
+                continue;
+            }
+            let text = strip_quotes(&text);
+            let full = locale_full.get_or_insert_with(|| locale(f).map(|l| l.full).unwrap_or_default());
+            let name = f.value_of(e, b"name").unwrap_or_default();
+            out.fact(STRING, e, el.start, &name, &text, full.as_bytes(), 0);
         }
-        let text = strip_quotes(&text);
-        let locale = locale(f).unwrap_or("");
-        out.fact(STRING, e, el.start, f.attr_str(e, b"name").unwrap_or(b""), &text, locale.as_bytes(), 0);
     }
 
     fn wants_project(&self) -> bool {
@@ -98,13 +113,12 @@ impl LintCheck for Check {
         if candidates.is_empty() {
             return;
         }
-        // Facts come in path order, which puts `values-night/` before `values/`; lint lists a
-        // directory's entries by name, where `values` comes first. Within one hash, put the
-        // strings in lint's order.
+        // Facts come in path order, which puts `values-night/` before `values/`. Within one hash,
+        // put the strings in the order lint visits them.
         candidates.sort_by(|&(ha, a), &(hb, b)| {
             ha.cmp(&hb).then_with(|| {
                 let (a, b) = (&facts[a as usize], &facts[b as usize]);
-                p.path(a.file).split('/').cmp(p.path(b.file).split('/')).then(a.off.cmp(&b.off))
+                (p.lint_rank(a.file), a.off).cmp(&(p.lint_rank(b.file), b.off))
             })
         });
         let mut names: Vec<String> = Vec::new();
@@ -139,7 +153,11 @@ impl LintCheck for Check {
                 if case_varies {
                     message.push_str(". Use `android:inputType` or `android:capitalize` to treat these as the same and avoid string duplication.");
                 }
-                out.report(&DUPLICATE_STRINGS, first, message);
+                // Reported from `afterCheckRootProject`, where lint's local suppression asks
+                // `tools:ignore` alone: a `<!--suppress -->` comment does not silence it.
+                if !ignored(p, first, &DUPLICATE_STRINGS) {
+                    out.report_at(&DUPLICATE_STRINGS, first.file, first.line, first.col, message);
+                }
             }
         }
     }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:x="urn:x">
+    <View android:id="@+id/one" />
+    <x:include layout="@layout/a_part" />
+    <include layout="&#64;layout/b_part" />
+    <include android:layout="@layout/c_part" />
+    <include layout="@layout/d_part " />
+</LinearLayout>

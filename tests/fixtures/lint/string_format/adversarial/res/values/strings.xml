@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ent&#97;">%1$s and %3$s</string>
+    <string name="xa">%1$s and %2$s</string>
+    <string name="fmt_caps" formatted="FALSE">%1$s and %3$s</string>
+    <string name="fmt_ent" formatted="&#102;alse">%1$s and %3$s</string>
+    <string name="fmt_no" formatted="no">%1$s and %3$s</string>
+    <string name="fmt_true" formatted=" true">%1$s and %3$s</string>
+    <string name="inv_cat" tools:ignore="Messages">A %1$ s</string>
+    <string name="inv_case" tools:ignore="stringformatinvalid">A %1$ s</string>
+    <string name="inv_id" tools:ignore="StringFormatInvalid">A %1$ s</string>
+    <!--suppress StringFormatInvalid -->
+    <string name="inv_comment">A %1$ s</string>
+    <string name="cnt_cat" tools:ignore="Correctness">%1$s %2$s %4$s</string>
+    <string name="cnt_cat2">%1$s %2$s</string>
+    <string name="types_cat" tools:ignore="Correctness:Messages">%1$d</string>
+    <string name="circled">%d ⓐpples</string>
+    <string name="roman">%d Ⅷples</string>
+    <string name="letter_mark">%d ािapples</string>
+    <string name="greek">%d Αpples</string>
+    <string name="titlecase">%d ǅapples</string>
+    <string name="upper_word">%d appLes</string>
+    <string name="digit_word">%d a1pples</string>
+    <string name="t%1$s">%1$d</string>
+    <string name="t%1$s">plain</string>
+</resources>

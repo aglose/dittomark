@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w">Gewicht %1$s</string>
+    <string name="v">%1$d und %2$s</string>
+    <string name="skip">%1$s</string>
+    <string name="cnt">%1$s</string>
+    <string name="types">%1$s Dinge</string>
+</resources>

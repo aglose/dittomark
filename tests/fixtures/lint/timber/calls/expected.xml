@@ -1,0 +1,816 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Explicitly logging exception message is redundant"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        tree.d(e, e.message)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Explicitly logging exception message is redundant"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        tree.d(e, e?.message)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Explicitly logging exception message is redundant"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        tree.d(e.message)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Use single-argument log method instead of null/empty message"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        tree.d(e, &quot;&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Use single-argument log method instead of null/empty message"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        tree.d(e, null)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberExceptionLogging"
+        severity="Warning"
+        message="Use single-argument log method instead of null/empty message"
+        category="Correctness"
+        priority="3"
+        summary="Exception Logging"
+        explanation="Explicitly including the exception message is redundant when supplying an exception to log."
+        errorLine1="        tree.d(e, msg)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="39"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `x` requires `0` but format call supplies `2`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;x&quot;, param, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s %s` requires `2` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;%s %s&quot;, &quot;a&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="44"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%s` requires `1` but format call supplies `2`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;%s&quot;, &quot;a&quot;, &quot;b&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="45"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%1$s %1$s` requires `1` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;%1\$s %1\$s&quot;, &quot;a&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="46"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%d %d` requires `2` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;%d %d&quot;, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="67"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `%%d %n` requires `0` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;%%d %n&quot;, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="69"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgCount"
+        severity="Error"
+        message="Wrong argument count, format string `\%d` requires `0` but format call supplies `1`"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting argument types incomplete or inconsistent"
+        explanation="When a formatted string takes arguments, you need to pass at least that amount of arguments to the formatting call."
+        errorLine1="        tree.d(&quot;\\%d&quot;, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="80"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%d&quot;, &quot;s&quot;)"
+        errorLine2="                     ~~~">
+        <location
+            file="src/p/A.kt"
+            line="48"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%b`: conversion is &apos;`b`&apos;, received `int` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%b&quot;, 1)"
+        errorLine2="                     ~">
+        <location
+            file="src/p/A.kt"
+            line="54"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%c`: conversion is &apos;`c`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%c&quot;, &quot;c&quot;)"
+        errorLine2="                     ~~~">
+        <location
+            file="src/p/A.kt"
+            line="57"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%h`: conversion is &apos;`h`&apos;, received `boolean` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%h&quot;, true)"
+        errorLine2="                     ~~~~">
+        <location
+            file="src/p/A.kt"
+            line="59"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%x`: conversion is &apos;`x`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%x&quot;, param)"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="60"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `Object` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%d&quot;, e)"
+        errorLine2="                     ~">
+        <location
+            file="src/p/A.kt"
+            line="61"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `Object` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%d&quot;, null)"
+        errorLine2="                     ~~~~">
+        <location
+            file="src/p/A.kt"
+            line="62"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for date formatting argument &apos;#1&apos; in `%tc`: conversion is &apos;`tc`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%tc&quot;, &quot;x&quot;)"
+        errorLine2="                      ~~~">
+        <location
+            file="src/p/A.kt"
+            line="65"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d %s`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%d %s&quot;, &quot;a&quot;, &quot;b&quot;)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/p/A.kt"
+            line="68"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #3 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(e, &quot;%d&quot;, &quot;x&quot;)"
+        errorLine2="                        ~~~">
+        <location
+            file="src/p/A.kt"
+            line="70"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `char` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%d&quot;, &apos;c&apos;)"
+        errorLine2="                     ~~~">
+        <location
+            file="src/p/A.kt"
+            line="76"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%d&quot;, field)"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="78"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="TimberArgTypes"
+        severity="Error"
+        message="Wrong argument type for formatting argument &apos;#1&apos; in `%d`: conversion is &apos;`d`&apos;, received `String` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="9"
+        summary="Formatting string doesn&apos;t match passed arguments"
+        explanation="The argument types that you specified in your formatting string does not match the types of the arguments that you passed to your formatting call."
+        errorLine1="        tree.d(&quot;%&quot; + &quot;d&quot;, &quot;s&quot;)"
+        errorLine2="                          ~~~">
+        <location
+            file="src/p/A.kt"
+            line="81"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        local.e(&quot;a&quot; + param)"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="18"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        tree.d(param + &quot;b&quot;)"
+        errorLine2="               ~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="20"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        tree.d((&quot;a&quot;) + param)"
+        errorLine2="               ~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="22"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        tree.d(&quot;a&quot; + param + &quot;c&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="23"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        tree.d(1.toString() + &quot;x&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="24"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        tree.d(if (param.isEmpty()) &quot;a&quot; + param else &quot;b&quot;)"
+        errorLine2="                                    ~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="25"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="BinaryOperationInTimber"
+        severity="Warning"
+        message="Replace String concatenation with Timber&apos;s string formatting"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Use String#format()"
+        explanation="Since Timber handles String#format() automatically, use this instead of String concatenation."
+        errorLine1="        tree.d(if (param.isEmpty()) &quot;b&quot; else &quot;a&quot; + param)"
+        errorLine2="                                             ~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="26"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.d(&quot;TAG&quot;, &quot;msg&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="82"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        Log.e(&quot;TAG&quot;, &quot;msg&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="83"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        android.util.Log.w(&quot;TAG&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="84"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogNotTimber"
+        severity="Warning"
+        message="Using &apos;Log&apos; instead of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call to Log instead of Timber"
+        explanation="Since Timber is included in the project, it is likely that calls to Log should instead be going to Timber."
+        errorLine1="        d(&quot;TAG&quot;, &quot;static&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="85"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        Timber.tag(&quot;t&quot;).d(String.format(&quot;%s&quot;, &quot;x&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="12"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        tree.d(String.format(&quot;%s&quot;, &quot;x&quot;))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="13"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        debug.d(&quot;%s&quot;.format(&quot;y&quot;))"
+        errorLine2="                ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="14"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        Timber.asTree().i(java.lang.String.format(&quot;%s&quot;, &quot;z&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="15"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        Timber.DebugTree().w(String.format(&quot;%d&quot;, 1))"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="16"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Wrong suffix for date format &apos;#1&apos; in `%tv`: conversion is &apos;`tv`&apos;, received `Date` (argument #2 in method call)"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        tree.d(&quot;%tv&quot;, Date())"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="66"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        val lambda = { tree.d(String.format(&quot;%s&quot;, &quot;x&quot;)) }"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="88"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        tree.d(listOf(1).joinToString { String.format(&quot;%d&quot;, it) })"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="89"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="StringFormatInTimber"
+        severity="Warning"
+        message="Using &apos;String#format&apos; inside of &apos;Timber&apos;"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Logging call with Timber contains String#format()"
+        explanation="Since Timber handles String.format automatically, you may not use String#format()."
+        errorLine1="        tree.d(param.format(&quot;a&quot;))"
+        errorLine2="               ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="90"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        tree.d(&quot;%s&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        tree.d(e, &quot;%s&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        tree.d(&quot;x&quot;, param, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ThrowableNotAtBeginning"
+        severity="Warning"
+        message="Throwable should be first argument"
+        category="Correctness:Messages"
+        priority="5"
+        summary="Exception in Timber not at the beginning"
+        explanation="In Timber you have to pass a Throwable at the beginning of the call."
+        errorLine1="        tree.d(&quot;%d&quot;, e)"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/A.kt"
+            line="61"
+            column="9"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example">
+    <uses-sdk a:minSdkVersion="24" a:targetSdkVersion="35" />
+    <application
+        a:debuggable="true"
+        a:label="App">
+        <activity a:name=".Main" debuggable="true" tools:debuggable="true" a:debuggable="false" />
+        <service xmlns:b="http://schemas.android.com/apk/res/android" a:name=".S" b:debuggable="false" />
+    </application>
+</manifest>

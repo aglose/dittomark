@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r1"><!-- c -->@color/x</string>
+    <string name="r2">   @color/x</string>
+    <string name="r3">&#64;color/x</string>
+    <string name="r4"><![CDATA[@color/x]]></string>
+    <string name="r5">
+        @color/x
+    </string>
+    <dimen name="r6"><b/>@color/x</dimen>
+    <string name="r7">@stringy/x</string>
+    <string name="r8">@ color/x</string>
+    <string-array name="r9">@string/x</string-array>
+    <integer-array name="r10">@array/x</integer-array>
+    <declare-styleable name="r11">@attr/x</declare-styleable>
+    <item type="string" name="r12">@color/x</item>
+    <item type="drawable" name="r13">@mipmap/x</item>
+    <item type="drawable" name="r14">@layout/x</item>
+    <string name="r15">@macro/x</string>
+    <string name="r16">?attr/x</string>
+    <string name="r17">@android:color/x</string>
+    <string name="r18">  <!-- c -->@color/x</string>
+    <string name="r19">@color/x<!-- c --></string>
+    <string name="r20">@str&#105;ng/x</string>
+    <string name="r21"> &#64;color/x</string>
+    <string name="r22">@color/x<b>@string/y</b></string>
+    <string name="r23"><![CDATA[  @color/x]]></string>
+    <string name="r24">@foo/x</string>
+    <string name="r25">@+string/x</string>
+    <string name="r26">@+color/x</string>
+    <string name="r27">@*android:color/x</string>
+    <bool name="r28">@integer/x</bool>
+    <string name="r29" tools:ignore="ReferenceType" xmlns:tools="http://schemas.android.com/tools">@color/x</string>
+    <plurals name="r30">@string/x</plurals>
+    <string name="r31">		@color/x</string>
+    <string name="r32">&#x2003;@color/x</string>
+</resources>

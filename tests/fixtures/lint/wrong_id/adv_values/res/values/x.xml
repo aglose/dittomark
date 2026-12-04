@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout>
+        <View android:id="@+id/q1" android:layout_below="@id/q1" />
+        <View android:id="@+id/q2" android:layout_below="@id/q3" />
+        <View android:id="@+id/q3" />
+    </RelativeLayout>
+    <item type="&#105;d" name="decl&#49;" />
+    <item type="id" name="" />
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="before">%1$d %3$s</string>
+    <string name="skip">%1$s %3$s</string>
+    <string name="big">%d apples %2147483648$s</string>
+    <string name="after">%1$d %3$s</string>
+    <string name="after_plural">%d pears</string>
+</resources>

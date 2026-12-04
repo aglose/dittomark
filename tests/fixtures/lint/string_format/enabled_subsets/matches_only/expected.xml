@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="StringFormatMatches"
+        severity="Error"
+        message="Inconsistent formatting types for argument #1 in format string `w` (&apos;%1$s&apos;): Found both &apos;`s`&apos; here and &apos;`g`&apos; in values/strings.xml"
+        category="Correctness:Messages"
+        priority="9"
+        summary="`String.format` string doesn&apos;t match the XML format string"
+        explanation="This lint check ensures the following:&#xA;(1) If there are multiple translations of the format string, then all translations use the same type for the same numbered arguments&#xA;(2) The usage of the format string in Java is consistent with the format string, meaning that the parameter types passed to String.format matches those in the format string."
+        errorLine1="    &lt;string name=&quot;w&quot;>Gewicht %1$s&lt;/string>"
+        errorLine2="                             ~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="3"
+            column="30"/>
+        <location
+            file="res/values/strings.xml"
+            line="3"
+            column="5"
+            message="Conflicting argument type (`g&apos;) here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        severity="Error"
+        message="Inconsistent formatting types for argument #1 in format string `v` (&apos;%1$d&apos;): Found both &apos;`d`&apos; here and &apos;`s`&apos; in values/strings.xml"
+        category="Correctness:Messages"
+        priority="9"
+        summary="`String.format` string doesn&apos;t match the XML format string"
+        explanation="This lint check ensures the following:&#xA;(1) If there are multiple translations of the format string, then all translations use the same type for the same numbered arguments&#xA;(2) The usage of the format string in Java is consistent with the format string, meaning that the parameter types passed to String.format matches those in the format string."
+        errorLine1="    &lt;string name=&quot;v&quot;>%1$d und %2$s&lt;/string>"
+        errorLine2="                     ~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="4"
+            column="22"/>
+        <location
+            file="res/values/strings.xml"
+            line="4"
+            column="5"
+            message="Conflicting argument type (`s&apos;) here"/>
+    </issue>
+
+    <issue
+        id="StringFormatMatches"
+        severity="Error"
+        message="Inconsistent formatting types for argument #1 in format string `types` (&apos;%1$s&apos;): Found both &apos;`s`&apos; here and &apos;`d`&apos; in values/strings.xml"
+        category="Correctness:Messages"
+        priority="9"
+        summary="`String.format` string doesn&apos;t match the XML format string"
+        explanation="This lint check ensures the following:&#xA;(1) If there are multiple translations of the format string, then all translations use the same type for the same numbered arguments&#xA;(2) The usage of the format string in Java is consistent with the format string, meaning that the parameter types passed to String.format matches those in the format string."
+        errorLine1="    &lt;string name=&quot;types&quot;>%1$s Dinge&lt;/string>"
+        errorLine2="                         ~~~~">
+        <location
+            file="res/values-de/strings.xml"
+            line="7"
+            column="26"/>
+        <location
+            file="res/values/strings.xml"
+            line="7"
+            column="5"
+            message="Conflicting argument type (`d&apos;) here"/>
+    </issue>
+
+</issues>

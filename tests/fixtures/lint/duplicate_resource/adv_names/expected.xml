@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`e_1` has already been defined in this folder (`e_1` is equivalent to `e.1`)"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;e.1&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/a.xml"
+            line="4"
+            column="13"/>
+        <location
+            file="res/values/a.xml"
+            line="3"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`t1` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;t1&quot; tools:name=&quot;t1&quot;>x&lt;/string>"
+        errorLine2="                      ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/a.xml"
+            line="5"
+            column="23"/>
+        <location
+            file="res/values/a.xml"
+            line="5"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`sp_x` has already been defined in this folder (`sp_x` is equivalent to `sp-x`)"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;sp-x&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="res/values/a.xml"
+            line="9"
+            column="13"/>
+        <location
+            file="res/values/a.xml"
+            line="8"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`e_1` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;e_1&quot;>c&lt;/string>"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="res/values/b.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values/a.xml"
+            line="3"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+    <issue
+        id="DuplicateDefinition"
+        severity="Error"
+        message="`v` has already been defined in this folder"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate definitions of resources"
+        explanation="You can define a resource multiple times in different resource folders; that&apos;s how string translations are done, for example. However, defining the same resource more than once in the same resource folder is likely an error, for example attempting to add a new resource without realizing that the name is already used, and so on."
+        errorLine1="    &lt;string name=&quot;v&quot;>b&lt;/string>"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="res/values-v21/b.xml"
+            line="3"
+            column="13"/>
+        <location
+            file="res/values-v21/a.xml"
+            line="3"
+            column="13"
+            message="Previously defined here"/>
+    </issue>
+
+</issues>

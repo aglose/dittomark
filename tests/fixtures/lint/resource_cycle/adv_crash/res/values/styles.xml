@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="C1">
+        <item name="android:id">@+id/a<!-- c -->@+id/b</item>
+    </style>
+    <style name="C2">
+        <item name="android&#58;id">@+id/c</item>
+    </style>
+    <style name="C3">
+        <item name="android:id"><!-- c -->@+id/d</item>
+    </style>
+    <style name="C4">
+        <item name="android:id">&#64;+id/e</item>
+    </style>
+    <style name="C5">
+        <item name="android:id"><![CDATA[@+id/f]]></item>
+    </style>
+    <style name="C6">
+        <item name="android:id">@+id/g<?pi?>@+id/h</item>
+    </style>
+    <style name="C7">
+        <item name="android:id">x<?pi?>@+id/i</item>
+    </style>
+    <style name="C8">
+        <x:item xmlns:x="urn:x" name="android:id">@+id/j</x:item>
+        <item name="android:id">@+id/k </item>
+    </style>
+</resources>

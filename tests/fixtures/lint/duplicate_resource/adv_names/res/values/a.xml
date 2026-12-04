@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="e&#46;1">a</string>
+    <string name="e.1">b</string>
+    <string name="t1" tools:name="t1">x</string>
+    <string name="n1">a</string>
+    <string name="n1&#x9;">b</string>
+    <string name="sp:x">a</string>
+    <string name="sp-x">b</string>
+    <color name="Abc">#fff</color>
+    <color name="abc">#fff</color>
+</resources>

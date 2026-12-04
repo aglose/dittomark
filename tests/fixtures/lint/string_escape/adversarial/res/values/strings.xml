@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string-array name="arr">
+        <item>it's</item>
+        <foo>foo's</foo>
+        <item><![CDATA[cdata's]]></item>
+        <item>"quoted's"</item>
+        <item/>
+        <!-- c's -->
+        <item>ok</item>
+    </string-array>
+    <plurals name="pl">
+        <item quantity="one">one's</item>
+        <item quantity="other">%d \u00zz</item>
+    </plurals>
+    <string-array name="arr_ign" tools:ignore="StringEscaping">
+        <item>ign's</item>
+    </string-array>
+    <string-array name="nested"><string name="inner">inner's</string></string-array>
+    <string name="lf_ref">a&#10;b&#10;c's</string>
+    <string name="lf_ref_long">first line&#10;second line here's</string>
+    <string name="tab_ref">a&#9;&#9;b's</string>
+    <string name="apos_ent">it&apos;s</string>
+    <string name="apos_num">it&#39;s</string>
+    <string name="quote_ent">&quot;it's&quot;</string>
+    <string name="lead_ws">
+
+        it's</string>
+    <string name="after_pi"><?pi x?>it's</string>
+    <string name="comment_quote"><!-- a"b -->it's</string>
+    <string name="child_quote"><b title='x"y'>b</b>it's</string>
+    <string name="u_mid">abcdefgh \u12G4</string>
+    <string name="u_start">\uZZZZ</string>
+    <string name="u_ok">é it\'s</string>
+    <string name="bs_end">ab\ </string>
+    <string name="sup">𝒳𝒴 it's</string>
+    <string name="ws_only">   </string>
+    <string name="ws_then_cdata">  <![CDATA[it's]]></string>
+    <string name="cdata_then"><![CDATA[ok]]> it's</string>
+    <!--suppress StringEscaping -->
+    <string name="sup_comment">sup's</string>
+    <string name="amp">a &amp; b's</string>
+    <string name="gt">a &gt;&lt; b's</string>
+    <string name="unicode_ent">&#x1F600;'s</string>
+</resources>

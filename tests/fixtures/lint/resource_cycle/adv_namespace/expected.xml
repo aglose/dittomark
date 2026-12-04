@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `c1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item a:color=&quot;@color/c1&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/c1.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `c1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item a:color=&quot;@color/c1&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/c1.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `c2` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:color=&quot;@color/c2&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/c2.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `c3` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:color=&quot;&amp;#64;color/c3&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/c3.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color `c3` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:color=&quot;&amp;#64;color/c3&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/c3.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Color Resource definition cycle: c3 => c4 => c3"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item android:color=&quot;@color/c3 &quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/c3.xml"
+            line="4"
+            column="5"
+            message="Reference from @color/c3 to color/c3 here"/>
+        <location
+            file="res/color/c4.xml"
+            line="3"
+            column="5"
+            message="Reference from @color/c4 to color/c3 here"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable `d1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item b:drawable=&quot;@drawable/d1&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d1.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Drawable `d1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item b:drawable=&quot;@drawable/d1&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d1.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="ID `d1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;item b:drawable=&quot;@drawable:id/d1&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d1.xml"
+            line="4"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font `f1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font a:font=&quot;@font/f1&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/f1.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font `f1` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font a:font=&quot;@font/f1&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/f1.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font `f2` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font android:font=&quot;@font/f2&quot; app:font=&quot;@font/f2&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/f2.xml"
+            line="3"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Font `f2` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;font android:font=&quot;@font/f2&quot; app:font=&quot;@font/f2&quot; />"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/font/f2.xml"
+            line="3"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout `l2` should not include itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="&lt;LinearLayout xmlns:tools=&quot;urn:not-tools&quot; tools:showIn=&quot;@layout/l2&quot; />"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/l2.xml"
+            line="2"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="Layout `l3` should not include itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;include layout=&quot;&amp;#64;layout/l3&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/l3.xml"
+            line="3"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="ID `l3` should not reference itself"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;View android:id=&quot;@+id/a&quot; android:tag=&quot;@layout:id/l3&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/l3.xml"
+            line="4"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ResourceCycle"
+        severity="Fatal"
+        message="ID Resource definition cycle: l3 => l5 => l6 => l3"
+        category="Correctness"
+        priority="8"
+        summary="Cycle in resource definitions"
+        explanation="There should be no cycles in resource definitions as this can lead to runtime exceptions."
+        errorLine1="    &lt;View android:tag=&quot;@layout:id/l5&quot; />"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/l3.xml"
+            line="5"
+            column="11"
+            message="Reference from @id/l3 to id/l3 here"/>
+        <location
+            file="res/layout/l6.xml"
+            line="3"
+            column="11"
+            message="Reference from @id/l6 to id/l3 here"/>
+        <location
+            file="res/layout/l5.xml"
+            line="3"
+            column="11"
+            message="Reference from @id/l5 to id/l6 here"/>
+    </issue>
+
+</issues>

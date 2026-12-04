@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="DuplicateIncludedIds"
+        severity="Warning"
+        message="Duplicate id @+id/one, defined or included multiple times in layout/a_main.xml: [layout/a_main.xml defines @+id/one, layout/a_main.xml => layout/a_part.xml defines @+id/one, layout/a_main.xml => layout/b_part.xml defines @+id/one]"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate ids across layouts combined with include tags"
+        explanation="It&apos;s okay for two independent layouts to use the same ids. However, if layouts are combined with include tags, then the id&apos;s need to be unique within any chain of included layouts, or `Activity#findViewById()` can return an unexpected view."
+        errorLine1="    &lt;x:include layout=&quot;@layout/a_part&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_main.xml"
+            line="4"
+            column="5"
+            message="Duplicate id @+id/one, defined or included multiple times in layout/a_main.xml: [layout/a_main.xml defines @+id/one, layout/a_main.xml => layout/a_part.xml defines @+id/one, layout/a_main.xml => layout/b_part.xml defines @+id/one]"/>
+        <location
+            file="res/layout/a_main.xml"
+            line="3"
+            column="11"
+            message="Defined here"/>
+        <location
+            file="res/layout/a_part.xml"
+            line="2"
+            column="66"
+            message="Defined here, included via layout/a_main.xml => layout/a_part.xml defines @+id/one"/>
+        <location
+            file="res/layout/b_part.xml"
+            line="2"
+            column="66"
+            message="Defined here, included via layout/a_main.xml => layout/b_part.xml defines @+id/one"/>
+    </issue>
+
+    <issue
+        id="DuplicateIncludedIds"
+        severity="Warning"
+        message="Duplicate id @+id/one, defined or included multiple times in layout/a_main.xml: [layout/a_main.xml defines @+id/one, layout/a_main.xml => layout/a_part.xml defines @+id/one, layout/a_main.xml => layout/b_part.xml defines @+id/one]"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate ids across layouts combined with include tags"
+        explanation="It&apos;s okay for two independent layouts to use the same ids. However, if layouts are combined with include tags, then the id&apos;s need to be unique within any chain of included layouts, or `Activity#findViewById()` can return an unexpected view."
+        errorLine1="    &lt;include layout=&quot;&amp;#64;layout/b_part&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/a_main.xml"
+            line="5"
+            column="5"
+            message="Duplicate id @+id/one, defined or included multiple times in layout/a_main.xml: [layout/a_main.xml defines @+id/one, layout/a_main.xml => layout/a_part.xml defines @+id/one, layout/a_main.xml => layout/b_part.xml defines @+id/one]"/>
+        <location
+            file="res/layout/a_main.xml"
+            line="3"
+            column="11"
+            message="Defined here"/>
+        <location
+            file="res/layout/a_part.xml"
+            line="2"
+            column="66"
+            message="Defined here, included via layout/a_main.xml => layout/a_part.xml defines @+id/one"/>
+        <location
+            file="res/layout/b_part.xml"
+            line="2"
+            column="66"
+            message="Defined here, included via layout/a_main.xml => layout/b_part.xml defines @+id/one"/>
+    </issue>
+
+    <issue
+        id="DuplicateIncludedIds"
+        severity="Warning"
+        message="Duplicate id @+id/two, defined or included multiple times in layout/e_main.xml: [layout/e_main.xml defines @+id/two, layout/e_main.xml => xml/e_xml.xml defines @+id/two, layout/e_main.xml => menu/e_menu.xml defines @+id/two, layout/e_main.xml => drawable/e_draw.xml defines @+id/two]"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate ids across layouts combined with include tags"
+        explanation="It&apos;s okay for two independent layouts to use the same ids. However, if layouts are combined with include tags, then the id&apos;s need to be unique within any chain of included layouts, or `Activity#findViewById()` can return an unexpected view."
+        errorLine1="    &lt;include layout=&quot;@layout/e_xml&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/e_main.xml"
+            line="5"
+            column="5"
+            message="Duplicate id @+id/two, defined or included multiple times in layout/e_main.xml: [layout/e_main.xml defines @+id/two, layout/e_main.xml => xml/e_xml.xml defines @+id/two, layout/e_main.xml => menu/e_menu.xml defines @+id/two, layout/e_main.xml => drawable/e_draw.xml defines @+id/two]"/>
+        <location
+            file="res/layout/e_main.xml"
+            line="3"
+            column="11"
+            message="Defined here"/>
+        <location
+            file="res/xml/e_xml.xml"
+            line="2"
+            column="90"
+            message="Defined here, included via layout/e_main.xml => xml/e_xml.xml defines @+id/two"/>
+        <location
+            file="res/menu/e_menu.xml"
+            line="2"
+            column="72"
+            message="Defined here, included via layout/e_main.xml => menu/e_menu.xml defines @+id/two"/>
+        <location
+            file="res/drawable/e_draw.xml"
+            line="2"
+            column="78"
+            message="Defined here, included via layout/e_main.xml => drawable/e_draw.xml defines @+id/two"/>
+    </issue>
+
+    <issue
+        id="DuplicateIncludedIds"
+        severity="Warning"
+        message="Duplicate id @+id/two, defined or included multiple times in layout/e_main.xml: [layout/e_main.xml defines @+id/two, layout/e_main.xml => xml/e_xml.xml defines @+id/two, layout/e_main.xml => menu/e_menu.xml defines @+id/two, layout/e_main.xml => drawable/e_draw.xml defines @+id/two]"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate ids across layouts combined with include tags"
+        explanation="It&apos;s okay for two independent layouts to use the same ids. However, if layouts are combined with include tags, then the id&apos;s need to be unique within any chain of included layouts, or `Activity#findViewById()` can return an unexpected view."
+        errorLine1="    &lt;include layout=&quot;@layout/e_draw&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/e_main.xml"
+            line="6"
+            column="5"
+            message="Duplicate id @+id/two, defined or included multiple times in layout/e_main.xml: [layout/e_main.xml defines @+id/two, layout/e_main.xml => xml/e_xml.xml defines @+id/two, layout/e_main.xml => menu/e_menu.xml defines @+id/two, layout/e_main.xml => drawable/e_draw.xml defines @+id/two]"/>
+        <location
+            file="res/layout/e_main.xml"
+            line="3"
+            column="11"
+            message="Defined here"/>
+        <location
+            file="res/xml/e_xml.xml"
+            line="2"
+            column="90"
+            message="Defined here, included via layout/e_main.xml => xml/e_xml.xml defines @+id/two"/>
+        <location
+            file="res/menu/e_menu.xml"
+            line="2"
+            column="72"
+            message="Defined here, included via layout/e_main.xml => menu/e_menu.xml defines @+id/two"/>
+        <location
+            file="res/drawable/e_draw.xml"
+            line="2"
+            column="78"
+            message="Defined here, included via layout/e_main.xml => drawable/e_draw.xml defines @+id/two"/>
+    </issue>
+
+    <issue
+        id="DuplicateIncludedIds"
+        severity="Warning"
+        message="Duplicate id @+id/two, defined or included multiple times in layout/e_main.xml: [layout/e_main.xml defines @+id/two, layout/e_main.xml => xml/e_xml.xml defines @+id/two, layout/e_main.xml => menu/e_menu.xml defines @+id/two, layout/e_main.xml => drawable/e_draw.xml defines @+id/two]"
+        category="Correctness"
+        priority="6"
+        summary="Duplicate ids across layouts combined with include tags"
+        explanation="It&apos;s okay for two independent layouts to use the same ids. However, if layouts are combined with include tags, then the id&apos;s need to be unique within any chain of included layouts, or `Activity#findViewById()` can return an unexpected view."
+        errorLine1="    &lt;include layout=&quot;@layout/e_menu&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/e_main.xml"
+            line="7"
+            column="5"
+            message="Duplicate id @+id/two, defined or included multiple times in layout/e_main.xml: [layout/e_main.xml defines @+id/two, layout/e_main.xml => xml/e_xml.xml defines @+id/two, layout/e_main.xml => menu/e_menu.xml defines @+id/two, layout/e_main.xml => drawable/e_draw.xml defines @+id/two]"/>
+        <location
+            file="res/layout/e_main.xml"
+            line="3"
+            column="11"
+            message="Defined here"/>
+        <location
+            file="res/xml/e_xml.xml"
+            line="2"
+            column="90"
+            message="Defined here, included via layout/e_main.xml => xml/e_xml.xml defines @+id/two"/>
+        <location
+            file="res/menu/e_menu.xml"
+            line="2"
+            column="72"
+            message="Defined here, included via layout/e_main.xml => menu/e_menu.xml defines @+id/two"/>
+        <location
+            file="res/drawable/e_draw.xml"
+            line="2"
+            column="78"
+            message="Defined here, included via layout/e_main.xml => drawable/e_draw.xml defines @+id/two"/>
+    </issue>
+
+</issues>

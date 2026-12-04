@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="enta">%1$s</string>
+    <string name="xa">%1$s</string>
+    <string name="inv_cat">B %1$ s</string>
+    <string name="inv_case">B %1$ s</string>
+    <string name="inv_id">B %1$ s</string>
+    <string name="inv_comment">B %1$ s</string>
+    <string name="cnt_cat">%1$s</string>
+    <string name="cnt_cat2" tools:ignore="messages">%1$s</string>
+    <string name="types_cat">%1$s</string>
+    <string name="t%1$s">%1$s</string>
+    <string name="caps_folder">%d Dateien</string>
+</resources>

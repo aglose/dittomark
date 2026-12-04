@@ -1,0 +1,1152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `TakesValue` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `ReturnsValue` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `InternalValue` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="15"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `named` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="18"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getValueProp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @get:TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getCp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @get:TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getCp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @get:TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `renamedStatic` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `renamedStatic` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inIfaceCompanion` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inIfaceCompanion` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inLocalClass` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="55"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inLocalObject` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="59"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `takesLambda` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="64"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `ext` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="67"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getExtProp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@get:TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="70"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `generic` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="73"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `takesResult` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="76"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `takesUInt` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="79"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `takesNullableV` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="82"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getCustomGet` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition get() = 1"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="87"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `setCustomSet` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition set(value) { field = value }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="90"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getIsland` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition get() = 1"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="102"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `setOn` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition set(value) { field = value }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="105"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getIs` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition get() = 1"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="108"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getLate` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @get:TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="115"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getGrouped` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@get:[TraceRecomposition Deprecated(&quot;x&quot;)]"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Accessors.kt"
+            line="119"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `AliasedTrace` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TR"
+        errorLine2="~~~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="6"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `MissingComposable` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="6"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `MultiLine` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition("
+        errorLine2="^">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="17"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `FqTrace` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@com.skydoves.compose.stability.runtime.TraceRecomposition fun FqTrace() {}"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="25"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `back ticked name` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition fun `back ticked name`() {}"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="27"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `renamedJvm` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="29"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `InternalOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="33"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `PrivateOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="36"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `SuspendOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="39"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `ExtensionOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="42"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `ReifiedOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="45"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `Holder` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="class Holder @TraceRecomposition constructor(val x: Int) {"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="48"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `member` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="49"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `Holder` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="56"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getProp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition get() = 1"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="60"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getProp2` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @get:TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="62"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inCompanion` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="69"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inCompanion` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="69"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inObject` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition fun inObject() {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `abstractOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `defaultOne` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="83"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `abstractMember` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="88"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `inAnonymous` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="93"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `SuppressedNot` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Imported.kt"
+            line="112"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `staticInObject` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `notStatic` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `Overloaded` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="29"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getCtorProp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="class Props(@get:TraceRecomposition val ctorProp: Int) {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `setMutable` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition set(value) { field = value }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `setMutable2` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @set:TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `isOpen` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition get() = true"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `customName` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition get() = 1"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="52"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `getTopLevelProp` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition get() = 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="56"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `f` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="        @TraceRecomposition"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="60"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `f` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="64"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `InBrackets` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@[TraceRecomposition] fun InBrackets() {}"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="72"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `AfterOther` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@Deprecated(&quot;x&quot;) @TraceRecomposition fun AfterOther() {}"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="74"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `WithDoc` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="77"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `call` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="    @TraceRecomposition"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `twoNames` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More.kt"
+            line="85"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `OwnComposable` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@com.skydoves.compose.stability.runtime.TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/other/Other.kt"
+            line="9"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `SamePackage` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/samepkg/com/skydoves/compose/stability/runtime/SamePackage.kt"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `StarImported` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Star.kt"
+            line="5"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="TraceRecompositionOnNonComposable"
+        severity="Error"
+        message="@TraceRecomposition can only be used on @Composable functions. Add @Composable to `UnresolvedComposable` or remove @TraceRecomposition."
+        category="Correctness"
+        priority="8"
+        summary="@TraceRecomposition must be used on @Composable functions"
+        explanation="The @TraceRecomposition annotation is designed to track recomposition events in Jetpack Compose. It can only be applied to functions annotated with @Composable.&#xA;&#xA;To fix this:&#xA;• Add @Composable annotation to the function, or&#xA;• Remove @TraceRecomposition annotation&#xA;&#xA;Example:&#xA;```kotlin&#xA;@TraceRecomposition  // ✗ Error: missing @Composable&#xA;fun MyFunction() { }&#xA;&#xA;@TraceRecomposition  // ✓ Correct&#xA;@Composable&#xA;fun MyComposable() { }&#xA;```"
+        errorLine1="@TraceRecomposition"
+        errorLine2="~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Star.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+</issues>

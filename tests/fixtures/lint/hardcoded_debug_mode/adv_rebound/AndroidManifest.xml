@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:a="http://schemas.android.com/apk/res/android"
+    package="com.example">
+    <uses-sdk a:minSdkVersion="24" a:targetSdkVersion="35" />
+    <application a:label="App">
+        <activity xmlns:android="urn:not-android" a:name=".Main" android:debuggable="true" />
+        <activity a:name=".Two" xmlns:android="http://schemas.android.com/apk/res/android" android:debuggable="true" />
+    </application>
+</manifest>

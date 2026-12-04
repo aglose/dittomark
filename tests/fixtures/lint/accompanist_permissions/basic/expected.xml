@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    state.launchPermissionRequest()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    remember1(&quot;x&quot;).launchPermissionRequest()"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="11"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    com.google.accompanist.permissions.rememberPermissionState(&quot;y&quot;).launchPermissionRequest()"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="12"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchMultiplePermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    m.launchMultiplePermissionRequest()"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="14"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchMultiplePermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    state.launchMultiplePermissionRequest()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="19"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    state.launchPermissionRequest()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="24"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    state.launchPermissionRequest()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="12"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchMultiplePermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    multi.launchMultiplePermissionRequest()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="13"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="        state.launchPermissionRequest()"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="15"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    val x = state.launchPermissionRequest()"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="17"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    state?.launchPermissionRequest()"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="18"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    (state as PermissionState).launchPermissionRequest()"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="19"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    camera.launchPermissionRequest()"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="25"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchMultiplePermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    both.launchMultiplePermissionRequest()"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="27"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    val composableLambda = @Composable { camera.launchPermissionRequest() }"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="32"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    val typedLambda: @Composable () -> Unit = { camera.launchPermissionRequest() }"
+        errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="33"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="        camera.launchPermissionRequest()"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="36"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="        val p = camera.launchPermissionRequest()"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="42"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    content: @Composable () -> Unit = { state.launchPermissionRequest() },"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="67"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="            state.launchPermissionRequest()"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="76"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="        state.launchPermissionRequest()"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="82"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    val field: @Composable () -> Unit = { state.launchPermissionRequest() }"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="85"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    single!!.launchPermissionRequest()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="100"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="PermissionLaunchedDuringComposition"
+        severity="Error"
+        message="Calls to launchPermissionRequest should happen inside a regular lambda or  a side-effect, but never in the Composition."
+        category="Correctness"
+        priority="3"
+        summary="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` should happen inside a regular lambda or a side-effect but never in the Composition."
+        explanation="Calls to `launchPermissionRequest` or `launchMultiplePermissionRequest` in the Composition throw a runtime exception. Please call them inside a regular lambda or in a side-effect."
+        errorLine1="    state.launchPermissionRequest()"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Cases.kt"
+            line="106"
+            column="11"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="urn:not-android">
+    <item android:color="@color/c2" />
+</selector>
