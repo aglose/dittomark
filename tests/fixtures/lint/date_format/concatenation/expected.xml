@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;concatenation&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="concatenation"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in Y is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;Y\tYYYY-MM&quot;)"
+        errorLine2="                  ~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="7"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;YYYY-MM &quot;)"
+        errorLine2="                   ~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="8"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;ABYYYY-MM&quot;)"
+        errorLine2="                     ~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="9"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;&quot;&quot;YYYY-MM"
+        errorLine2="                  ^">
+        <location
+            file="src/com/example/Dates.kt"
+            line="10"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;&quot;&quot;"
+        errorLine2="                  ^">
+        <location
+            file="src/com/example/Dates.kt"
+            line="12"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;YY&quot; + p + &quot;YY-MM&quot;)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="14"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;YYYY-MM&quot; + 1)"
+        errorLine2="                  ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="15"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        listOf(&quot;&quot;).forEach { ofPattern(&quot;YYYY-$it-MM&quot;) }"
+        errorLine2="                                       ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="16"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;YYYY-MM&quot; + (&quot;dd&quot;))"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="17"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WeekBasedYear"
+        severity="Warning"
+        message="`DateFormat` character &apos;Y&apos; in YYYY is the week-era-year; did you mean &apos;y&apos;?"
+        category="Internationalization"
+        priority="6"
+        summary="Week Based Year"
+        explanation="The `DateTimeFormatter` pattern `YYYY` returns the *week* based year, not the era-based year. This means that 12/29/2019 will format to 2019, but 12/30/2019 will format to 2020!&#xA;&#xA;If you expected this to format as 2019, you should use the pattern `yyyy` instead."
+        url="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        urls="https://stackoverflow.com/questions/46847245/using-datetimeformatter-on-january-first-cause-an-invalid-year-value"
+        errorLine1="        ofPattern(&quot;YYYY-MM&quot; + p + &quot;x&quot;)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Dates.kt"
+            line="18"
+            column="19"/>
+    </issue>
+
+</issues>

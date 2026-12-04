@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;contradictions&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="contradictions"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `Int?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="class N&lt;T>(@Nullable val ctor: String, @NonNull val ctor2: Int?) {"
+        errorLine2="                                       ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="11"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="class N&lt;T>(@Nullable val ctor: String, @NonNull val ctor2: Int?) {"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="11"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable var a: String = &quot;&quot;"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `String?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @NonNull val b: String? = null"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @javax.annotation.Nullable val f: String = &quot;&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @get:Nullable val g: String = &quot;&quot;"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `T?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @NonNull val j: T? = null"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable lateinit var l: String"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `Int` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @MaybeNull val aliased: Int = 1"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="21"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `MaybeString` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @NonNull val alias: MaybeString = null"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @field:Nullable val field: String = &quot;&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="        set(@NonNull v) { field = v }"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    constructor(@Nullable x: String) : this(x, 1)"
+        errorLine2="                ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="27"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `Any` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable fun m(@Nullable q: String, @androidx.annotation.Nullable r: Any): String = &quot;&quot;"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="29"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable fun m(@Nullable q: String, @androidx.annotation.Nullable r: Any): String = &quot;&quot;"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable fun m(@Nullable q: String, @androidx.annotation.Nullable r: Any): String = &quot;&quot;"
+        errorLine2="                    ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="29"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable fun m(@Nullable q: String, @androidx.annotation.Nullable r: Any): String = &quot;&quot;"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="29"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable fun m(@Nullable q: String, @androidx.annotation.Nullable r: Any): String = &quot;&quot;"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="29"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `String?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    fun m3(@NonNull p: String?): Unit = Unit"
+        errorLine2="           ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="30"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    @Nullable fun block(@Nullable q: String) {}"
+        errorLine2="                        ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="31"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `R?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="    fun &lt;R> generic(@NonNull r: R?, @Nullable s: R): R = TODO()"
+        errorLine2="                    ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="33"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="        fun inner(@Nullable z: String) {}"
+        errorLine2="                  ~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="37"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@Nullable` in Kotlin; the nullability is determined by the Kotlin type `String` **not** ending with `?` which declares it not nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="@Nullable"
+        errorLine2="~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="41"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `String?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="fun top2(@NonNull a: String?): String? = null"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="44"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="KotlinNullnessAnnotation"
+        severity="Error"
+        message="Do not use `@NonNull` in Kotlin; the nullability is determined by the Kotlin type `String?` ending with `?` which declares it nullable, contradicting the annotation"
+        category="Correctness"
+        priority="6"
+        summary="Kotlin nullability annotation"
+        explanation="In Kotlin, nullness is part of the type system; `s: String` is **never** null and `s: String?` is sometimes null, whether or not you add in additional annotations stating `@NonNull` or `@Nullable`. These are likely copy/paste mistakes, and are misleading."
+        errorLine1="fun top2(@NonNull a: String?): String? = null"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/N.kt"
+            line="44"
+            column="10"/>
+    </issue>
+
+</issues>

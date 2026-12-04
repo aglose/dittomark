@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;visits&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="visits"/>
+    </issue>
+
+    <issue
+        id="SourceLockedOrientationActivity"
+        severity="Warning"
+        message="You should not lock orientation of your activities, so that you can support a good user experience for any device or orientation"
+        category="Correctness"
+        priority="4"
+        summary="Incompatible setRequestedOrientation value"
+        explanation="The `Activity` should not be locked to a portrait orientation so that users can take advantage of the multi-window environments and larger landscape-first screens that Android runs on such as ChromeOS, tablets, and foldables. To fix the issue, consider calling `setRequestedOrientation` with the `ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR` or `ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED` options or removing the call all together."
+        url="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation"
+        urls="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation"
+        errorLine1="        local = run { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT); 1 }"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="19"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="SourceLockedOrientationActivity"
+        severity="Warning"
+        message="You should not lock orientation of your activities, so that you can support a good user experience for any device or orientation"
+        category="Correctness"
+        priority="4"
+        summary="Incompatible setRequestedOrientation value"
+        explanation="The `Activity` should not be locked to a portrait orientation so that users can take advantage of the multi-window environments and larger landscape-first screens that Android runs on such as ChromeOS, tablets, and foldables. To fix the issue, consider calling `setRequestedOrientation` with the `ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR` or `ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED` options or removing the call all together."
+        url="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation"
+        urls="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation"
+        errorLine1="        requestedOrientation = run { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT); 1 }"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="20"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="SourceLockedOrientationActivity"
+        severity="Warning"
+        message="You should not lock orientation of your activities, so that you can support a good user experience for any device or orientation"
+        category="Correctness"
+        priority="4"
+        summary="Incompatible setRequestedOrientation value"
+        explanation="The `Activity` should not be locked to a portrait orientation so that users can take advantage of the multi-window environments and larger landscape-first screens that Android runs on such as ChromeOS, tablets, and foldables. To fix the issue, consider calling `setRequestedOrientation` with the `ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR` or `ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED` options or removing the call all together."
+        url="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation"
+        urls="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#restricted_app_orientation"
+        errorLine1="        requestedOrientation = run { setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT); 1 }"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="20"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnsupportedChromeOsCameraSystemFeature"
+        severity="Warning"
+        message="You should look for any camera available on the device, not just the rear"
+        category="Correctness"
+        priority="4"
+        summary="Looking for Rear Camera only feature"
+        explanation="You should look for the `FEATURE_CAMERA_ANY` features to include all possible cameras that may be on the device. Looking for `FEATURE_CAMERA` only looks for a rear facing camera, which certain large screen devices don&apos;t have, as well as newer device configurations and modes may place the device in a state where the rear camera is not available. To fix the issue, look for `FEATURE_CAMERA_ANY` instead."
+        url="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#chromebook_camera_support"
+        urls="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#chromebook_camera_support"
+        errorLine1="        a.requestedOrientation = if (pm.hasSystemFeature(PackageManager.FEATURE_CAMERA)) 1 else 0"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="16"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnsupportedChromeOsCameraSystemFeature"
+        severity="Warning"
+        message="You should look for any camera available on the device, not just the rear"
+        category="Correctness"
+        priority="4"
+        summary="Looking for Rear Camera only feature"
+        explanation="You should look for the `FEATURE_CAMERA_ANY` features to include all possible cameras that may be on the device. Looking for `FEATURE_CAMERA` only looks for a rear facing camera, which certain large screen devices don&apos;t have, as well as newer device configurations and modes may place the device in a state where the rear camera is not available. To fix the issue, look for `FEATURE_CAMERA_ANY` instead."
+        url="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#chromebook_camera_support"
+        urls="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#chromebook_camera_support"
+        errorLine1="        a.requestedOrientation = if (pm.hasSystemFeature(PackageManager.FEATURE_CAMERA)) 1 else 0"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="16"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnsupportedChromeOsCameraSystemFeature"
+        severity="Warning"
+        message="You should look for any camera available on the device, not just the rear"
+        category="Correctness"
+        priority="4"
+        summary="Looking for Rear Camera only feature"
+        explanation="You should look for the `FEATURE_CAMERA_ANY` features to include all possible cameras that may be on the device. Looking for `FEATURE_CAMERA` only looks for a rear facing camera, which certain large screen devices don&apos;t have, as well as newer device configurations and modes may place the device in a state where the rear camera is not available. To fix the issue, look for `FEATURE_CAMERA_ANY` instead."
+        url="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#chromebook_camera_support"
+        urls="https://developer.android.com/guide/topics/large-screens/large-screen-cookbook#chromebook_camera_support"
+        errorLine1="        flag = pm.hasSystemFeature(PackageManager.FEATURE_CAMERA)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="17"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        requestedOrientation = run { finish(); ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="11"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        requestedOrientation = run { finish(); ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }"
+        errorLine2="                                     ~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="11"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        flag = run { finish(); true }"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="12"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        this.flag = run { finish(); true }"
+        errorLine2="                          ~~~~~~~~">
+        <location
+            file="src/com/example/Visits.kt"
+            line="13"
+            column="27"/>
+    </issue>
+
+</issues>

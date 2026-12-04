@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;config_changed&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="config_changed"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="    finish()"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        finish().also { finish() }"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        finish().also { finish() }"
+        errorLine2="                        ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="15"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        &quot;${finish()}&quot;"
+        errorLine2="           ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="17"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        super.finish()"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        this@Config.finish()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        if (true) finish() else window?.decorView?.post { finish() }"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="25"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        if (true) finish() else window?.decorView?.post { finish() }"
+        errorLine2="                                                          ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="25"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="            fun g() = finish()"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="29"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ChromeOsOnConfigurationChanged"
+        severity="Warning"
+        message="Calling `finish()` within `onConfigurationChanged()` can lead to redraws"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Poor performance with APIs inside `onConfigurationChanged()`"
+        explanation="When users resize the Android emulator in Android 13 and Chrome OS, an `onConfigurationChanged()` API call occurs. If your `onConfigurationChanged()` method contains any code that can cause a redraw, your app might take a performance hit on large screens. To fix the issue, ensure your `onConfigurationChanged()` method does not contain any calls to UI redraw logic for specific elements."
+        errorLine1="        Runnable { finish() }"
+        errorLine2="                   ~~~~~~~~">
+        <location
+            file="src/com/example/Config.kt"
+            line="39"
+            column="20"/>
+    </issue>
+
+</issues>
