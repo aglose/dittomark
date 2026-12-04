@@ -137,10 +137,8 @@ impl Config {
                 ("", "threads") => cfg.threads = value.parse().unwrap_or(0),
                 ("detekt", "enabled") => cfg.detekt_enabled = value == "true",
                 ("detekt", "config") => {
-                    let p = cfg.root.join(toml_str(value));
-                    let y = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-                    cfg.detekt = yaml::parse(&y);
-                    cfg.detekt_text = y;
+                    let paths: Vec<PathBuf> = toml_list(value).iter().map(|p| cfg.root.join(p)).collect();
+                    cfg.load_detekt_configs(&paths)?;
                 }
                 ("detekt", "build-upon-default-config") => cfg.detekt_defaults = value == "true",
                 ("detekt", "all-rules") => cfg.detekt_all_rules = value == "true",
@@ -169,6 +167,34 @@ impl Config {
             }
         }
         Ok(cfg)
+    }
+
+    /// Read detekt configuration files, merged in order as detekt merges several `--config`
+    /// files: a later file's settings win over an earlier one's (see `yaml::merge`).
+    pub fn load_detekt_configs(&mut self, paths: &[PathBuf]) -> Result<(), String> {
+        if paths.is_empty() {
+            return Err("no detekt configuration file given".into());
+        }
+        let mut texts = Vec::new();
+        for p in paths {
+            texts.push(std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?);
+        }
+        self.set_detekt_configs(texts);
+        Ok(())
+    }
+
+    fn set_detekt_configs(&mut self, mut texts: Vec<String>) {
+        if texts.len() == 1 {
+            // One file: plugins are given its text as written.
+            let text = texts.pop().unwrap_or_default();
+            self.detekt = yaml::parse(&text);
+            self.detekt_text = text;
+            return;
+        }
+        let merged = texts.iter().fold(Yaml::Null, |acc, t| yaml::merge(acc, yaml::parse(t)));
+        // Plugins take the configuration as text: give them the merged one, written back.
+        self.detekt_text = yaml::to_text(&merged);
+        self.detekt = merged;
     }
 
     /// Read a `lint.xml`: per issue, its severity (`ignore` turns it off; anything else turns it
@@ -670,4 +696,37 @@ fn toml_list(v: &str) -> Vec<String> {
         return vec![toml_str(v)];
     }
     v[1..v.len().saturating_sub(1)].split(',').map(toml_str).filter(|s| !s.is_empty()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detekt_config_list_merges_in_order() {
+        let dir = std::env::temp_dir().join(format!("dittomark-config-{}", std::process::id()));
+        let app = dir.join("app");
+        std::fs::create_dir_all(&app).unwrap();
+        std::fs::write(dir.join("detekt.yml"), "style:\n  MagicNumber:\n    active: true\n    ignoreNumbers: ['-1', '0']\n  MaxLineLength:\n    maxLineLength: 120\n").unwrap();
+        std::fs::write(app.join("detekt.yml"), "style:\n  MagicNumber:\n    ignoreNumbers: ['2']\n").unwrap();
+
+        std::fs::write(app.join("one.toml"), "[detekt]\nconfig = \"detekt.yml\"\n").unwrap();
+        let one = Config::load(app.clone(), &app.join("one.toml")).unwrap();
+        assert_eq!(one.detekt_text, "style:\n  MagicNumber:\n    ignoreNumbers: ['2']\n");
+
+        std::fs::write(app.join("two.toml"), "[detekt]\nconfig = [\"../detekt.yml\", \"detekt.yml\"]\n").unwrap();
+        let two = Config::load(app.clone(), &app.join("two.toml")).unwrap();
+        let style = two.detekt.get("style").unwrap();
+        assert_eq!(style.get("MagicNumber").unwrap().get("active").unwrap().as_bool(), Some(true));
+        assert_eq!(style.get("MagicNumber").unwrap().get("ignoreNumbers").unwrap().as_str_list(), vec!["2"]);
+        assert_eq!(style.get("MaxLineLength").unwrap().get("maxLineLength").unwrap().as_i64(), Some(120));
+        // Plugins are given the merged configuration.
+        assert_eq!(yaml::parse(&two.detekt_text), two.detekt);
+
+        std::fs::write(app.join("missing.toml"), "[detekt]\nconfig = [\"detekt.yml\", \"nope.yml\"]\n").unwrap();
+        assert!(Config::load(app.clone(), &app.join("missing.toml")).err().unwrap().contains("nope.yml"));
+        std::fs::write(app.join("empty.toml"), "[detekt]\nconfig = []\n").unwrap();
+        assert!(Config::load(app.clone(), &app.join("empty.toml")).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

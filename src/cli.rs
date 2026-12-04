@@ -27,7 +27,8 @@ Usage:
 
 Options:
   --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
-  --detekt-config FILE   A detekt configuration file to read rules' settings from
+  --detekt-config FILE   A detekt configuration file to read rules' settings from; several,
+                         separated by `,` or `;`, are merged in order (later files win)
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
   --no-default-config    Only rules the detekt configuration turns on are active
   --include GLOB         Check only files matching (may repeat)
@@ -191,9 +192,9 @@ fn build_config(a: &Args) -> Result<Config, String> {
         None => Config::new(root),
     };
     if let Some(p) = &a.detekt_config {
-        let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
-        cfg.detekt = crate::yaml::parse(&text);
-        cfg.detekt_text = text;
+        // Several files, separated by `,` or `;` as detekt's `--config` takes them.
+        let paths: Vec<PathBuf> = p.to_string_lossy().split([',', ';']).map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from).collect();
+        cfg.load_detekt_configs(&paths)?;
     }
     if a.all_rules {
         cfg.detekt_all_rules = true;

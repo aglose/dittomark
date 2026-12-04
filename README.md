@@ -39,6 +39,7 @@ rules = ["dittomark/rules.yml"]          # custom rule packs
 
 [detekt]
 config = "config/detekt/detekt.yml"   # the project's existing detekt configuration, read as is
+# config = ["../detekt.yml", "detekt.yml"]   # or several, merged in order: later files win
 build-upon-default-config = true
 
 [lint]
