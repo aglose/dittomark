@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ReportShortcutUsage"
+        severity="Hint"
+        message="Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage"
+        category="Usability"
+        priority="2"
+        summary="Report shortcut usage"
+        explanation="Reporting shortcut usage is important to improving the ranking of shortcuts"
+        url="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        urls="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        errorLine1="        manager.setDynamicShortcuts(list)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shortcuts.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ReportShortcutUsage"
+        severity="Hint"
+        message="Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage"
+        category="Usability"
+        priority="2"
+        summary="Report shortcut usage"
+        explanation="Reporting shortcut usage is important to improving the ranking of shortcuts"
+        url="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        urls="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        errorLine1="        context.getSystemService(ShortcutManager::class.java)?.addDynamicShortcuts(list)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shortcuts.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ReportShortcutUsage"
+        severity="Hint"
+        message="Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage"
+        category="Usability"
+        priority="2"
+        summary="Report shortcut usage"
+        explanation="Reporting shortcut usage is important to improving the ranking of shortcuts"
+        url="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        urls="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        errorLine1="        local.setDynamicShortcuts(list)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shortcuts.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ReportShortcutUsage"
+        severity="Hint"
+        message="Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage"
+        category="Usability"
+        priority="2"
+        summary="Report shortcut usage"
+        explanation="Reporting shortcut usage is important to improving the ranking of shortcuts"
+        url="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        urls="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        errorLine1="        ShortcutManagerCompat.setDynamicShortcuts(context, list)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shortcuts.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ReportShortcutUsage"
+        severity="Hint"
+        message="Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage"
+        category="Usability"
+        priority="2"
+        summary="Report shortcut usage"
+        explanation="Reporting shortcut usage is important to improving the ranking of shortcuts"
+        url="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        urls="https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts"
+        errorLine1="        ShortcutManagerCompat.addDynamicShortcuts(context, list)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shortcuts.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+</issues>

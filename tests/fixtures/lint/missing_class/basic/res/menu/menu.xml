@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/a" android:title="a" app:actionViewClass="test.pkg.MissingActionView" />
+    <item android:id="@+id/b" android:title="b" android:actionProviderClass="test.pkg.MissingProvider" />
+    <item android:id="@+id/c" android:title="c" app:actionViewClass="test.pkg.MyView" />
+</menu>

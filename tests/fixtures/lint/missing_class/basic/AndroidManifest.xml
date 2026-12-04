@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" />
+    <application android:name=".App">
+        <activity android:name=".MainActivity" />
+        <activity android:name=".MissingActivity" />
+        <activity android:name="MainActivity" />
+        <activity android:name="test.pkg.sub.Gone" />
+        <activity android:name="test.pkg.Outer$Inner" />
+        <activity android:name="test.pkg.Outer.Inner" />
+        <activity android:name="test.pkg.Outer$Missing" />
+        <activity android:name="android.app.Activity" />
+        <service android:name=".sub.Helper" />
+        <service android:name=".sub.MissingService" />
+        <receiver android:name="test.pkg.MissingReceiver" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="a" />
+        <activity-alias android:name=".Alias" android:targetActivity=".MainActivity" />
+        <meta-data android:name="test.pkg.NotAClass" android:value="x" />
+    </application>
+</manifest>

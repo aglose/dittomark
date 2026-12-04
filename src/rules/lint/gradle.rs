@@ -45,420 +45,25 @@
 //! - StringShouldBeInt: String should be int (gradle)
 //! - UseTomlInstead: Use TOML Version Catalog Instead (gradle)
 //! - OldTargetApi: Target SDK attribute is not targeting latest version (gradle)
+//!
+//! Ported: `UseTomlInstead` for Kotlin build scripts (Groovy scripts are not parsed), as lint's
+//! `UastGradleVisitor` feeds `checkDslPropertyAssignment`: a call with one unnamed, non-lambda
+//! argument that is a statement of a `dependencies { }` block (or `implementation(…)` one block
+//! deeper, `constraints { }`), outside `settings.gradle.kts`, in a project with a version catalog.
+//! The dependency string is rendered as `GradleContext.getStringLiteralValue` does: literal parts
+//! as text, other parts as `${source}`; a `+` chain counts only when lint types it `String` (lintel
+//! knows that when it starts with a string template or `x.toString()`), and `platform(…)`,
+//! `testFixtures(…)`, `enforcedPlatform(…)` are looked into. Which message lint gives, if any,
+//! depends on what the catalog already holds (`createMoveToTomlFix`): lintel reports only
+//! coordinates whose group or name is an expression (`${…}`), which no catalog entry matches,
+//! and with no version variable named (`getVersionVariable`) and no `$` version (resolved through
+//! the build model): those get "Use version catalog instead". A literal coordinate
+//! (`"g:n:1.0"`) needs the catalog's contents and is not reported (lintel's `Project` does not
+//! expose the catalog's libraries).
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
-
-pub static ACCIDENTAL_OCTAL: RuleMeta = RuleMeta {
-    id: "AccidentalOctal",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ANDROID_GRADLE_PLUGIN_VERSION: RuleMeta = RuleMeta {
-    id: "AndroidGradlePluginVersion",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ANNOTATION_PROCESSOR_ON_COMPILE_PATH: RuleMeta = RuleMeta {
-    id: "AnnotationProcessorOnCompilePath",
-    origin: Origin::Lint,
-    set: "Performance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static BOM_WITHOUT_PLATFORM: RuleMeta = RuleMeta {
-    id: "BomWithoutPlatform",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static USE_OF_BUNDLED_GOOGLE_PLAY_SERVICES: RuleMeta = RuleMeta {
-    id: "UseOfBundledGooglePlayServices",
-    origin: Origin::Lint,
-    set: "Performance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static CHROME_OS_ABI_SUPPORT: RuleMeta = RuleMeta {
-    id: "ChromeOsAbiSupport",
-    origin: Origin::Lint,
-    set: "Correctness:Chrome OS",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_COMPATIBLE: RuleMeta = RuleMeta {
-    id: "GradleCompatible",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static CORE_LIB_DESUGARING_V1: RuleMeta = RuleMeta {
-    id: "CoreLibDesugaringV1",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static DATA_BINDING_WITHOUT_KAPT: RuleMeta = RuleMeta {
-    id: "DataBindingWithoutKapt",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_DEPENDENCY: RuleMeta = RuleMeta {
-    id: "GradleDependency",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_DEPRECATED: RuleMeta = RuleMeta {
-    id: "GradleDeprecated",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_DEPRECATED_CONFIGURATION: RuleMeta = RuleMeta {
-    id: "GradleDeprecatedConfiguration",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static OUTDATED_LIBRARY: RuleMeta = RuleMeta {
-    id: "OutdatedLibrary",
-    origin: Origin::Lint,
-    set: "Compliance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static DEV_MODE_OBSOLETE: RuleMeta = RuleMeta {
-    id: "DevModeObsolete",
-    origin: Origin::Lint,
-    set: "Performance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static DUPLICATE_PLATFORM_CLASSES: RuleMeta = RuleMeta {
-    id: "DuplicatePlatformClasses",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static EDITED_TARGET_SDK_VERSION: RuleMeta = RuleMeta {
-    id: "EditedTargetSdkVersion",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static EXPIRED_TARGET_SDK_VERSION: RuleMeta = RuleMeta {
-    id: "ExpiredTargetSdkVersion",
-    origin: Origin::Lint,
-    set: "Compliance",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static EXPIRING_TARGET_SDK_VERSION: RuleMeta = RuleMeta {
-    id: "ExpiringTargetSdkVersion",
-    origin: Origin::Lint,
-    set: "Compliance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_GETTER: RuleMeta = RuleMeta {
-    id: "GradleGetter",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_PLUGIN_VERSION: RuleMeta = RuleMeta {
-    id: "GradlePluginVersion",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static HIGH_APP_VERSION_CODE: RuleMeta = RuleMeta {
-    id: "HighAppVersionCode",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_IDE_ERROR: RuleMeta = RuleMeta {
-    id: "GradleIdeError",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static INSTANT_APP_DEPRECATION: RuleMeta = RuleMeta {
-    id: "InstantAppDeprecation",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static JAVA_PLUGIN_LANGUAGE_LEVEL: RuleMeta = RuleMeta {
-    id: "JavaPluginLanguageLevel",
-    origin: Origin::Lint,
-    set: "Interoperability",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static JCENTER_REPOSITORY_OBSOLETE: RuleMeta = RuleMeta {
-    id: "JcenterRepositoryObsolete",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static KAPT_USAGE_INSTEAD_OF_KSP: RuleMeta = RuleMeta {
-    id: "KaptUsageInsteadOfKsp",
-    origin: Origin::Lint,
-    set: "Performance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static KTX_EXTENSION_AVAILABLE: RuleMeta = RuleMeta {
-    id: "KtxExtensionAvailable",
-    origin: Origin::Lint,
-    set: "Productivity",
-    default_active: true,
-    severity: Severity::Info,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static LIFECYCLE_ANNOTATION_PROCESSOR_WITH_JAVA8: RuleMeta = RuleMeta {
-    id: "LifecycleAnnotationProcessorWithJava8",
-    origin: Origin::Lint,
-    set: "Performance",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static MIN_SDK_TOO_LOW: RuleMeta = RuleMeta {
-    id: "MinSdkTooLow",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: false,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static SIMILAR_GRADLE_DEPENDENCY: RuleMeta = RuleMeta {
-    id: "SimilarGradleDependency",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Info,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static NOT_INTERPOLATED: RuleMeta = RuleMeta {
-    id: "NotInterpolated",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_PATH: RuleMeta = RuleMeta {
-    id: "GradlePath",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static PLAY_SDK_INDEX_DEPRECATED: RuleMeta = RuleMeta {
-    id: "PlaySdkIndexDeprecated",
-    origin: Origin::Lint,
-    set: "Security",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static PLAY_SDK_INDEX_GENERIC_ISSUES: RuleMeta = RuleMeta {
-    id: "PlaySdkIndexGenericIssues",
-    origin: Origin::Lint,
-    set: "Compliance",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static PLAY_SDK_INDEX_NON_COMPLIANT: RuleMeta = RuleMeta {
-    id: "PlaySdkIndexNonCompliant",
-    origin: Origin::Lint,
-    set: "Compliance",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static PLAY_SDK_INDEX_VULNERABILITY: RuleMeta = RuleMeta {
-    id: "PlaySdkIndexVulnerability",
-    origin: Origin::Lint,
-    set: "Compliance",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static GRADLE_DYNAMIC_VERSION: RuleMeta = RuleMeta {
-    id: "GradleDynamicVersion",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static NEWER_VERSION_AVAILABLE: RuleMeta = RuleMeta {
-    id: "NewerVersionAvailable",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static R8_GRADUAL_API: RuleMeta = RuleMeta {
-    id: "R8GradualApi",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static RISKY_LIBRARY: RuleMeta = RuleMeta {
-    id: "RiskyLibrary",
-    origin: Origin::Lint,
-    set: "Security",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static STRING_SHOULD_BE_INT: RuleMeta = RuleMeta {
-    id: "StringShouldBeInt",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
+pub const IMPLEMENTED: bool = true;
 
 pub static USE_TOML_INSTEAD: RuleMeta = RuleMeta {
     id: "UseTomlInstead",
@@ -470,20 +75,56 @@ pub static USE_TOML_INSTEAD: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static OLD_TARGET_API: RuleMeta = RuleMeta {
-    id: "OldTargetApi",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&ACCIDENTAL_OCTAL, &ANDROID_GRADLE_PLUGIN_VERSION, &ANNOTATION_PROCESSOR_ON_COMPILE_PATH, &BOM_WITHOUT_PLATFORM, &USE_OF_BUNDLED_GOOGLE_PLAY_SERVICES, &CHROME_OS_ABI_SUPPORT, &GRADLE_COMPATIBLE, &CORE_LIB_DESUGARING_V1, &DATA_BINDING_WITHOUT_KAPT, &GRADLE_DEPENDENCY, &GRADLE_DEPRECATED, &GRADLE_DEPRECATED_CONFIGURATION, &OUTDATED_LIBRARY, &DEV_MODE_OBSOLETE, &DUPLICATE_PLATFORM_CLASSES, &EDITED_TARGET_SDK_VERSION, &EXPIRED_TARGET_SDK_VERSION, &EXPIRING_TARGET_SDK_VERSION, &GRADLE_GETTER, &GRADLE_PLUGIN_VERSION, &HIGH_APP_VERSION_CODE, &GRADLE_IDE_ERROR, &INSTANT_APP_DEPRECATION, &JAVA_PLUGIN_LANGUAGE_LEVEL, &JCENTER_REPOSITORY_OBSOLETE, &KAPT_USAGE_INSTEAD_OF_KSP, &KTX_EXTENSION_AVAILABLE, &LIFECYCLE_ANNOTATION_PROCESSOR_WITH_JAVA8, &MIN_SDK_TOO_LOW, &SIMILAR_GRADLE_DEPENDENCY, &NOT_INTERPOLATED, &GRADLE_PATH, &PLAY_SDK_INDEX_DEPRECATED, &PLAY_SDK_INDEX_GENERIC_ISSUES, &PLAY_SDK_INDEX_NON_COMPLIANT, &PLAY_SDK_INDEX_VULNERABILITY, &GRADLE_DYNAMIC_VERSION, &NEWER_VERSION_AVAILABLE, &R8_GRADUAL_API, &RISKY_LIBRARY, &STRING_SHOULD_BE_INT, &USE_TOML_INSTEAD, &OLD_TARGET_API];
+pub static ISSUES: &[&RuleMeta] = &[&USE_TOML_INSTEAD];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("AccidentalOctal", "not ported: a Kotlin script cannot write an octal literal; Groovy scripts are not parsed"),
+    ("AndroidGradlePluginVersion", "needs the latest Android Gradle Plugin versions (network or lint's bundled data)"),
+    ("AnnotationProcessorOnCompilePath", "not ported in this batch (decidable from the script's dependency names)"),
+    ("BomWithoutPlatform", "needs to know which artifacts are BOMs (the Maven repositories)"),
+    ("UseOfBundledGooglePlayServices", "not ported in this batch (decidable from the script's dependency names)"),
+    ("ChromeOsAbiSupport", "not ported in this batch (needs the module's ABI filters across build types)"),
+    ("GradleCompatible", "needs the resolved dependency graph (versions of every artifact)"),
+    ("CoreLibDesugaringV1", "needs the resolved desugar_jdk_libs version and the compile SDK"),
+    ("DataBindingWithoutKapt", "not ported in this batch (decidable from the script)"),
+    ("GradleDependency", "needs the latest versions of the dependencies (network, Maven metadata)"),
+    ("GradleDeprecated", "not ported in this batch (decidable from plugin ids in the script)"),
+    ("GradleDeprecatedConfiguration", "needs the Android Gradle Plugin version of the build"),
+    ("OutdatedLibrary", "needs the Google Play SDK Index"),
+    ("DevModeObsolete", "not ported in this batch (a Groovy-era dev block)"),
+    ("DuplicatePlatformClasses", "needs the resolved dependency graph"),
+    ("EditedTargetSdkVersion", "needs lint's record of the previous targetSdkVersion"),
+    ("ExpiredTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
+    ("ExpiringTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
+    ("GradleGetter", "Groovy scripts only (not parsed by lintel)"),
+    ("GradlePluginVersion", "needs the Android Gradle Plugin version of the build"),
+    ("HighAppVersionCode", "not ported in this batch (decidable from a literal versionCode)"),
+    ("GradleIdeError", "needs the IDE's Gradle sync model"),
+    ("InstantAppDeprecation", "not ported in this batch"),
+    ("JavaPluginLanguageLevel", "not ported in this batch (decidable from the script)"),
+    ("JcenterRepositoryObsolete", "not ported in this batch (decidable from the script)"),
+    ("KaptUsageInsteadOfKsp", "needs to know which annotation processors support KSP (lint's bundled data) per resolved dependency"),
+    ("KtxExtensionAvailable", "needs the resolved dependency graph and the KTX artifacts' versions"),
+    ("LifecycleAnnotationProcessorWithJava8", "needs the module's Java language level from the build model"),
+    ("MinSdkTooLow", "not ported in this batch (decidable from a literal minSdk)"),
+    ("SimilarGradleDependency", "needs the resolved versions of every dependency"),
+    ("NotInterpolated", "Groovy scripts only (single-quoted strings)"),
+    ("GradlePath", "not ported in this batch (decidable from files(...) paths)"),
+    ("PlaySdkIndexDeprecated", "needs the Google Play SDK Index"),
+    ("PlaySdkIndexGenericIssues", "needs the Google Play SDK Index"),
+    ("PlaySdkIndexNonCompliant", "needs the Google Play SDK Index"),
+    ("PlaySdkIndexVulnerability", "needs the Google Play SDK Index"),
+    ("GradleDynamicVersion", "not ported in this batch (decidable from a `+` in a literal coordinate)"),
+    ("NewerVersionAvailable", "needs the latest versions of the dependencies (network)"),
+    ("R8GradualApi", "needs the Android Gradle Plugin version and gradle.properties"),
+    ("RiskyLibrary", "needs the Google Play SDK Index"),
+    ("StringShouldBeInt", "not ported in this batch (decidable from the script)"),
+    ("OldTargetApi", "not ported in this batch (decidable from a literal targetSdk and lint's highest known API)"),
+];
+
+/// A dependency lint would move to the version catalog, at its value.
+const DEPENDENCY: u16 = 1;
 
 #[derive(Default)]
 pub struct Check;
@@ -491,5 +132,307 @@ pub struct Check;
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
+    }
+
+    fn gradle_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn gradle_node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        let name = f.path.rsplit('/').next().unwrap_or(f.path);
+        if name.starts_with("settings.gradle") {
+            return;
+        }
+        let tree = f.tree;
+        let Some(property) = callee_name(f, n) else { return };
+        // `UastGradleVisitor.handleMethodCall`: one unnamed argument that is not a lambda, the
+        // call a statement of a named block (`isMethodCallInClosure`).
+        if tree.child(n, K::LambdaArgument).is_some() {
+            return;
+        }
+        let mut args = value_args(f, n);
+        let (Some(arg), None) = (args.next(), args.next()) else { return };
+        if is_named_arg(f, arg) {
+            return;
+        }
+        let Some(value) = arg_expression(f, arg) else { return };
+        if tree.k(value) == K::Lambda {
+            return;
+        }
+        // An unqualified call: its parents are the named blocks around it.
+        if tree.parent_of(n).is_some_and(|p| matches!(tree.k(p), K::DotQualified | K::SafeQualified)) {
+            return;
+        }
+        let Some(block) = statement_of_block(f, n) else { return };
+        let Some(parent_call) = block_call(f, block) else { return };
+        let parent = callee_name(f, parent_call);
+        let parent_parent = parent_call_parent(f, parent_call);
+        let in_dependencies = matches!(parent, Some(b"dependencies") | Some(b"declarativeDependencies"))
+            || parent_parent.as_deref() == Some(&b"dependencies"[..]) && property == b"implementation";
+        if !in_dependencies {
+            return;
+        }
+        // `files(…)` paths are another check.
+        if f.text(value).starts_with(b"files") {
+            return;
+        }
+        // The dependency string as lint renders it, and the node it reports at.
+        let (dep, at) = match dependency_string(f, value) {
+            Some(Some(d)) => (d, value),
+            Some(None) => {
+                // `platform(…)`, `testFixtures(…)`, `enforcedPlatform(…)` around one argument.
+                let v = deparenthesize(f, value);
+                if tree.k(v) != K::Call || !matches!(callee_name(f, v), Some(b"platform") | Some(b"testFixtures") | Some(b"enforcedPlatform")) {
+                    return;
+                }
+                let mut a = value_args(f, v);
+                let (Some(inner), None) = (a.next(), a.next()) else { return };
+                let Some(inner) = arg_expression(f, inner) else { return };
+                match dependency_string(f, inner) {
+                    Some(Some(d)) => (d, inner),
+                    _ => return,
+                }
+            }
+            None => return,
+        };
+        let src = f.text(value);
+        // `Dependency.parse`: `group:name[:version]`, after an `@extension` is cut off.
+        let coord = match dep.iter().rposition(|&b| b == b'@') {
+            Some(i) => &dep[..i],
+            None => &dep[..],
+        };
+        let parts: Vec<&[u8]> = coord.split(|&b| b == b':').collect();
+        let (group, name, version) = match parts.as_slice() {
+            [g, n] => (*g, *n, None),
+            [g, n, v] => (*g, *n, Some(*v)),
+            _ => return,
+        };
+        if group.iter().all(|b| b.is_ascii_whitespace()) || dep.contains(&b'+') {
+            return;
+        }
+        // A version with `$` is resolved through the build model: not known to lintel.
+        if let Some(v) = version {
+            if v.contains(&b'$') || v.is_empty() {
+                return;
+            }
+        }
+        let resolved = version.is_none_or(|v| !contains(src, v));
+        if dep.contains(&b'$') && !resolved {
+            return;
+        }
+        // Which message, if any, depends on what the version catalog already has. A coordinate
+        // whose group or name is an expression (`${…}`) is in no catalog, and with no version
+        // variable named in it lint offers to add it: "Use version catalog instead".
+        if !(contains(group, b"${") || contains(name, b"${")) || version_variable(src) {
+            return;
+        }
+        out.fact(DEPENDENCY, n, f.span(at).0, b"", b"", b"", 0);
+    }
+
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        if !p.has_version_catalog {
+            return;
+        }
+        for fact in p.own(DEPENDENCY) {
+            out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
+        }
+    }
+}
+
+/// Whether lint's `getVersionVariable(value)` names a version variable (which it then looks up in
+/// the catalog's `[versions]`).
+fn version_variable(value: &[u8]) -> bool {
+    if !value.contains(&b'$') {
+        return false;
+    }
+    let strip = |v: &[u8], q: u8| -> Vec<u8> {
+        if v.len() >= 2 && v[0] == q && v[v.len() - 1] == q {
+            v[1..v.len() - 1].to_vec()
+        } else {
+            v.to_vec()
+        }
+    };
+    let v = strip(&strip(value, b'\''), b'"');
+    let last = match v.iter().rposition(|&b| b == b':') {
+        Some(i) => &v[i + 1..],
+        None => &v[..],
+    };
+    let name: &[u8] = if let Some(rest) = last.strip_prefix(b"${") {
+        let Some(end) = last.iter().position(|&b| b == b'}') else { return false };
+        if end < last.len() - 1 && last[end + 1] != b'@' {
+            return false;
+        }
+        rest.strip_suffix(b"}").unwrap_or(rest)
+    } else if let Some(rest) = last.strip_prefix(b"$") {
+        rest
+    } else {
+        return false;
+    };
+    // Kotlin's `Char.isLetter` on each character.
+    std::str::from_utf8(name).is_ok_and(|n| n.chars().all(|c| c.is_alphabetic()))
+}
+
+fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    needle.is_empty() || hay.windows(needle.len()).any(|w| w == needle)
+}
+
+/// The block a call is a statement of, when it is directly one (`isMethodCallInClosure`).
+fn statement_of_block(f: &KtFile, call: u32) -> Option<u32> {
+    f.tree.parent_of(call).filter(|&b| f.tree.k(b) == K::Block)
+}
+
+/// The call whose lambda a block is the body of (`getSurroundingNamedBlock`).
+fn block_call(f: &KtFile, block: u32) -> Option<u32> {
+    let tree = f.tree;
+    let fl = tree.parent_of(block).filter(|&x| tree.k(x) == K::FunctionLiteral)?;
+    let lambda = tree.parent_of(fl).filter(|&x| tree.k(x) == K::Lambda)?;
+    let mut a = tree.parent_of(lambda)?;
+    while matches!(tree.k(a), K::LambdaArgument | K::ValueArgument | K::ValueArgumentList) {
+        a = tree.parent_of(a)?;
+    }
+    (tree.k(a) == K::Call).then_some(a)
+}
+
+/// The second name of lint's parent list for a call in `parent_call`'s block: the receiver of
+/// `parent_call` as written (`androidMain` of `androidMain.dependencies { }`), else the name of
+/// the block around it.
+fn parent_call_parent(f: &KtFile, parent_call: u32) -> Option<Vec<u8>> {
+    let tree = f.tree;
+    if let Some(q) = tree.parent_of(parent_call).filter(|&q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(parent_call)) {
+        let mut recv = tree.first_child(q)?;
+        // `getPropertyHierarchy`: the last selector of the receiver.
+        while matches!(tree.k(recv), K::DotQualified | K::SafeQualified) {
+            recv = tree.last_child(recv)?;
+        }
+        return Some(f.text(recv).to_vec());
+    }
+    // `getSurroundingNamedBlock` skips binary expressions and calls between.
+    let mut x = parent_call;
+    while let Some(p) = tree.parent_of(x) {
+        if matches!(tree.k(p), K::Binary | K::Call | K::ValueArgument | K::ValueArgumentList | K::LambdaArgument) {
+            x = p;
+        } else {
+            break;
+        }
+    }
+    let block = tree.parent_of(x).filter(|&b| tree.k(b) == K::Block)?;
+    let outer = block_call(f, block)?;
+    callee_name(f, outer).map(|n| n.to_vec())
+}
+
+/// `GradleContext.getStringLiteralValue` for a Kotlin script value: `Some(Some(s))` the string
+/// lint gets, `Some(None)` none (lint tries other forms), `None` lintel cannot tell.
+fn dependency_string(f: &KtFile, value: u32) -> Option<Option<Vec<u8>>> {
+    let tree = f.tree;
+    let text = f.text(value);
+    if text.len() <= 2 {
+        return Some(None);
+    }
+    if text.starts_with(b"\"") {
+        let mut out = Vec::new();
+        return render(f, value, &mut out).then_some(Some(out));
+    }
+    // `a + b + …` of type `String`: lintel knows the type when the leftmost operand is
+    // `x.toString()`.
+    let v = value;
+    if tree.k(v) == K::Binary && f.op_kind(v) == T::Plus {
+        let mut left = v;
+        while tree.k(left) == K::Binary && f.op_kind(left) == T::Plus {
+            left = tree.first_child(left)?;
+        }
+        let is_string = matches!(tree.k(left), K::DotQualified | K::SafeQualified)
+            && qualified_parts(f, left).is_some_and(|(_, s)| tree.k(s) == K::Call && callee_name(f, s) == Some(b"toString") && value_args(f, s).next().is_none());
+        if !is_string {
+            return None;
+        }
+        let mut out = Vec::new();
+        return render(f, v, &mut out).then_some(Some(out));
+    }
+    Some(None)
+}
+
+/// `getKotlinStringLiteralValue` / `appendIntoKotlinString`: literal parts as their text, any
+/// other part as `${source}` when it is no constant. `false` where lintel cannot tell whether
+/// lint's constant evaluator would give it a value.
+fn render(f: &KtFile, e: u32, out: &mut Vec<u8>) -> bool {
+    let tree = f.tree;
+    match tree.k(e) {
+        K::Binary if f.op_kind(e) == T::Plus => tree.children(e).filter(|&c| tree.k(c) != K::OperationRef).all(|c| render(f, c, out)),
+        K::Parenthesized => tree.first_child(e).is_some_and(|c| render(f, c, out)),
+        K::StringTemplate => {
+            if f.text(e).starts_with(b"\"\"\"") {
+                return false;
+            }
+            for entry in tree.children(e) {
+                match tree.k(entry) {
+                    K::LiteralStringEntry => out.extend_from_slice(f.text(entry)),
+                    K::EscapeStringEntry => {
+                        let t = f.text(entry);
+                        match t {
+                            b"\\$" => out.push(b'$'),
+                            b"\\\"" => out.push(b'"'),
+                            b"\\\\" => out.push(b'\\'),
+                            b"\\'" => out.push(b'\''),
+                            _ => return false,
+                        }
+                    }
+                    K::ShortTemplateEntry | K::LongTemplateEntry => {
+                        let Some(x) = tree.first_child(entry) else { return false };
+                        if !non_constant(f, x) {
+                            return false;
+                        }
+                        out.extend_from_slice(b"${");
+                        out.extend_from_slice(f.text(x));
+                        out.push(b'}');
+                    }
+                    _ => return false,
+                }
+            }
+            true
+        }
+        _ => {
+            if !non_constant(f, e) {
+                return false;
+            }
+            out.extend_from_slice(b"${");
+            out.extend_from_slice(f.text(e));
+            out.push(b'}');
+            true
+        }
+    }
+}
+
+/// Whether lint's `ConstantEvaluator.evaluateString` surely gives no value: a call chain with no
+/// literal in it, or a name the script declares with an initializer that is no literal.
+fn non_constant(f: &KtFile, e: u32) -> bool {
+    let tree = f.tree;
+    let e = deparenthesize(f, e);
+    let literal_inside = tree.descendants(e).chain(std::iter::once(e)).any(|d| {
+        matches!(tree.k(d), K::StringTemplate | K::IntConst | K::FloatConst | K::BoolConst | K::CharConst | K::Null)
+    });
+    match tree.k(e) {
+        K::Call => !literal_inside,
+        K::DotQualified | K::SafeQualified => !literal_inside && tree.descendants(e).any(|d| tree.k(d) == K::Call),
+        K::NameRef => {
+            let Some(decl) = super::tile_service_activity::types::resolve_name(f, e, f.text(e)) else { return false };
+            if tree.k(decl) != K::Property {
+                return false;
+            }
+            initializer(f, decl).is_some_and(|i| {
+                let i = deparenthesize(f, i);
+                // A `when` without a subject whose conditions are no constants, or a call: lint's
+                // constant evaluator does not evaluate them.
+                match tree.k(i) {
+                    K::When => tree.children(i).all(|c| tree.k(c) == K::WhenEntry),
+                    K::Call | K::DotQualified | K::SafeQualified => non_constant(f, i),
+                    _ => false,
+                }
+            })
+        }
+        _ => false,
     }
 }

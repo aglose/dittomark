@@ -1,27 +1,45 @@
 //! lint's `ApiDetector`.
 //!
-//! Source: lint-checks `com/android/tools/lint/checks/ApiDetector.kt`.
+//! Source: lint-checks `com/android/tools/lint/checks/ApiDetector.kt`; the version checks it reads
+//! are lint-api's `VersionChecks.kt`, `ApiConstraint.kt`, `Intervals.kt` and `ApiLevel.kt`.
 //! Issues:
-//! - InlinedApi: Using inlined constants on older versions (kotlin-semantic)
 //! - ObsoleteSdkInt: Obsolete SDK_INT Version Check (kotlin-syntactic)
-//! - NioDesugaring: Unsupported java.nio operations (kotlin-semantic)
-//! - NewApi: Calling new methods on older versions (kotlin-semantic)
-//! - UnusedAttribute: Attribute unused on older versions (xml-local)
-//! - WrongSdkInt: Mismatched SDK_INT or SDK_INT_FULL (kotlin-syntactic)
+//!
+//! Ported: `ObsoleteSdkInt` for `SDK_INT` comparisons in Kotlin (`checkObsoleteSdkVersion`). A
+//! reference to `android.os.Build.VERSION.SDK_INT` (by the file's imports, or written out) in a
+//! comparison with an API level (`>=`, `>`, `<`, `<=`, `==`, `!=`, `in a..b`) is reported at the
+//! comparison when, given the module's minSdkVersion and the version checks around it (enclosing
+//! `if`, `when`, `&&`, `||`), it is always or never true. lintel follows lint's `VersionChecks`
+//! walk step by step (conditions, `when` cases one after another, operands of `&&`/`||`, the
+//! negation of a condition in an `else`) and lint's interval arithmetic, quirks included (a
+//! constraint from `a && b` cannot be negated; `max` of two constraints makes a negatable one; a
+//! comparison with `0` or with a `Long` literal is no version check; a name that matches a build
+//! code ignoring case, such as a variable `q`, is that API level).
+//!
+//! Where that walk needs what another file says, lintel looks only as far as it can be sure:
+//! - a condition that calls a function or reads a property declared elsewhere: lint resolves it
+//!   and may find `@ChecksSdkIntAtLeast` or a one-line `SDK_INT` check in its body. lintel notes
+//!   the name and drops the finding in `finish` if the project declares a function (property) by
+//!   that name; a library one is taken to say nothing (one carrying `@ChecksSdkIntAtLeast` is
+//!   the known gap). A call whose name lint reads as a version check (`isAtLeastQ()`) is not
+//!   decided.
+//! - a lambda passed to a function: lint looks for the lambda's invocation inside a version check
+//!   in the function's body; dropped if the project declares a function by that name.
+//! - `@RequiresApi` / `@TargetApi` around the comparison (or on the file) raise the level as in
+//!   lint; `@SdkSuppress`, `@RequiresExtension` and Robolectric's `@Config` are not read (the
+//!   finding is not reported).
+//! - a level written as a constant lint evaluates (`MY_LEVEL`): only a `const val`/`val` of this
+//!   file with an integer literal; `SDK_INT_FULL`, minor versions and codes newer than API 35 are
+//!   not decided.
+//!
+//! Not ported: the XML side (`-vNN` folders and `tools:targetApi` made obsolete by minSdkVersion):
+//! `ObsoleteSdkInt`'s scope is Java/Kotlin only, so lint reports those only while one of the
+//! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which lintel does
+//! not port; and redundant `@RequiresApi` annotations (`visitAnnotationUsage`).
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
-
-pub static INLINED_API: RuleMeta = RuleMeta {
-    id: "InlinedApi",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
+pub const IMPLEMENTED: bool = true;
 
 pub static OBSOLETE_SDK_INT: RuleMeta = RuleMeta {
     id: "ObsoleteSdkInt",
@@ -33,50 +51,21 @@ pub static OBSOLETE_SDK_INT: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static NIO_DESUGARING: RuleMeta = RuleMeta {
-    id: "NioDesugaring",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static NEW_API: RuleMeta = RuleMeta {
-    id: "NewApi",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static UNUSED_ATTRIBUTE: RuleMeta = RuleMeta {
-    id: "UnusedAttribute",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static WRONG_SDK_INT: RuleMeta = RuleMeta {
-    id: "WrongSdkInt",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Error,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&INLINED_API, &OBSOLETE_SDK_INT, &NIO_DESUGARING, &NEW_API, &UNUSED_ATTRIBUTE, &WRONG_SDK_INT];
+pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("InlinedApi", "needs the API database (the level each constant was added in) and resolved field references"),
+    ("NioDesugaring", "needs resolved calls and the desugaring library's API list"),
+    ("NewApi", "needs the API database and resolved calls, fields and classes"),
+    ("UnusedAttribute", "needs the API database (the level each attribute was added in)"),
+    ("WrongSdkInt", "needs the values of Build.VERSION_CODES_FULL constants (API 36) and SDK_INT_FULL's minor-version arithmetic"),
+];
+
+/// A comparison lint would test: `a` the comparison's constraint, the outer one and the
+/// annotation's level, `|`-separated; `b` its source text; `c` names whose declarations in other
+/// files could change the answer.
+const CHECK: u16 = 1;
 
 #[derive(Default)]
 pub struct Check;
@@ -85,4 +74,1085 @@ impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
+
+    fn kinds(&self) -> &'static [K] {
+        &[K::NameRef]
+    }
+
+    fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if f.text(n) != b"SDK_INT" || !is_sdk_int(f, n) {
+            return;
+        }
+        let tree = f.tree;
+        // `node.getParentOfType(UBinaryExpression::class.java, true)`; an elvis is no binary in
+        // UAST.
+        let mut b = tree.parent_of(n);
+        while let Some(x) = b {
+            if tree.k(x) == K::Binary && f.op_kind(x) != T::Elvis {
+                break;
+            }
+            b = tree.parent_of(x);
+        }
+        let Some(binary) = b else { return };
+        let mut cx = Cx { f, names: Vec::new() };
+        let Ok(Some(constraint)) = cx.conditional(binary) else { return };
+        let Ok(outer) = cx.within(binary) else { return };
+        let Ok(target) = target_annotation(&mut cx, binary) else { return };
+        let mut a = constraint.serialize();
+        a.push(b'|');
+        if let Some(o) = &outer {
+            a.extend(o.serialize());
+        }
+        a.push(b'|');
+        if let Some(t) = target {
+            a.extend(t.to_string().bytes());
+        }
+        let mut c = Vec::new();
+        for (kind, name) in &cx.names {
+            c.push(*kind);
+            c.extend_from_slice(name);
+            c.push(b',');
+        }
+        out.fact(CHECK, binary, f.span(binary).0, &a, f.text(binary), &c, 0);
+    }
+
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        for fact in p.own(CHECK) {
+            // A function or property of the project that lint would have looked into.
+            let unsure = p.s(fact.c).split(|&b| b == b',').filter(|s| !s.is_empty()).any(|s| match s[0] {
+                b'f' => p.declares_function(&s[1..]),
+                _ => p.declares(&s[1..]),
+            });
+            if unsure {
+                continue;
+            }
+            let mut parts = p.s(fact.a).split(|&b| b == b'|');
+            let (Some(c), Some(o), Some(t)) = (parts.next(), parts.next(), parts.next()) else { continue };
+            let Some(constraint) = C::deserialize(c) else { continue };
+            let outer = if o.is_empty() { None } else { C::deserialize(o) };
+            let target: Option<u32> = std::str::from_utf8(t).ok().and_then(|t| t.parse().ok());
+            // `getMinSdk`: the module's minSdkVersion.
+            let min = p.module_info(fact.file).and_then(|m| m.min_sdk).unwrap_or(p.min_sdk).max(1);
+            let mut env = C::at_least(min);
+            // `outer?.findSdk(ANDROID_SDK_ID)`: the NONE constraint is no SDK's.
+            let outer = outer.filter(|o| o.sdk == 0);
+            if let Some(o) = &outer {
+                if !o.is_empty() {
+                    env = env.and(o);
+                }
+            }
+            if let Some(t) = target {
+                env = env.and(&C::at_least(t));
+            }
+            let both = constraint.and(&env);
+            let always = both.always_at_least(&env);
+            let never = both.not().always_at_least(&env);
+            if !(always || never) {
+                continue;
+            }
+            let msg = if both.is_empty() && (outer.is_some() || target.is_some()) || !env.is_open_ended() {
+                let suffix = if !both.is_empty() { format!(" (`SDK_INT` {})", env.iv.describe("API level").replace("API level ", "")) } else { String::new() };
+                let frequency = if always && !never { "always" } else { "never" };
+                format!("Unnecessary; `{}` is {frequency} true here{suffix}", p.str(fact.b))
+            } else if always {
+                format!("Unnecessary; `SDK_INT` is always >= {}", env.min_string())
+            } else {
+                format!("Unnecessary; `SDK_INT` is never < {}", env.min_string())
+            };
+            out.report(&OBSOLETE_SDK_INT, fact, msg);
+        }
+    }
+}
+
+/// Whether a `SDK_INT` name is `android.os.Build.VERSION.SDK_INT` (lint's `checkField` asks the
+/// resolved field's class).
+fn is_sdk_int(f: &KtFile, n: u32) -> bool {
+    let tree = f.tree;
+    if let Some(q) = tree.parent_of(n).filter(|&q| matches!(tree.k(q), K::DotQualified | K::SafeQualified)) {
+        if tree.last_child(q) == Some(n) {
+            let Some(recv) = tree.first_child(q) else { return false };
+            let t = f.text(recv);
+            return match tree.k(recv) {
+                K::NameRef => t == b"VERSION" && refers_to(f, t, "android.os.Build.VERSION"),
+                K::DotQualified => t == b"android.os.Build.VERSION" || t == b"Build.VERSION" && refers_to(f, b"Build", "android.os.Build"),
+                _ => false,
+            };
+        }
+    }
+    refers_to(f, b"SDK_INT", "android.os.Build.VERSION.SDK_INT")
+}
+
+/// `getTargetApiAnnotation(evaluator, binary, ::isTargetAnnotation)`: the level the first
+/// `@RequiresApi` / `@TargetApi` around the comparison (or on the file) states. `Err` for the
+/// annotations lintel does not read (`@SdkSuppress`, Robolectric's `@Config`, `@RequiresExtension`,
+/// one on an expression) or a level it cannot evaluate.
+fn target_annotation(cx: &mut Cx, n: u32) -> Result<Option<u32>, ()> {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut p = Some(n);
+    while let Some(a) = p {
+        if tree.k(a) == K::Annotated && tree.children(a).any(|d| tree.k(d) == K::AnnotationEntry && target_kind(f, d) != Kind::None) {
+            return Err(());
+        }
+        let entries: Vec<u32> = f.annotations(a).collect();
+        for e in entries {
+            if let Some(l) = annotation_level(cx, e)? {
+                return Ok(Some(l));
+            }
+        }
+        p = tree.parent_of(a);
+    }
+    if let Some(list) = tree.child(0, K::FileAnnotationList) {
+        let entries: Vec<u32> = tree.children(list).filter(|&d| tree.k(d) == K::AnnotationEntry).collect();
+        for e in entries {
+            if let Some(l) = annotation_level(cx, e)? {
+                return Ok(Some(l));
+            }
+        }
+    }
+    Ok(None)
+}
+
+#[derive(PartialEq)]
+enum Kind {
+    None,
+    /// `@RequiresApi` / `@TargetApi`: the first argument is the level.
+    Level,
+    /// An API-level annotation lintel does not read.
+    Other,
+}
+
+/// What an annotation is to `isTargetAnnotation`, by the name the file gives it.
+fn target_kind(f: &KtFile, entry: u32) -> Kind {
+    let name = f.annotation_name(entry);
+    let fq = imported(f, name);
+    let last = fq.map_or(name, |p| &p[p.iter().rposition(|&b| b == b'.').map_or(0, |i| i + 1)..]);
+    let known = |accepted: &[&[u8]]| match fq {
+        Some(p) => accepted.contains(&p),
+        // Not imported by name: lint takes the unresolved simple name too.
+        None => true,
+    };
+    match last {
+        b"RequiresApi" if known(&[b"androidx.annotation.RequiresApi", b"android.support.annotation.RequiresApi"]) => Kind::Level,
+        b"TargetApi" if known(&[b"android.annotation.TargetApi"]) => Kind::Level,
+        b"SdkSuppress" | b"Config" | b"RequiresExtension" => Kind::Other,
+        _ => Kind::None,
+    }
+}
+
+/// `getTargetApiForAnnotation`.
+fn annotation_level(cx: &mut Cx, entry: u32) -> Result<Option<u32>, ()> {
+    let f = cx.f;
+    match target_kind(f, entry) {
+        Kind::None => Ok(None),
+        Kind::Other => Err(()),
+        Kind::Level => {
+            let Some(list) = f.tree.child(entry, K::ValueArgumentList) else { return Ok(None) };
+            let Some(arg) = f.tree.children(list).find(|&a| f.tree.k(a) == K::ValueArgument) else { return Ok(None) };
+            let Some(x) = arg_expression(f, arg) else { return Ok(None) };
+            match cx.api_level(x, 0)? {
+                Some(l) => Ok(Some(l)),
+                None => Err(()),
+            }
+        }
+    }
+}
+
+// ---- lint's intervals and constraints (one SDK, whole API levels) ----
+
+const INF: u32 = u32::MAX;
+
+/// `Intervals`: sorted, disjoint `[from, to)` spans of API levels from 1; `to` may be `INF`.
+#[derive(Clone, Debug, PartialEq)]
+struct Iv(Vec<(u32, u32)>);
+
+impl Iv {
+    fn span(from: u32, to: u32) -> Iv {
+        if from >= to {
+            Iv(Vec::new())
+        } else {
+            Iv(vec![(from, to)])
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    fn and(&self, o: &Iv) -> Iv {
+        let mut out = Vec::new();
+        for &(a, b) in &self.0 {
+            for &(c, d) in &o.0 {
+                let (s, e) = (a.max(c), b.min(d));
+                if s < e {
+                    out.push((s, e));
+                }
+            }
+        }
+        out.sort();
+        Iv(out)
+    }
+
+    fn or(&self, o: &Iv) -> Iv {
+        let mut all: Vec<(u32, u32)> = self.0.iter().chain(o.0.iter()).copied().collect();
+        all.sort();
+        let mut out: Vec<(u32, u32)> = Vec::new();
+        for (a, b) in all {
+            match out.last_mut() {
+                Some(last) if a <= last.1 => last.1 = last.1.max(b),
+                _ => out.push((a, b)),
+            }
+        }
+        Iv(out)
+    }
+
+    fn not(&self) -> Iv {
+        let mut out = Vec::new();
+        let mut prev = 1;
+        for &(a, b) in &self.0 {
+            if a > prev {
+                out.push((prev, a));
+            }
+            prev = b;
+        }
+        if prev != INF {
+            out.push((prev, INF));
+        }
+        Iv(out)
+    }
+
+    fn from_inclusive(&self) -> i64 {
+        self.0.first().map_or(-1, |s| s.0 as i64)
+    }
+
+    /// `toExclusive()`: an empty span is `[1, 1)`.
+    fn to_exclusive(&self) -> u32 {
+        self.0.last().map_or(1, |s| s.1)
+    }
+
+    /// `Intervals.toString(variable, compact = false)`.
+    fn describe(&self, v: &str) -> String {
+        let span = |a: u32, b: u32| -> String {
+            if b != INF && a + 1 == b {
+                format!("{v} = {a}")
+            } else if b <= a {
+                format!("No {v}s")
+            } else if a == 1 {
+                if b == INF {
+                    format!("All {v}s")
+                } else {
+                    format!("{v} < {b}")
+                }
+            } else if b == INF {
+                format!("{v} ≥ {a}")
+            } else {
+                format!("{v} ≥ {a} and {v} < {b}")
+            }
+        };
+        match self.0.as_slice() {
+            [] => span(1, 1),
+            [(a, b)] => span(*a, *b),
+            [(1, x), (y, INF)] if x + 1 == *y => format!("{v} ≠ {x}"),
+            spans => spans.iter().map(|&(a, b)| span(a, b)).collect::<Vec<_>>().join(" or "),
+        }
+    }
+}
+
+/// `SdkApiConstraint` for SDK_INT: its levels, whether it may be negated, and whether it is the
+/// `NONE` instance (which lint compares by identity and which belongs to no SDK).
+#[derive(Clone, Debug)]
+struct C {
+    iv: Iv,
+    /// 0: Android; -1: `NONE`'s SDK.
+    sdk: i8,
+    neg: bool,
+    none: bool,
+}
+
+impl C {
+    fn of(iv: Iv) -> C {
+        C { iv, sdk: 0, neg: true, none: false }
+    }
+    fn none() -> C {
+        C { iv: Iv(Vec::new()), sdk: -1, neg: true, none: true }
+    }
+    fn at_least(l: u32) -> C {
+        C::of(Iv::span(l, INF))
+    }
+    fn is_empty(&self) -> bool {
+        self.iv.is_empty()
+    }
+    fn is_open_ended(&self) -> bool {
+        self.iv.to_exclusive() == INF
+    }
+    fn min_string(&self) -> String {
+        self.iv.from_inclusive().to_string()
+    }
+    /// `and`.
+    fn and(&self, o: &C) -> C {
+        if self.is_empty() || o.is_empty() || self.sdk != o.sdk {
+            return C::none();
+        }
+        C::of(self.iv.and(&o.iv))
+    }
+    /// `ApiConstraint.max(a, b)`: both required; the result is negatable.
+    fn max(&self, o: &C) -> C {
+        if self.is_empty() || o.is_empty() || self.sdk != o.sdk {
+            return C::none();
+        }
+        C::of(self.iv.and(&o.iv))
+    }
+    fn or(&self, o: &C) -> C {
+        if o.is_empty() {
+            return self.clone();
+        }
+        if self.sdk != o.sdk && self.is_empty() {
+            return o.clone();
+        }
+        C::of(self.iv.or(&o.iv))
+    }
+    fn not(&self) -> C {
+        if !self.neg {
+            C { iv: Iv(Vec::new()), sdk: self.sdk, neg: true, none: false }
+        } else if self.none {
+            C::at_least(1)
+        } else {
+            C { iv: self.iv.not(), sdk: self.sdk, neg: true, none: false }
+        }
+    }
+    fn non_negatable(&self) -> C {
+        if !self.neg {
+            return self.clone();
+        }
+        C { iv: self.iv.clone(), sdk: self.sdk, neg: false, none: false }
+    }
+    fn always_at_least(&self, env: &C) -> bool {
+        if env.none || self.none {
+            return true;
+        }
+        env.iv.and(&self.iv) == env.iv
+    }
+
+    fn serialize(&self) -> Vec<u8> {
+        let mut s = format!("{}{}{};", self.sdk, if self.neg { 'n' } else { 'x' }, if self.none { 'N' } else { '-' });
+        for &(a, b) in &self.iv.0 {
+            if b == INF {
+                s.push_str(&format!("{a}-*,"));
+            } else {
+                s.push_str(&format!("{a}-{b},"));
+            }
+        }
+        s.into_bytes()
+    }
+
+    fn deserialize(b: &[u8]) -> Option<C> {
+        let s = std::str::from_utf8(b).ok()?;
+        let (head, spans) = s.split_once(';')?;
+        let none = head.ends_with('N');
+        let neg = head.contains('n');
+        let sdk: i8 = if head.starts_with("-1") { -1 } else { head.trim_end_matches(['n', 'x', 'N', '-']).parse().ok()? };
+        let mut iv = Vec::new();
+        for part in spans.split(',').filter(|p| !p.is_empty()) {
+            let (a, c) = part.split_once('-')?;
+            iv.push((a.parse().ok()?, if c == "*" { INF } else { c.parse().ok()? }));
+        }
+        Some(C { iv: Iv(iv), sdk, neg, none })
+    }
+}
+
+/// `max(a, b)` of possibly absent constraints (`maxNullable`).
+fn max_opt(a: Option<C>, b: Option<C>) -> Option<C> {
+    match (a, b) {
+        (None, b) => b,
+        (Some(a), None) => Some(a),
+        (Some(a), Some(b)) => Some(a.max(&b)),
+    }
+}
+
+/// `SdkVersionInfo.getApiByBuildCode(name, false)`.
+const BUILD_CODES: &[&str] = &[
+    "BASE", "BASE_1_1", "CUPCAKE", "DONUT", "ECLAIR", "ECLAIR_0_1", "ECLAIR_MR1", "FROYO", "GINGERBREAD", "GINGERBREAD_MR1", "HONEYCOMB",
+    "HONEYCOMB_MR1", "HONEYCOMB_MR2", "ICE_CREAM_SANDWICH", "ICE_CREAM_SANDWICH_MR1", "JELLY_BEAN", "JELLY_BEAN_MR1", "JELLY_BEAN_MR2", "KITKAT",
+    "KITKAT_WATCH", "LOLLIPOP", "LOLLIPOP_MR1", "M", "N", "N_MR1", "O", "O_MR1", "P", "Q", "R", "S", "S_V2", "TIRAMISU", "UPSIDE_DOWN_CAKE",
+    "VANILLA_ICE_CREAM", "BAKLAVA", "CINNAMON_BUN",
+];
+
+fn api_by_build_code(name: &str) -> Option<u32> {
+    if let Some(i) = BUILD_CODES.iter().position(|c| c.eq_ignore_ascii_case(name)) {
+        return Some(i as u32 + 1);
+    }
+    name.eq_ignore_ascii_case("L").then_some(21)
+}
+
+/// What a step of the walk can say: a constraint, none, or "lintel cannot tell" (`Err`).
+type R = Result<Option<C>, ()>;
+
+/// lint's `getSdkVersionLookup`: whether an operand is SDK_INT.
+#[derive(PartialEq)]
+enum Sdk {
+    Yes,
+    No,
+}
+
+struct Cx<'f, 'a> {
+    f: &'f KtFile<'a>,
+    /// Names whose declarations elsewhere in the project could change the answer: `f` + a
+    /// function, `p` + a property.
+    names: Vec<(u8, Vec<u8>)>,
+}
+
+impl<'f, 'a> Cx<'f, 'a> {
+    fn note(&mut self, kind: u8, name: &[u8]) {
+        if !self.names.iter().any(|(k, n)| *k == kind && n == name) {
+            self.names.push((kind, name.to_vec()));
+        }
+    }
+
+    /// The declaration of this file a simple name means at `at`, if the file has one.
+    fn resolve(&self, at: u32, name: &[u8]) -> Option<u32> {
+        super::tile_service_activity::types::resolve_name(self.f, at, name)
+    }
+
+    fn sdk_lookup(&mut self, e: u32, depth: u32) -> Result<Sdk, ()> {
+        let f = self.f;
+        let tree = f.tree;
+        if depth > 8 {
+            return Err(());
+        }
+        match tree.k(e) {
+            K::Parenthesized => match tree.first_child(e) {
+                Some(c) => self.sdk_lookup(c, depth + 1),
+                None => Ok(Sdk::No),
+            },
+            K::NameRef => {
+                let t = f.text(e);
+                if t == b"SDK_INT" {
+                    return Ok(Sdk::Yes);
+                }
+                if t == b"SDK_INT_FULL" {
+                    return Err(());
+                }
+                match self.resolve(e, t) {
+                    Some(d) => match tree.k(d) {
+                        K::Property => {
+                            if has_checks_sdk(f, d) {
+                                return Err(());
+                            }
+                            match initializer(f, d) {
+                                Some(i) => self.sdk_lookup(i, depth + 1),
+                                None => Ok(Sdk::No),
+                            }
+                        }
+                        K::ValueParameter => Ok(Sdk::No),
+                        _ => Err(()),
+                    },
+                    None => {
+                        self.note(b'p', t);
+                        Ok(Sdk::No)
+                    }
+                }
+            }
+            K::DotQualified | K::SafeQualified => {
+                let Some((_, sel)) = qualified_parts(f, e) else { return Ok(Sdk::No) };
+                match tree.k(sel) {
+                    K::NameRef => {
+                        let t = f.text(sel);
+                        if t == b"SDK_INT" {
+                            return Ok(Sdk::Yes);
+                        }
+                        if t == b"SDK_INT_FULL" {
+                            return Err(());
+                        }
+                        self.note(b'p', t);
+                        Ok(Sdk::No)
+                    }
+                    K::Call => self.sdk_lookup(sel, depth + 1),
+                    _ => Ok(Sdk::No),
+                }
+            }
+            K::Call => match callee_name(f, e) {
+                Some(b"getBuildSdkInt") => Ok(Sdk::Yes),
+                Some(b"getExtensionVersion") => Err(()),
+                _ => Ok(Sdk::No),
+            },
+            _ => Ok(Sdk::No),
+        }
+    }
+
+    /// `getApiLevel`: `Ok(None)` for `ApiLevel.NONE`.
+    fn api_level(&mut self, e: u32, depth: u32) -> Result<Option<u32>, ()> {
+        let f = self.f;
+        let tree = f.tree;
+        if depth > 8 {
+            return Err(());
+        }
+        match tree.k(e) {
+            K::Parenthesized => match tree.first_child(e) {
+                Some(c) => self.api_level(c, depth + 1),
+                None => Ok(None),
+            },
+            K::IntConst => Ok(int_literal(f.text(e)).filter(|&v| v != 0).map(|v| v as u32)),
+            K::NameRef | K::DotQualified | K::SafeQualified => {
+                let name_node = match tree.k(e) {
+                    K::NameRef => e,
+                    _ => match qualified_parts(f, e) {
+                        Some((_, s)) if tree.k(s) == K::NameRef => s,
+                        // A call: no reference's resolved name, no constant lintel can evaluate.
+                        _ => return Err(()),
+                    },
+                };
+                let name = f.text_str(name_node);
+                // `ApiLevel.get(resolvedName)`: a name with `_<digit>` at the end is a minor
+                // version.
+                if let Some(u) = name.rfind('_') {
+                    if name[u + 1..].starts_with(|c: char| c.is_ascii_digit()) {
+                        let major = &name[..u];
+                        if api_by_build_code(major).is_some() {
+                            return Err(());
+                        }
+                        return self.constant(e, name_node, depth);
+                    }
+                }
+                if let Some(l) = api_by_build_code(name) {
+                    // Codes past the platform lintel compiles against may not resolve.
+                    return if l > 35 { Err(()) } else { Ok(Some(l)) };
+                }
+                self.constant(e, name_node, depth)
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// `ConstantEvaluator.evaluate` of a name, as an API level.
+    fn constant(&mut self, e: u32, name_node: u32, depth: u32) -> Result<Option<u32>, ()> {
+        let f = self.f;
+        let tree = f.tree;
+        if tree.k(e) != K::NameRef {
+            return Err(());
+        }
+        match self.resolve(e, f.text(name_node)) {
+            Some(d) if tree.k(d) == K::Property && f.own_token(d, T::Var).is_none() => match initializer(f, d) {
+                Some(i) if tree.k(deparenthesize(f, i)) == K::IntConst => {
+                    Ok(int_literal(f.text(deparenthesize(f, i))).filter(|&v| v != 0).map(|v| v as u32))
+                }
+                Some(i) if depth < 4 && matches!(tree.k(deparenthesize(f, i)), K::NameRef) => self.api_level(deparenthesize(f, i), depth + 1),
+                _ => Err(()),
+            },
+            _ => Err(()),
+        }
+    }
+
+    /// `getVersionCheckConditional(binary)`.
+    fn conditional(&mut self, b: u32) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        if tree.k(b) != K::Binary {
+            return Ok(None);
+        }
+        let (Some(left), Some(right)) = (tree.first_child(b), tree.last_child(b)) else { return Ok(None) };
+        let op = f.op_kind(b);
+        let cmp = match op {
+            T::Gt | T::GtEq | T::LtEq | T::Lt | T::EqEq | T::EqEqEq | T::ExclEq | T::ExclEqEq => true,
+            T::In => false,
+            _ => return Ok(None),
+        };
+        if cmp {
+            let (level_side, flip) = match self.sdk_lookup(left, 0)? {
+                Sdk::Yes => (right, false),
+                Sdk::No => match self.sdk_lookup(right, 0)? {
+                    Sdk::Yes => (left, true),
+                    Sdk::No => return Ok(None),
+                },
+            };
+            let Some(level) = self.api_level(level_side, 0)? else { return Ok(None) };
+            let op = if flip {
+                match op {
+                    T::Gt => T::Lt,
+                    T::GtEq => T::LtEq,
+                    T::LtEq => T::GtEq,
+                    T::Lt => T::Gt,
+                    o => o,
+                }
+            } else {
+                op
+            };
+            let iv = match op {
+                T::GtEq => Iv::span(level, INF),
+                T::Gt => Iv::span(level + 1, INF),
+                T::LtEq => Iv::span(1, level + 1),
+                T::Lt => Iv::span(1, level),
+                T::EqEq | T::EqEqEq => Iv::span(level, level + 1),
+                _ => Iv::span(level, level + 1).not(),
+            };
+            return Ok(Some(C::of(iv)));
+        }
+        // `SDK_INT in a..b`.
+        if self.sdk_lookup(left, 0)? != Sdk::Yes {
+            return Ok(None);
+        }
+        let range = deparenthesize(f, right);
+        if tree.k(range) != K::Binary {
+            return Ok(None);
+        }
+        self.range(range)
+    }
+
+    /// `getSdkIntConstraintFromExpression`: `a..b`, `a until b`, `a..<b`.
+    fn range(&mut self, range: u32) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        let (Some(lo), Some(hi)) = (tree.first_child(range), tree.last_child(range)) else { return Ok(None) };
+        let (Some(lo), Some(hi)) = (self.api_level(lo, 0)?, self.api_level(hi, 0)?) else { return Ok(None) };
+        let end = if f.op_text(range) == b".." { hi + 1 } else { hi };
+        Ok(Some(C::of(Iv::span(lo, end))))
+    }
+
+    /// `getVersionCheckConstraint(element, prev)`.
+    fn constraint(&mut self, e: u32, prev: Option<u32>, depth: u32) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        if depth >= 10 {
+            return Ok(None);
+        }
+        match tree.k(e) {
+            K::Binary => {
+                if f.op_kind(e) == T::Elvis {
+                    return Ok(None);
+                }
+                if let Some(c) = self.conditional(e)? {
+                    return Ok(Some(c));
+                }
+                match f.op_kind(e) {
+                    T::AndAnd => self.anded(e, prev, depth),
+                    T::OrOr => Ok(self.ored(e, prev, depth)?.map(|c| c.not())),
+                    _ => Ok(None),
+                }
+            }
+            K::Prefix if f.op_kind(e) == T::Excl => {
+                let Some(operand) = tree.last_child(e) else { return Ok(None) };
+                match self.constraint(operand, None, depth)? {
+                    Some(c) if c.neg => Ok(Some(c.not())),
+                    _ => Ok(None),
+                }
+            }
+            K::Parenthesized => match tree.first_child(e) {
+                Some(c) => self.constraint(c, Some(e), depth),
+                None => Ok(None),
+            },
+            K::Call => self.version_call(e),
+            K::DotQualified | K::SafeQualified => {
+                let Some((_, sel)) = qualified_parts(f, e) else { return Ok(None) };
+                match tree.k(sel) {
+                    K::Call => self.version_call(sel),
+                    K::NameRef => {
+                        self.note(b'p', f.text(sel));
+                        Ok(None)
+                    }
+                    _ => Ok(None),
+                }
+            }
+            K::NameRef => {
+                let t = f.text(e);
+                match self.resolve(e, t) {
+                    Some(d) => match tree.k(d) {
+                        K::Property => {
+                            if has_checks_sdk(f, d) || f.own_token(d, T::Var).is_some() && !is_local(f, d) || f.tree.child(d, K::PropertyAccessor).is_some() {
+                                return Err(());
+                            }
+                            match initializer(f, d) {
+                                Some(i) => self.constraint(deparenthesize(f, i), None, depth + 1),
+                                None => Ok(None),
+                            }
+                        }
+                        K::ValueParameter => {
+                            if has_checks_sdk(f, d) {
+                                Err(())
+                            } else {
+                                Ok(None)
+                            }
+                        }
+                        _ => Err(()),
+                    },
+                    None => {
+                        self.note(b'p', t);
+                        Ok(None)
+                    }
+                }
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// `getValidVersionCall`: a call in a condition.
+    fn version_call(&mut self, call: u32) -> R {
+        let f = self.f;
+        let Some(name) = callee_name(f, call) else { return Ok(None) };
+        if min_sdk_from_method_name(std::str::from_utf8(name).unwrap_or("")).is_some() {
+            // lint's answer depends on the method's annotations, which lintel cannot see.
+            return Err(());
+        }
+        // A function of this file: its annotations and one-line body would be read.
+        if (0..f.tree.len()).any(|n| f.tree.k(n) == K::Fun && f.name(n) == Some(name)) {
+            return Err(());
+        }
+        self.note(b'f', name);
+        Ok(None)
+    }
+
+    /// `getAndedWithConstraint(element, before)`.
+    fn anded(&mut self, e: u32, before: Option<u32>, depth: u32) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        let (Some(left), Some(right)) = (tree.first_child(e), tree.last_child(e)) else { return Ok(None) };
+        if before != Some(left) {
+            let lc = self.constraint(left, None, depth)?;
+            if before != Some(right) {
+                let rc = self.constraint(right, None, depth)?;
+                let one_missing = lc.is_none() || rc.is_none();
+                let m = max_opt(lc, rc);
+                return Ok(match m {
+                    Some(m) if one_missing => Some(m.non_negatable()),
+                    m => m,
+                });
+            }
+            return Ok(lc.map(|c| c.non_negatable()));
+        }
+        Ok(self.conditional(e)?.map(|c| c.non_negatable()))
+    }
+
+    /// `getOredWithConstraint(element, before)`.
+    fn ored(&mut self, e: u32, before: Option<u32>, depth: u32) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        let (Some(left), Some(right)) = (tree.first_child(e), tree.last_child(e)) else { return Ok(None) };
+        if before != Some(left) {
+            let lc = self.constraint(left, None, depth)?;
+            if before != Some(right) {
+                let rc = self.constraint(right, None, depth)?;
+                return Ok(max_opt(lc.map(|c| c.not()), rc.map(|c| c.not())));
+            }
+            return Ok(lc.map(|c| c.not()));
+        }
+        Ok(self.conditional(e)?.map(|c| c.not()))
+    }
+
+    /// `ConstantEvaluator.evaluate(e) as? Boolean`, for `isTrue` / `isFalse`.
+    fn bool_constant(&mut self, e: u32) -> Result<Option<bool>, ()> {
+        let f = self.f;
+        let tree = f.tree;
+        let e = deparenthesize(f, e);
+        match tree.k(e) {
+            K::BoolConst => Ok(Some(f.text(e) == b"true")),
+            K::NameRef => match self.resolve(e, f.text(e)) {
+                Some(_) => Err(()),
+                None => {
+                    self.note(b'p', f.text(e));
+                    Ok(None)
+                }
+            },
+            K::DotQualified | K::SafeQualified => match qualified_parts(f, e) {
+                Some((_, s)) if tree.k(s) == K::NameRef => {
+                    self.note(b'p', f.text(s));
+                    Ok(None)
+                }
+                _ => Ok(None),
+            },
+            K::Prefix | K::Binary => {
+                // Constant folding of literals (`!true`, `1 > 2`): not decided.
+                if tree.descendants(e).all(|d| !matches!(tree.k(d), K::NameRef | K::Call)) {
+                    Err(())
+                } else {
+                    Ok(None)
+                }
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// `uncertain(expression, constant)` behind `uncertainAnd` (`is_false` false: `isTrue`) and
+    /// `uncertainOr` (`is_false` true: `isFalse`).
+    fn uncertain(&mut self, cond: Option<u32>, op: T, is_false: bool) -> Result<bool, ()> {
+        let f = self.f;
+        let tree = f.tree;
+        let Some(cond) = cond else { return Ok(false) };
+        let e = deparenthesize(f, cond);
+        if tree.k(e) != K::Binary || f.op_kind(e) != op {
+            return Ok(false);
+        }
+        let (Some(l), Some(r)) = (tree.first_child(e), tree.last_child(e)) else { return Ok(true) };
+        for side in [l, r] {
+            let side = deparenthesize(f, side);
+            let constant = self.bool_constant(side)? == Some(!is_false);
+            if !(constant || self.constraint(side, None, 0)?.is_some()) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// `getWithinVersionCheckConditional(element)`: the constraint the code around `element`
+    /// puts on SDK_INT.
+    fn within(&mut self, element: u32) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        let mut prev = element;
+        let mut cur = tree.parent_of(element);
+        let mut constraint: Option<C> = None;
+        // Whether the walk came up from a lambda or an object literal through argument nodes.
+        let mut from_lambda = false;
+        while let Some(c) = cur {
+            match tree.k(c) {
+                K::Fun | K::PropertyAccessor | K::SecondaryConstructor | K::PrimaryConstructor => {
+                    let local = tree.k(c) == K::Fun && is_local_fun(f, c);
+                    let anonymous = tree.parent_of(c).and_then(|b| tree.parent_of(b)).is_some_and(|o| {
+                        tree.k(o) == K::ObjectDeclaration && tree.parent_of(o).is_some_and(|l| tree.k(l) == K::ObjectLiteral)
+                    });
+                    if !local && !anonymous {
+                        break;
+                    }
+                }
+                K::Property if !is_local(f, c) => break,
+                K::File | K::Script => break,
+                K::Binary if matches!(f.op_kind(c), T::AndAnd | T::OrOr) => {
+                    let cc = if f.op_kind(c) == T::AndAnd { self.anded(c, Some(prev), 0)? } else { self.ored(c, Some(prev), 0)? };
+                    constraint = max_opt(cc, constraint);
+                }
+                K::If => {
+                    // `prev` is the container (`Condition`, `Then`, `Else`) we came through.
+                    let cond = tree.child(c, K::Condition).and_then(|x| tree.first_child(x));
+                    if tree.k(prev) != K::Condition {
+                        let from_then = tree.k(prev) == K::Then;
+                        let skip = if from_then { self.uncertain(cond, T::OrOr, true)? } else { self.uncertain(cond, T::AndAnd, false)? };
+                        if !skip {
+                            if let Some(cond) = cond {
+                                let then = self.constraint(cond, None, 0)?;
+                                let cc = then.map(|t| if from_then { t } else { t.not() });
+                                constraint = max_opt(cc, constraint);
+                            }
+                        }
+                    }
+                }
+                K::WhenEntry => {
+                    if tree.child(c, K::WhenGuard).is_some() {
+                        return Err(());
+                    }
+                    // From a condition: the earlier cases only; from the body: this one too.
+                    let from_condition = matches!(tree.k(prev), K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern);
+                    let cc = self.cumulative(c, !from_condition)?;
+                    constraint = max_opt(cc, constraint);
+                }
+                K::Call => {
+                    // A lambda (or object) passed to a function: lint looks for the lambda's
+                    // invocation in the function's body.
+                    if from_lambda && matches!(tree.k(prev), K::LambdaArgument | K::ValueArgumentList) {
+                        if let Some(name) = callee_name(f, c) {
+                            self.note(b'f', name);
+                        }
+                    }
+                }
+                _ => {}
+            }
+            from_lambda = match tree.k(c) {
+                K::Lambda | K::ObjectLiteral => true,
+                K::LambdaArgument | K::ValueArgument | K::ValueArgumentList | K::Parenthesized => from_lambda,
+                _ => false,
+            };
+            prev = c;
+            cur = tree.parent_of(c);
+        }
+        Ok(constraint)
+    }
+
+    /// `getCumulativeCaseConstraint(entry, includeCurrent)`.
+    fn cumulative(&mut self, entry: u32, include_current: bool) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        let Some(when) = tree.parent_of(entry) else { return Ok(None) };
+        let subject = tree.children(when).find(|&x| tree.k(x) != K::WhenEntry);
+        if subject.is_some_and(|s| tree.k(s) == K::Property) {
+            return Err(());
+        }
+        let levels = match subject {
+            Some(s) => self.sdk_lookup(s, 0)? == Sdk::Yes,
+            None => false,
+        };
+        let mut current: Option<C> = None;
+        for e in tree.children(when).filter(|&x| tree.k(x) == K::WhenEntry) {
+            let conds: Vec<u32> = tree.children(e).filter(|&x| matches!(tree.k(x), K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern)).collect();
+            if tree.child(e, K::WhenGuard).is_some() {
+                return Err(());
+            }
+            let case = self.case_constraint(&conds, levels)?;
+            let first = conds.first().and_then(|&x| case_value(f, x));
+            if e == entry {
+                if !include_current {
+                    return Ok(current);
+                }
+                if self.uncertain(first, T::OrOr, true)? {
+                    return Ok(current);
+                }
+                return Ok(max_opt(case, current));
+            }
+            if let Some(case) = case {
+                if self.uncertain(first, T::AndAnd, false)? {
+                    continue;
+                }
+                current = max_opt(Some(case.not()), current);
+            }
+        }
+        Ok(None)
+    }
+
+    /// `getCaseConstraint`.
+    fn case_constraint(&mut self, conds: &[u32], levels: bool) -> R {
+        let f = self.f;
+        let tree = f.tree;
+        if conds.is_empty() {
+            return Ok(None);
+        }
+        if !levels {
+            let Some(v) = case_value(f, conds[0]) else { return Ok(None) };
+            return self.constraint(deparenthesize(f, v), None, 0);
+        }
+        let mut out: Option<C> = None;
+        for &cnd in conds {
+            let c = match tree.k(cnd) {
+                K::WhenConditionInRange => {
+                    if !tree.children(cnd).any(|x| tree.k(x) == K::OperationRef && f.text(x) == b"in") {
+                        None
+                    } else {
+                        match tree.last_child(cnd).map(|r| deparenthesize(f, r)) {
+                            Some(r) if tree.k(r) == K::Binary => self.range(r)?,
+                            _ => None,
+                        }
+                    }
+                }
+                K::WhenConditionExpr => match case_value(f, cnd) {
+                    Some(v) => self.api_level(deparenthesize(f, v), 0)?.map(|l| C::of(Iv::span(l, l + 1))),
+                    None => None,
+                },
+                _ => None,
+            };
+            let Some(c) = c else { continue };
+            out = Some(match out {
+                Some(o) => c.or(&o),
+                None => c,
+            });
+        }
+        Ok(out)
+    }
+}
+
+/// The expression of a `when` condition.
+fn case_value(f: &KtFile, cond: u32) -> Option<u32> {
+    match f.tree.k(cond) {
+        K::WhenConditionExpr => f.tree.first_child(cond),
+        _ => None,
+    }
+}
+
+/// A function declared inside another function (a local function is no method in UAST).
+fn is_local_fun(f: &KtFile, fun: u32) -> bool {
+    f.tree.parent_of(fun).is_some_and(|p| f.tree.k(p) == K::Block)
+}
+
+/// `@ChecksSdkIntAtLeast` on a declaration.
+fn has_checks_sdk(f: &KtFile, d: u32) -> bool {
+    f.has_annotation(d, &[b"ChecksSdkIntAtLeast"])
+}
+
+/// A Kotlin integer literal's value (`Int` only: a `Long` literal is no `Int` to lint).
+fn int_literal(t: &[u8]) -> Option<i64> {
+    let s: String = std::str::from_utf8(t).ok()?.chars().filter(|&c| c != '_').collect();
+    if s.ends_with(['L', 'l', 'u', 'U']) {
+        return None;
+    }
+    let v = if let Some(h) = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")) {
+        i64::from_str_radix(h, 16).ok()?
+    } else if let Some(b) = s.strip_prefix("0b").or_else(|| s.strip_prefix("0B")) {
+        i64::from_str_radix(b, 2).ok()?
+    } else {
+        s.parse().ok()?
+    };
+    (v <= i32::MAX as i64).then_some(v)
+}
+
+/// `VersionChecks.getMinSdkVersionFromMethodName`: `Some` when a method's name reads as a version
+/// check (`isAtLeastQ`, `isRunningSOrLater`, `hasApi30`).
+fn min_sdk_from_method_name(name: &str) -> Option<i64> {
+    const PREFIXES: &[&str] = &["isAtLeast", "isRunning", "is", "runningOn", "running", "has"];
+    const SUFFIXES: &[&str] = &["OrLater", "OrAbove", "OrHigher", "OrNewer", "Sdk"];
+    let prefix = PREFIXES.iter().find(|p| name.starts_with(**p))?;
+    let lower = name.to_ascii_lowercase();
+    let suffix = match SUFFIXES.iter().find(|s| lower.ends_with(&s.to_ascii_lowercase())) {
+        Some(s) => *s,
+        None if *prefix != "is" => "",
+        None => return None,
+    };
+    if name.len() < prefix.len() + suffix.len() {
+        return None;
+    }
+    let code = &name[prefix.len()..name.len() - suffix.len()];
+    if let Some(v) = api_by_preview_name(code) {
+        return Some(v);
+    }
+    if let Some(v) = api_by_build_code(code) {
+        return Some(v as i64);
+    }
+    let mut chars = code.chars();
+    if let (Some(c), None) = (chars.next(), chars.next()) {
+        if c.is_uppercase() {
+            return Some(38);
+        }
+    }
+    if code.len() >= 3 && code.is_char_boundary(3) && code[..3].eq_ignore_ascii_case("api") {
+        let rest = &code[3..];
+        let rest = rest.strip_prefix('_').unwrap_or(rest);
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+        if !digits.is_empty() {
+            return digits.parse().ok();
+        }
+    }
+    None
+}
+
+/// `SdkVersionInfo.getApiByPreviewName(name, false)`.
+fn api_by_preview_name(name: &str) -> Option<i64> {
+    const CODE_NAMES: &[(u32, &str)] = &[
+        (3, "Cupcake"), (4, "Donut"), (5, "Eclair"), (6, "Eclair"), (7, "Eclair"), (8, "Froyo"), (9, "Gingerbread"), (10, "Gingerbread"),
+        (11, "Honeycomb"), (12, "Honeycomb"), (13, "Honeycomb"), (14, "IceCreamSandwich"), (15, "IceCreamSandwich"), (16, "Jelly Bean"),
+        (17, "Jelly Bean"), (18, "Jelly Bean"), (19, "KitKat"), (20, "KitKat Wear"), (21, "Lollipop"), (22, "Lollipop"), (23, "Marshmallow"),
+        (24, "Nougat"), (25, "Nougat"), (26, "Oreo"), (27, "Oreo"), (28, "Pie"), (29, "Q"), (30, "R"), (31, "S"), (32, "Sv2"), (33, "Tiramisu"),
+        (34, "UpsideDownCake"), (35, "VanillaIceCream"), (36, "Baklava"), (37, "CinnamonBun"),
+    ];
+    let upper = if name.contains('_') {
+        name.to_string()
+    } else {
+        // `camelCaseToUnderlines(name).toUpperCase()`.
+        let mut s = String::new();
+        let mut prev_upper = name.chars().next().is_some_and(|c| c.is_uppercase());
+        for (i, c) in name.chars().enumerate() {
+            let up = c.is_uppercase();
+            if up && !prev_upper && i > 0 {
+                s.push('_');
+            }
+            s.extend(c.to_lowercase());
+            prev_upper = up;
+        }
+        s.to_uppercase()
+    };
+    let upper = upper.replace("KIT_KAT", "KITKAT");
+    if let Some(v) = api_by_build_code(&upper) {
+        return Some(v as i64);
+    }
+    for &(level, code) in CODE_NAMES {
+        if code.eq_ignore_ascii_case(&upper) || code.eq_ignore_ascii_case(name) {
+            return Some(level as i64);
+        }
+    }
+    name.eq_ignore_ascii_case("KeyLimePie").then_some(19)
 }

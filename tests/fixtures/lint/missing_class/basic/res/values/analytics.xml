@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="test.pkg.MissingTracked">Screen</string>
+    <string name="test.pkg.MainActivity">Main</string>
+</resources>
