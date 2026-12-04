@@ -5,6 +5,7 @@
 //! ktlint walks the parenthesis's siblings in the AST; here they are the elements of the node that
 //! owns the parenthesis token (its own tokens and its children), and the gaps between them.
 
+use super::spacing2_util::*;
 use super::util::*;
 use crate::rules::prelude::*;
 
@@ -74,13 +75,16 @@ fn has_no_newline_after_lpar(f: &KtFile, o: u32, p: u32, ws: (u32, u32)) -> bool
 /// `hasNoOtherNewlineBeforeRpar`: after the white space following `(` (which holds a line break),
 /// no sibling up to the node's `)` is white space holding a line break.
 fn has_no_other_newline_before_rpar(f: &KtFile, o: u32, p: u32, ws: (u32, u32)) -> bool {
+    // White space the parser binds into a child (with a doc comment before a parameter) is not a
+    // sibling.
+    let bound = bound_children(f, o);
     // The rest of the gap after `(`.
     let mut l = next_leaf(f, Leaf::Ws(ws.0, ws.1));
     while let Some(x) = l {
         if x.tok().is_some() {
             break;
         }
-        if x.is_ws_with_newline(f) {
+        if x.is_ws_with_newline(f) && !inside_any(f, x, &bound) {
             return false;
         }
         l = next_leaf(f, x);
@@ -101,7 +105,7 @@ fn has_no_other_newline_before_rpar(f: &KtFile, o: u32, p: u32, ws: (u32, u32)) 
         }
         let mut found = Vec::new();
         leaves::gap_leaves(f, e.0, &mut found);
-        if found.iter().any(|x| x.is_ws_with_newline(f)) {
+        if found.iter().any(|&x| x.is_ws_with_newline(f) && !inside_any(f, x, &bound)) {
             return false;
         }
         if is_own(f, e, T::RPar) {
@@ -124,7 +128,14 @@ fn before(f: &KtFile, p: u32, o: u32) -> bool {
         if !matches!(tree.k(o), K::ValueParameterList | K::ValueArgumentList) {
             return false;
         }
-        let Some(Leaf::Tok(q)) = before_ws else { return false };
+        let q = match before_ws {
+            Some(Leaf::Tok(q)) => q,
+            // A comment after `constructor` lies in the primary constructor.
+            Some(c @ Leaf::Comment(_)) => {
+                return tree.parent_of(o).is_some_and(|pc| tree.k(pc) == K::PrimaryConstructor && c.start(f) > f.span(pc).0);
+            }
+            _ => return false,
+        };
         let qk = f.tok(q).kind;
         let qo = owner(f, q);
         let ident = qk == T::Ident

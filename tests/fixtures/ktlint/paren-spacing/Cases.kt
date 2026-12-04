@@ -123,3 +123,28 @@ fun threeLines(
 fun tight(a: Int,
     b: Int
 ) {}
+
+class CommentAfter constructor /* after */ (val foo: Int)
+
+class CommentAfterTight constructor /* after */(val foo: Int)
+
+fun catchDoc() {
+    try {
+    } catch (
+        /** doc */
+        e: Exception) {
+    }
+    try {
+    } catch (
+        // c
+        e: Exception) {
+    }
+}
+
+fun paramDoc(
+    /** doc */
+    a: Int) {}
+
+fun paramComment(
+    // c
+    a: Int) {}

@@ -56,19 +56,6 @@ fn gap(f: &KtFile, t: u32) -> (Vec<Leaf>, bool) {
     (v, c)
 }
 
-/// Where a parameter starts and ends in the compiler's tree: with the doc comment before it and
-/// the comments after it on its line, which its parser binds to it.
-fn psi_range(f: &KtFile, c: u32) -> (u32, u32) {
-    let tree = f.tree;
-    let start = psi_start(f, c);
-    let mut end = f.span(c).1;
-    if comment_binder(f, c) != Binds::Nothing {
-        let next = tree.tok_end[c as usize].min(f.lexed.toks.len() as u32 - 1);
-        end = trailing_end(f, end, f.tok(next).start);
-    }
-    (start, end)
-}
-
 /// The single white space leaf of a gap without comments.
 fn only_ws(f: &KtFile, t: u32) -> Option<Leaf> {
     let (v, c) = gap(f, t);
