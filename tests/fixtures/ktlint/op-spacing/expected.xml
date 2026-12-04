@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="3" column="22" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="3" column="32" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="5" column="7" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+        <error line="6" column="13" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="6" column="23" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+        <error line="6" column="25" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="7" column="10" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+        <error line="8" column="14" severity="error" message="Missing spacing around &quot;+&quot;" source="standard:op-spacing" />
+        <error line="9" column="16" severity="error" message="Missing spacing after &quot;+&quot;" source="standard:op-spacing" />
+        <error line="10" column="14" severity="error" message="Missing spacing before &quot;+&quot;" source="standard:op-spacing" />
+        <error line="13" column="14" severity="error" message="Unexpected spacing in - 1" source="standard:unary-op-spacing" />
+        <error line="14" column="14" severity="error" message="Missing spacing around &quot;-&quot;" source="standard:op-spacing" />
+        <error line="14" column="16" severity="error" message="Missing spacing around &quot;*&quot;" source="standard:op-spacing" />
+        <error line="14" column="18" severity="error" message="Missing spacing around &quot;/&quot;" source="standard:op-spacing" />
+        <error line="14" column="20" severity="error" message="Missing spacing around &quot;%&quot;" source="standard:op-spacing" />
+        <error line="15" column="14" severity="error" message="Missing spacing around &quot;&gt;&quot;" source="standard:op-spacing" />
+        <error line="15" column="21" severity="error" message="Missing spacing around &quot;&lt;&quot;" source="standard:op-spacing" />
+        <error line="16" column="14" severity="error" message="Missing spacing around &quot;&gt;=&quot;" source="standard:op-spacing" />
+        <error line="16" column="17" severity="error" message="Missing spacing around &quot;||&quot;" source="standard:op-spacing" />
+        <error line="16" column="20" severity="error" message="Missing spacing around &quot;&lt;=&quot;" source="standard:op-spacing" />
+        <error line="17" column="14" severity="error" message="Missing spacing around &quot;==&quot;" source="standard:op-spacing" />
+        <error line="17" column="22" severity="error" message="Missing spacing around &quot;!=&quot;" source="standard:op-spacing" />
+        <error line="17" column="30" severity="error" message="Missing spacing around &quot;===&quot;" source="standard:op-spacing" />
+        <error line="17" column="39" severity="error" message="Missing spacing around &quot;!==&quot;" source="standard:op-spacing" />
+        <error line="21" column="14" severity="error" message="Missing spacing around &quot;?:&quot;" source="standard:op-spacing" />
+        <error line="23" column="17" severity="error" message="Missing spacing after &quot;to&quot;" source="standard:op-spacing" />
+        <error line="24" column="16" severity="error" message="Missing spacing before &quot;to&quot;" source="standard:op-spacing" />
+        <error line="25" column="21" severity="error" message="Missing spacing around &quot;-&gt;&quot;" source="standard:op-spacing" />
+        <error line="26" column="17" severity="error" message="Missing spacing around &quot;-&gt;&quot;" source="standard:op-spacing" />
+        <error line="27" column="17" severity="error" message="Missing spacing around &quot;+&quot;" source="standard:op-spacing" />
+        <error line="28" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="30" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="30" column="22" severity="error" message="Missing spacing before &quot;+&quot;" source="standard:op-spacing" />
+        <error line="31" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="31" column="16" severity="error" message="Missing spacing after &quot;+&quot;" source="standard:op-spacing" />
+        <error line="35" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="12" severity="error" message="Expected a single white space before assignment of expression body" source="standard:function-start-of-body-spacing" />
+        <error line="35" column="12" severity="error" message="Expected a single white space between assignment and expression body on same line" source="standard:function-start-of-body-spacing" />
+        <error line="35" column="12" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+        <error line="36" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="37" column="11" severity="error" message="Missing spacing around &quot;+=&quot;" source="standard:op-spacing" />
+        <error line="38" column="14" severity="error" message="Missing spacing after &quot;-=&quot;" source="standard:op-spacing" />
+        <error line="39" column="11" severity="error" message="Missing spacing before &quot;*=&quot;" source="standard:op-spacing" />
+        <error line="40" column="14" severity="error" message="Missing spacing after &quot;/=&quot;" source="standard:op-spacing" />
+        <error line="41" column="11" severity="error" message="Missing spacing around &quot;%=&quot;" source="standard:op-spacing" />
+        <error line="42" column="11" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+        <error line="44" column="14" severity="error" message="Missing spacing around &quot;-&gt;&quot;" source="standard:op-spacing" />
+        <error line="44" column="16" severity="error" message="Missing spacing before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="46" column="20" severity="error" message="Missing spacing before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="46" column="20" severity="error" message="Missing spacing after &quot;-&gt;&quot;" source="standard:op-spacing" />
+        <error line="48" column="21" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+        <error line="49" column="18" severity="error" message="Missing spacing around &quot;+&quot;" source="standard:op-spacing" />
+        <error line="51" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="52" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="53" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="54" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="57" column="13" severity="error" message="Missing spacing around &quot;=&quot;" source="standard:op-spacing" />
+    </file>
+</checkstyle>

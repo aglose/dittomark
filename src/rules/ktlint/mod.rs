@@ -34,11 +34,21 @@ macro_rules! ported {
 }
 
 ported! {
+    colon_spacing,
+    comma_spacing,
+    curly_spacing,
+    dot_spacing,
+    double_colon_spacing,
     final_newline,
+    keyword_spacing,
     no_consecutive_blank_lines,
     no_multi_spaces,
     no_semi,
     no_trailing_spaces,
+    op_spacing,
+    range_spacing,
+    square_brackets_spacing,
+    unary_op_spacing,
 }
 
 /// The meta of a ktlint rule, by id.
