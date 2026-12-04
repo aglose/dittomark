@@ -211,6 +211,9 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
         cfg.read_manifest_sdk();
+        if cfg.detekt_enabled {
+            cfg.check_detekt_rule_sets();
+        }
         // lint's command-line layout (a manifest at the root, no Gradle build): its projects have
         // no test source folders, so `src/test/…` is an ordinary source folder there (the
         // package `test.pkg` of lint's own tests lives in it).
@@ -1334,7 +1337,7 @@ fn kt_suppressed(f: &KtFile, node: u32, meta: &RuleMeta, st: &RuleState, suppres
                             continue;
                         }
                         let Some(e) = tree.children(arg).filter(|&c| tree.k(c) != K::ValueArgumentName).last() else { continue };
-                        if detekt_suppresses(f.text(e), meta, &st.aliases) {
+                        if detekt_suppresses(f.text(e), meta.id, st.set, &st.aliases) {
                             return true;
                         }
                     }
@@ -1507,9 +1510,9 @@ fn annotation_matches(wanted: &str, name: &[u8]) -> bool {
 /// Whether one string in a `@Suppress(...)` names this rule.
 fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
     match meta.origin {
-        Origin::Detekt => detekt_suppresses(arg, meta, &st.aliases),
+        Origin::Detekt => detekt_suppresses(arg, meta.id, st.set, &st.aliases),
         // A pack's rules are suppressed as detekt's are: by id, by the pack's name, or `all`.
-        Origin::Custom => detekt_suppresses(arg, meta, &[]),
+        Origin::Custom => detekt_suppresses(arg, meta.id, meta.set, &[]),
         Origin::Lint => lint_suppresses(arg, meta),
     }
 }
@@ -1517,7 +1520,7 @@ fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
 /// detekt's `isSuppressedBy`: every `detekt.` / `detekt:` (any case) and every `"` is removed from
 /// the argument's text, which must then be the rule's id, `ALL`, `all` or `All`, its rule set, `set.Id`, `set:Id`, or
 /// one of the aliases the configuration gives the rule.
-fn detekt_suppresses(arg: &[u8], meta: &RuleMeta, aliases: &[String]) -> bool {
+fn detekt_suppresses(arg: &[u8], id: &str, set: &str, aliases: &[String]) -> bool {
     let mut buf = [0u8; 128];
     let mut len = 0;
     let mut i = 0;
@@ -1538,7 +1541,7 @@ fn detekt_suppresses(arg: &[u8], meta: &RuleMeta, aliases: &[String]) -> bool {
         i += 1;
     }
     let s = &buf[..len];
-    let (id, set) = (meta.id.as_bytes(), meta.set.as_bytes());
+    let (id, set) = (id.as_bytes(), set.as_bytes());
     if s == id || s == b"ALL" || s == b"all" || s == b"All" || s == set {
         return true;
     }
@@ -1699,10 +1702,10 @@ mod tests {
     fn detekt_suppression_ids() {
         let al = vec!["PropertyName".to_string()];
         for yes in ["\"VariableNaming\"", "\"naming:VariableNaming\"", "\"detekt.naming.VariableNaming\"", "\"DETEKT:VariableNaming\"", "\"All\"", "\"naming\"", "\"PropertyName\"", "\"\"\"VariableNaming\"\"\""] {
-            assert!(detekt_suppresses(yes.as_bytes(), &META, &al), "{yes}");
+            assert!(detekt_suppresses(yes.as_bytes(), META.id, META.set, &al), "{yes}");
         }
         for no in ["\"aLL\"", "\"naming:PropertyName\"", "[\"VariableNaming\"]", "\"Variable\" + \"Naming\"", "arrayOf(\"VariableNaming\")"] {
-            assert!(!detekt_suppresses(no.as_bytes(), &META, &al), "{no}");
+            assert!(!detekt_suppresses(no.as_bytes(), META.id, META.set, &al), "{no}");
         }
     }
 

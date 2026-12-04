@@ -1,0 +1,185 @@
+//! The detekt releases a configuration can be written for (`[detekt] config-version`), and how an
+//! earlier one's default configuration differs from the one dittomark's rules follow
+//! (2.0.0-alpha.7): a rule in another rule set, on or off by default, with another default option
+//! value, or not there at all. From each tag's `default-detekt-config.yml`
+//! (`detekt-core/src/main/resources`), for every rule dittomark knows (ported or in
+//! `inventory::NOT_PORTED`). Only the default configuration differs here: a rule whose own
+//! behaviour changed between the releases behaves as in alpha.7.
+
+use crate::yaml::{self, Yaml};
+use std::sync::OnceLock;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum DetektVersion {
+    Alpha5,
+    /// The release dittomark's rules, rule sets and defaults follow.
+    #[default]
+    Alpha7,
+}
+
+impl DetektVersion {
+    pub const ALL: &'static [DetektVersion] = &[DetektVersion::Alpha5, DetektVersion::Alpha7];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            DetektVersion::Alpha5 => "2.0.0-alpha.5",
+            DetektVersion::Alpha7 => "2.0.0-alpha.7",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<DetektVersion> {
+        DetektVersion::ALL.iter().copied().find(|v| v.name() == s)
+    }
+
+    fn earlier(self) -> &'static [Earlier] {
+        match self {
+            DetektVersion::Alpha5 => ALPHA5,
+            DetektVersion::Alpha7 => &[],
+        }
+    }
+
+    /// A detekt rule's place in this release's default configuration, given its place in
+    /// alpha.7's (`RuleMeta::set` and `default_active`): its rule set, `None` if the release has no
+    /// such rule, and whether it is on by default.
+    pub fn place(self, id: &str, set: &'static str, default_active: bool) -> (Option<&'static str>, bool) {
+        match self.earlier().iter().find(|e| e.id == id) {
+            Some(e) => (e.set, e.default_active),
+            None => (Some(set), default_active),
+        }
+    }
+
+    /// The default option values of one rule that differ in this release from the ones the rule
+    /// itself falls back to (alpha.7's), as the YAML node a configuration would have for it.
+    pub fn option_defaults(self, id: &str) -> Option<&'static Yaml> {
+        static ALPHA5_OPTIONS: OnceLock<Vec<(&'static str, Yaml)>> = OnceLock::new();
+        let all = match self {
+            DetektVersion::Alpha5 => ALPHA5_OPTIONS.get_or_init(|| options_of(ALPHA5)),
+            DetektVersion::Alpha7 => return None,
+        };
+        all.iter().find(|(i, _)| *i == id).map(|(_, y)| y)
+    }
+}
+
+fn options_of(table: &'static [Earlier]) -> Vec<(&'static str, Yaml)> {
+    table.iter().filter(|e| !e.options.is_empty()).map(|e| (e.id, yaml::parse(e.options))).collect()
+}
+
+/// A rule as an earlier release's default configuration has it, where that differs from alpha.7.
+pub struct Earlier {
+    pub id: &'static str,
+    /// Its rule set; `None`: the release has no such rule.
+    pub set: Option<&'static str>,
+    pub default_active: bool,
+    /// The default option values that differ, as YAML (`key: value` lines).
+    pub options: &'static str,
+}
+
+/// detekt 2.0.0-alpha.5. alpha.7 moved many rules to its new `standard-library` set, turned some
+/// on by default, added rules, and raised `maxDestructuringEntries` from 3 to 5. alpha.7's new
+/// options of rules dittomark does not port (`AbstractClassCanBeInterface`'s
+/// `ignoreSealedClasses`, `NullableBooleanCheck`'s `onlyConditionals`,
+/// `UnnecessaryFullyQualifiedName`'s `ignoredFullyQualifiedNames`) are rule behaviour, not here.
+pub static ALPHA5: &[Earlier] = &[
+    Earlier { id: "AlsoCouldBeApply", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "ArrayPrimitive", set: Some("performance"), default_active: true, options: "" },
+    Earlier { id: "AvoidDollarLiteralInterpolation", set: None, default_active: false, options: "" },
+    Earlier { id: "CharArrayToStringCall", set: Some("potential-bugs"), default_active: false, options: "" },
+    Earlier { id: "CollapseAnnotationUseSiteTargets", set: None, default_active: false, options: "" },
+    Earlier { id: "CouldBeSequence", set: Some("performance"), default_active: false, options: "" },
+    Earlier { id: "DestructuringDeclarationWithTooManyEntries", set: Some("style"), default_active: true, options: "maxDestructuringEntries: 3" },
+    Earlier { id: "DontDowncastCollectionTypes", set: Some("potential-bugs"), default_active: false, options: "" },
+    Earlier { id: "DoubleMutabilityForCollection", set: Some("potential-bugs"), default_active: true, options: "" },
+    Earlier { id: "EqualsWithHashCodeUseSameFields", set: None, default_active: false, options: "" },
+    Earlier { id: "ErrorUsageWithThrowable", set: Some("exceptions"), default_active: false, options: "" },
+    Earlier { id: "ExplicitCollectionElementAccessMethod", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "ForEachOnRange", set: Some("performance"), default_active: true, options: "" },
+    Earlier { id: "ForbiddenSuperclass", set: None, default_active: false, options: "" },
+    Earlier { id: "IgnoredJavaDefaultMethod", set: None, default_active: false, options: "" },
+    Earlier { id: "IteratorHasNextCallsNextMethod", set: Some("potential-bugs"), default_active: true, options: "" },
+    Earlier { id: "IteratorNotThrowingNoSuchElementException", set: Some("potential-bugs"), default_active: true, options: "" },
+    Earlier { id: "MapGetWithNotNullAssertionOperator", set: Some("potential-bugs"), default_active: true, options: "" },
+    Earlier { id: "MissingStackTraceRecoverable", set: None, default_active: false, options: "" },
+    Earlier { id: "MissingSuperCall", set: Some("potential-bugs"), default_active: false, options: "" },
+    Earlier { id: "MissingUseCall", set: Some("potential-bugs"), default_active: false, options: "" },
+    Earlier { id: "MultilineRawStringIndentation", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "NestedScopeFunctions", set: Some("complexity"), default_active: false, options: "" },
+    Earlier { id: "ObjectExtendsThrowable", set: Some("exceptions"), default_active: false, options: "" },
+    Earlier { id: "OneTopLevelClassOrObjectPerFile", set: None, default_active: false, options: "" },
+    Earlier { id: "RedundantConstructorKeyword", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "RedundantHigherOrderMapUsage", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "ReplaceSafeCallChainWithRun", set: Some("complexity"), default_active: false, options: "" },
+    Earlier { id: "StringShouldBeRawString", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "TrimMultilineRawString", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UnnecessaryAny", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UnnecessaryApply", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UnnecessaryBracesAroundTrailingLambda", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UnnecessaryChainedSafeCall", set: None, default_active: false, options: "" },
+    Earlier { id: "UnnecessaryCompanionObjectAccess", set: None, default_active: false, options: "" },
+    Earlier { id: "UnnecessaryFilter", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UnnecessaryLet", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UnnecessaryReversed", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UnnecessarySubjectlessWhen", set: None, default_active: false, options: "" },
+    Earlier { id: "UnusedImport", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UseAnyOrNoneInsteadOfFind", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseCheckNotNull", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseCheckOrError", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseEmptyCounterpart", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UseIfEmptyOrIfBlank", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UseIsNullOrEmpty", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseLet", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UseOrEmpty", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseRequire", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseRequireNotNull", set: Some("style"), default_active: true, options: "" },
+    Earlier { id: "UseSumOfInsteadOfFlatMapSize", set: Some("style"), default_active: false, options: "" },
+    Earlier { id: "UselessCallOnNotNull", set: Some("style"), default_active: true, options: "" },
+];
+
+/// Every detekt rule dittomark knows, with its rule set and default in alpha.7: the ported ones
+/// and those in `inventory::NOT_PORTED`.
+pub fn known_rules() -> Vec<(&'static str, &'static str, bool)> {
+    let mut v: Vec<(&'static str, &'static str, bool)> = crate::rules::detekt::known().into_iter().map(|(m, _)| (m.id, m.set, m.default_active)).collect();
+    for (o, set, id, on, _) in crate::rules::inventory::NOT_PORTED {
+        if *o == crate::rules::Origin::Detekt && !v.iter().any(|(i, _, _)| i == id) {
+            v.push((id, set, *on));
+        }
+    }
+    v
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each entry names a rule dittomark knows and differs from that rule's alpha.7 place.
+    #[test]
+    fn alpha5_entries_are_known_and_differ() {
+        let known = known_rules();
+        for e in ALPHA5 {
+            let Some(&(_, set, on)) = known.iter().find(|(i, _, _)| *i == e.id) else { panic!("{}: not a known rule", e.id) };
+            assert!(e.set != Some(set) || e.default_active != on || !e.options.is_empty(), "{}: same as alpha.7", e.id);
+            if e.set.is_none() {
+                assert!(!e.default_active && e.options.is_empty(), "{}", e.id);
+            }
+        }
+        let mut ids: Vec<&str> = ALPHA5.iter().map(|e| e.id).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), ALPHA5.len());
+    }
+
+    #[test]
+    fn places() {
+        let v = DetektVersion::Alpha5;
+        assert_eq!(v.place("ForEachOnRange", "standard-library", true), (Some("performance"), true));
+        assert_eq!(v.place("RedundantConstructorKeyword", "style", true), (Some("style"), false));
+        assert_eq!(v.place("EqualsWithHashCodeUseSameFields", "potential-bugs", false), (None, false));
+        assert_eq!(v.place("MaxLineLength", "style", true), (Some("style"), true));
+        let v = DetektVersion::Alpha7;
+        assert_eq!(v.place("ForEachOnRange", "standard-library", true), (Some("standard-library"), true));
+        assert_eq!(DetektVersion::Alpha5.option_defaults("DestructuringDeclarationWithTooManyEntries").and_then(|y| y.get("maxDestructuringEntries")).and_then(|v| v.as_i64()), Some(3));
+        assert!(DetektVersion::Alpha5.option_defaults("ForEachOnRange").is_none());
+        assert!(DetektVersion::Alpha7.option_defaults("DestructuringDeclarationWithTooManyEntries").is_none());
+        assert_eq!(DetektVersion::parse("2.0.0-alpha.5"), Some(DetektVersion::Alpha5));
+        assert_eq!(DetektVersion::parse("2.0.0-alpha.6"), None);
+    }
+}

@@ -31,7 +31,10 @@ Do not start until all of these hold on dittomark's `main`:
       comparison; a repository without them can try dittomark, but can't measure it.
 - [ ] Record the versions it uses, because dittomark reproduces specific ones:
   - detekt: dittomark follows **2.0.0-alpha.7** (and compose-rules 0.6.8, which is built for
-    alpha.6). A repository on detekt 1.x has renamed rules and option keys; note them, since
+    alpha.6). A configuration written for **2.0.0-alpha.5** is read as alpha.5 reads it with
+    `[detekt] config-version = "2.0.0-alpha.5"`: alpha.5's rule sets and its default-active rules
+    (the rules themselves still behave as in alpha.7; see `docs/KNOWN-GAPS.md`). Other alphas are
+    not supported. A repository on detekt 1.x has renamed rules and option keys; note them, since
     each difference will show up in step 4.
   - AGP / lint: dittomark follows lint **9.6** (AGP 9.6). Older lint has fewer checks and a few
     different messages.
@@ -61,7 +64,10 @@ Do not start until all of these hold on dittomark's `main`:
 - [ ] Write `dittomark.toml` at the repository root from what its build already says:
   - `include` / `exclude`: the source sets its detekt task checks (its `detekt { source = … }`),
     plus `**/res/**/*.xml` and `**/AndroidManifest.xml` for lint.
-  - `[detekt] config`: its detekt YAML, unchanged; `build-upon-default-config` as its build sets it.
+  - `[detekt] config`: its detekt YAML, unchanged; `build-upon-default-config` as its build sets it;
+    `config-version = "2.0.0-alpha.5"` if that is its detekt version. A stderr warning names each
+    rule the YAML configures under a rule set it is not in for that version (its settings there are
+    not read).
   - `[lint] config`: its `lint.xml`; `min-sdk` (and `target-sdk`) from its Gradle files;
     `check-test-sources` if its lint options turn that on.
   - Its custom detekt rules and repository lint checks: list them for step 9.
