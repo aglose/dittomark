@@ -1,0 +1,319 @@
+//! ktlint's standard rule set (ktlint 1.8.0), check mode.
+//!
+//! A ktlint rule here is a `KtRule` of origin `Ktlint` whose id is ktlint's own
+//! (`standard:no-semi`). It runs in the same walk as every other rule: on nodes (`kinds`), on
+//! tokens (`tokens`, a walk over the token array the engine makes once for all such rules), or on
+//! the file (`file`). It sees white space and comments through `crate::kotlin::leaves`, and the
+//! file's `.editorconfig` through `out.ktlint` (see [`props`]).
+//!
+//! What ktlint decides per file, the engine decides per file too: which rules run
+//! (`ktlint_code_style`, `ktlint_standard_<rule>`, `ktlint_experimental`, `ktlint = disabled`:
+//! [`enabled`]), and which findings `@Suppress("ktlint:standard:<rule>")` and its kin hide
+//! ([`Suppressions`]); identical findings are reported once, as ktlint's set of errors does.
+//!
+//! ktlint reports in check mode against the file as it is: its lint runs every rule once on the
+//! unmodified tree, without autocorrect (`KtLintRuleEngine.lint` with `NoneAutocorrectHandler`).
+
+use crate::editorconfig::Props;
+use crate::kotlin::{KtFile, K, T};
+use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
+use crate::rules::{KtRule, Registry, RuleMeta, Sink};
+
+pub mod inventory;
+pub mod util;
+
+/// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
+macro_rules! ported {
+    ($($m:ident),* $(,)?) => {
+        $(mod $m;)*
+
+        fn ported() -> Vec<Box<dyn KtRule>> {
+            vec![$(Box::new($m::Rule::new()) as Box<dyn KtRule>),*]
+        }
+    };
+}
+
+ported! {
+    no_semi,
+}
+
+/// The meta of a ktlint rule, by id.
+pub fn meta(id: &str) -> &'static RuleMeta {
+    inventory::METAS.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("unknown ktlint rule {id}"))
+}
+
+fn index(id: &str) -> Option<usize> {
+    inventory::METAS.iter().position(|m| m.id == id)
+}
+
+pub fn register(r: &mut Registry) {
+    r.kt.extend(ported());
+}
+
+/// Every ktlint rule dittomark knows of, and whether it is implemented.
+pub fn known() -> Vec<(&'static RuleMeta, bool)> {
+    let done: Vec<&'static str> = ported().iter().map(|r| r.meta().id).collect();
+    inventory::METAS.iter().map(|m| (m, done.contains(&m.id))).collect()
+}
+
+// --- .editorconfig ------------------------------------------------------------------------------
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum CodeStyle {
+    KtlintOfficial,
+    IntellijIdea,
+    AndroidStudio,
+}
+
+/// The `.editorconfig` properties a ktlint rule reads, with ktlint's defaults.
+pub struct EcView<'a> {
+    pub props: &'a Props,
+}
+
+impl<'a> EcView<'a> {
+    pub fn get(&self, key: &str) -> Option<&'a str> {
+        self.props.get(key)
+    }
+
+    /// `ktlint_code_style`: an unknown value is the default, `ktlint_official`.
+    pub fn code_style(&self) -> CodeStyle {
+        match self.get("ktlint_code_style").map(|v| v.to_ascii_lowercase()).as_deref() {
+            Some("intellij_idea") => CodeStyle::IntellijIdea,
+            Some("android_studio") => CodeStyle::AndroidStudio,
+            _ => CodeStyle::KtlintOfficial,
+        }
+    }
+
+    /// `max_line_length`: `off` (or `-1`) is no limit (`i32::MAX`); unset, or not a positive
+    /// number, the code style's default (140, 100, or no limit for `intellij_idea`).
+    pub fn max_line_length(&self) -> i32 {
+        let default = match self.code_style() {
+            CodeStyle::KtlintOfficial => 140,
+            CodeStyle::AndroidStudio => 100,
+            CodeStyle::IntellijIdea => i32::MAX,
+        };
+        match self.get("max_line_length") {
+            None => default,
+            Some(v) if v.eq_ignore_ascii_case("off") => i32::MAX,
+            Some(v) => match v.parse::<i32>() {
+                Ok(n) if n > 0 => n,
+                Ok(-1) => i32::MAX,
+                _ => default,
+            },
+        }
+    }
+
+    /// `indent_size`: 4 unless a positive number is given.
+    pub fn indent_size(&self) -> i32 {
+        match self.get("indent_size").and_then(|v| v.parse::<i32>().ok()) {
+            Some(n) if n > 0 => n,
+            _ => 4,
+        }
+    }
+
+    /// `insert_final_newline`: true unless `false`.
+    pub fn insert_final_newline(&self) -> bool {
+        !self.get("insert_final_newline").is_some_and(|v| v.eq_ignore_ascii_case("false"))
+    }
+
+    /// A boolean property: `true`/`false` as written, else the default.
+    pub fn bool(&self, key: &str, default: bool) -> bool {
+        match self.get(key).map(|v| v.to_ascii_lowercase()).as_deref() {
+            Some("true") => true,
+            Some("false") => false,
+            _ => default,
+        }
+    }
+}
+
+static EMPTY: std::sync::OnceLock<Props> = std::sync::OnceLock::new();
+
+/// The `.editorconfig` in effect for the file being checked.
+pub fn props(out: &Sink) -> EcView<'_> {
+    match &out.ktlint {
+        Some(p) => EcView { props: p },
+        None => EcView { props: EMPTY.get_or_init(Props::default) },
+    }
+}
+
+/// `enabled`, `disabled`, or anything else (not a valid value: as if absent).
+fn execution(props: &Props, key: &str) -> Option<bool> {
+    match props.get(key)?.to_ascii_lowercase().as_str() {
+        "enabled" => Some(true),
+        "disabled" => Some(false),
+        _ => None,
+    }
+}
+
+/// Whether ktlint runs a rule on a file with these properties (`RuleExecutionRuleFilter`, then
+/// `RunAfterRuleFilter` for the rules that run only after another one is loaded and enabled).
+pub fn enabled(props: &Props, id: &str) -> bool {
+    if execution(props, "ktlint") == Some(false) {
+        return false;
+    }
+    let Some(i) = index(id) else { return false };
+    if !enabled_alone(props, i) {
+        return false;
+    }
+    inventory::INFO[i].needs.iter().all(|n| index(n).is_some_and(|j| enabled_alone(props, j)))
+}
+
+fn enabled_alone(props: &Props, i: usize) -> bool {
+    let id = inventory::METAS[i].id;
+    let info = &inventory::INFO[i];
+    let (set, name) = id.split_once(':').unwrap_or(("standard", id));
+    let rule_key = format!("ktlint_{set}_{name}");
+    let set_key = format!("ktlint_{set}");
+    let rule = execution(props, &rule_key);
+    if let Some(on) = rule {
+        return on;
+    }
+    let set_exec = execution(props, &set_key);
+    let official = || EcView { props }.code_style() == CodeStyle::KtlintOfficial && set_exec != Some(false);
+    let experimental = || execution(props, "ktlint_experimental") == Some(true) && set_exec != Some(false);
+    if info.experimental && info.official_only {
+        experimental() && official()
+    } else if info.experimental {
+        experimental()
+    } else if info.official_only {
+        official()
+    } else if info.only_when_enabled {
+        false
+    } else {
+        set_exec != Some(false)
+    }
+}
+
+/// Turn off, for one file, the ktlint rules its `.editorconfig` does not run.
+pub fn apply_execution(props: &Props, rules: &[u16], metas: &[&'static RuleMeta], on: &mut [bool]) {
+    for &r in rules {
+        let r = r as usize;
+        if on[r] && !enabled(props, metas[r].id) {
+            on[r] = false;
+        }
+    }
+}
+
+// --- Suppression ----------------------------------------------------------------------------------
+
+/// `@Suppress` / `@SuppressWarnings` with ktlint's ids, as ranges of the file (ktlint's
+/// `SuppressionLocator`): an annotation suppresses what is reported at an offset inside the
+/// element it annotates (its text range, with the comments the parser binds to it).
+#[derive(Default)]
+pub struct Suppressions {
+    /// (first offset, last offset inclusive, rule ids; empty: every rule).
+    hints: Vec<(u32, u32, Vec<String>)>,
+}
+
+/// The ids other tools use that ktlint also takes (`SUPPRESS_ANNOTATION_RULE_MAP`).
+const ALIASES: &[(&str, &[&str])] = &[
+    ("EnumEntryName", &["standard:enum-entry-name-case"]),
+    ("RemoveCurlyBracesFromTemplate", &["standard:string-template"]),
+    ("ClassName", &["standard:class-naming"]),
+    ("FunctionName", &["standard:function-naming"]),
+    ("LocalVariableName", &["standard:backing-property-naming"]),
+    ("PackageName", &["standard:package-name"]),
+    ("PropertyName", &["standard:property-naming", "standard:backing-property-naming"]),
+    ("ConstPropertyName", &["standard:property-naming"]),
+    ("ObjectPropertyName", &["standard:property-naming", "standard:backing-property-naming"]),
+    ("PrivatePropertyName", &["standard:property-naming"]),
+    ("UnusedImport", &["standard:no-unused-imports"]),
+];
+
+/// Node kinds that are `KtAnnotated` in PSI: what an annotation's suppression covers.
+fn is_annotated(k: K) -> bool {
+    matches!(
+        k,
+        K::File
+            | K::Class
+            | K::ObjectDeclaration
+            | K::Fun
+            | K::Property
+            | K::DestructuringDeclaration
+            | K::TypeAlias
+            | K::PrimaryConstructor
+            | K::SecondaryConstructor
+            | K::ClassInitializer
+            | K::EnumEntry
+            | K::PropertyAccessor
+            | K::ValueParameter
+            | K::TypeParameter
+            | K::TypeReference
+            | K::Annotated
+            | K::FunctionLiteral
+            | K::Script
+            | K::DestructuringEntry
+    )
+}
+
+impl Suppressions {
+    pub fn of(f: &KtFile) -> Suppressions {
+        let mut s = Suppressions::default();
+        if !f.src.windows(8).any(|w| w == b"Suppress") {
+            return s;
+        }
+        let tree = f.tree;
+        for n in 0..tree.len() {
+            if tree.k(n) != K::AnnotationEntry {
+                continue;
+            }
+            // The callee's type reference text: `Suppress` or `SuppressWarnings` exactly.
+            let Some(ty) = tree.child(n, K::TypeReference) else { continue };
+            let name = f.text(ty);
+            if name != b"Suppress" && name != b"SuppressWarnings" {
+                continue;
+            }
+            let mut ids: Vec<String> = Vec::new();
+            let mut all = false;
+            for a in tree.descendants(n) {
+                if tree.k(a) != K::ValueArgument {
+                    continue;
+                }
+                let text = f.text_str(a);
+                let text = text.strip_prefix('"').and_then(|t| t.strip_suffix('"')).unwrap_or(text);
+                if text == "ktlint" {
+                    all = true;
+                } else if let Some(rest) = text.strip_prefix("ktlint:") {
+                    ids.push(if rest.contains(':') { rest.to_string() } else { format!("standard:{rest}") });
+                } else if let Some((_, to)) = ALIASES.iter().find(|(k, _)| *k == text) {
+                    ids.extend(to.iter().map(|s| s.to_string()));
+                }
+            }
+            if ids.is_empty() && !all {
+                continue;
+            }
+            // The nearest `KtAnnotated` ancestor (a file annotation's is the file).
+            let mut owner = tree.parent_of(n);
+            while let Some(o) = owner {
+                if is_annotated(tree.k(o)) {
+                    break;
+                }
+                owner = tree.parent_of(o);
+            }
+            let Some(o) = owner else { continue };
+            let (start, end) = if tree.k(o) == K::File {
+                (0, f.src.len() as u32)
+            } else {
+                let start = psi_start(f, o);
+                let mut end = f.span(o).1;
+                if comment_binder(f, o) != Binds::Nothing {
+                    let limit = f.tok(tree.tok_end[o as usize].min(f.lexed.toks.len() as u32 - 1)).start;
+                    end = trailing_end(f, end, limit);
+                }
+                (start, end)
+            };
+            s.hints.push((start, end.saturating_sub(1), if all { Vec::new() } else { ids }));
+        }
+        s
+    }
+
+    pub fn suppressed(&self, off: u32, id: &str) -> bool {
+        self.hints.iter().any(|(s, e, ids)| *s <= off && off <= *e && (ids.is_empty() || ids.iter().any(|i| i == id)))
+    }
+}
+
+/// Whether a token is one of these kinds.
+#[inline]
+pub fn is(f: &KtFile, t: u32, kinds: &[T]) -> bool {
+    kinds.contains(&f.tok(t).kind)
+}

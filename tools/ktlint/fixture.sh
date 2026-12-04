@@ -1,0 +1,15 @@
+#!/bin/bash
+# Make or refresh a ktlint fixture's expected.xml with real ktlint, then compare dittomark with it.
+#   tools/ktlint/fixture.sh DIR...      (DIR = tests/fixtures/ktlint/<rule>[--<variant>])
+# Needs a release build (cargo build --release).
+set -eu
+cd "$(dirname "$0")/../.."
+for d in "$@"; do
+  d=${d%/}
+  name=$(basename "$d")
+  rule="standard:${name%%--*}"
+  [ -f "$d/.editorconfig" ] || printf 'root = true\n\n[*.{kt,kts}]\n' > "$d/.editorconfig"
+  tools/ktlint/run.sh lint --out "$d/expected.xml" "$d" 2>/dev/null
+  echo "== $name: $(grep -c "source=\"$rule\"" "$d/expected.xml") findings of $rule"
+  target/release/dittomark parity "$d" --only "$rule" --ktlint-report "$d/expected.xml" --exclude expected.xml --examples | grep -v '^$' | grep -v 'rules compared' || true
+done

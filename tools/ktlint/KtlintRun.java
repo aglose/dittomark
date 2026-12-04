@@ -50,12 +50,21 @@ public class KtlintRun {
             EditorConfigOverride.class, boolean.class, FileSystem.class, int.class, kotlin.jvm.internal.DefaultConstructorMarker.class);
         KtLintRuleEngine engine = c.newInstance(providers, null, override, true, null, (1 << 1) | (1 << 4), null);
         if (mode.equals("rules")) {
+            // id, experimental, official code style only, only when enabled in .editorconfig,
+            // the rules it must run after (":loaded" for ONLY_WHEN_RUN_AFTER_RULE_IS_LOADED_AND_ENABLED),
+            // the .editorconfig properties it reads.
             for (RuleProvider p : providers.stream().sorted(Comparator.comparing(p -> p.getRuleId().getValue())).collect(Collectors.toList())) {
                 var rule = p.createNewRuleInstance();
                 boolean exp = rule instanceof com.pinterest.ktlint.rule.engine.core.api.Rule.Experimental;
                 boolean official = rule instanceof com.pinterest.ktlint.rule.engine.core.api.Rule.OfficialCodeStyle;
-                System.out.println(p.getRuleId().getValue() + "\t" + (exp ? "experimental" : "standard") + "\t" + (official ? "ktlint_official-only" : "all")
-                    + "\t" + rule.getClass().getName()
+                boolean onlyWhen = rule instanceof com.pinterest.ktlint.rule.engine.core.api.Rule.OnlyWhenEnabledInEditorconfig;
+                String after = rule.getVisitorModifiers().stream()
+                    .filter(m -> m instanceof com.pinterest.ktlint.rule.engine.core.api.Rule.VisitorModifier.RunAfterRule)
+                    .map(m -> {
+                        var r = (com.pinterest.ktlint.rule.engine.core.api.Rule.VisitorModifier.RunAfterRule) m;
+                        return r.getRuleId().getValue() + (r.getMode().name().startsWith("ONLY_WHEN") ? ":loaded" : "");
+                    }).sorted().collect(Collectors.joining(","));
+                System.out.println(p.getRuleId().getValue() + "\t" + exp + "\t" + official + "\t" + onlyWhen + "\t" + after
                     + "\t" + rule.getUsesEditorConfigProperties().stream().map(x -> x.getName()).sorted().collect(Collectors.joining(",")));
             }
             return;

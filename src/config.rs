@@ -20,6 +20,9 @@ pub struct Config {
     pub detekt_all_rules: bool,
     pub detekt_enabled: bool,
     pub lint_enabled: bool,
+    /// ktlint's rules: off unless `[ktlint] enabled = true`, `--ktlint` or a ktlint report to
+    /// compare with. Which of them run on a file is then up to its `.editorconfig`, as in ktlint.
+    pub ktlint_enabled: bool,
     /// `[detekt] include` / `exclude`: the files detekt's rules look at, within the project's
     /// (detekt's `source` and `excludes`, when lint reads more of the project than detekt does).
     pub detekt_include: Vec<String>,
@@ -78,6 +81,7 @@ impl Config {
             detekt_all_rules: false,
             detekt_enabled: true,
             lint_enabled: true,
+            ktlint_enabled: false,
             detekt_include: Vec::new(),
             detekt_exclude: Vec::new(),
             lint_include: Vec::new(),
@@ -158,6 +162,7 @@ impl Config {
                 ("detekt", "build-upon-default-config") => cfg.detekt_defaults = value == "true",
                 ("detekt", "all-rules") => cfg.detekt_all_rules = value == "true",
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
+                ("ktlint", "enabled") => cfg.ktlint_enabled = value == "true",
                 ("detekt", "include") => cfg.detekt_include = toml_list(value),
                 ("detekt", "exclude") => cfg.detekt_exclude = toml_list(value),
                 ("lint", "include") => cfg.lint_include = toml_list(value),
@@ -349,6 +354,11 @@ impl Config {
                 // Packs say whether a rule is on (`active:`); `--only` and the detekt-style
                 // `@Suppress` work as for any rule.
             }
+            Origin::Ktlint => {
+                // Every rule may run; the file's `.editorconfig` decides, file by file, which do
+                // (`crate::rules::ktlint::enabled`), experimental ones included.
+                st.active = self.ktlint_enabled;
+            }
             Origin::Lint => {
                 if !self.lint_enabled {
                     st.active = false;
@@ -402,7 +412,7 @@ impl Config {
     pub fn rule_config<'a>(&'a self, meta: &RuleMeta) -> RuleConfig<'a> {
         let node = match meta.origin {
             Origin::Detekt => self.detekt.get(meta.set).and_then(|s| s.get(meta.id)),
-            Origin::Lint | Origin::Custom => None,
+            Origin::Lint | Origin::Custom | Origin::Ktlint => None,
         };
         RuleConfig {
             node,

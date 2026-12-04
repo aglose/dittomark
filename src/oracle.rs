@@ -133,6 +133,32 @@ pub fn read_detekt(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
     Ok(out)
 }
 
+/// ktlint's checkstyle report (`--reporter=checkstyle`): `<file name=…><error line column message
+/// source="standard:no-semi"/></file>`. The rule is the source as written: ktlint's ids hold a `:`.
+pub fn read_ktlint(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
+    let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut doc = XmlDoc::default();
+    doc.parse(&src);
+    let f = XmlFile { path: "", src: &src, doc: &doc, kind: crate::rules::XmlKind::Other };
+    let mut out = Vec::new();
+    let mut file = String::new();
+    for e in 0..doc.elems.len() as u32 {
+        match f.name(e) {
+            b"file" => file = normalise(&attr(&f, e, b"name"), root, ""),
+            b"error" => out.push(Expected {
+                rule: attr(&f, e, b"source"),
+                file: file.clone(),
+                line: attr(&f, e, b"line").parse().unwrap_or(0),
+                col: attr(&f, e, b"column").parse().unwrap_or(0),
+                msg: attr(&f, e, b"message"),
+                severity: attr(&f, e, b"severity"),
+            }),
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
 /// A lint XML report or baseline: `<issue id=…><location file line column/></issue>`. Paths in a
 /// baseline are relative to the module that owns it (`base`).
 pub fn read_lint(path: &Path, root: &Path, base: &str) -> Result<Vec<Expected>, String> {
