@@ -286,7 +286,7 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         for (oi, o) in ours.iter().enumerate() {
             if !o_used[oi] {
                 entry.extra += 1;
-                if entry.extra_examples.len() < 8 {
+                if entry.extra_examples.len() < example_limit() {
                     entry.extra_examples.push(format!("{}:{}:{} {}", file, line, o.0, o.1));
                 }
             }
@@ -294,11 +294,18 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         for (ti, t) in theirs.iter().enumerate() {
             if !t_used[ti] {
                 entry.missed += 1;
-                if entry.missed_examples.len() < 8 {
+                if entry.missed_examples.len() < example_limit() {
                     entry.missed_examples.push(format!("{}:{}:{} {}", file, line, t.0, t.1));
                 }
             }
         }
     }
     table
+}
+
+/// How many missed and extra findings `parity --examples` shows per rule: 8, or
+/// `DITTOMARK_EXAMPLES`.
+fn example_limit() -> usize {
+    static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *N.get_or_init(|| std::env::var("DITTOMARK_EXAMPLES").ok().and_then(|v| v.parse().ok()).unwrap_or(8))
 }

@@ -1122,7 +1122,8 @@ impl<'e> Worker<'e> {
                     // ktlint's rules run as the file's `.editorconfig` says.
                     let props = e.editorconfigs.props_for(Path::new(&self.path));
                     crate::rules::ktlint::apply_execution(&props, &e.ktlint_rules, &e.metas, &mut self.on);
-                    if self.kt.syntax_errors > 0 {
+                    let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+                    if self.kt.syntax_errors > 0 || crate::rules::ktlint::compiler_rejects(&kf) {
                         // ktlint reports nothing on a file the compiler cannot parse.
                         for &r in &e.ktlint_rules {
                             self.on[r as usize] = false;

@@ -350,3 +350,67 @@ impl Suppressions {
 pub fn is(f: &KtFile, t: u32, kinds: &[T]) -> bool {
     kinds.contains(&f.tok(t).kind)
 }
+
+// --- Files the compiler rejects -------------------------------------------------------------------
+
+/// Whether the Kotlin compiler ktlint embeds (2.2.21) would fail to parse a file that dittomark's
+/// parser read without error: ktlint then reports only that the file is not valid Kotlin. These
+/// are the cases dittomark's parser accepts on purpose (newer syntax, lenient recovery): an
+/// unterminated string or comment, a shebang line with no line break after it, a bad character, `companion { }` blocks, `[a, b]`
+/// destructuring, a destructuring declaration at the top level of a `.kt` file, an empty
+/// `context()`, and an annotation before `package` without `file:`.
+pub fn compiler_rejects(f: &KtFile) -> bool {
+    for t in f.lexed.toks.iter() {
+        if t.kind == T::Unknown || (t.kind == T::CloseQuote && t.start == t.end) {
+            return true;
+        }
+    }
+    for c in f.lexed.comments.iter() {
+        // A shebang line the file ends in, with no line break after it.
+        if c.kind == crate::kotlin::token::CommentKind::Shebang && c.end as usize == f.src.len() {
+            return true;
+        }
+        if matches!(c.kind, crate::kotlin::token::CommentKind::Block | crate::kotlin::token::CommentKind::KDoc) {
+            let text = &f.src[c.start as usize..c.end as usize];
+            if text.len() < 4 || !text.ends_with(b"*/") {
+                return true;
+            }
+        }
+    }
+    let tree = f.tree;
+    let script = f.script || f.path.ends_with(".kts");
+    for n in 0..tree.len() {
+        match tree.k(n) {
+            K::CompanionBlock => return true,
+            K::DestructuringDeclaration => {
+                if !script && tree.parent_of(n) == Some(0) {
+                    return true;
+                }
+                let s = tree.tok_start[n as usize];
+                let e = tree.tok_end[n as usize];
+                if (s..e).take(3).any(|t| f.tok(t).kind == T::LBracket) {
+                    return true;
+                }
+            }
+            K::ContextReceiverList => {
+                let s = tree.tok_start[n as usize];
+                let e = tree.tok_end[n as usize];
+                if e >= s + 3 && f.tok(e - 2).kind == T::LPar && f.tok(e - 1).kind == T::RPar {
+                    return true;
+                }
+            }
+            K::AnnotationEntry | K::Annotation if tree.parent_of(n).is_some_and(|p| tree.k(p) == K::FileAnnotationList) => {
+                let s = tree.tok_start[n as usize];
+                let file = s + 2 < tree.tok_end[n as usize]
+                    && f.tok(s + 1).kind == T::Ident
+                    && &f.src[f.tok(s + 1).start as usize..f.tok(s + 1).end as usize] == b"file"
+                    && f.tok(s + 2).kind == T::Colon;
+                if !file {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
+}

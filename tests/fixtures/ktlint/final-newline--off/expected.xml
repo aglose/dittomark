@@ -54,6 +54,19 @@
         <error line="1" column="1" severity="error" message="File &apos;Script.kts&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="10" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
     </file>
+    <file name="Shebang.kts">
+        <error line="1" column="1" severity="error" message="File &apos;Shebang.kts&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Shebang2.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Shebang2.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="Shebang3.kt">
+        <error line="1" column="1" severity="error" message="Not a valid Kotlin file (1:1 Expecting a top level declaration)" source="" />
+    </file>
+    <file name="ShebangComment.kts">
+        <error line="2" column="5" severity="error" message="Redundant newline (\n) at the end of file" source="standard:final-newline" />
+    </file>
     <file name="Spaces.kt">
         <error line="1" column="1" severity="error" message="File &apos;Spaces.kt&apos; should not be empty" source="standard:no-empty-file" />
         <error line="1" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />

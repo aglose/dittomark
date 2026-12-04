@@ -1,6 +1,7 @@
 //! `standard:final-newline` (`FinalNewlineRule`): with `insert_final_newline` (the default) a
 //! non-empty file whose last leaf is not white space with a line break; without it, a file whose
-//! last leaf is white space with a line break.
+//! last leaf is white space with a line break. The last leaf is the compiler's tree's last
+//! descendant, which can be an empty node.
 
 use super::util::*;
 use crate::rules::prelude::*;
@@ -32,7 +33,13 @@ impl KtRule for Rule {
         if from < f.tok(eof).start {
             each_gap_leaf(f, from, f.tok(eof).start, |l| last = Some(l));
         }
-        let ws_newline = last.is_some_and(|l| l.is_ws_with_newline(f));
+        let mut ws_newline = last.is_some_and(|l| l.is_ws_with_newline(f));
+        // A file of a shebang line and white space: the compiler's tree puts the empty package
+        // directive and import list (and a script's empty body) after that white space, last.
+        let cs = &f.lexed.comments;
+        if eof == 0 && cs.len() == 1 && cs[0].kind == crate::kotlin::token::CommentKind::Shebang {
+            ws_newline = false;
+        }
         if super::props(out).insert_final_newline() {
             if ws_newline {
                 return;
