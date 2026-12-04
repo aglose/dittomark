@@ -14,7 +14,7 @@ pub static META: RuleMeta = RuleMeta {
     default_active: false,
     severity: Severity::Error,
     default_excludes: &[],
-    aliases: &["UntilInsteadOfRangeTo"],
+    aliases: &[],
 };
 
 #[derive(Default)]

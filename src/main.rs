@@ -35,7 +35,8 @@ Options:
   --strict               Also fail if the baseline holds findings that are gone
   --only RULE[,RULE]     Run only these rules
   --only-set SET         Run only the rules of one rule set (e.g. Compose, style)
-  --min-sdk N            minSdkVersion, for the lint checks that need it
+  --min-sdk N            minSdkVersion, for the lint checks that need it (default: the manifest's)
+  --target-sdk N         targetSdkVersion, likewise
   --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
@@ -67,6 +68,7 @@ struct Args {
     only: Vec<String>,
     only_sets: Vec<String>,
     min_sdk: Option<u32>,
+    target_sdk: Option<u32>,
     lint_config: Option<PathBuf>,
     rule_packs: Vec<PathBuf>,
     import_lint: Vec<PathBuf>,
@@ -99,6 +101,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         only: Vec::new(),
         only_sets: Vec::new(),
         min_sdk: None,
+        target_sdk: None,
         lint_config: None,
         rule_packs: Vec::new(),
         import_lint: Vec::new(),
@@ -135,7 +138,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--strict" => a.strict = true,
             "--only" => a.only = value()?.split(',').map(|s| s.trim().to_string()).collect(),
             "--only-set" => a.only_sets.extend(value()?.split(',').map(|s| s.trim().to_string())),
-            "--min-sdk" => a.min_sdk = value()?.parse().ok(),
+            "--min-sdk" => a.min_sdk = Some(value()?.parse().map_err(|_| "--min-sdk needs a number".to_string())?),
+            "--target-sdk" => a.target_sdk = Some(value()?.parse().map_err(|_| "--target-sdk needs a number".to_string())?),
             "--lint-config" => a.lint_config = Some(PathBuf::from(value()?)),
             "--rules" => a.rule_packs.push(PathBuf::from(value()?)),
             "--import-lint" => a.import_lint.push(PathBuf::from(value()?)),
@@ -204,6 +208,10 @@ fn build_config(a: &Args) -> Result<Config, String> {
     cfg.only_sets.extend(a.only_sets.iter().cloned());
     if let Some(m) = a.min_sdk {
         cfg.min_sdk = m;
+        cfg.min_sdk_known = true;
+    }
+    if let Some(t) = a.target_sdk {
+        cfg.target_sdk = Some(t);
     }
     if a.threads > 0 {
         cfg.threads = a.threads;
@@ -278,6 +286,13 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let cfg = build_config(a)?;
     let baseline_path = cfg.baseline.clone();
     let engine = Engine::new(cfg);
+    if !engine.config_errors.is_empty() {
+        // detekt fails the run on an invalid configuration, before analysing anything.
+        for e in &engine.config_errors {
+            eprintln!("lintel: invalid configuration: {e}");
+        }
+        return Ok(2);
+    }
     let t1 = Instant::now();
     let mut run = engine.run();
     let t2 = Instant::now();
@@ -317,7 +332,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         a.format
     };
     emit(a, &report::render(&run, Some(&fresh), format))?;
-    let errors = fresh.iter().filter(|&&i| run.severities[run.findings[i].rule as usize] == Severity::Error).count();
+    let errors = fresh.iter().filter(|&&i| run.severity(&run.findings[i]) == Severity::Error).count();
     if !a.quiet {
         let held = run.findings.len() - fresh.len();
         eprintln!(
@@ -391,6 +406,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     let root = cfg.root.clone();
     let engine = Engine::new(cfg);
+    for e in &engine.config_errors {
+        eprintln!("lintel: invalid configuration: {e}");
+    }
     let run = engine.run();
     let mut expected = Vec::new();
     if let Some(p) = &a.detekt_report {
@@ -413,7 +431,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             missed += p.missed;
             extra += p.extra;
             compared += 1;
-            if p.missed == 0 && p.extra == 0 {
+            if p.exact() {
                 exact += 1;
             }
         }
@@ -427,8 +445,11 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             p.same_msg,
             if !implemented {
                 "not implemented"
-            } else if p.missed == 0 && p.extra == 0 {
+            } else if p.exact() {
                 "exact"
+            } else if p.missed == 0 && p.extra == 0 {
+                // Every finding found, but some at another column or with another message.
+                "DIFFERS (col/msg)"
             } else {
                 "DIFFERS"
             }
@@ -492,9 +513,16 @@ fn dump(f: &KtFile, n: u32, depth: usize, out: &mut String) {
 fn cmd_dump(a: &Args) -> Result<i32, String> {
     let path = a.rest.first().ok_or("dump needs a file")?;
     let src = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+    let mut src = src;
+    lintel::engine::normalize_line_ends(&mut src);
     let mut ws = KtWorkspace::default();
-    ws.parse(&src);
-    let f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
+    if path.ends_with(".kts") {
+        ws.parse_script(&src);
+    } else {
+        ws.parse(&src);
+    }
+    let mut f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
+    f.script = ws.script;
     let mut out = String::new();
     dump(&f, 0, 0, &mut out);
     print!("{out}");

@@ -35,7 +35,13 @@ pub struct Config {
     pub import_lint: Vec<PathBuf>,
     /// Things in the configuration lintel read but cannot honour, to be shown to the user.
     pub warnings: Vec<String>,
+    /// lint's minSdkVersion: from the configuration or `--min-sdk`, else the project's
+    /// `AndroidManifest.xml` (`<uses-sdk>`), else 1 with `min_sdk_known` false.
     pub min_sdk: u32,
+    /// Whether `min_sdk` was stated anywhere (lint tells "not specified" from 1).
+    pub min_sdk_known: bool,
+    /// lint's targetSdkVersion as stated (configuration, `--target-sdk`, the manifest), if it is.
+    pub target_sdk: Option<u32>,
     pub threads: usize,
     /// If set, only these rule ids run.
     pub only: Vec<String>,
@@ -64,6 +70,8 @@ impl Config {
             import_lint: Vec::new(),
             warnings: Vec::new(),
             min_sdk: 1,
+            min_sdk_known: false,
+            target_sdk: None,
             threads: 0,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -120,7 +128,13 @@ impl Config {
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
                 ("lint", "disable") => cfg.lint_disable = toml_list(value),
                 ("lint", "enable") => cfg.lint_enable = toml_list(value),
-                ("lint", "min-sdk") => cfg.min_sdk = value.parse().unwrap_or(1),
+                ("lint", "min-sdk") => {
+                    if let Ok(v) = value.parse() {
+                        cfg.min_sdk = v;
+                        cfg.min_sdk_known = true;
+                    }
+                }
+                ("lint", "target-sdk") => cfg.target_sdk = value.parse().ok(),
                 ("lint", "check-test-sources") => cfg.lint_check_tests = value == "true",
                 ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
@@ -177,6 +191,39 @@ impl Config {
         Ok(())
     }
 
+    /// Fill in the SDK levels the configuration does not state from the project's own
+    /// `AndroidManifest.xml` at the root (lint's command-line layout), as lint reads `<uses-sdk>`.
+    pub fn read_manifest_sdk(&mut self) {
+        if self.min_sdk_known && self.target_sdk.is_some() {
+            return;
+        }
+        let Ok(src) = std::fs::read(self.root.join("AndroidManifest.xml")) else { return };
+        let mut doc = crate::xml::XmlDoc::default();
+        doc.parse(&src);
+        let f = crate::xml::XmlFile { path: "AndroidManifest.xml", src: &src, doc: &doc, kind: crate::rules::XmlKind::Manifest };
+        let Some(root) = f.root() else { return };
+        let Some(uses) = f.children(root).find(|&c| f.name(c) == b"uses-sdk") else { return };
+        let level = |name: &[u8]| -> Option<u32> {
+            let v = f.android(uses, name).map(|a| f.value(a))?;
+            std::str::from_utf8(&v).ok()?.trim().parse().ok()
+        };
+        if !self.min_sdk_known {
+            if let Some(m) = level(b"minSdkVersion") {
+                self.min_sdk = m;
+                self.min_sdk_known = true;
+            }
+        }
+        if self.target_sdk.is_none() {
+            self.target_sdk = level(b"targetSdkVersion");
+        }
+    }
+
+    /// Whether detekt's own default configuration is part of the configuration in effect: it is
+    /// when no detekt configuration file is given, or when one is given to build upon it.
+    pub fn detekt_defaults_in_effect(&self) -> bool {
+        self.detekt_defaults || self.detekt == Yaml::Null
+    }
+
     /// The settings of one rule, resolved once before the run.
     pub fn rule_state(&self, meta: &RuleMeta) -> RuleState {
         let mut st = RuleState {
@@ -208,6 +255,23 @@ impl Config {
                 if meta.set == "Compose" && set.is_none() && self.only.is_empty() {
                     st.active = false;
                     return st;
+                }
+                let defaults = self.detekt_defaults_in_effect();
+                if !defaults {
+                    // detekt instantiates the rules its configuration names (`subConfigKeys`); a
+                    // file that does not build upon the default configuration names only some,
+                    // and `--all-rules` activates only those. Their defaults (excludes, aliases)
+                    // came from the default configuration, so they are absent too.
+                    st.excludes.clear();
+                    if rule.is_none() {
+                        st.active = false;
+                        return st;
+                    }
+                } else {
+                    st.aliases = meta.aliases.iter().map(|a| a.to_string()).collect();
+                }
+                if let Some(a) = rule.and_then(|r| r.get("aliases")) {
+                    st.aliases = a.as_str_list();
                 }
                 if self.only.is_empty() {
                     st.active = if self.detekt_all_rules {
@@ -242,7 +306,7 @@ impl Config {
                     st.active = false;
                     return st;
                 }
-                if !self.lint_check_tests {
+                if !self.lint_check_tests && !LINT_TEST_SCOPE.contains(&meta.id) {
                     st.excludes = LINT_TEST_SOURCES.iter().map(|s| s.to_string()).collect();
                 }
                 for issue in self.lint_issues.iter().filter(|i| i.id == meta.id || i.id == "all") {
@@ -292,7 +356,18 @@ impl Config {
             Origin::Detekt => self.detekt.get(meta.set).and_then(|s| s.get(meta.id)),
             Origin::Lint | Origin::Custom => None,
         };
-        RuleConfig { node, min_sdk: self.min_sdk }
+        RuleConfig {
+            node,
+            min_sdk: self.min_sdk,
+            min_sdk_known: self.min_sdk_known,
+            target_sdk: self.target_sdk,
+            id: meta.id,
+            issues: &[],
+            enabled: &[],
+            all_metas: &[],
+            all_enabled: &[],
+            errors: std::cell::RefCell::new(Vec::new()),
+        }
     }
 }
 
@@ -304,6 +379,21 @@ pub struct LintIssue {
     pub severity: Option<Option<Severity>>,
     pub ignore_paths: Vec<String>,
 }
+
+/// lint issues whose scope includes `Scope.TEST_SOURCES`: lint runs their detectors on test sources
+/// even when `checkTestSources` is off (`LintDriver.filterTestScanners`; the scopes in lint 9.6's
+/// `Issue.create` calls). `UnusedResources` also has that scope, but only to count the references
+/// test code makes; its findings are never in test sources, so it is not listed.
+pub const LINT_TEST_SCOPE: &[&str] = &[
+    "CheckResult",
+    "IgnoreWithoutReason",
+    "LintDocExample",
+    "LintImplDollarEscapes",
+    "LintImplTrimIndent",
+    "UnspecifiedRegisterReceiverFlag",
+    "UseCheckPermission",
+    "UseSdkSuppress",
+];
 
 /// Test source sets, which lint does not check unless `checkTestSources` is on.
 pub const LINT_TEST_SOURCES: &[&str] = &[
@@ -333,40 +423,166 @@ pub struct RuleState {
     pub ignore_annotated: Vec<String>,
     /// detekt's `ignoreFunction`: findings inside a function with one of these names are dropped.
     pub ignore_function: Vec<String>,
+    /// detekt: the other names `@Suppress` accepts for the rule, from its configuration's
+    /// `aliases` key (detekt 2 reads them from the configuration; the default configuration's
+    /// are `RuleMeta::aliases`).
+    pub aliases: Vec<String>,
 }
 
 pub struct RuleConfig<'a> {
     node: Option<&'a Yaml>,
+    /// lint's minSdkVersion (1 when not stated: see `min_sdk_known`).
     pub min_sdk: u32,
+    /// Whether the minSdkVersion was stated (configuration, `--min-sdk`, the manifest).
+    pub min_sdk_known: bool,
+    /// The targetSdkVersion as stated, if it is; `target_sdk()` applies lint's fallback.
+    pub target_sdk: Option<u32>,
+    id: &'a str,
+    /// For a lint check: its issues and, index for index, whether each is on.
+    issues: &'a [&'static RuleMeta],
+    enabled: &'a [bool],
+    /// Every rule of the run and whether it is on, for `is_id_enabled`.
+    all_metas: &'a [&'static RuleMeta],
+    all_enabled: &'a [bool],
+    errors: std::cell::RefCell<Vec<String>>,
 }
 
 impl<'a> RuleConfig<'a> {
     pub fn empty() -> RuleConfig<'static> {
-        RuleConfig { node: None, min_sdk: 1 }
+        RuleConfig {
+            node: None,
+            min_sdk: 1,
+            min_sdk_known: false,
+            target_sdk: None,
+            id: "",
+            issues: &[],
+            enabled: &[],
+            all_metas: &[],
+            all_enabled: &[],
+            errors: std::cell::RefCell::new(Vec::new()),
+        }
+    }
+
+    /// The same configuration, telling a lint check which of its issues are on.
+    pub(crate) fn with_issues(mut self, issues: &'a [&'static RuleMeta], enabled: &'a [bool]) -> RuleConfig<'a> {
+        self.issues = issues;
+        self.enabled = enabled;
+        self
+    }
+
+    /// The same configuration, able to say which of all the run's rules are on.
+    pub(crate) fn with_run(mut self, metas: &'a [&'static RuleMeta], enabled: &'a [bool]) -> RuleConfig<'a> {
+        self.all_metas = metas;
+        self.all_enabled = enabled;
+        self
+    }
+
+    /// Whether any rule or lint issue of the run, by id, is on: for a detector whose findings
+    /// depend on another detector's issue (lint runs `MissingPrefixDetector`, which reports
+    /// `UnusedNamespace` too, only when one of its own issues is on). `false` for an unknown id.
+    pub fn is_id_enabled(&self, id: &str) -> bool {
+        self.all_metas.iter().zip(self.all_enabled).any(|(m, &on)| on && m.id == id)
+    }
+
+    /// lint's `project.targetSdk`: the stated targetSdkVersion, else the minSdkVersion if that is
+    /// stated, else `None` (lint's -1, "unknown").
+    pub fn target_sdk(&self) -> Option<u32> {
+        self.target_sdk.or(if self.min_sdk_known { Some(self.min_sdk) } else { None })
+    }
+
+    /// Whether one of a lint check's issues is on in this run (`context.isEnabled(ISSUE)` /
+    /// `configuration.isEnabled(ISSUE)`); for another check's issue, as `is_id_enabled`.
+    pub fn is_enabled(&self, issue: &'static RuleMeta) -> bool {
+        match self.issues.iter().position(|m| std::ptr::eq(*m, issue)) {
+            Some(i) => self.enabled.get(i).copied().unwrap_or(true),
+            None if self.all_metas.is_empty() => true,
+            None => self.is_id_enabled(issue.id),
+        }
+    }
+
+    /// Say that an option's value is invalid. detekt fails the run on such a configuration
+    /// (a value of the wrong type, a pattern that does not compile); so does lintel.
+    pub fn invalid(&self, key: &str, why: impl std::fmt::Display) {
+        self.errors.borrow_mut().push(format!("{}: option `{key}`: {why}", self.id));
+    }
+
+    /// The errors `invalid` and the typed accessors noted.
+    pub fn take_errors(&self) -> Vec<String> {
+        std::mem::take(&mut *self.errors.borrow_mut())
+    }
+
+    fn get(&self, key: &str) -> Option<&'a Yaml> {
+        self.node.and_then(|n| n.get(key))
     }
 
     pub fn int(&self, key: &str, default: i64) -> i64 {
-        self.node.and_then(|n| n.get(key)).and_then(|v| v.as_i64()).unwrap_or(default)
+        match self.get(key) {
+            None | Some(Yaml::Null) => default,
+            Some(v) => v.as_i64().unwrap_or_else(|| {
+                self.invalid(key, format!("`{}` is not an integer", v.as_str().unwrap_or("(a list or map)")));
+                default
+            }),
+        }
     }
 
     pub fn bool(&self, key: &str, default: bool) -> bool {
-        self.node.and_then(|n| n.get(key)).and_then(|v| v.as_bool()).unwrap_or(default)
+        match self.get(key) {
+            None | Some(Yaml::Null) => default,
+            Some(v) => v.as_bool().unwrap_or_else(|| {
+                self.invalid(key, format!("`{}` is not a boolean", v.as_str().unwrap_or("(a list or map)")));
+                default
+            }),
+        }
     }
 
     pub fn str(&self, key: &str, default: &str) -> String {
-        self.node.and_then(|n| n.get(key)).and_then(|v| v.as_str()).unwrap_or(default).to_string()
+        self.get(key).and_then(|v| v.as_str()).unwrap_or(default).to_string()
     }
 
     /// A list option: a YAML list or a comma-separated string, else the default.
     pub fn list(&self, key: &str, default: &[&str]) -> Vec<String> {
-        match self.node.and_then(|n| n.get(key)) {
+        match self.get(key) {
             Some(v) => v.as_str_list(),
             None => default.iter().map(|s| s.to_string()).collect(),
         }
     }
 
+    /// A values-with-reason option (detekt's `valuesWithReason`): each entry's value and its
+    /// reason, if it gives one. Entries are `- value: x` / `reason: y` maps, or plain strings
+    /// (no reason); a comma-separated string is a list without reasons.
+    pub fn values_with_reason(&self, key: &str, default: &[(&str, Option<&str>)]) -> Vec<(String, Option<String>)> {
+        match self.get(key) {
+            Some(Yaml::List(items)) => items
+                .iter()
+                .filter_map(|i| match i {
+                    Yaml::Scalar(s) => Some((s.clone(), None)),
+                    Yaml::Map(_) => {
+                        let value = i.get("value").and_then(|v| v.as_str())?;
+                        Some((value.to_string(), i.get("reason").and_then(|r| r.as_str()).map(|r| r.to_string())))
+                    }
+                    _ => None,
+                })
+                .collect(),
+            Some(v) => v.as_str_list().into_iter().map(|s| (s, None)).collect(),
+            None => default.iter().map(|(v, r)| (v.to_string(), r.map(|r| r.to_string()))).collect(),
+        }
+    }
+
+    /// A pattern option, compiled as `java.util.regex` would; a pattern that does not compile is
+    /// an invalid option (`None`).
+    pub fn regex(&self, key: &str, default: &str) -> Option<crate::regex::Regex> {
+        let p = self.str(key, default);
+        match crate::regex::Regex::new(&p) {
+            Ok(r) => Some(r),
+            Err(e) => {
+                self.invalid(key, e);
+                None
+            }
+        }
+    }
+
     pub fn has(&self, key: &str) -> bool {
-        self.node.and_then(|n| n.get(key)).is_some()
+        self.get(key).is_some()
     }
 }
 

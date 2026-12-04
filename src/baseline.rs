@@ -123,5 +123,8 @@ impl Baseline {
 }
 
 pub fn describe(f: &Finding, run: &Run) -> String {
+    if f.line == 0 {
+        return format!("{}: {} [{}]", run.files[f.file as usize].rel, f.msg, run.metas[f.rule as usize].id);
+    }
     format!("{}:{}:{}: {} [{}]", run.files[f.file as usize].rel, f.line, f.col, f.msg, run.metas[f.rule as usize].id)
 }

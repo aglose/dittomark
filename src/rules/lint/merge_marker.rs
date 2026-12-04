@@ -45,6 +45,10 @@ impl LintCheck for Check {
         ALL_XML
     }
 
+    fn reads_raw_text(&self) -> bool {
+        true
+    }
+
     fn wants_xml_file(&self) -> bool {
         true
     }

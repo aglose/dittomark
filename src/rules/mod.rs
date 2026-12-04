@@ -65,6 +65,9 @@ pub enum XmlKind {
     Transition,
     Font,
     Raw,
+    /// `res/interpolator*`. A check that asks for `Other` gets these files too (they were `Other`
+    /// before this kind existed).
+    Interpolator,
     Other,
 }
 
@@ -84,6 +87,7 @@ pub const ALL_XML: &[XmlKind] = &[
     XmlKind::Transition,
     XmlKind::Font,
     XmlKind::Raw,
+    XmlKind::Interpolator,
     XmlKind::Other,
 ];
 
@@ -102,6 +106,7 @@ pub const ALL_RESOURCES: &[XmlKind] = &[
     XmlKind::Transition,
     XmlKind::Font,
     XmlKind::Raw,
+    XmlKind::Interpolator,
     XmlKind::Other,
 ];
 
@@ -170,6 +175,12 @@ pub trait LintCheck: Send + Sync {
         false
     }
     fn xml_file(&self, _f: &XmlFile, _out: &mut Sink) {}
+    /// Whether `xml_file` reads the file's text rather than its elements, as lint's whole-file
+    /// scanners (`OtherFileScanner`) do: then it runs on XML files lint's parser rejects too
+    /// (where no element hook and no resource fact does).
+    fn reads_raw_text(&self) -> bool {
+        false
+    }
 
     // The project as a whole.
     /// Whether `finish` should be called. Such a check may record facts while files go by
@@ -188,7 +199,17 @@ pub struct Raw {
     /// The node (Kotlin) or element (XML) it is about, for suppression. `u32::MAX` for none.
     pub node: u32,
     pub msg: String,
+    /// `0`: the position is `off`. `FILE_LEVEL`: the file as a whole (no line or column).
+    /// Otherwise an explicit 1-based line, with `col`.
+    pub line: u32,
+    pub col: u32,
+    /// The severity of this finding, when it is not its rule's (lint's `Incident.overrideSeverity`).
+    pub severity: Option<Severity>,
 }
+
+/// `Raw::line` for a finding about a whole file: lint's `Location.create(file)`, reported without a
+/// line or column.
+pub const FILE_LEVEL: u32 = u32::MAX;
 
 /// A range of the fact store's bytes: a name, a value, whatever a fact needs to carry.
 #[derive(Clone, Copy, Default, Debug)]
@@ -230,6 +251,8 @@ pub struct FactBuf {
     pub bytes: Vec<u8>,
     /// Hashes of names mentioned in code (see `Sink::mention`).
     pub mentions: std::collections::HashSet<u64, IdHash>,
+    /// Hashes of names declared in Kotlin sources (see `Project::declares`).
+    pub declared: std::collections::HashSet<u64, IdHash>,
 }
 
 impl FactBuf {
@@ -289,11 +312,19 @@ pub struct Sink {
     /// The lint check being run: the owner of the facts it records.
     pub owner: u16,
     pub facts: FactBuf,
+    /// Per rule (index as in `Registry::metas`): whether it is on in this run (configuration,
+    /// `--only`), whatever file is being checked. What `is_enabled` reads.
+    pub enabled: Vec<bool>,
 }
 
 impl Sink {
     pub fn new() -> Sink {
-        Sink { rule: 0, raw: Vec::new(), issues: &[], base: 0, owner: 0, facts: FactBuf::default() }
+        Sink { rule: 0, raw: Vec::new(), issues: &[], base: 0, owner: 0, facts: FactBuf::default(), enabled: Vec::new() }
+    }
+
+    #[inline]
+    fn push(&mut self, rule: u16, node: u32, off: u32, line: u32, col: u32, severity: Option<Severity>, msg: String) {
+        self.raw.push(Raw { rule, off, node, msg, line, col, severity });
     }
 
     // --- detekt rules: one rule, one id -----------------------------------------------------
@@ -301,7 +332,13 @@ impl Sink {
     /// Report at a byte offset, about a node (which decides what `@Suppress` applies).
     #[inline]
     pub fn at(&mut self, node: u32, off: u32, msg: impl Into<String>) {
-        self.raw.push(Raw { rule: self.rule, off, node, msg: msg.into() });
+        self.push(self.rule, node, off, 0, 0, None, msg.into());
+    }
+
+    /// Report at an explicit 1-based line and column (UTF-16 units, as detekt counts), about a
+    /// node. For positions detekt computes arithmetically, which may lie past a line's end.
+    pub fn at_line_col(&mut self, node: u32, line: u32, col: u32, msg: impl Into<String>) {
+        self.push(self.rule, node, 0, line.max(1), col.max(1), None, msg.into());
     }
 
     /// Report at the start of a node.
@@ -334,7 +371,42 @@ impl Sink {
     /// what `@Suppress` or `tools:ignore` applies; `u32::MAX` for neither).
     pub fn report(&mut self, issue: &'static RuleMeta, node: u32, off: u32, msg: impl Into<String>) {
         let rule = self.issue_index(issue);
-        self.raw.push(Raw { rule, off, node, msg: msg.into() });
+        self.push(rule, node, off, 0, 0, None, msg.into());
+    }
+
+    /// Whether an issue of the running check is on in this run (lint's `context.isEnabled(ISSUE)`):
+    /// detectors that branch on it report differently when some of their issues are off.
+    pub fn is_enabled(&self, issue: &'static RuleMeta) -> bool {
+        match self.issues.iter().position(|m| std::ptr::eq(*m, issue)) {
+            Some(i) => self.enabled.get(self.base as usize + i).copied().unwrap_or(true),
+            None => false,
+        }
+    }
+
+    /// Report an issue with a severity of its own (lint's `Incident.overrideSeverity`); `None` is
+    /// the issue's (configured) severity.
+    pub fn report_with(&mut self, issue: &'static RuleMeta, node: u32, off: u32, severity: Option<Severity>, msg: impl Into<String>) {
+        let rule = self.issue_index(issue);
+        self.push(rule, node, off, 0, 0, severity, msg.into());
+    }
+
+    /// Report an issue at an explicit 1-based line and column (UTF-16 units).
+    pub fn report_line_col(&mut self, issue: &'static RuleMeta, node: u32, line: u32, col: u32, msg: impl Into<String>) {
+        let rule = self.issue_index(issue);
+        self.push(rule, node, 0, line.max(1), col.max(1), None, msg.into());
+    }
+
+    /// Report an issue about the file as a whole (lint's `Location.create(file)`): no line, no
+    /// column. Suppressed only by configuration (`lint.xml`), as in lint.
+    pub fn report_file(&mut self, issue: &'static RuleMeta, msg: impl Into<String>) {
+        let rule = self.issue_index(issue);
+        self.push(rule, u32::MAX, 0, FILE_LEVEL, 0, None, msg.into());
+    }
+
+    /// Report an issue at an element as lint's `getElementLocation(element)` does: its `<` when
+    /// the whole element, end tag included, is on one line, else its name.
+    pub fn report_element(&mut self, issue: &'static RuleMeta, f: &XmlFile, e: u32, msg: impl Into<String>) {
+        self.report(issue, e, f.element_location(e), msg);
     }
 
     /// Report an issue at the start of a Kotlin node.
@@ -384,6 +456,16 @@ impl Sink {
     #[inline]
     pub fn mention(&mut self, name: &[u8]) {
         self.facts.mentions.insert(name_hash(name));
+    }
+
+    /// Note that Kotlin code declares a name (`Project::declares`, `declares_function`).
+    #[inline]
+    pub(crate) fn declare(&mut self, name: &[u8], function: bool) {
+        let h = name_hash(name);
+        self.facts.declared.insert(h);
+        if function {
+            self.facts.declared.insert(h ^ crate::project::FUN_SALT);
+        }
     }
 }
 

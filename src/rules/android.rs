@@ -79,7 +79,22 @@ pub fn xml_kind_of(folder_type: &str) -> XmlKind {
         "transition" => XmlKind::Transition,
         "font" => XmlKind::Font,
         "raw" => XmlKind::Raw,
+        "interpolator" => XmlKind::Interpolator,
         _ => XmlKind::Other,
+    }
+}
+
+/// The name of the resource a file defines, from its file name (`SdkUtils.fileNameToResourceName`):
+/// everything before the last dot, or before `.9.png`; `a.b.png` is the resource `a.b`.
+pub fn resource_name(file_name: &str) -> &str {
+    if let Some(stem) = file_name.strip_suffix(".9.png") {
+        if !stem.is_empty() {
+            return stem;
+        }
+    }
+    match file_name.rfind('.') {
+        Some(i) if i > 0 => &file_name[..i],
+        _ => file_name,
     }
 }
 
@@ -119,37 +134,90 @@ impl ResRef<'_> {
     }
 }
 
+/// A resource reference as lint's `ResourceUrl.parse` reads one: `@type/name`, `@+id/name`,
+/// `@pkg:type/name`, `@*pkg:type/name`, `?attr/name`, `?name`. Its quirks are kept: the type and
+/// the package are looked for in either order (`@string/a:b` is package `a`, name `b`), the name is
+/// whatever follows (not validated), and the type must be one lint knows (`@foo/x` is `None`, as
+/// are `@null`, `@empty` and data binding expressions).
 pub fn parse_ref(v: &[u8]) -> Option<ResRef<'_>> {
-    let (theme, rest) = match v.first()? {
-        b'@' => (false, &v[1..]),
-        b'?' => (true, &v[1..]),
-        _ => return None,
-    };
-    if rest == b"null" || rest == b"empty" || rest.is_empty() || rest[0] == b'{' {
-        return None;
-    }
-    let (create, rest) = match rest.first() {
-        Some(b'+') => (true, &rest[1..]),
-        _ => (false, rest),
-    };
-    // A leading `*` asks for a private framework resource.
-    let rest = rest.strip_prefix(b"*").unwrap_or(rest);
-    let (package, rest) = match rest.iter().position(|&b| b == b':') {
-        Some(i) => (&rest[..i], &rest[i + 1..]),
-        None => (&rest[..0], rest),
-    };
-    match rest.iter().position(|&b| b == b'/') {
-        Some(i) => {
-            let (ty, name) = (&rest[..i], &rest[i + 1..]);
-            if ty.is_empty() || name.is_empty() {
+    let n = v.len();
+    let (mut i, theme, create) = match *v.first()? {
+        b'?' => (1, true, false),
+        b'@' => {
+            if n == 1 {
                 return None;
             }
-            Some(ResRef { theme, create, package, ty, name })
+            if v[1] == b'+' {
+                (2, false, true)
+            } else {
+                (1, false, false)
+            }
         }
-        // `?colorPrimary` is `?attr/colorPrimary`.
-        None if theme => Some(ResRef { theme, create, package, ty: b"attr", name: rest }),
-        None => None,
+        _ => return None,
+    };
+    if i == n {
+        return None;
     }
+    if v[i] == b'*' {
+        i += 1;
+    }
+    const NONE: usize = usize::MAX;
+    let mut token = i;
+    let (mut type_begin, mut type_end) = (NONE, NONE);
+    let (mut ns_begin, mut ns_end) = (NONE, NONE);
+    while (type_begin == NONE || ns_begin == NONE) && i < n {
+        match v[i] {
+            b'/' if type_begin == NONE => {
+                type_begin = token;
+                type_end = i;
+                token = i + 1;
+            }
+            b':' if ns_begin == NONE => {
+                ns_begin = token;
+                ns_end = i;
+                if ns_begin == ns_end {
+                    return None;
+                }
+                token = i + 1;
+            }
+            b'[' => {
+                let mut c = b'[';
+                while c != b']' && i < n - 1 {
+                    i += 1;
+                    c = v[i];
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    if n <= token {
+        return None;
+    }
+    let ty: &[u8] = if type_begin != NONE && type_end > type_begin {
+        let t = &v[type_begin..type_end];
+        if !is_url_type(t) {
+            return None;
+        }
+        t
+    } else if theme {
+        b"attr"
+    } else {
+        return None;
+    };
+    let package = if ns_begin != NONE && ns_begin < ns_end { &v[ns_begin..ns_end] } else { &v[..0] };
+    Some(ResRef { theme, create, package, ty, name: &v[token..] })
+}
+
+/// `ResourceType.fromXmlValue` accepts it: a type of `R` other than `styleable`, or one of the
+/// pseudo types `sample`, `_aapt`, `overlayable`, `macro`.
+fn is_url_type(t: &[u8]) -> bool {
+    matches!(
+        t,
+        b"anim" | b"animator" | b"array" | b"attr" | b"bool" | b"color" | b"dimen" | b"drawable" | b"font" | b"fraction" | b"id" | b"integer"
+            | b"interpolator" | b"layout" | b"menu" | b"mipmap" | b"navigation" | b"plurals" | b"raw" | b"string" | b"style" | b"transition"
+            | b"xml" | b"sample" | b"_aapt" | b"overlayable" | b"macro"
+    )
 }
 
 /// A resource name as it appears as a field of `R`: `.`, `-` and `:` become `_`.
@@ -243,39 +311,113 @@ pub fn imported<'a>(f: &KtFile<'a>, simple: &[u8]) -> Option<&'a [u8]> {
     imports(f).find(|i| !i.star && i.local_name() == simple).map(|i| i.path)
 }
 
-/// Whether the unqualified name `simple`, used in this file, can be the declaration with the
-/// fully qualified name `fq` (`android.util.Log`): the file imports exactly that (under that
-/// name or as an alias), or imports its package with a `*`, or is itself in that package. An
-/// explicit import of the same simple name from elsewhere rules it out.
-pub fn refers_to(f: &KtFile, simple: &[u8], fq: &str) -> bool {
-    let fq = fq.as_bytes();
-    let (pkg, last) = match fq.iter().rposition(|&b| b == b'.') {
+/// The packages every Kotlin file imports with `*` on the JVM (`JvmPlatformAnalyzerServices`):
+/// `java.lang.*` with the lowest priority of all, the others below star imports for functions
+/// and values (and below them for types too, except `BUILTIN_CLASSIFIERS`).
+pub const DEFAULT_IMPORTS: &[&str] = &[
+    "kotlin",
+    "kotlin.annotation",
+    "kotlin.collections",
+    "kotlin.comparisons",
+    "kotlin.io",
+    "kotlin.ranges",
+    "kotlin.sequences",
+    "kotlin.text",
+    "kotlin.jvm",
+    "java.lang",
+];
+
+/// The compiler's built-in classifiers. As a type, such a name means the built-in even where a
+/// `*` import brings in a class of the same name (measured with kotlinc 2.4: `import foo.*` with a
+/// `foo.IntRange` leaves `IntRange` `kotlin.ranges.IntRange`, while a `foo.Pair` wins over
+/// `kotlin.Pair`).
+pub(crate) const BUILTIN_CLASSIFIERS: &[(&str, &str)] = &[
+    ("Annotation", "kotlin"), ("AnnotationRetention", "kotlin.annotation"), ("AnnotationTarget", "kotlin.annotation"), ("Any", "kotlin"),
+    ("Array", "kotlin"), ("Boolean", "kotlin"), ("BooleanArray", "kotlin"), ("BooleanIterator", "kotlin.collections"), ("Byte", "kotlin"),
+    ("ByteArray", "kotlin"), ("ByteIterator", "kotlin.collections"), ("Char", "kotlin"), ("CharArray", "kotlin"),
+    ("CharIterator", "kotlin.collections"), ("CharProgression", "kotlin.ranges"), ("CharRange", "kotlin.ranges"), ("CharSequence", "kotlin"),
+    ("Cloneable", "kotlin"), ("ClosedRange", "kotlin.ranges"), ("Collection", "kotlin.collections"), ("Comparable", "kotlin"),
+    ("ContextFunctionTypeParams", "kotlin"), ("Deprecated", "kotlin"), ("DeprecatedSinceKotlin", "kotlin"), ("DeprecationLevel", "kotlin"),
+    ("Double", "kotlin"), ("DoubleArray", "kotlin"), ("DoubleIterator", "kotlin.collections"), ("DslMarker", "kotlin"), ("Enum", "kotlin"),
+    ("ExperimentalStdlibApi", "kotlin"), ("ExperimentalSubclassOptIn", "kotlin"), ("ExtensionFunctionType", "kotlin"), ("Float", "kotlin"),
+    ("FloatArray", "kotlin"), ("FloatIterator", "kotlin.collections"), ("Function", "kotlin"), ("IgnorableReturnValue", "kotlin"), ("Int", "kotlin"),
+    ("IntArray", "kotlin"), ("IntIterator", "kotlin.collections"), ("IntProgression", "kotlin.ranges"), ("IntRange", "kotlin.ranges"),
+    ("Iterable", "kotlin.collections"), ("Iterator", "kotlin.collections"), ("List", "kotlin.collections"), ("ListIterator", "kotlin.collections"),
+    ("Long", "kotlin"), ("LongArray", "kotlin"), ("LongIterator", "kotlin.collections"), ("LongProgression", "kotlin.ranges"),
+    ("LongRange", "kotlin.ranges"), ("Map", "kotlin.collections"), ("MustBeDocumented", "kotlin.annotation"), ("MustUseReturnValues", "kotlin"),
+    ("MutableCollection", "kotlin.collections"), ("MutableIterable", "kotlin.collections"), ("MutableIterator", "kotlin.collections"),
+    ("MutableList", "kotlin.collections"), ("MutableListIterator", "kotlin.collections"), ("MutableMap", "kotlin.collections"),
+    ("MutableSet", "kotlin.collections"), ("Number", "kotlin"), ("OpenEndRange", "kotlin.ranges"), ("OptIn", "kotlin"), ("ParameterName", "kotlin"),
+    ("PublishedApi", "kotlin"), ("Repeatable", "kotlin.annotation"), ("ReplaceWith", "kotlin"), ("RequiresOptIn", "kotlin"),
+    ("Retention", "kotlin.annotation"), ("Set", "kotlin.collections"), ("Short", "kotlin"), ("ShortArray", "kotlin"),
+    ("ShortIterator", "kotlin.collections"), ("SinceKotlin", "kotlin"), ("String", "kotlin"), ("SubclassOptInRequired", "kotlin"),
+    ("Suppress", "kotlin"), ("Target", "kotlin.annotation"), ("Throwable", "kotlin"), ("Unit", "kotlin"), ("UnsafeVariance", "kotlin"),
+];
+
+fn split_fq(fq: &[u8]) -> (&[u8], &[u8]) {
+    match fq.iter().rposition(|&b| b == b'.') {
         Some(i) => (&fq[..i], &fq[i + 1..]),
         None => (&fq[..0], fq),
-    };
+    }
+}
+
+/// How the compiler resolves a simple name at a file's top level, highest priority first:
+/// explicit imports (by name or alias), declarations of the file's own package, star imports,
+/// then the default imports; for a type, built-in classifiers come before star imports. An
+/// aliased import of a declaration hides its own simple name from everything but explicit imports
+/// (`import a.Foo as Bar`: `Foo` is no longer `a.Foo`, not even in package `a` or through
+/// `import a.*`). lintel cannot know what other packages declare, so a star import of another
+/// package, or the file's package, is taken not to declare the name.
+fn resolves_to(f: &KtFile, simple: &[u8], fq: &str, as_type: bool) -> bool {
+    let fq = fq.as_bytes();
+    let (pkg, last) = split_fq(fq);
     let mut star = false;
+    let mut hidden = false;
     for i in imports(f) {
         if i.star {
-            star |= i.path == pkg && simple == last;
+            star |= i.path == pkg;
         } else if i.local_name() == simple {
             return i.path == fq;
+        } else if i.alias.is_some() && i.path == fq {
+            hidden = true;
         }
     }
-    if simple != last {
+    if simple != last || hidden {
         return false;
     }
-    star || package_name(f) == pkg
+    if package_name(f) == pkg {
+        return true;
+    }
+    let simple_str = std::str::from_utf8(simple).unwrap_or("");
+    if as_type {
+        // A built-in name is the built-in, whatever a star import brings.
+        if let Some(&(_, p)) = BUILTIN_CLASSIFIERS.iter().find(|(n, _)| *n == simple_str) {
+            return p.as_bytes() == pkg;
+        }
+    }
+    star || DEFAULT_IMPORTS.iter().any(|d| d.as_bytes() == pkg)
+}
+
+/// Whether the unqualified name `simple`, used in this file as a function, a property or a
+/// constructor call, can be the declaration with the fully qualified name `fq`
+/// (`android.util.Log`): see `resolves_to` for the order. An explicit import of the same simple
+/// name from elsewhere rules it out.
+pub fn refers_to(f: &KtFile, simple: &[u8], fq: &str) -> bool {
+    resolves_to(f, simple, fq, false)
+}
+
+/// `refers_to` for a name used as a type (a type reference, a supertype, an annotation), where the
+/// compiler's built-in classifiers win over star imports.
+pub fn refers_to_type(f: &KtFile, simple: &[u8], fq: &str) -> bool {
+    resolves_to(f, simple, fq, true)
 }
 
 /// Whether the file imports this fully qualified name, by name or through a `*` import of its
-/// package.
+/// package, or (for a declaration in one of `DEFAULT_IMPORTS`) without importing it at all.
 pub fn has_import(f: &KtFile, fq: &str) -> bool {
-    let fq = fq.as_bytes();
-    let pkg = match fq.iter().rposition(|&b| b == b'.') {
-        Some(i) => &fq[..i],
-        None => &fq[..0],
-    };
-    imports(f).any(|i| if i.star { i.path == pkg } else { i.path == fq })
+    let fqb = fq.as_bytes();
+    let (pkg, _) = split_fq(fqb);
+    imports(f).any(|i| if i.star { i.path == pkg } else { i.path == fqb }) || DEFAULT_IMPORTS.iter().any(|d| d.as_bytes() == pkg)
 }
 
 /// Whether any import of the file starts with this package prefix (`androidx.compose.`).
@@ -307,7 +449,8 @@ pub(crate) fn collect_xml(f: &XmlFile, out: &mut Sink) {
     let in_res = f.kind != XmlKind::Manifest;
     if in_res && f.kind != XmlKind::Values {
         // The file itself is a resource.
-        out.fact_as(CORE, core::RES_DEF, u32::MAX, 0, folder_type.as_bytes(), f.stem().as_bytes(), config.as_bytes(), res_flags::FILE);
+        let file_name = f.path.rsplit('/').next().unwrap_or(f.path);
+        out.fact_as(CORE, core::RES_DEF, u32::MAX, 0, folder_type.as_bytes(), resource_name(file_name).as_bytes(), config.as_bytes(), res_flags::FILE);
     }
     let values = f.kind == XmlKind::Values;
     for e in f.elems() {
@@ -325,12 +468,13 @@ pub(crate) fn collect_xml(f: &XmlFile, out: &mut Sink) {
                         }
                     }
                 }
-                out.fact_as(CORE, core::RES_DEF, e, name.name_start, ty, f.attr_value(name), config.as_bytes(), flags);
+                out.fact_as(CORE, core::RES_DEF, e, name.name_start, ty, &f.value(name), config.as_bytes(), flags);
                 if ty == b"styleable" {
                     for item in f.children(e) {
                         if f.name(item) == b"attr" {
                             if let Some(n) = f.attr(item, b"name") {
-                                let v = f.attr_value(n);
+                                let v = f.value(n);
+                                let v: &[u8] = &v;
                                 if !v.starts_with(b"android:") {
                                     out.fact_as(CORE, core::RES_DEF, item, n.name_start, b"attr", v, config.as_bytes(), 0);
                                 }
@@ -339,7 +483,8 @@ pub(crate) fn collect_xml(f: &XmlFile, out: &mut Sink) {
                     }
                 }
                 if ty == b"style" {
-                    if let Some(parent) = f.attr_str(e, b"parent") {
+                    if let Some(parent) = f.value_of(e, b"parent") {
+                        let parent: &[u8] = &parent;
                         let p = parent.strip_prefix(b"@style/").unwrap_or(parent);
                         if !p.is_empty() && !p.starts_with(b"@") && !p.starts_with(b"android:") && !p.starts_with(b"?") {
                             out.fact_as(CORE, core::RES_REF, e, el.start, b"style", p, b"", 0);
@@ -349,10 +494,12 @@ pub(crate) fn collect_xml(f: &XmlFile, out: &mut Sink) {
             }
         }
         for a in f.attrs(e) {
-            let v = f.attr_value(a);
-            if v.len() > 1 && (v[0] == b'@' || v[0] == b'?') {
-                if let Some(r) = parse_ref(v) {
-                    if r.create {
+            let raw = f.attr_value(a);
+            if raw.len() > 1 && (raw[0] == b'@' || raw[0] == b'?' || raw[0] == b'&') {
+                let v = f.value(a);
+                if let Some(r) = parse_ref(&v) {
+                    // Only ids are created by `@+`; `@+string/x` refers to the string.
+                    if r.create && r.ty == b"id" {
                         out.fact_as(CORE, core::RES_DEF, e, a.name_start, r.ty, r.name, config.as_bytes(), res_flags::INLINE_ID);
                     } else {
                         out.fact_as(CORE, core::RES_REF, e, a.value_start, r.ty, r.name, b"", r.is_framework() as u64);
@@ -361,7 +508,8 @@ pub(crate) fn collect_xml(f: &XmlFile, out: &mut Sink) {
             }
         }
         if !el.has_child_elems && el.content_end > el.open_end {
-            let t = f.text(e);
+            let content = f.text_content(e);
+            let t = java_trim(&content);
             if t.len() > 1 && (t[0] == b'@' || t[0] == b'?') {
                 if let Some(r) = parse_ref(t) {
                     out.fact_as(CORE, core::RES_REF, e, el.open_end, r.ty, r.name, b"", r.is_framework() as u64);
@@ -371,8 +519,183 @@ pub(crate) fn collect_xml(f: &XmlFile, out: &mut Sink) {
     }
 }
 
-/// The resources a Kotlin file uses, the names it mentions after a dot, and the classes it
-/// declares.
+/// Java's `String.trim()`: everything up to and including U+0020 goes from both ends.
+pub fn java_trim(mut t: &[u8]) -> &[u8] {
+    while let [first, rest @ ..] = t {
+        if *first <= b' ' {
+            t = rest;
+        } else {
+            break;
+        }
+    }
+    while let [rest @ .., last] = t {
+        if *last <= b' ' {
+            t = rest;
+        } else {
+            break;
+        }
+    }
+    t
+}
+
+/// What a Gradle build script says about its module, as `GRADLE_*` facts: the plugins it applies
+/// (`id("…")`, `alias(libs.plugins.…)`, `kotlin("…")` inside `plugins { }`), the modules it
+/// depends on (`project(":x")`, `projects.x.y`), and literal SDK levels (`minSdk = 24`,
+/// `minSdkVersion(24)`, `targetSdk`, `compileSdk`), read from the syntax tree.
+pub(crate) fn collect_gradle(f: &KtFile, out: &mut Sink) {
+    let tree = f.tree;
+    let in_block = |n: u32, name: &[u8]| -> bool {
+        // Inside the lambda of a call named `name` (`plugins { … }`).
+        let mut p = tree.parent_of(n);
+        while let Some(a) = p {
+            if tree.k(a) == K::Call && crate::rules::psi::callee_name(f, a) == Some(name) && tree.child(a, K::LambdaArgument).is_some() {
+                return true;
+            }
+            p = tree.parent_of(a);
+        }
+        false
+    };
+    let first_string = |call: u32| -> Option<&[u8]> {
+        let arg = crate::rules::psi::value_args(f, call).next()?;
+        let e = crate::rules::psi::arg_expression(f, arg)?;
+        crate::rules::psi::plain_string(f, e)
+    };
+    let int_of = |e: u32| -> Option<u64> {
+        let e = crate::rules::psi::deparenthesize(f, e);
+        if tree.k(e) != K::IntConst {
+            return None;
+        }
+        std::str::from_utf8(f.text(e)).ok()?.replace('_', "").parse().ok()
+    };
+    const SDKS: [(&[u8], &[u8]); 6] =
+        [(b"minSdk", b"minSdk"), (b"minSdkVersion", b"minSdk"), (b"targetSdk", b"targetSdk"), (b"targetSdkVersion", b"targetSdk"), (b"compileSdk", b"compileSdk"), (b"compileSdkVersion", b"compileSdk")];
+    for n in 0..tree.len() {
+        match tree.k(n) {
+            K::Call => {
+                let Some(name) = crate::rules::psi::callee_name(f, n) else { continue };
+                match name {
+                    b"id" | b"kotlin" | b"alias" if in_block(n, b"plugins") && !applied_false(f, n) => {
+                        if name == b"alias" {
+                            if let Some(arg) = crate::rules::psi::value_args(f, n).next() {
+                                if let Some(e) = crate::rules::psi::arg_expression(f, arg) {
+                                    out.fact_as(CORE, core::GRADLE_PLUGIN, n, f.span(n).0, f.text(e), b"", b"", 0);
+                                }
+                            }
+                        } else if let Some(id) = first_string(n) {
+                            if name == b"kotlin" {
+                                let mut full = b"org.jetbrains.kotlin.".to_vec();
+                                full.extend_from_slice(id);
+                                out.fact_as(CORE, core::GRADLE_PLUGIN, n, f.span(n).0, &full, b"", b"", 0);
+                            } else {
+                                out.fact_as(CORE, core::GRADLE_PLUGIN, n, f.span(n).0, id, b"", b"", 0);
+                            }
+                        }
+                    }
+                    b"project" => {
+                        // configuration(project(":x")) inside `dependencies { }`.
+                        let Some(path) = first_string(n) else { continue };
+                        if !in_block(n, b"dependencies") {
+                            continue;
+                        }
+                        let conf = enclosing_call_name(f, n).unwrap_or(b"");
+                        out.fact_as(CORE, core::GRADLE_DEPENDENCY, n, f.span(n).0, conf, path, b"", 0);
+                    }
+                    _ => {
+                        if let Some(&(_, key)) = SDKS.iter().find(|(k, _)| *k == name) {
+                            if let Some(arg) = crate::rules::psi::value_args(f, n).next() {
+                                if let Some(v) = crate::rules::psi::arg_expression(f, arg).and_then(int_of) {
+                                    out.fact_as(CORE, core::GRADLE_SDK, n, f.span(n).0, key, b"", b"", v);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            K::Binary => {
+                // minSdk = 24
+                if f.op_kind(n) != T::Eq {
+                    continue;
+                }
+                let (Some(l), Some(r)) = (tree.first_child(n), tree.last_child(n)) else { continue };
+                let target = f.text(l);
+                if let Some(&(_, key)) = SDKS.iter().find(|(k, _)| *k == target) {
+                    if let Some(v) = int_of(r) {
+                        out.fact_as(CORE, core::GRADLE_SDK, n, f.span(n).0, key, b"", b"", v);
+                    } else if let Some(alias) = catalog_version_ref(f.text(r)) {
+                        // `libs.versions.x.get().toInt()`: resolved through the version catalog.
+                        out.fact_as(CORE, core::GRADLE_SDK, n, f.span(n).0, key, alias, b"", u64::MAX);
+                    }
+                }
+            }
+            K::DotQualified => {
+                // implementation(projects.core.ui): the type-safe project accessor.
+                if tree.parent_of(n).map(|p| tree.k(p)) == Some(K::DotQualified) {
+                    continue;
+                }
+                let text = f.text(n);
+                let Some(rest) = text.strip_prefix(b"projects.") else { continue };
+                if rest.iter().any(|&b| !(b.is_ascii_alphanumeric() || b == b'.' || b == b'_')) || !in_block(n, b"dependencies") {
+                    continue;
+                }
+                let conf = enclosing_call_name(f, n).unwrap_or(b"");
+                // `projects.coreUi` is `:core-ui`: camel case back to kebab case.
+                let mut path = Vec::with_capacity(rest.len() + 4);
+                for seg in rest.split(|&b| b == b'.') {
+                    path.push(b':');
+                    for &b in seg {
+                        if b.is_ascii_uppercase() {
+                            path.push(b'-');
+                            path.push(b.to_ascii_lowercase());
+                        } else {
+                            path.push(b);
+                        }
+                    }
+                }
+                out.fact_as(CORE, core::GRADLE_DEPENDENCY, n, f.span(n).0, conf, &path, b"", 0);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The catalog accessor of `libs.versions.x.y.get().toInt()` (`x.y`), if that is the text.
+fn catalog_version_ref(text: &[u8]) -> Option<&[u8]> {
+    let rest = text.strip_prefix(b"libs.versions.")?;
+    let rest = rest.strip_suffix(b".get().toInt()").or_else(|| rest.strip_suffix(b".get().toInteger()"))?;
+    rest.iter().all(|&b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_').then_some(rest)
+}
+
+/// `id("x") apply false` (also behind `version "1.0"`): declared, not applied to this module.
+fn applied_false(f: &KtFile, call: u32) -> bool {
+    let mut n = call;
+    while let Some(p) = f.tree.parent_of(n) {
+        if f.tree.k(p) != K::Binary {
+            return false;
+        }
+        if f.op_text(p) == b"apply" && f.tree.last_child(p).is_some_and(|r| f.text(r) == b"false") {
+            return true;
+        }
+        n = p;
+    }
+    false
+}
+
+/// The name of the call whose argument a node is (`implementation` of
+/// `implementation(project(":x"))`).
+fn enclosing_call_name<'a>(f: &KtFile<'a>, n: u32) -> Option<&'a [u8]> {
+    let mut p = f.tree.parent_of(n);
+    while let Some(a) = p {
+        match f.tree.k(a) {
+            K::Call => return crate::rules::psi::callee_name(f, a),
+            K::ValueArgument | K::ValueArgumentList | K::DotQualified => p = f.tree.parent_of(a),
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// The resources a Kotlin file uses, the names it mentions after a dot, the classes it declares
+/// and the names of everything it declares (`Project::declares`).
 pub(crate) fn collect_kt(f: &KtFile, out: &mut Sink) {
     let toks = f.toks();
     let n = toks.len();
@@ -396,6 +719,11 @@ pub(crate) fn collect_kt(f: &KtFile, out: &mut Sink) {
     let mut supers: Vec<u8> = Vec::new();
     for c in 0..tree.len() {
         let k = tree.k(c);
+        if matches!(k, K::Fun | K::Property | K::ValueParameter | K::TypeAlias | K::EnumEntry | K::DestructuringEntry | K::Class | K::ObjectDeclaration) {
+            if let Some(name) = f.name(c) {
+                out.declare(name, k == K::Fun);
+            }
+        }
         if k != K::Class && k != K::ObjectDeclaration {
             continue;
         }
@@ -510,6 +838,61 @@ mod tests {
         assert!(r.is_framework() && r.theme);
         assert!(parse_ref(b"@null").is_none());
         assert!(parse_ref(b"plain").is_none());
+    }
+
+    #[test]
+    fn resource_urls_as_lint_parses_them() {
+        // ResourceUrl.parse: type and package in either order, unknown types rejected.
+        let r = parse_ref(b"@string/a:b").unwrap();
+        assert_eq!((r.package, r.ty, r.name), (&b"a"[..], &b"string"[..], &b"b"[..]));
+        let r = parse_ref(b"@*android:string/ok").unwrap();
+        assert_eq!((r.package, r.ty, r.name), (&b"android"[..], &b"string"[..], &b"ok"[..]));
+        assert!(parse_ref(b"@foo/bar").is_none());
+        assert!(parse_ref(b"@styleable/x").is_none());
+        assert!(parse_ref(b"@empty").is_none());
+        assert_eq!(parse_ref(b"@string/a.b").unwrap().name, b"a.b");
+        assert!(parse_ref(b"@+string/x").unwrap().create);
+    }
+
+    #[test]
+    fn file_resource_names() {
+        assert_eq!(resource_name("a.b.png"), "a.b");
+        assert_eq!(resource_name("patch.9.png"), "patch");
+        assert_eq!(resource_name(".DS_Store"), ".DS_Store");
+        assert_eq!(resource_name("main.xml"), "main");
+    }
+
+    fn with_file(src: &str, f: impl FnOnce(&KtFile)) {
+        let mut ws = crate::kotlin::KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let kf = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        f(&kf);
+    }
+
+    #[test]
+    fn import_resolution_order() {
+        // Default imports.
+        with_file("package p\nval x = 1\n", |f| {
+            assert!(refers_to(f, b"println", "kotlin.io.println"));
+            assert!(refers_to_type(f, b"IntRange", "kotlin.ranges.IntRange"));
+            assert!(has_import(f, "kotlin.collections.listOf"));
+        });
+        // A star import wins over a default import for functions and constructors, not for a
+        // built-in type (measured with kotlinc 2.4).
+        with_file("package p\nimport foo.*\n", |f| {
+            assert!(refers_to(f, b"Pair", "foo.Pair"));
+            assert!(refers_to_type(f, b"Pair", "foo.Pair"));
+            assert!(!refers_to_type(f, b"IntRange", "foo.IntRange"));
+            assert!(refers_to_type(f, b"IntRange", "kotlin.ranges.IntRange"));
+        });
+        // An alias hides the declaration's own name from star, default and package scopes.
+        with_file("package a\nimport a.Foo as Bar\nimport kotlin.text.Regex as R\nimport a.*\n", |f| {
+            assert!(!refers_to(f, b"Foo", "a.Foo"));
+            assert!(refers_to(f, b"Bar", "a.Foo"));
+            assert!(!refers_to(f, b"Regex", "kotlin.text.Regex"));
+        });
+        // An explicit import of the same simple name from elsewhere rules it out.
+        with_file("package p\nimport x.println\n", |f| assert!(!refers_to(f, b"println", "kotlin.io.println")));
     }
 
     #[test]

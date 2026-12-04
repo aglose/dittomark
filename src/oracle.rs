@@ -20,12 +20,61 @@ pub struct Expected {
     pub severity: String,
 }
 
-fn attr<'a>(f: &XmlFile<'a>, e: u32, name: &[u8]) -> &'a str {
-    std::str::from_utf8(f.attr_str(e, name).unwrap_or(b"")).unwrap_or("")
+/// An attribute's value with its entity and character references decoded (detekt's and lint's
+/// writers use `&#xe9;`, `&#xA;` for what is not ASCII or not printable). A line break written
+/// as it is stays a line break: detekt's checkstyle writer puts a message's line breaks in the
+/// attribute raw, so the value is not normalised as an XML parser would.
+fn attr(f: &XmlFile, e: u32, name: &[u8]) -> String {
+    decode_refs(f.attr_str(e, name).unwrap_or(b""))
 }
 
-fn unescape(s: &str) -> String {
-    s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+/// `&lt;` `&gt;` `&quot;` `&apos;` `&amp;` and `&#N;` / `&#xH;` decoded; anything else kept.
+pub fn decode_refs(v: &[u8]) -> String {
+    let s = String::from_utf8_lossy(v);
+    if !s.contains('&') {
+        return s.into_owned();
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut rest: &str = &s;
+    while let Some(i) = rest.find('&') {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        let Some(end) = rest.find(';').filter(|&e| e <= 12) else {
+            out.push('&');
+            rest = &rest[1..];
+            continue;
+        };
+        let name = &rest[1..end];
+        let ch = match name {
+            "lt" => Some('<'),
+            "gt" => Some('>'),
+            "quot" => Some('"'),
+            "apos" => Some('\''),
+            "amp" => Some('&'),
+            _ => {
+                let n = if let Some(h) = name.strip_prefix("#x").or_else(|| name.strip_prefix("#X")) {
+                    u32::from_str_radix(h, 16).ok()
+                } else if let Some(d) = name.strip_prefix('#') {
+                    d.parse().ok()
+                } else {
+                    None
+                };
+                n.and_then(char::from_u32)
+            }
+        };
+        match ch {
+            Some(c) => {
+                out.push(c);
+                rest = &rest[end + 1..];
+            }
+            None => {
+                out.push('&');
+                rest = &rest[1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Normalise a path from a report to one relative to the root: strip the root if it is absolute,
@@ -64,16 +113,17 @@ pub fn read_detekt(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
     let mut file = String::new();
     for e in 0..doc.elems.len() as u32 {
         match f.name(e) {
-            b"file" => file = normalise(&unescape(attr(&f, e, b"name")), root, ""),
+            b"file" => file = normalise(&attr(&f, e, b"name"), root, ""),
             b"error" => {
                 let source = attr(&f, e, b"source");
+                let source = source.as_str();
                 out.push(Expected {
                     rule: source.rsplit('.').next().unwrap_or(source).to_string(),
                     file: file.clone(),
                     line: attr(&f, e, b"line").parse().unwrap_or(0),
                     col: attr(&f, e, b"column").parse().unwrap_or(0),
-                    msg: unescape(attr(&f, e, b"message")),
-                    severity: attr(&f, e, b"severity").to_string(),
+                    msg: attr(&f, e, b"message"),
+                    severity: attr(&f, e, b"severity"),
                 });
             }
             _ => {}
@@ -94,16 +144,16 @@ pub fn read_lint(path: &Path, root: &Path, base: &str) -> Result<Vec<Expected>, 
         if f.name(e) != b"issue" {
             continue;
         }
-        let id = attr(&f, e, b"id").to_string();
+        let id = attr(&f, e, b"id");
         // The first location is where the issue is reported; the rest are related places.
         if let Some(loc) = f.children(e).find(|&c| f.name(c) == b"location") {
             out.push(Expected {
                 rule: id,
-                file: normalise(&unescape(attr(&f, loc, b"file")), root, base),
+                file: normalise(&attr(&f, loc, b"file"), root, base),
                 line: attr(&f, loc, b"line").parse().unwrap_or(0),
                 col: attr(&f, loc, b"column").parse().unwrap_or(0),
-                msg: unescape(attr(&f, e, b"message")),
-                severity: attr(&f, e, b"severity").to_string(),
+                msg: attr(&f, e, b"message"),
+                severity: attr(&f, e, b"severity"),
             });
         }
     }
@@ -124,55 +174,83 @@ pub struct RuleParity {
     pub extra_examples: Vec<String>,
 }
 
+impl RuleParity {
+    /// Every finding matched, at the same column, with the same message.
+    pub fn exact(&self) -> bool {
+        self.missed == 0 && self.extra == 0 && self.same_col == self.both && self.same_msg == self.both
+    }
+}
+
 /// Compare a run with what the other tool reported. Only rules lintel implements and had switched
 /// on are compared, unless `all` is set, in which case every rule in the report is listed.
+///
+/// Findings are matched per (rule, file, line); a finding without a line (a whole file or folder)
+/// has line 0, as a report's `<location>` without one is read. On one line, pairs that agree on
+/// column and message are taken first, then those that agree on the column, then on the message,
+/// then the rest in order; so one wrong message among many findings at one place shows as one.
 pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, all: bool) -> BTreeMap<String, RuleParity> {
     let mut table: BTreeMap<String, RuleParity> = BTreeMap::new();
-    // (rule, file, line) -> columns still unmatched.
-    let mut want: HashMap<(&str, &str, u32), Vec<(u32, &str)>> = HashMap::new();
+    // (rule, file, line) -> (expected (col, msg), lintel's (col, msg))
+    type Side<'a> = Vec<(u32, &'a str)>;
+    let mut at: HashMap<(&str, &str, u32), (Side, Side)> = HashMap::new();
     for e in expected {
         if all || active(&e.rule) {
-            want.entry((e.rule.as_str(), e.file.as_str(), e.line)).or_default().push((e.col, e.msg.as_str()));
+            at.entry((e.rule.as_str(), e.file.as_str(), e.line)).or_default().0.push((e.col, e.msg.as_str()));
             table.entry(e.rule.clone()).or_default();
         }
     }
     for f in &run.findings {
         let id = run.metas[f.rule as usize].id;
         let file = run.files[f.file as usize].rel.as_str();
-        let entry = table.entry(id.to_string()).or_default();
-        match want.get_mut(&(id, file, f.line)) {
-            Some(cols) if !cols.is_empty() => {
-                // Prefer the expected finding with this column and message, then this column.
-                let at = cols
-                    .iter()
-                    .position(|&(c, m)| c == f.col && m == f.msg)
-                    .or_else(|| cols.iter().position(|&(c, _)| c == f.col));
-                if at.is_some() {
-                    entry.same_col += 1;
+        table.entry(id.to_string()).or_default();
+        at.entry((id, file, f.line)).or_default().1.push((f.col, f.msg.as_str()));
+    }
+    let mut keys: Vec<&(&str, &str, u32)> = at.keys().collect();
+    keys.sort();
+    for key in keys {
+        let (theirs, ours) = &at[key];
+        let (rule, file, line) = *key;
+        let entry = table.get_mut(rule).unwrap();
+        let mut t_used = vec![false; theirs.len()];
+        let mut o_used = vec![false; ours.len()];
+        let passes: [&dyn Fn(&(u32, &str), &(u32, &str)) -> bool; 4] =
+            [&|t, o| t.0 == o.0 && t.1 == o.1, &|t, o| t.0 == o.0, &|t, o| t.1 == o.1, &|_, _| true];
+        for pass in passes {
+            for (oi, o) in ours.iter().enumerate() {
+                if o_used[oi] {
+                    continue;
                 }
-                let (_, msg) = cols.swap_remove(at.unwrap_or(0));
-                if msg == f.msg {
-                    entry.same_msg += 1;
-                } else if entry.msg_examples.len() < 3 {
-                    entry.msg_examples.push(format!("{}:{}\n            theirs: {}\n            ours:   {}", file, f.line, msg, f.msg));
-                }
-                entry.both += 1;
-            }
-            _ => {
-                entry.extra += 1;
-                if entry.extra_examples.len() < 8 {
-                    entry.extra_examples.push(format!("{}:{}:{} {}", file, f.line, f.col, f.msg));
+                if let Some(ti) = (0..theirs.len()).find(|&ti| !t_used[ti] && pass(&theirs[ti], o)) {
+                    t_used[ti] = true;
+                    o_used[oi] = true;
+                    let t = &theirs[ti];
+                    entry.both += 1;
+                    if t.0 == o.0 {
+                        entry.same_col += 1;
+                    }
+                    if t.1 == o.1 {
+                        entry.same_msg += 1;
+                    } else if entry.msg_examples.len() < 3 {
+                        entry.msg_examples.push(format!("{}:{}\n            theirs: {}\n            ours:   {}", file, line, t.1, o.1));
+                    }
                 }
             }
         }
-    }
-    let mut left: Vec<(&(&str, &str, u32), &Vec<(u32, &str)>)> = want.iter().filter(|(_, v)| !v.is_empty()).collect();
-    left.sort();
-    for ((rule, file, line), cols) in left {
-        let entry = table.entry(rule.to_string()).or_default();
-        entry.missed += cols.len() as u32;
-        if entry.missed_examples.len() < 8 {
-            entry.missed_examples.push(format!("{}:{}:{} {}", file, line, cols[0].0, cols[0].1));
+        for (oi, o) in ours.iter().enumerate() {
+            if !o_used[oi] {
+                entry.extra += 1;
+                if entry.extra_examples.len() < 8 {
+                    entry.extra_examples.push(format!("{}:{}:{} {}", file, line, o.0, o.1));
+                }
+            }
+        }
+        for (ti, t) in theirs.iter().enumerate() {
+            if !t_used[ti] {
+                entry.missed += 1;
+                if entry.missed_examples.len() < 8 {
+                    entry.missed_examples.push(format!("{}:{}:{} {}", file, line, t.0, t.1));
+                }
+            }
         }
     }
     table

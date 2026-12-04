@@ -109,16 +109,7 @@ impl KtRule for Rule {
             Some(p) => f.span(p).0,
             None => tree.child(0, K::FileAnnotationList).map_or(0, |a| f.span(a).1),
         };
-        // The engine counts a byte-order mark as a column of the first line and detekt does not:
-        // on that line, report one character earlier.
-        let mut at = at as usize;
-        if bom > 0 && at > 0 && !f.src[..at].contains(&b'\n') {
-            at -= 1;
-            while at > 0 && (f.src[at] & 0xC0) == 0x80 {
-                at -= 1;
-            }
-        }
-        let at = at as u32;
+        // (The engine does not count a byte-order mark as a column, as detekt does not.)
         let name = f.path.rsplit(['/', '\\']).next().unwrap_or(f.path);
         out.at(0, at, format!("Expected license not found or incorrect in the file: {name}."));
     }

@@ -329,12 +329,13 @@ fn text_offset(f: &XmlFile, parent: u32, value: &[u8], p: usize, cdata: bool, be
         }
         extra_lines -= 1;
     }
+    // The engine's columns count UTF-16 units, as `column` does.
     while column > 0 && at < src.len() && src[at] != b'\n' {
+        column = column.saturating_sub(1 + (src[at] >= 0xF0) as usize);
         at += 1;
         while at < src.len() && (src[at] & 0xC0) == 0x80 {
             at += 1;
         }
-        column -= 1;
     }
     at as u32
 }

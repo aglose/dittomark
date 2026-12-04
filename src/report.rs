@@ -64,7 +64,12 @@ pub fn render(run: &Run, indices: Option<&[usize]>, format: Format) -> String {
             for &i in idx {
                 let f = &run.findings[i];
                 let m = run.metas[f.rule as usize];
-                let _ = writeln!(out, "{}:{}:{}: {}: {} [{}]", run.files[f.file as usize].rel, f.line, f.col, sev(run.severities[f.rule as usize]), f.msg, m.id);
+                // A finding about a whole file or folder has no line (lint's `Location.create(file)`).
+                if f.line == 0 {
+                    let _ = writeln!(out, "{}: {}: {} [{}]", run.files[f.file as usize].rel, sev(run.severity(f)), f.msg, m.id);
+                } else {
+                    let _ = writeln!(out, "{}:{}:{}: {}: {} [{}]", run.files[f.file as usize].rel, f.line, f.col, sev(run.severity(f)), f.msg, m.id);
+                }
             }
         }
         Format::Github => {
@@ -72,9 +77,13 @@ pub fn render(run: &Run, indices: Option<&[usize]>, format: Format) -> String {
             for &i in idx {
                 let f = &run.findings[i];
                 let m = run.metas[f.rule as usize];
-                let level = if run.severities[f.rule as usize] == Severity::Info { "notice" } else { sev(run.severities[f.rule as usize]) };
+                let level = if run.severity(f) == Severity::Info { "notice" } else { sev(run.severity(f)) };
                 let msg = f.msg.replace('%', "%25").replace('\r', "%0D").replace('\n', "%0A");
-                let _ = writeln!(out, "::{} file={},line={},col={},title={}::{}", level, run.files[f.file as usize].rel, f.line, f.col, m.id, msg);
+                if f.line == 0 {
+                    let _ = writeln!(out, "::{} file={},title={}::{}", level, run.files[f.file as usize].rel, m.id, msg);
+                } else {
+                    let _ = writeln!(out, "::{} file={},line={},col={},title={}::{}", level, run.files[f.file as usize].rel, f.line, f.col, m.id, msg);
+                }
             }
         }
         Format::Json => {
@@ -91,7 +100,7 @@ pub fn render(run: &Run, indices: Option<&[usize]>, format: Format) -> String {
                 out.push_str(match m.origin { Origin::Detekt => "detekt", Origin::Lint => "lint", Origin::Custom => "custom" });
                 out.push_str("\",\"file\":\"");
                 json_escape(&run.files[f.file as usize].rel, &mut out);
-                let _ = write!(out, "\",\"line\":{},\"col\":{},\"severity\":\"{}\",\"message\":\"", f.line, f.col, sev(run.severities[f.rule as usize]));
+                let _ = write!(out, "\",\"line\":{},\"col\":{},\"severity\":\"{}\",\"message\":\"", f.line, f.col, sev(run.severity(f)));
                 json_escape(&f.msg, &mut out);
                 out.push_str("\"}");
             }
@@ -115,11 +124,15 @@ pub fn render(run: &Run, indices: Option<&[usize]>, format: Format) -> String {
                 if n > 0 {
                     out.push(',');
                 }
-                let _ = write!(out, "\n{{\"ruleId\":\"{}\",\"level\":\"{}\",\"message\":{{\"text\":\"", m.id, sev(run.severities[f.rule as usize]));
+                let _ = write!(out, "\n{{\"ruleId\":\"{}\",\"level\":\"{}\",\"message\":{{\"text\":\"", m.id, sev(run.severity(f)));
                 json_escape(&f.msg, &mut out);
                 out.push_str("\"},\"locations\":[{\"physicalLocation\":{\"artifactLocation\":{\"uri\":\"");
                 json_escape(&run.files[f.file as usize].rel, &mut out);
-                let _ = write!(out, "\"}},\"region\":{{\"startLine\":{},\"startColumn\":{}}}}}}}]}}", f.line, f.col);
+                if f.line == 0 {
+                    out.push_str("\"}}}]}");
+                } else {
+                    let _ = write!(out, "\"}},\"region\":{{\"startLine\":{},\"startColumn\":{}}}}}}}]}}", f.line, f.col);
+                }
             }
             out.push_str("\n]}]}\n");
         }

@@ -57,8 +57,9 @@ pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, n
             run.severities.push(severity);
             (run.metas.len() - 1) as u16
         });
-        let line = e.line.max(1);
-        run.findings.push(Finding { rule, file, line, col: e.col.max(1), msg: e.msg, anchor: line_anchor(&text, line) });
+        // A location without a line (lint's `Location.create(file)`) stays a file-level finding.
+        let (line, col, anchor) = if e.line == 0 { (0, 0, 0) } else { (e.line, e.col.max(1), line_anchor(&text, e.line)) };
+        run.findings.push(Finding { rule, file, line, col, msg: e.msg, anchor, severity: None });
         added += 1;
     }
     let metas = run.metas.clone();

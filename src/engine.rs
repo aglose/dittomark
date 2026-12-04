@@ -13,7 +13,7 @@ use crate::glob::glob_match;
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::project::{Project, ProjectSink};
 use crate::rules::android;
-use crate::rules::{name_hash, FactBuf, IdHash, Origin, Registry, RuleMeta, Severity, Sink, Str, XmlKind};
+use crate::rules::{name_hash, FactBuf, IdHash, Origin, Registry, RuleMeta, Severity, Sink, Str, XmlKind, FILE_LEVEL};
 use crate::xml::{XmlDoc, XmlFile};
 use std::collections::HashMap;
 use std::io::Read;
@@ -24,11 +24,17 @@ use std::sync::{Condvar, Mutex};
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum FileKind {
     Kotlin,
-    /// A Gradle Kotlin script (`build.gradle.kts`, `settings.gradle.kts`).
+    /// A Kotlin script other than a Gradle one (`*.kts`): detekt rules only.
+    Script,
+    /// A Gradle Kotlin script (`build.gradle.kts`, `settings.gradle.kts`): lint's Gradle hooks, and
+    /// detekt rules as a script (detekt analyses every `.kts` under its input).
     Gradle,
     Xml(XmlKind),
     /// A resource that is not XML (an image, a font): it exists, and that is all lintel reads.
     Asset,
+    /// A resource folder (`res/values-fr`), empty or not, as lint's resource-folder scanners see
+    /// it; listed only when a project check runs. Findings about it have no line.
+    Dir,
 }
 
 pub struct SourceFile {
@@ -47,6 +53,8 @@ pub struct Finding {
     /// Hash of the reported line's text with its whitespace removed: what makes a finding
     /// recognisable in the baseline after the lines above it have moved.
     pub anchor: u32,
+    /// The finding's own severity, when it is not its rule's (lint's `Incident.overrideSeverity`).
+    pub severity: Option<Severity>,
 }
 
 #[derive(Default, Clone, Copy)]
@@ -133,6 +141,13 @@ pub struct Run {
     pub severities: Vec<Severity>,
 }
 
+impl Run {
+    /// A finding's severity: its own, else its rule's.
+    pub fn severity(&self, f: &Finding) -> Severity {
+        f.severity.unwrap_or(self.severities[f.rule as usize])
+    }
+}
+
 /// What listing the project's files found.
 pub struct Discovery {
     pub files: Vec<SourceFile>,
@@ -176,12 +191,25 @@ pub struct Engine {
     slow_ms: Option<u128>,
     /// The root as text, for `KtFile::root`.
     root_str: String,
+    /// Per rule: whether it is on in this run (what `is_enabled` answers).
+    enabled: Vec<bool>,
+    /// Options the rules found invalid while reading their configuration. detekt fails the run
+    /// on such a configuration; `lintel check` does too.
+    pub config_errors: Vec<String>,
 }
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
 impl Engine {
-    pub fn new(cfg: Config) -> Engine {
+    pub fn new(mut cfg: Config) -> Engine {
+        cfg.read_manifest_sdk();
+        // lint's command-line layout (a manifest at the root, no Gradle build): its projects have
+        // no test source folders, so `src/test/…` is an ordinary source folder there (the
+        // package `test.pkg` of lint's own tests lives in it).
+        let gradle_root = ["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"].iter().any(|n| cfg.root.join(n).is_file());
+        if !gradle_root && cfg.root.join("AndroidManifest.xml").is_file() {
+            cfg.lint_check_tests = true;
+        }
         let mut registry = Registry::all();
         // Custom rule packs; `Config` users load them once first (`custom::load`) to report errors.
         for p in &cfg.rule_packs {
@@ -192,11 +220,14 @@ impl Engine {
         }
         let metas = registry.metas();
         let states: Vec<RuleState> = metas.iter().map(|m| cfg.rule_state(m)).collect();
+        let enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
+        let mut config_errors = Vec::new();
         let kt_count = registry.kt.len();
         for (i, r) in registry.kt.iter_mut().enumerate() {
             if states[i].active {
-                let rc = cfg.rule_config(metas[i]);
+                let rc = cfg.rule_config(metas[i]).with_run(&metas, &enabled);
                 r.configure(&rc);
+                config_errors.extend(rc.take_errors());
             }
         }
         let mut issue_base = Vec::with_capacity(registry.checks.len());
@@ -208,8 +239,9 @@ impl Engine {
             let active = states[next..next + n].iter().any(|s| s.active);
             check_active.push(active);
             if active {
-                let rc = cfg.rule_config(metas[next]);
+                let rc = cfg.rule_config(metas[next]).with_issues(c.issues(), &enabled[next..next + n]).with_run(&metas, &enabled);
                 c.configure(&rc);
+                config_errors.extend(rc.take_errors());
             }
             next += n;
         }
@@ -248,6 +280,11 @@ impl Engine {
             }
             for &k in c.xml_kinds() {
                 xml_mask[i] |= 1 << k as u32;
+                // Interpolator files were `Other` before they had a kind: a check asking for
+                // `Other` still gets them.
+                if k == XmlKind::Other {
+                    xml_mask[i] |= 1 << XmlKind::Interpolator as u32;
+                }
             }
             if xml_mask[i] != 0 {
                 for &name in c.elements() {
@@ -309,6 +346,8 @@ impl Engine {
             rule_scope,
             slow_ms: std::env::var("LINTEL_SLOW_MS").ok().and_then(|v| v.parse().ok()),
             root_str,
+            enabled,
+            config_errors,
         }
     }
 
@@ -337,6 +376,9 @@ impl Engine {
             rel.push_str(name);
             if ft.is_dir() {
                 if !(name.starts_with('.') || SKIP_DIRS.contains(&name)) {
+                    if want_assets && is_res_folder(rel) && self.wanted(rel) {
+                        d.files.push(SourceFile { rel: rel.clone(), kind: FileKind::Dir });
+                    }
                     self.walk(&e.path(), rel, d, want_assets);
                 }
             } else {
@@ -468,6 +510,12 @@ impl Engine {
             rel.push_str(name);
             if ft.is_dir() {
                 if !(name.starts_with('.') || SKIP_DIRS.contains(&name)) {
+                    if want_assets && is_res_folder(&rel) && self.wanted(&rel) {
+                        batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel: rel.clone(), kind: FileKind::Dir }));
+                        if batch.len() == BATCH {
+                            found.push(Task::Files(std::mem::take(&mut batch)));
+                        }
+                    }
                     found.push(Task::Dir(rel));
                 }
                 continue;
@@ -534,7 +582,16 @@ impl Engine {
     /// Run the project checks, and put the findings in order.
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, stats: Stats, fact_bufs: Vec<FactBuf>) -> Run {
         if !self.project_checks.is_empty() {
-            let project = Project::build(&files, &modules, has_version_catalog, self.cfg.min_sdk, fact_bufs);
+            let mut project = Project::build(&files, &modules, has_version_catalog, self.cfg.min_sdk, fact_bufs);
+            project.min_sdk_known = self.cfg.min_sdk_known;
+            project.target_sdk = self.cfg.target_sdk;
+            project.read_gradle_model(&self.cfg.root);
+            if std::env::var_os("LINTEL_DEBUG_MODULES").is_some() {
+                for (i, m) in project.modules.iter().enumerate() {
+                    let mi = &project.module_info[i];
+                    eprintln!("{m:?} {:?} deps={:?} min={:?} target={:?} plugins={:?}", mi.kind, mi.dependencies.iter().map(|&d| &project.modules[d as usize]).collect::<Vec<_>>(), mi.min_sdk, mi.target_sdk, mi.plugins);
+                }
+            }
             findings.extend(self.finish(project));
         }
         let metas = self.metas.clone();
@@ -551,7 +608,13 @@ impl Engine {
         for &ci in &self.project_checks {
             let check = &self.registry.checks[ci as usize];
             project.owner = ci;
-            let mut sink = ProjectSink { issues: check.issues(), base: self.issue_base[ci as usize], bytes: project.bytes(), findings: Vec::new() };
+            let mut sink = ProjectSink {
+                issues: check.issues(),
+                base: self.issue_base[ci as usize],
+                bytes: project.bytes(),
+                findings: Vec::new(),
+                enabled: &self.enabled,
+            };
             check.finish(&project, &mut sink);
             for f in sink.findings {
                 let st = &self.states[f.rule as usize];
@@ -570,12 +633,22 @@ fn file_on(st: &RuleState, rel: &[u8]) -> bool {
     !st.excludes.iter().any(|g| glob_match(g.as_bytes(), rel)) && (st.includes.is_empty() || st.includes.iter().any(|g| glob_match(g.as_bytes(), rel)))
 }
 
+/// Whether a directory is a resource folder: a directory directly inside a `res` directory.
+fn is_res_folder(rel: &str) -> bool {
+    let mut parts = rel.rsplit('/');
+    parts.next();
+    parts.next() == Some("res")
+}
+
 fn classify(rel: &str, name: &str) -> Option<FileKind> {
     if name.ends_with(".kt") {
         return Some(FileKind::Kotlin);
     }
     if name.ends_with(".gradle.kts") {
         return Some(FileKind::Gradle);
+    }
+    if name.ends_with(".kts") {
+        return Some(FileKind::Script);
     }
     if name == "AndroidManifest.xml" {
         return Some(FileKind::Xml(XmlKind::Manifest));
@@ -589,8 +662,9 @@ fn classify(rel: &str, name: &str) -> Option<FileKind> {
         return None;
     }
     if !name.ends_with(".xml") {
-        // An image, a font, a raw file: a resource by its name alone.
-        return if name.starts_with('.') { None } else { Some(FileKind::Asset) };
+        // An image, a font, a raw file: a resource by its name alone. lint lists every file of
+        // a resource folder, dot-files (`.DS_Store`) included.
+        return Some(FileKind::Asset);
     }
     Some(FileKind::Xml(android::xml_kind_of(android::split_folder(dir).0)))
 }
@@ -621,7 +695,7 @@ impl<'e> Worker<'e> {
             path: String::new(),
             kt: KtWorkspace::default(),
             xml: XmlDoc::default(),
-            sink: Sink::new(),
+            sink: Sink { enabled: engine.states.iter().map(|s| s.active).collect(), ..Sink::new() },
             on: vec![false; engine.metas.len()],
             scope_on: vec![false; engine.scopes.len()],
             check_on: vec![false; engine.registry.checks.len()],
@@ -648,21 +722,27 @@ impl<'e> Worker<'e> {
     fn check_file(&mut self, id: u32, file: &SourceFile) {
         let e = self.engine;
         let collect = !e.project_checks.is_empty();
-        if file.kind == FileKind::Asset {
-            if collect {
-                let mut parts = file.rel.rsplit('/');
-                let name = parts.next().unwrap_or("");
-                let (ty, config) = android::split_folder(parts.next().unwrap_or(""));
-                let stem = name.split('.').next().unwrap_or(name);
-                let first = self.sink.facts.facts.len();
-                self.sink.fact_as(crate::rules::CORE, crate::project::core::RES_DEF, u32::MAX, 0, ty.as_bytes(), stem.as_bytes(), config.as_bytes(), crate::project::res_flags::FILE);
-                for f in &mut self.sink.facts.facts[first..] {
-                    f.file = id;
-                    f.line = 1;
-                    f.col = 1;
+        match file.kind {
+            FileKind::Dir => return,
+            FileKind::Asset => {
+                if collect {
+                    let mut parts = file.rel.rsplit('/');
+                    let name = parts.next().unwrap_or("");
+                    let (ty, config) = android::split_folder(parts.next().unwrap_or(""));
+                    let res_name = android::resource_name(name);
+                    let first = self.sink.facts.facts.len();
+                    self.sink.fact_as(crate::rules::CORE, crate::project::core::RES_DEF, u32::MAX, 0, ty.as_bytes(), res_name.as_bytes(), config.as_bytes(), crate::project::res_flags::FILE);
+                    // A file resource is the file as a whole: no line, no column (what lint's
+                    // `Location.create(file)` reports).
+                    for f in &mut self.sink.facts.facts[first..] {
+                        f.file = id;
+                        f.line = 0;
+                        f.col = 0;
+                    }
                 }
+                return;
             }
-            return;
+            _ => {}
         }
         self.path.clear();
         self.path.push_str(&e.cfg.root.to_string_lossy());
@@ -690,23 +770,37 @@ impl<'e> Worker<'e> {
         let first_fact = self.sink.facts.facts.len();
         let kt_count = e.registry.kt.len();
         match file.kind {
-            FileKind::Kotlin | FileKind::Gradle => {
-                self.kt.parse(&self.buf);
+            FileKind::Kotlin | FileKind::Script | FileKind::Gradle => {
+                // The Kotlin compiler reads a file with its line ends normalised to `\n` (PSI text
+                // has no `\r`); every position detekt or lint gives is in that text.
+                normalize_line_ends(&mut self.buf);
+                if file.kind == FileKind::Kotlin {
+                    self.kt.parse(&self.buf);
+                } else {
+                    self.kt.parse_script(&self.buf);
+                }
                 self.stats.lines += self.kt.lexed.line_count() as u64;
-                if self.kt.syntax_errors > 0 && file.kind == FileKind::Kotlin {
+                if self.kt.syntax_errors > 0 && file.kind != FileKind::Gradle {
                     self.stats.syntax_errors += self.kt.syntax_errors;
                     self.stats.files_with_syntax_errors += 1;
                 }
                 let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
                 let kinds = &self.kt.tree.kind;
-                if file.kind == FileKind::Kotlin {
-                    self.stats.kotlin_files += 1;
-                    for &r in &e.kt_active {
-                        if self.on[r as usize] {
-                            self.sink.rule = r;
-                            e.registry.kt[r as usize].file(&kf, &mut self.sink);
-                        }
+                match file.kind {
+                    FileKind::Kotlin => self.stats.kotlin_files += 1,
+                    FileKind::Script => self.stats.kotlin_files += 1,
+                    _ => self.stats.gradle_files += 1,
+                }
+                // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
+                for &r in &e.kt_active {
+                    if self.on[r as usize] {
+                        self.sink.rule = r;
+                        e.registry.kt[r as usize].file(&kf, &mut self.sink);
                     }
+                }
+                // lint's Kotlin source checks see the sources of a source set, not scripts.
+                let lint_kt = file.kind == FileKind::Kotlin;
+                if lint_kt {
                     for &ci in &e.kt_file_checks {
                         if self.check_on[ci as usize] {
                             enter(&mut self.sink, e, ci);
@@ -716,34 +810,30 @@ impl<'e> Worker<'e> {
                     if collect {
                         android::collect_kt(&kf, &mut self.sink);
                     }
-                    for n in 0..kinds.len() {
-                        let wanted = &e.dispatch[kinds[n] as usize];
-                        if wanted.is_empty() {
-                            continue;
-                        }
-                        for &slot in wanted {
-                            let slot = slot as usize;
-                            if slot < kt_count {
-                                if self.on[slot] {
-                                    self.sink.rule = slot as u16;
-                                    e.registry.kt[slot].node(&kf, n as u32, &mut self.sink);
-                                }
-                            } else if self.check_on[slot - kt_count] {
-                                let ci = (slot - kt_count) as u16;
-                                enter(&mut self.sink, e, ci);
-                                e.registry.checks[ci as usize].node(&kf, n as u32, &mut self.sink);
+                } else if file.kind == FileKind::Gradle && collect {
+                    android::collect_gradle(&kf, &mut self.sink);
+                }
+                let gradle = file.kind == FileKind::Gradle && e.any_gradle;
+                for n in 0..kinds.len() {
+                    let wanted = &e.dispatch[kinds[n] as usize];
+                    for &slot in wanted {
+                        let slot = slot as usize;
+                        if slot < kt_count {
+                            if self.on[slot] {
+                                self.sink.rule = slot as u16;
+                                e.registry.kt[slot].node(&kf, n as u32, &mut self.sink);
                             }
+                        } else if lint_kt && self.check_on[slot - kt_count] {
+                            let ci = (slot - kt_count) as u16;
+                            enter(&mut self.sink, e, ci);
+                            e.registry.checks[ci as usize].node(&kf, n as u32, &mut self.sink);
                         }
                     }
-                } else {
-                    self.stats.gradle_files += 1;
-                    if e.any_gradle {
-                        for n in 0..kinds.len() {
-                            for &ci in &e.gradle_dispatch[kinds[n] as usize] {
-                                if self.check_on[ci as usize] {
-                                    enter(&mut self.sink, e, ci);
-                                    e.registry.checks[ci as usize].gradle_node(&kf, n as u32, &mut self.sink);
-                                }
+                    if gradle {
+                        for &ci in &e.gradle_dispatch[kinds[n] as usize] {
+                            if self.check_on[ci as usize] {
+                                enter(&mut self.sink, e, ci);
+                                e.registry.checks[ci as usize].gradle_node(&kf, n as u32, &mut self.sink);
                             }
                         }
                     }
@@ -764,9 +854,13 @@ impl<'e> Worker<'e> {
                         {
                             continue;
                         }
-                        let (line, col) = self.kt.lexed.line_col(&self.buf, raw.off);
-                        let anchor = anchor_hash(&self.buf, &self.kt.lexed.line_starts, line);
-                        self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor });
+                        let (line, col) = match raw.line {
+                            0 => self.kt.lexed.line_col(&self.buf, raw.off),
+                            FILE_LEVEL => (0, 0),
+                            l => (l, raw.col),
+                        };
+                        let anchor = if line == 0 { 0 } else { anchor_hash(&self.buf, &self.kt.lexed.line_starts, line) };
+                        self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
                     }
                     for i in first_fact..self.sink.facts.facts.len() {
                         let (off, node) = {
@@ -794,25 +888,31 @@ impl<'e> Worker<'e> {
             }
             FileKind::Xml(kind) => {
                 self.stats.xml_files += 1;
-                self.xml.parse(&self.buf);
+                // Decoded as lint reads it (byte order mark, declared encoding), then parsed.
+                self.xml.parse_file(&mut self.buf);
                 self.stats.lines += self.xml.line_starts.len() as u64;
                 let xf = XmlFile { path: &file.rel, src: &self.buf, doc: &self.xml, kind };
                 let bit = 1u32 << kind as u32;
                 for ci in 0..self.check_on.len() {
                     self.check_on[ci] = self.check_on[ci] && e.xml_mask[ci] & bit != 0;
                 }
+                // lint's parser rejects a file that is not well-formed, and lint's XML checks see
+                // nothing in it: no element, no resource. Only checks that read the raw text
+                // (lint's whole-file scanners) still run.
+                let malformed = self.xml.errors > 0;
                 for &ci in &e.xml_file_checks {
-                    if self.check_on[ci as usize] {
+                    let check = &e.registry.checks[ci as usize];
+                    if self.check_on[ci as usize] && (!malformed || check.reads_raw_text()) {
                         enter(&mut self.sink, e, ci);
-                        e.registry.checks[ci as usize].xml_file(&xf, &mut self.sink);
+                        check.xml_file(&xf, &mut self.sink);
                     }
                 }
-                if collect {
+                if collect && !malformed {
                     android::collect_xml(&xf, &mut self.sink);
                 }
                 let any_elem = !(e.elem_map.is_empty() && e.elem_all.is_empty());
                 let any_attr = !(e.attr_map.is_empty() && e.attr_all.is_empty());
-                if any_elem || any_attr {
+                if (any_elem || any_attr) && !malformed {
                     for el in xf.elems() {
                         if any_elem {
                             for &ci in &e.elem_all {
@@ -858,9 +958,17 @@ impl<'e> Worker<'e> {
                     if raw.node != u32::MAX && xml_suppressed(&xf, raw.node, meta) {
                         continue;
                     }
-                    let (line, col) = self.xml.line_col(&self.buf, raw.off);
-                    let anchor = anchor_hash(&self.buf, &self.xml.line_starts, line);
-                    self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor });
+                    let (line, col) = match raw.line {
+                        0 => self.xml.line_col(&self.buf, raw.off),
+                        FILE_LEVEL => (0, 0),
+                        l => (l, raw.col),
+                    };
+                    let anchor = match raw.line {
+                        0 => anchor_hash(&self.buf, &self.xml.line_starts, self.xml.line_of(raw.off)),
+                        FILE_LEVEL => 0,
+                        l => anchor_hash(&self.buf, &self.xml.line_starts, l.min(self.xml.line_starts.len() as u32)),
+                    };
+                    self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
                 }
                 for i in first_fact..self.sink.facts.facts.len() {
                     let (off, node) = {
@@ -868,7 +976,7 @@ impl<'e> Worker<'e> {
                         (f.off, f.node)
                     };
                     let (line, col) = self.xml.line_col(&self.buf, off);
-                    let anchor = anchor_hash(&self.buf, &self.xml.line_starts, line);
+                    let anchor = anchor_hash(&self.buf, &self.xml.line_starts, self.xml.line_of(off));
                     let mut ignore = Str::default();
                     if node != u32::MAX {
                         self.ignore.clear();
@@ -885,9 +993,31 @@ impl<'e> Worker<'e> {
                     f.ignore = ignore;
                 }
             }
-            FileKind::Asset => {}
+            FileKind::Asset | FileKind::Dir => {}
         }
     }
+}
+
+/// `\r\n` and a lone `\r` become `\n`, in place, as the Kotlin compiler reads a file (only when the
+/// file has a `\r` at all: one fast scan otherwise, no allocation either way).
+pub fn normalize_line_ends(buf: &mut Vec<u8>) {
+    let Some(first) = buf.iter().position(|&b| b == b'\r') else { return };
+    let mut w = first;
+    let mut r = first;
+    let n = buf.len();
+    while r < n {
+        let b = buf[r];
+        if b == b'\r' {
+            buf[w] = b'\n';
+            w += 1;
+            r += if r + 1 < n && buf[r + 1] == b'\n' { 2 } else { 1 };
+        } else {
+            buf[w] = b;
+            w += 1;
+            r += 1;
+        }
+    }
+    buf.truncate(w);
 }
 
 /// Read a whole file into a reused buffer with as few system calls as the file allows: open,
@@ -991,26 +1121,58 @@ fn annotations_around(f: &KtFile, node: u32, mut each: impl FnMut(u32, u32) -> b
     }
 }
 
-fn is_suppress_annotation(name: &[u8]) -> bool {
-    name == b"Suppress" || name == b"SuppressWarnings" || name == b"SuppressLint"
+/// Whether an annotation entry is one that suppresses findings of a rule of this origin. detekt
+/// takes the annotation's type as written, `Suppress` or `SuppressWarnings` (not `kotlin.Suppress`,
+/// not `SuppressLint`); lint takes `SuppressLint`, `Suppress` and `SuppressWarnings` by simple name.
+fn is_suppress_annotation(f: &KtFile, a: u32, origin: Origin) -> bool {
+    match origin {
+        // A pack's rules are suppressed as detekt's are.
+        Origin::Detekt | Origin::Custom => {
+            let written = match f.tree.child(a, K::TypeReference) {
+                Some(t) => f.text(t),
+                None => f.annotation_name(a),
+            };
+            written == b"Suppress" || written == b"SuppressWarnings"
+        }
+        Origin::Lint => {
+            let name = f.annotation_name(a);
+            name == b"Suppress" || name == b"SuppressWarnings" || name == b"SuppressLint"
+        }
+    }
 }
 
 /// Whether an annotation or a configured `ignoreAnnotated` / `ignoreFunction` silences a finding
 /// about `node`.
 fn kt_suppressed(f: &KtFile, node: u32, meta: &RuleMeta, st: &RuleState, suppressions: bool) -> bool {
     let tree = f.tree;
+    // detekt never suppresses ForbiddenSuppress by annotation (`isForbiddenSuppressById`): not
+    // by its id, its rule set or `all`.
+    let by_annotation = suppressions && !(meta.origin == Origin::Detekt && meta.id == "ForbiddenSuppress");
     if annotations_around(f, node, |a, _| {
-        let name = f.annotation_name(a);
-        if suppressions && is_suppress_annotation(name) {
+        if by_annotation && is_suppress_annotation(f, a, meta.origin) {
             if let Some(args) = tree.child(a, K::ValueArgumentList) {
-                for s in tree.descendants(args) {
-                    if tree.k(s) == K::LiteralStringEntry && suppresses(f.text(s), meta) {
-                        return true;
+                if meta.origin == Origin::Detekt {
+                    // detekt takes each argument's expression as written, quotes removed:
+                    // `["X"]`, `arrayOf("X")` and `"X" + "Y"` name nothing.
+                    for arg in tree.children(args) {
+                        if tree.k(arg) != K::ValueArgument {
+                            continue;
+                        }
+                        let Some(e) = tree.children(arg).filter(|&c| tree.k(c) != K::ValueArgumentName).last() else { continue };
+                        if detekt_suppresses(f.text(e), meta, &st.aliases) {
+                            return true;
+                        }
+                    }
+                } else {
+                    for s in tree.descendants(args) {
+                        if tree.k(s) == K::LiteralStringEntry && suppresses(f.text(s), meta, st) {
+                            return true;
+                        }
                     }
                 }
             }
         }
-        !st.ignore_annotated.is_empty() && st.ignore_annotated.iter().any(|w| annotation_matches(w, name))
+        !st.ignore_annotated.is_empty() && st.ignore_annotated.iter().any(|w| annotation_matches(w, f.annotation_name(a)))
     }) {
         return true;
     }
@@ -1034,7 +1196,7 @@ fn kt_suppressed(f: &KtFile, node: u32, meta: &RuleMeta, st: &RuleState, suppres
 fn kt_suppress_ids(f: &KtFile, node: u32, out: &mut Vec<u8>) {
     let tree = f.tree;
     annotations_around(f, node, |a, _| {
-        if is_suppress_annotation(f.annotation_name(a)) {
+        if is_suppress_annotation(f, a, Origin::Lint) {
             if let Some(args) = tree.child(a, K::ValueArgumentList) {
                 for s in tree.descendants(args) {
                     if tree.k(s) == K::LiteralStringEntry {
@@ -1060,30 +1222,98 @@ fn annotation_matches(wanted: &str, name: &[u8]) -> bool {
 }
 
 /// Whether one string in a `@Suppress(...)` names this rule.
-fn suppresses(arg: &[u8], meta: &RuleMeta) -> bool {
-    let arg = std::str::from_utf8(arg).unwrap_or("");
-    let bare = arg.strip_prefix("detekt:").or_else(|| arg.strip_prefix("detekt.")).unwrap_or(arg);
-    if bare.eq_ignore_ascii_case("all") {
-        return true;
-    }
+fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
     match meta.origin {
-        Origin::Detekt => bare == meta.id || bare == meta.set || meta.aliases.contains(&bare),
-        Origin::Custom => bare == meta.id || bare == meta.set,
-        Origin::Lint => arg == meta.id || arg.strip_prefix("AndroidLint") == Some(meta.id) || meta.aliases.contains(&arg),
+        Origin::Detekt => detekt_suppresses(arg, meta, &st.aliases),
+        // A pack's rules are suppressed as detekt's are: by id, by the pack's name, or `all`.
+        Origin::Custom => detekt_suppresses(arg, meta, &[]),
+        Origin::Lint => lint_suppresses(arg, meta),
     }
 }
 
-/// `tools:ignore="A,B"` on the element or one around it.
+/// detekt's `isSuppressedBy`: every `detekt.` / `detekt:` (any case) and every `"` is removed from
+/// the argument's text, which must then be the rule's id, `ALL`, `all` or `All`, its rule set, `set.Id`, `set:Id`, or
+/// one of the aliases the configuration gives the rule.
+fn detekt_suppresses(arg: &[u8], meta: &RuleMeta, aliases: &[String]) -> bool {
+    let mut buf = [0u8; 128];
+    let mut len = 0;
+    let mut i = 0;
+    while i < arg.len() {
+        if i + 7 <= arg.len() && arg[i..i + 6].eq_ignore_ascii_case(b"detekt") && (arg[i + 6] == b'.' || arg[i + 6] == b':') {
+            i += 7;
+            continue;
+        }
+        if arg[i] == b'"' {
+            i += 1;
+            continue;
+        }
+        if len == buf.len() {
+            return false;
+        }
+        buf[len] = arg[i];
+        len += 1;
+        i += 1;
+    }
+    let s = &buf[..len];
+    let (id, set) = (meta.id.as_bytes(), meta.set.as_bytes());
+    if s == id || s == b"ALL" || s == b"all" || s == b"All" || s == set {
+        return true;
+    }
+    if s.len() == set.len() + 1 + id.len() && s.starts_with(set) && s.ends_with(id) && (s[set.len()] == b'.' || s[set.len()] == b':') {
+        return true;
+    }
+    aliases.iter().any(|a| a.as_bytes() == s)
+}
+
+/// The names lint suppresses an issue by (`LintDriver.isSuppressed`): its id, its aliases, its
+/// category's name, and the full names of its category and the categories above it.
+fn lint_names(meta: &RuleMeta, mut each: impl FnMut(&str) -> bool) -> bool {
+    if each(meta.id) || meta.aliases.iter().any(|a| each(a)) {
+        return true;
+    }
+    let set = meta.set;
+    if set.is_empty() {
+        return false;
+    }
+    if let Some(i) = set.rfind(':') {
+        if each(&set[i + 1..]) {
+            return true;
+        }
+    }
+    // "Usability:Typography", then "Usability".
+    let mut full = set;
+    loop {
+        if each(full) {
+            return true;
+        }
+        match full.rfind(':') {
+            Some(i) => full = &full[..i],
+            None => return false,
+        }
+    }
+}
+
+/// Whether a lint suppression list (`tools:ignore`, `@SuppressLint`) names this issue.
+fn lint_suppresses(list: &[u8], meta: &RuleMeta) -> bool {
+    lint_names(meta, |name| crate::xml::suppress_list_matches(list, name))
+}
+
+/// `tools:ignore` (by the tools namespace, whatever its prefix) or a `<!--suppress -->` comment on
+/// the element or one around it.
 fn xml_suppressed(f: &XmlFile, elem: u32, meta: &RuleMeta) -> bool {
     let mut e = Some(elem);
     while let Some(el) = e {
         if (el as usize) >= f.doc.elems.len() {
             return false;
         }
-        if let Some(v) = f.attr_str(el, b"tools:ignore") {
-            for part in v.split(|&b| b == b',') {
-                let part = std::str::from_utf8(part).unwrap_or("").trim();
-                if part == meta.id || part.eq_ignore_ascii_case("all") {
+        if let Some(a) = f.tools_attr(el, b"ignore") {
+            if lint_suppresses(&f.value(a), meta) {
+                return true;
+            }
+        }
+        if f.doc.has_suppress_comment {
+            if let Some(dir) = f.suppress_directive(el) {
+                if lint_names(meta, |n| crate::xml::directive_names(dir, n)) || crate::xml::directive_names(dir, "all") {
                     return true;
                 }
             }
@@ -1093,24 +1323,125 @@ fn xml_suppressed(f: &XmlFile, elem: u32, meta: &RuleMeta) -> bool {
     false
 }
 
-/// Every id in a `tools:ignore` on an element or one around it, comma-separated.
+/// Every id in a `tools:ignore` on an element or one around it, comma-separated (a value with no
+/// comma as it is, others' parts trimmed); a `<!--suppress -->` directive as one entry `!text`,
+/// its commas turned into spaces (see `fact_suppressed`).
 fn xml_ignore_ids(f: &XmlFile, elem: u32, out: &mut Vec<u8>) {
     let mut e = Some(elem);
     while let Some(el) = e {
         if (el as usize) >= f.doc.elems.len() {
             return;
         }
-        if let Some(v) = f.attr_str(el, b"tools:ignore") {
+        if let Some(a) = f.tools_attr(el, b"ignore") {
+            let v = f.value(a);
+            let whole = !v.contains(&b',');
             for part in v.split(|&b| b == b',') {
-                let part = std::str::from_utf8(part).unwrap_or("").trim();
+                let part = if whole { part } else { trim_ascii(part) };
                 if !part.is_empty() {
                     if !out.is_empty() {
                         out.push(b',');
                     }
-                    out.extend_from_slice(part.as_bytes());
+                    out.extend_from_slice(part);
                 }
             }
         }
+        if f.doc.has_suppress_comment {
+            if let Some(dir) = f.suppress_directive(el) {
+                if !out.is_empty() {
+                    out.push(b',');
+                }
+                out.push(b'!');
+                out.extend(dir.iter().map(|&b| if b == b',' { b' ' } else { b }));
+            }
+        }
         e = f.parent(el);
+    }
+}
+
+fn trim_ascii(mut p: &[u8]) -> &[u8] {
+    while let [f, rest @ ..] = p {
+        if f.is_ascii_whitespace() || *f == 0x0B {
+            p = rest;
+        } else {
+            break;
+        }
+    }
+    while let [rest @ .., l] = p {
+        if l.is_ascii_whitespace() || *l == 0x0B {
+            p = rest;
+        } else {
+            break;
+        }
+    }
+    p
+}
+
+/// Whether the suppressions noted at a fact (`Fact::ignore`: comma-separated ids from
+/// `tools:ignore` or `@Suppress`/`@SuppressLint`, and `!`-prefixed `<!--suppress -->` directives)
+/// silence an issue, matched as lint matches them.
+pub(crate) fn fact_suppressed(ignore: &[u8], meta: &RuleMeta) -> bool {
+    !ignore.is_empty()
+        && ignore.split(|&b| b == b',').any(|part| match part.strip_prefix(b"!") {
+            Some(dir) => lint_names(meta, |n| crate::xml::directive_names(dir, n)) || crate::xml::directive_names(dir, "all"),
+            None => lint_suppresses(part, meta),
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::rules::Severity;
+
+    #[test]
+    fn line_ends_normalised_in_place() {
+        let mut b = b"a\r\nb\rc\n\r".to_vec();
+        normalize_line_ends(&mut b);
+        assert_eq!(b, b"a\nb\nc\n\n");
+        let mut b = b"no cr\n".to_vec();
+        normalize_line_ends(&mut b);
+        assert_eq!(b, b"no cr\n");
+    }
+
+    static META: RuleMeta = RuleMeta {
+        id: "VariableNaming",
+        origin: Origin::Detekt,
+        set: "naming",
+        default_active: true,
+        severity: Severity::Warning,
+        default_excludes: &[],
+        aliases: &[],
+    };
+
+    #[test]
+    fn detekt_suppression_ids() {
+        let al = vec!["PropertyName".to_string()];
+        for yes in ["\"VariableNaming\"", "\"naming:VariableNaming\"", "\"detekt.naming.VariableNaming\"", "\"DETEKT:VariableNaming\"", "\"All\"", "\"naming\"", "\"PropertyName\"", "\"\"\"VariableNaming\"\"\""] {
+            assert!(detekt_suppresses(yes.as_bytes(), &META, &al), "{yes}");
+        }
+        for no in ["\"aLL\"", "\"naming:PropertyName\"", "[\"VariableNaming\"]", "\"Variable\" + \"Naming\"", "arrayOf(\"VariableNaming\")"] {
+            assert!(!detekt_suppresses(no.as_bytes(), &META, &al), "{no}");
+        }
+    }
+
+    static LINT: RuleMeta = RuleMeta {
+        id: "TypographyQuotes",
+        origin: Origin::Lint,
+        set: "Usability:Typography",
+        default_active: true,
+        severity: Severity::Warning,
+        default_excludes: &[],
+        aliases: &["OldQuotes"],
+    };
+
+    #[test]
+    fn lint_suppression_names() {
+        for yes in ["TypographyQuotes", "typographyquotes", "all", "AndroidLintTypographyQuotes", "OldQuotes", "Typography", "Usability:Typography", "Usability", "A, TypographyQuotes"] {
+            assert!(lint_suppresses(yes.as_bytes(), &LINT), "{yes}");
+        }
+        for no in [" TypographyQuotes", "Typo", "Correctness"] {
+            assert!(!lint_suppresses(no.as_bytes(), &LINT), "{no}");
+        }
+        assert!(fact_suppressed(b"Foo,!HardcodedText TypographyQuotes", &LINT));
+        assert!(!fact_suppressed(b"Foo,!HardcodedText", &LINT));
     }
 }

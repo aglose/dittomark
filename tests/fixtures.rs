@@ -4,6 +4,10 @@
 //!
 //! - `tests/fixtures/detekt/<RuleId>[-<variant>]/`: Kotlin files, an optional `config.yml`.
 //! - `tests/fixtures/lint/<module>/<case>/`: a project in lint's command-line layout.
+//!
+//! A fixture may carry a `lintel.toml` with the settings its real-tool run had (lint's
+//! `check-test-sources`, a `[lint] config = "lint.xml"`, SDK levels): one `expected.xml` per case,
+//! the case's options beside it.
 
 use lintel::config::Config;
 use lintel::engine::Engine;
@@ -21,18 +25,28 @@ fn dirs(p: &Path) -> Vec<PathBuf> {
 
 /// Run one fixture; the differences, if any, as text.
 fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> Option<String> {
-    let mut cfg = Config::new(root.to_path_buf());
+    // A case's own settings (`lintel.toml`: lint's `check-test-sources`, a `lint.xml`, SDK levels)
+    // stand for the options its real-tool command line was run with.
+    let toml = root.join("lintel.toml");
+    let mut cfg = if toml.is_file() { Config::load(root.to_path_buf(), &toml).unwrap() } else { Config::new(root.to_path_buf()) };
     cfg.only = only;
-    cfg.exclude = vec!["expected.xml".into()];
+    cfg.exclude.push("expected.xml".into());
+    cfg.exclude.push("lintel.toml".into());
     if detekt {
         cfg.detekt_all_rules = true;
         let yml = root.join("config.yml");
         if yml.is_file() {
             cfg.detekt = lintel::yaml::parse(&std::fs::read_to_string(yml).unwrap());
+            // detekt was run with `--config config.yml` and without
+            // `--build-upon-default-config`: only that file's rules and settings exist.
+            cfg.detekt_defaults = false;
         }
     }
     if let Some(sdk) = min_sdk {
-        cfg.min_sdk = sdk;
+        if !cfg.min_sdk_known {
+            cfg.min_sdk = sdk;
+            cfg.min_sdk_known = true;
+        }
     }
     let expected_path = root.join("expected.xml");
     let expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, "") }.ok()?;
@@ -42,7 +56,7 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
     let table = oracle::compare(&run, &expected, &active, false);
     let mut out = String::new();
     for (rule, p) in &table {
-        if p.missed != 0 || p.extra != 0 || p.same_col != p.both || p.same_msg != p.both {
+        if !p.exact() {
             out.push_str(&format!(
                 "  {rule}: both {} missed {} extra {} col ok {} msg ok {}\n",
                 p.both, p.missed, p.extra, p.same_col, p.same_msg

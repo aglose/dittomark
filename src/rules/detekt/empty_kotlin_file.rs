@@ -14,7 +14,7 @@ pub static META: RuleMeta = RuleMeta {
     default_active: true,
     severity: Severity::Error,
     default_excludes: &[],
-    aliases: &["EmptyKtFile"],
+    aliases: &[],
 };
 
 #[derive(Default)]

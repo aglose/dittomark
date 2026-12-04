@@ -6,8 +6,8 @@
 //! facts are joined and sorted, and each project check reads the ones it needs. The cost is the
 //! size of the facts, not of the project.
 
-use crate::engine::{Finding, SourceFile};
-use crate::rules::{Fact, FactBuf, IdHash, RuleMeta, Str, CORE};
+use crate::engine::{FileKind, Finding, SourceFile};
+use crate::rules::{Fact, FactBuf, IdHash, RuleMeta, Severity, Str, CORE};
 use std::collections::HashSet;
 
 /// Tags of the shared facts (owner `CORE`).
@@ -21,7 +21,19 @@ pub mod core {
     /// A class, interface or object is declared: `a` its fully qualified name, `b` its simple
     /// name, `c` the simple names of its supertypes, comma-separated; `n` is `ClassFlags`.
     pub const CLASS: u16 = 3;
+    /// A Gradle build script applies a plugin: `a` its id (`com.android.application`), or, for
+    /// `alias(libs.plugins.x.y)`, `libs.plugins.x.y` (`Project::modules_info` resolves it).
+    pub const GRADLE_PLUGIN: u16 = 4;
+    /// A Gradle build script depends on another module: `a` the configuration (`implementation`,
+    /// `api`, …), `b` the project path (`:core:ui`; a type-safe accessor `projects.core.ui` too).
+    pub const GRADLE_DEPENDENCY: u16 = 5;
+    /// A Gradle build script states an SDK level with a literal: `a` is `minSdk`, `targetSdk` or
+    /// `compileSdk`, `n` the level.
+    pub const GRADLE_SDK: u16 = 6;
 }
+
+/// Salt of `FactBuf::declared` entries for functions (`Project::declares_function`).
+pub(crate) const FUN_SALT: u64 = 0x9e37_79b9_7f4a_7c15;
 
 /// Bits of a `RES_DEF` fact's `n`.
 pub mod res_flags {
@@ -53,8 +65,19 @@ pub struct Project<'a> {
     pub modules: &'a [String],
     /// Whether the project has a Gradle version catalog (`gradle/libs.versions.toml`).
     pub has_version_catalog: bool,
+    /// lint's minSdkVersion (1 when not stated: `min_sdk_known`).
     pub min_sdk: u32,
+    pub min_sdk_known: bool,
+    /// The stated targetSdkVersion, if any (configuration, `--target-sdk`, root manifest).
+    pub target_sdk: Option<u32>,
+    /// Per module (index as in `modules`), what its Gradle build says: see `ModuleInfo`.
+    pub module_info: Vec<ModuleInfo>,
+    /// lint's command-line layout: the root's `project.properties` says `android.library=true`.
+    pub android_library: bool,
     facts: Vec<Fact>,
+    declared: HashSet<u64, IdHash>,
+    /// Per file: its rank in lint's visiting order (`lint_rank`).
+    rank: Vec<u32>,
     bytes: Vec<u8>,
     mentions: HashSet<u64, IdHash>,
     file_module: Vec<u32>,
@@ -68,6 +91,7 @@ impl<'a> Project<'a> {
         let mut facts = Vec::with_capacity(total);
         let mut bytes = Vec::with_capacity(total_bytes);
         let mut mentions: HashSet<u64, IdHash> = HashSet::default();
+        let mut declared: HashSet<u64, IdHash> = HashSet::default();
         for b in bufs {
             let base = bytes.len() as u32;
             bytes.extend_from_slice(&b.bytes);
@@ -83,11 +107,163 @@ impl<'a> Project<'a> {
             } else {
                 mentions.extend(b.mentions);
             }
+            if declared.is_empty() {
+                declared = b.declared;
+            } else {
+                declared.extend(b.declared);
+            }
         }
-        // Sorted, so that what a check sees does not depend on which thread saw which file.
-        facts.sort_unstable_by_key(|f| (f.owner, f.tag, f.file, f.off));
-        let file_module = files.iter().map(|f| module_of(modules, &f.rel)).collect();
-        Project { files, modules, has_version_catalog, min_sdk, facts, bytes, mentions, file_module, owner: 0 }
+        // Sorted, so that what a check sees does not depend on which thread saw which file. The
+        // sort is stable: facts of one file at one offset keep the order they were noted in (one
+        // thread notes a whole file's facts, in order).
+        facts.sort_by_key(|f| (f.owner, f.tag, f.file, f.off));
+        let file_module: Vec<u32> = files.iter().map(|f| module_of(modules, &f.rel)).collect();
+        let rank = lint_ranks(files, modules, &file_module);
+        Project {
+            files,
+            modules,
+            has_version_catalog,
+            min_sdk,
+            min_sdk_known: false,
+            target_sdk: None,
+            module_info: modules.iter().map(|_| ModuleInfo::default()).collect(),
+            android_library: false,
+            facts,
+            declared,
+            rank,
+            bytes,
+            mentions,
+            file_module,
+            owner: 0,
+        }
+    }
+
+    /// Read what each module's Gradle build says (from the `GRADLE_*` facts its build script left)
+    /// into `module_info`; `root` is where `gradle/libs.versions.toml` is looked for.
+    pub(crate) fn read_gradle_model(&mut self, root: &std::path::Path) {
+        let catalog = if self.has_version_catalog { std::fs::read_to_string(root.join("gradle/libs.versions.toml")).unwrap_or_default() } else { String::new() };
+        let mut info: Vec<ModuleInfo> = self.modules.iter().map(|_| ModuleInfo::default()).collect();
+        for f in self.core(core::GRADLE_PLUGIN) {
+            let m = self.module(f.file);
+            if m == u32::MAX || !self.path(f.file).ends_with("build.gradle.kts") {
+                continue;
+            }
+            let mut id = self.str(f.a).to_string();
+            if let Some(alias) = id.strip_prefix("libs.plugins.") {
+                id = catalog_plugin(&catalog, alias).unwrap_or(id.clone());
+            }
+            let mi = &mut info[m as usize];
+            match id.as_str() {
+                "com.android.application" => mi.kind = ModuleKind::Application,
+                "com.android.library" | "com.android.kotlin.multiplatform.library" | "com.android.dynamic-feature" if mi.kind != ModuleKind::Application => mi.kind = ModuleKind::Library,
+                _ => {}
+            }
+            mi.plugins.push(id);
+        }
+        for f in self.core(core::GRADLE_DEPENDENCY) {
+            let m = self.module(f.file);
+            if m == u32::MAX {
+                continue;
+            }
+            // `:core:ui` is the directory `core/ui` (unless settings.gradle.kts moves it, which
+            // lintel does not read).
+            let dir = self.str(f.b).trim_start_matches(':').replace(':', "/");
+            if let Ok(d) = self.modules.binary_search_by(|x| x.as_str().cmp(dir.as_str())) {
+                let deps = &mut info[m as usize].dependencies;
+                if d as u32 != m && !deps.contains(&(d as u32)) {
+                    deps.push(d as u32);
+                }
+            }
+        }
+        for f in self.core(core::GRADLE_SDK) {
+            let m = self.module(f.file);
+            if m == u32::MAX {
+                continue;
+            }
+            let level = if f.n == u64::MAX {
+                // `libs.versions.x.get().toInt()`.
+                match catalog_entry(&catalog, "[versions]", self.str(f.b)).and_then(|v| v.trim_matches('"').parse().ok()) {
+                    Some(v) => v,
+                    None => continue,
+                }
+            } else {
+                f.n as u32
+            };
+            let mi = &mut info[m as usize];
+            match self.str(f.a) {
+                "minSdk" => mi.min_sdk = Some(level),
+                "targetSdk" => mi.target_sdk = Some(level),
+                "compileSdk" => mi.compile_sdk = Some(level),
+                _ => {}
+            }
+        }
+        self.module_info = info;
+        // A project without Gradle says what it is in `project.properties` (Eclipse/ADT style).
+        if let Ok(props) = std::fs::read_to_string(root.join("project.properties")) {
+            self.android_library = props.lines().any(|l| {
+                let l = l.trim();
+                l.strip_prefix("android.library").map(|r| r.trim_start().strip_prefix('=').map(|v| v.trim() == "true")) == Some(Some(true))
+            });
+        }
+    }
+
+    /// Whether a file is in a test source set (`src/test/`, `src/androidTest/`, …), which lint
+    /// does not analyse unless `checkTestSources` is on. Files there are still listed (a
+    /// project check sees every file); a check that must not count them asks this.
+    pub fn in_test_sources(&self, file: u32) -> bool {
+        let rel = self.files[file as usize].rel.as_bytes();
+        crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), rel))
+    }
+
+    /// Whether Kotlin code in the project declares something by this name: a class, object,
+    /// function, property, parameter, type alias or enum entry. Never wrong when it says no.
+    pub fn declares(&self, name: &[u8]) -> bool {
+        self.declared.contains(&crate::rules::name_hash(name))
+    }
+
+    /// Whether Kotlin code in the project declares a function by this name.
+    pub fn declares_function(&self, name: &[u8]) -> bool {
+        self.declared.contains(&(crate::rules::name_hash(name) ^ FUN_SALT))
+    }
+
+    /// A file's rank in the order lint visits files (smaller first): module by module; within a
+    /// module, source set by source set (`main` first, as the build model lists them), and in a
+    /// `res` directory the folders by name (`values` before `values-v21`), then the files by name.
+    /// Paths compare component by component, so `layout/a.xml` comes before `layout-land/a.xml`.
+    pub fn lint_rank(&self, file: u32) -> u32 {
+        self.rank[file as usize]
+    }
+
+    /// This check's facts under a tag, in lint's visiting order (`lint_rank`), and within a file
+    /// by offset, then in the order they were noted.
+    pub fn own_lint_order(&self, tag: u16) -> Vec<&Fact> {
+        self.lint_order(self.own(tag))
+    }
+
+    /// The shared facts under a tag, in lint's visiting order.
+    pub fn core_lint_order(&self, tag: u16) -> Vec<&Fact> {
+        self.lint_order(self.core(tag))
+    }
+
+    fn lint_order<'f>(&self, facts: &'f [Fact]) -> Vec<&'f Fact> {
+        let mut v: Vec<&Fact> = facts.iter().collect();
+        // Stable: equal keys keep the order they were noted in.
+        v.sort_by_key(|f| (self.rank[f.file as usize], f.off));
+        v
+    }
+
+    /// The resource folder a file is in (`res/values-fr` of `res/values-fr/strings.xml`), as the
+    /// index of its `FileKind::Dir` entry, for reporting at the folder (`ProjectSink::report_dir`).
+    pub fn dir_of(&self, file: u32) -> Option<u32> {
+        let rel = &self.files[file as usize].rel;
+        let dir = &rel[..rel.rfind('/')?];
+        let i = self.files.binary_search_by(|f| f.rel.as_str().cmp(dir)).ok()?;
+        (self.files[i].kind == FileKind::Dir).then_some(i as u32)
+    }
+
+    /// The module a file belongs to, and what its build says (`None` outside any module).
+    pub fn module_info(&self, file: u32) -> Option<&ModuleInfo> {
+        self.module_info.get(self.module(file) as usize)
     }
 
     pub(crate) fn bytes(&self) -> &[u8] {
@@ -138,6 +314,127 @@ impl<'a> Project<'a> {
     }
 }
 
+/// What a module's Gradle build script says, as far as lintel reads it (literal values in
+/// `build.gradle.kts`: no convention plugins, no Groovy scripts).
+#[derive(Clone, Debug, Default)]
+pub struct ModuleInfo {
+    pub kind: ModuleKind,
+    /// Plugin ids it applies (`alias(libs.plugins.x)` resolved through the version catalog).
+    pub plugins: Vec<String>,
+    /// The modules it depends on (`project(":x")`, `projects.x`), as indices into `modules`, in
+    /// the order the build script names them.
+    pub dependencies: Vec<u32>,
+    pub min_sdk: Option<u32>,
+    pub target_sdk: Option<u32>,
+    pub compile_sdk: Option<u32>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ModuleKind {
+    /// Not known: no Android plugin seen (a JVM or multiplatform module, a convention plugin).
+    #[default]
+    Unknown,
+    Application,
+    Library,
+}
+
+/// The value of the entry of a version catalog's section (`[versions]`) whose accessor is `alias`
+/// (`android.minSdk` for `android-minSdk = "24"`), as written after the `=`.
+fn catalog_entry<'c>(catalog: &'c str, section: &str, alias: &str) -> Option<&'c str> {
+    let mut inside = false;
+    for line in catalog.lines() {
+        let t = line.trim();
+        if t.starts_with('[') {
+            inside = t == section;
+            continue;
+        }
+        if !inside {
+            continue;
+        }
+        let Some(eq) = t.find('=') else { continue };
+        let key = t[..eq].trim().trim_matches('"');
+        let normal: String = key.chars().map(|c| if c == '-' || c == '_' { '.' } else { c }).collect();
+        if normal == alias {
+            return Some(t[eq + 1..].trim());
+        }
+    }
+    None
+}
+
+/// The id of `[plugins] x-y = { id = "…" }` (or `x-y = "id:version"`) in a version catalog, for the
+/// accessor `x.y`.
+fn catalog_plugin(catalog: &str, alias: &str) -> Option<String> {
+    let mut in_plugins = false;
+    for line in catalog.lines() {
+        let t = line.trim();
+        if t.starts_with('[') {
+            in_plugins = t == "[plugins]";
+            continue;
+        }
+        if !in_plugins {
+            continue;
+        }
+        let Some(eq) = t.find('=') else { continue };
+        let key = t[..eq].trim().trim_matches('"');
+        // Gradle's accessors turn `-`, `_` and `.` in an alias into `.`.
+        let normal: String = key.chars().map(|c| if c == '-' || c == '_' { '.' } else { c }).collect();
+        if normal != alias {
+            continue;
+        }
+        let value = t[eq + 1..].trim();
+        if let Some(i) = value.find("id") {
+            let rest = &value[i + 2..];
+            let rest = rest.trim_start().strip_prefix('=')?.trim_start();
+            let rest = rest.strip_prefix('"')?;
+            return Some(rest[..rest.find('"')?].to_string());
+        }
+        let v = value.trim_matches('"');
+        return Some(v.split(':').next().unwrap_or(v).to_string());
+    }
+    None
+}
+
+/// Each file's rank in lint's visiting order.
+fn lint_ranks(files: &[SourceFile], modules: &[String], file_module: &[u32]) -> Vec<u32> {
+    let mut order: Vec<u32> = (0..files.len() as u32).collect();
+    let key = |i: u32| {
+        let rel = files[i as usize].rel.as_str();
+        let m = file_module[i as usize];
+        let module_dir = if m == u32::MAX { "" } else { modules[m as usize].as_str() };
+        let inner = rel.strip_prefix(module_dir).unwrap_or(rel).trim_start_matches('/');
+        (m, source_set_rank(inner), inner)
+    };
+    order.sort_by(|&a, &b| {
+        let (ma, sa, pa) = key(a);
+        let (mb, sb, pb) = key(b);
+        ma.cmp(&mb).then(sa.cmp(&sb)).then_with(|| cmp_components(pa, pb))
+    });
+    let mut rank = vec![0u32; files.len()];
+    for (r, &i) in order.iter().enumerate() {
+        rank[i as usize] = r as u32;
+    }
+    rank
+}
+
+/// Where a source set comes in AGP's list of a variant's source providers: `main` first, then
+/// product flavors, then the build type (`debug`, `release`), then test source sets; files not
+/// in a `src/<set>/` directory (lint's command-line layout) count as `main`.
+fn source_set_rank(inner: &str) -> u8 {
+    let Some(rest) = inner.strip_prefix("src/") else { return 0 };
+    let set = rest.split('/').next().unwrap_or("");
+    match set {
+        "main" | "commonMain" | "androidMain" => 0,
+        "debug" | "release" => 2,
+        s if s.starts_with("test") || s.starts_with("androidTest") || s.ends_with("Test") => 3,
+        _ => 1,
+    }
+}
+
+/// Paths compared one component at a time (`a/b` < `a-x/b`, unlike byte order).
+fn cmp_components(a: &str, b: &str) -> std::cmp::Ordering {
+    a.split('/').cmp(b.split('/'))
+}
+
 /// The index of the deepest module directory that is a prefix of a path.
 fn module_of(modules: &[String], rel: &str) -> u32 {
     let mut dir = rel;
@@ -161,6 +458,8 @@ pub struct ProjectSink<'p> {
     pub(crate) base: u16,
     pub(crate) bytes: &'p [u8],
     pub(crate) findings: Vec<Finding>,
+    /// Per rule: whether it is on in this run.
+    pub(crate) enabled: &'p [bool],
 }
 
 impl ProjectSink<'_> {
@@ -169,19 +468,73 @@ impl ProjectSink<'_> {
         self.base + i as u16
     }
 
+    /// Whether an issue of the running check is on in this run (lint's `isEnabled(ISSUE)`).
+    pub fn is_enabled(&self, issue: &'static RuleMeta) -> bool {
+        match self.issues.iter().position(|m| std::ptr::eq(*m, issue)) {
+            Some(i) => self.enabled.get(self.base as usize + i).copied().unwrap_or(true),
+            None => false,
+        }
+    }
+
+    /// Whether the suppressions noted where a fact was recorded (`tools:ignore`, `<!--suppress
+    /// -->`, `@Suppress`/`@SuppressLint`) silence an issue, as lint matches them (ids in any case,
+    /// `all`, aliases, categories).
+    pub fn suppressed_at(&self, issue: &'static RuleMeta, at: &Fact) -> bool {
+        let ignore = &self.bytes[at.ignore.start as usize..(at.ignore.start + at.ignore.len) as usize];
+        crate::engine::fact_suppressed(ignore, issue)
+    }
+
     /// Report an issue at the place a fact was recorded, unless it is suppressed there.
     pub fn report(&mut self, issue: &'static RuleMeta, at: &Fact, msg: impl Into<String>) {
-        let ignore = &self.bytes[at.ignore.start as usize..(at.ignore.start + at.ignore.len) as usize];
-        if !ignore.is_empty() && ignore.split(|&b| b == b',').any(|id| id == issue.id.as_bytes() || id.eq_ignore_ascii_case(b"all")) {
+        self.report_with(issue, at, None, msg);
+    }
+
+    /// `report`, with a severity of the finding's own (lint's `Incident.overrideSeverity`).
+    pub fn report_with(&mut self, issue: &'static RuleMeta, at: &Fact, severity: Option<Severity>, msg: impl Into<String>) {
+        if self.suppressed_at(issue, at) {
             return;
         }
         let rule = self.issue_index(issue);
-        self.findings.push(Finding { rule, file: at.file, line: at.line, col: at.col, msg: msg.into(), anchor: at.anchor });
+        self.findings.push(Finding { rule, file: at.file, line: at.line, col: at.col, msg: msg.into(), anchor: at.anchor, severity });
     }
 
-    /// Report an issue about a file as a whole.
+    /// Report an issue at a given line and column (1-based; UTF-16 columns) of any file, with no
+    /// suppression applied (check `suppressed_at` against the fact the place came from if lint
+    /// would).
+    pub fn report_at(&mut self, issue: &'static RuleMeta, file: u32, line: u32, col: u32, msg: impl Into<String>) {
+        let rule = self.issue_index(issue);
+        self.findings.push(Finding { rule, file, line, col, msg: msg.into(), anchor: 0, severity: None });
+    }
+
+    /// Report an issue about a file as a whole (lint's `Location.create(file)`): no line, no column.
     pub fn report_file(&mut self, issue: &'static RuleMeta, file: u32, msg: impl Into<String>) {
         let rule = self.issue_index(issue);
-        self.findings.push(Finding { rule, file, line: 1, col: 1, msg: msg.into(), anchor: 0 });
+        self.findings.push(Finding { rule, file, line: 0, col: 0, msg: msg.into(), anchor: 0, severity: None });
+    }
+
+    /// Report an issue about a resource folder (lint's `Location.create(folder)` in a
+    /// `ResourceFolderScanner`): `dir` is its `FileKind::Dir` entry (`Project::dir_of`).
+    pub fn report_dir(&mut self, issue: &'static RuleMeta, dir: u32, msg: impl Into<String>) {
+        self.report_file(issue, dir, msg);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lint_visits_folders_by_name() {
+        assert!(cmp_components("res/values/a.xml", "res/values-v21/a.xml").is_lt());
+        assert!(cmp_components("res/layout/a.xml", "res/layout-land/a.xml").is_lt());
+        assert!(source_set_rank("src/main/res/values/a.xml") < source_set_rank("src/debug/res/values/a.xml"));
+    }
+
+    #[test]
+    fn version_catalog() {
+        let c = "[versions]\nandroid-minSdk = \"24\"\n[plugins]\nandroid-application = { id = \"com.android.application\", version.ref = \"agp\" }\nkotlin_jvm = \"org.jetbrains.kotlin.jvm:2.0\"\n";
+        assert_eq!(catalog_plugin(c, "android.application").as_deref(), Some("com.android.application"));
+        assert_eq!(catalog_plugin(c, "kotlin.jvm").as_deref(), Some("org.jetbrains.kotlin.jvm"));
+        assert_eq!(catalog_entry(c, "[versions]", "android.minSdk"), Some("\"24\""));
     }
 }

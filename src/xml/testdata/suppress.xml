@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:t="http://schemas.android.com/tools" xmlns:tools="urn:other" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!--suppress HardcodedText -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a1" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a2" t:ignore="hardcodedtext"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a3" t:ignore=" HardcodedText"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a4" t:ignore="Other, HardcodedText "/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a5" t:ignore="Internationalization"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a6" t:ignore="AndroidLintHardcodedText"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a7" tools:ignore="HardcodedText"/>
+    <!--suppress NotHardcodedText -->
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a8" />
+    <!--suppress AndroidLintHardcodedText, X -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a9" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a10" t:ignore="I18N"/>
+    <!-- x --><!--suppress Internationalization --> <View/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a11" />
+    <!--suppress all -->
+
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a12" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a13" t:ignore="all"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="a14" t:ignore="Internationalization:Bidirectional Text"/>
+</LinearLayout>

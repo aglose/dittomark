@@ -1,5 +1,6 @@
-//! The part of YAML a detekt configuration uses: nested block maps, block and flow lists, plain
-//! and quoted scalars, comments, `&anchor` / `*alias`, and `|` / `>` block scalars. Not a YAML
+//! The part of YAML a detekt configuration uses: nested block maps, block and flow lists, flow
+//! maps, plain and quoted scalars, comments, `&anchor` / `*alias`, and `|` / `>` block scalars
+//! with their chomping indicators (`|-`, `|+`). Not a YAML
 //! implementation, and not meant to become one.
 
 #[derive(Clone, Debug, PartialEq)]
@@ -198,8 +199,13 @@ impl<'a> P<'a> {
             } else {
                 Yaml::Null
             }
-        } else if inline == "|" || inline == ">" || inline == "|-" || inline == ">-" {
-            self.block_scalar(indent, inline.starts_with('>'))
+        } else if matches!(inline, "|" | ">" | "|-" | ">-" | "|+" | ">+") {
+            let chomp = match inline.as_bytes().get(1) {
+                Some(b'-') => Chomp::Strip,
+                Some(b'+') => Chomp::Keep,
+                _ => Chomp::Clip,
+            };
+            self.block_scalar(indent, inline.starts_with('>'), chomp)
         } else {
             self.scalar_or_flow(inline)
         };
@@ -209,16 +215,21 @@ impl<'a> P<'a> {
         v
     }
 
-    fn block_scalar(&mut self, indent: usize, fold: bool) -> Yaml {
-        // Raw lines after the key's line, while indented more than the key (or blank).
+    /// A `|` (literal) or `>` (folded) block scalar: the raw lines after the key's line while they
+    /// are indented more than the key (or blank). Its final line breaks follow the chomping
+    /// indicator: clip (none) keeps one, strip (`-`) none, keep (`+`) all.
+    fn block_scalar(&mut self, indent: usize, fold: bool, chomp: Chomp) -> Yaml {
         let start_raw = if self.pos > 0 { self.index[self.pos - 1] + 1 } else { 0 };
         let mut out = String::new();
         let mut base: Option<usize> = None;
         let mut i = start_raw;
+        // Blank lines not yet known to be inside the text (they may be its trailing ones).
+        let mut blanks = 0usize;
+        let mut prev_text = false;
         while i < self.raw.len() {
             let line = self.raw[i];
             if line.trim().is_empty() {
-                out.push('\n');
+                blanks += 1;
                 i += 1;
                 continue;
             }
@@ -227,14 +238,44 @@ impl<'a> P<'a> {
                 break;
             }
             let b = *base.get_or_insert(ind);
+            if prev_text {
+                if fold {
+                    // Folding: a single line break is a space; each blank line is one `\n`.
+                    if blanks == 0 {
+                        out.push(' ');
+                    }
+                } else {
+                    out.push('\n');
+                }
+            }
+            for _ in 0..blanks {
+                out.push('\n');
+            }
+            blanks = 0;
             out.push_str(&line[b.min(ind)..]);
-            out.push(if fold { ' ' } else { '\n' });
+            prev_text = true;
             i += 1;
         }
         while self.pos < self.lines.len() && self.index[self.pos] < i {
             self.pos += 1;
         }
-        Yaml::Scalar(out.trim_end().to_string())
+        if prev_text {
+            match chomp {
+                Chomp::Strip => {}
+                Chomp::Clip => out.push('\n'),
+                Chomp::Keep => {
+                    out.push('\n');
+                    for _ in 0..blanks {
+                        out.push('\n');
+                    }
+                }
+            }
+        } else if chomp == Chomp::Keep {
+            for _ in 0..blanks {
+                out.push('\n');
+            }
+        }
+        Yaml::Scalar(out)
     }
 
     fn scalar_or_flow(&mut self, s: &str) -> Yaml {
@@ -242,16 +283,15 @@ impl<'a> P<'a> {
         if let Some(name) = s.strip_prefix('*') {
             return self.anchors.iter().rev().find(|(n, _)| n == name).map(|(_, v)| v.clone()).unwrap_or(Yaml::Null);
         }
-        if s.starts_with('[') {
+        if s.starts_with('[') || s.starts_with('{') {
             let mut text = s.to_string();
-            // A flow list may run over several lines.
+            // A flow collection may run over several lines.
             while !balanced(&text) && self.pos < self.lines.len() {
                 text.push(' ');
                 text.push_str(self.lines[self.pos].text);
                 self.pos += 1;
             }
-            let inner = text.trim().trim_start_matches('[').trim_end_matches(']');
-            return Yaml::List(split_flow(inner).into_iter().map(|i| Yaml::Scalar(unquote(i.trim()))).filter(|y| y != &Yaml::Scalar(String::new())).collect());
+            return flow(text.trim());
         }
         if s == "~" || s == "null" {
             return Yaml::Null;
@@ -266,22 +306,60 @@ fn balanced(s: &str) -> bool {
         match c {
             '\'' if !double => single = !single,
             '"' if !single => double = !double,
-            '[' if !single && !double => depth += 1,
-            ']' if !single && !double => depth -= 1,
+            '[' | '{' if !single && !double => depth += 1,
+            ']' | '}' if !single && !double => depth -= 1,
             _ => {}
         }
     }
     depth <= 0
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Chomp {
+    Clip,
+    Strip,
+    Keep,
+}
+
+/// A flow collection: `[a, 'b', [c]]` or `{ kind: [Fun], annotated: [Composable] }`, nested.
+fn flow(s: &str) -> Yaml {
+    let s = s.trim();
+    if let Some(inner) = s.strip_prefix('[') {
+        let inner = inner.strip_suffix(']').unwrap_or(inner);
+        return Yaml::List(split_flow(inner).into_iter().map(|i| i.trim()).filter(|i| !i.is_empty()).map(flow).collect());
+    }
+    if let Some(inner) = s.strip_prefix('{') {
+        let inner = inner.strip_suffix('}').unwrap_or(inner);
+        let mut entries = Vec::new();
+        for item in split_flow(inner) {
+            let item = item.trim();
+            if item.is_empty() {
+                continue;
+            }
+            match split_key(item) {
+                Some((k, v)) => entries.push((k, if v.trim().is_empty() { Yaml::Null } else { flow(v) })),
+                None => entries.push((unquote(item), Yaml::Null)),
+            }
+        }
+        return Yaml::Map(entries);
+    }
+    if s == "~" || s == "null" {
+        return Yaml::Null;
+    }
+    Yaml::Scalar(unquote(s))
+}
+
+/// Split a flow collection's inside at the commas of its own level.
 fn split_flow(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
-    let (mut single, mut double, mut start) = (false, false, 0usize);
+    let (mut single, mut double, mut start, mut depth) = (false, false, 0usize, 0i32);
     for (i, c) in s.char_indices() {
         match c {
             '\'' if !double => single = !single,
             '"' if !single => double = !double,
-            ',' if !single && !double => {
+            '[' | '{' if !single && !double => depth += 1,
+            ']' | '}' if !single && !double => depth -= 1,
+            ',' if !single && !double && depth == 0 => {
                 out.push(&s[start..i]);
                 start = i + 1;
             }
@@ -297,12 +375,14 @@ fn split_flow(s: &str) -> Vec<&str> {
 /// Split `key: value` at the first `: ` (or trailing `:`) outside quotes.
 fn split_key(text: &str) -> Option<(String, &str)> {
     let b = text.as_bytes();
-    let (mut single, mut double) = (false, false);
+    let (mut single, mut double, mut depth) = (false, false, 0i32);
     for i in 0..b.len() {
         match b[i] {
             b'\'' if !double => single = !single,
             b'"' if !single => double = !double,
-            b':' if !single && !double && (i + 1 == b.len() || b[i + 1] == b' ') => {
+            b'[' | b'{' if !single && !double => depth += 1,
+            b']' | b'}' if !single && !double => depth -= 1,
+            b':' if !single && !double && depth == 0 && (i + 1 == b.len() || b[i + 1] == b' ') => {
                 return Some((unquote(text[..i].trim()), &text[i + 1..]));
             }
             _ => {}
@@ -355,5 +435,25 @@ mod tests {
         assert_eq!(st.get("Other").unwrap().get("excludes").unwrap().as_str_list(), vec!["**/test/**", "**/x/**"]);
         assert_eq!(st.get("MagicNumber").unwrap().get("ignoreNumbers").unwrap().as_str_list(), vec!["-1", "0"]);
         assert_eq!(st.get("ForbiddenComment").unwrap().get("comments").unwrap().as_str_list(), vec!["FIXME:", "TODO:"]);
+    }
+
+    #[test]
+    fn block_scalars_chomp() {
+        let y = parse("a: |\n  one\n  two\n\nb: |-\n  x\n\nc: |+\n  y\n\n\nd: >\n  f\n  g\n\n  h\ne: x\n");
+        assert_eq!(y.get("a").unwrap().as_str(), Some("one\ntwo\n"));
+        assert_eq!(y.get("b").unwrap().as_str(), Some("x"));
+        assert_eq!(y.get("c").unwrap().as_str(), Some("y\n\n\n"));
+        assert_eq!(y.get("d").unwrap().as_str(), Some("f g\nh\n"));
+        assert_eq!(y.get("e").unwrap().as_str(), Some("x"));
+    }
+
+    #[test]
+    fn flow_maps() {
+        let y = parse("r:\n  match: { kind: [Fun], annotated: [Composable, 'Preview'] }\n  list: [{ a: 1 }, [x, y]]\n");
+        let m = y.get("r").unwrap().get("match").unwrap();
+        assert_eq!(m.get("kind").unwrap().as_str_list(), vec!["Fun"]);
+        assert_eq!(m.get("annotated").unwrap().as_str_list(), vec!["Composable", "Preview"]);
+        let l = y.get("r").unwrap().get("list").unwrap();
+        assert_eq!(l, &Yaml::List(vec![Yaml::Map(vec![("a".into(), Yaml::Scalar("1".into()))]), Yaml::List(vec![Yaml::Scalar("x".into()), Yaml::Scalar("y".into())])]));
     }
 }
