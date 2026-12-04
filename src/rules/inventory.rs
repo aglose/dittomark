@@ -146,7 +146,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "PrivateResource", true, "not ported yet"),
     (Origin::Lint, "Correctness", "PublicKeyCredential", true, "not ported yet"),
     (Origin::Lint, "Correctness", "Range", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "RecyclerView", true, "not ported yet"),
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Registered", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "RequiresFeature", true, "needs resolved types or calls"),
