@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 9.4.0-rc01 [16111833] ">
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
     <issue
         id="LintError"
@@ -7,7 +7,8 @@
         message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
         category="Lint"
         priority="10"
-        summary="Lint Failure">
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
         <location
             file="."/>
     </issue>
@@ -18,7 +19,8 @@
         message="The resource `R.drawable.UPPER` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/UPPER.PNG"/>
     </issue>
@@ -29,7 +31,8 @@
         message="The resource `R.drawable.anim` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/anim.gif"/>
     </issue>
@@ -40,7 +43,8 @@
         message="The resource `R.raw.config` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/raw/config.json"/>
     </issue>
@@ -51,7 +55,8 @@
         message="The resource `R.drawable.dotted_name` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/dotted.name.png"/>
     </issue>
@@ -63,6 +68,7 @@
         category="Performance"
         priority="3"
         summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;"
         errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
         errorLine2="^">
         <location
@@ -78,6 +84,7 @@
         category="Performance"
         priority="3"
         summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;"
         errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
         errorLine2="^">
         <location
@@ -92,7 +99,8 @@
         message="The resource `R.raw.noextension` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/raw/noextension"/>
     </issue>
@@ -103,7 +111,8 @@
         message="The resource `R.drawable.photo` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/photo.jpeg"/>
     </issue>
@@ -114,7 +123,8 @@
         message="The resource `R.drawable.pic` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/pic.webp"/>
     </issue>
@@ -125,7 +135,8 @@
         message="The resource `R.raw.sound` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/raw/sound.ogg"/>
     </issue>
@@ -136,7 +147,8 @@
         message="The resource `R.drawable.unused_base` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/unused_base.png"/>
     </issue>
@@ -147,7 +159,8 @@
         message="The resource `R.drawable.unused_icon` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable-hdpi/unused_icon.png"/>
     </issue>
@@ -158,7 +171,8 @@
         message="The resource `R.mipmap.unused_mipmap` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/mipmap-hdpi/unused_mipmap.png"/>
     </issue>
@@ -169,7 +183,8 @@
         message="The resource `R.drawable.unused_patch` appears to be unused"
         category="Performance"
         priority="3"
-        summary="Unused resources">
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property `lint.unused-resources.include-tests=true`, and to exclude them (usually for performance reasons), use `lint.unused-resources.exclude-tests=true`.&#xA;">
         <location
             file="res/drawable/unused_patch.9.png"/>
     </issue>

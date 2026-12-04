@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App</string>
+    <string name="kt_import_used">x</string>
+    <string name="kt_import_unused">x</string>
+    <string name="kt_nested">x</string>
+    <string name="kt_alias_import">x</string>
+    <string name="kt_in_lambda">x</string>
+    <string name="kt_in_object">x</string>
+    <string name="kt_in_companion">x</string>
+    <string name="kt_in_enum">x</string>
+    <string name="kt_in_init">x</string>
+    <string name="kt_in_getter">x</string>
+    <string name="kt_in_when">x</string>
+    <string name="kt_raw_string">x</string>
+    <string name="kt_raw_template">x</string>
+    <string name="kt_class_literal">x</string>
+    <string name="kt_label">x</string>
+    <string name="kt_paren">x</string>
+    <string name="kt_not_null">x</string>
+    <string name="kt_local_r">x</string>
+    <string name="kt_this_r">x</string>
+    <string name="kt_fun_r">x</string>
+    <string name="kt_type_position">x</string>
+    <string name="kt_after_annotation">x</string>
+    <string name="kt_script">x</string>
+    <string name="kt_reference_get">x</string>
+    <string name="unused">x</string>
+</resources>

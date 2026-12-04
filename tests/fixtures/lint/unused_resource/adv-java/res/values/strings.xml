@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App</string>
+    <string name="java_plain">x</string>
+    <string name="java_qualified">x</string>
+    <string name="java_other_package">x</string>
+    <string name="java_in_comment">x</string>
+    <string name="java_in_block_comment">x</string>
+    <string name="java_in_string">x</string>
+    <string name="java_in_char_context">x</string>
+    <string name="java_static_import">x</string>
+    <string name="java_static_star">x</string>
+    <string name="java_spaced">x</string>
+    <string name="java_in_annotation">x</string>
+    <string name="java_in_test">x</string>
+    <string name="cancel">x</string>
+    <string name="java_text_block">x</string>
+    <string name="java_in_javadoc">x</string>
+    <string name="java_after_unicode_escape">x</string>
+    <string name="java_in_default_package">x</string>
+    <string name="java_dollar$name">x</string>
+    <string name="unused">x</string>
+    <color name="java_color">#fff</color>
+    <dimen name="java_dimen">1dp</dimen>
+    <drawable name="ic_launcher">#fff</drawable>
+    <style name="Java_Style" />
+    <style name="Java.Dotted" />
+    <attr name="java_attr" format="string" />
+    <declare-styleable name="JavaView">
+        <attr name="java_attr" />
+    </declare-styleable>
+</resources>

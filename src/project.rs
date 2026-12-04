@@ -171,18 +171,17 @@ impl<'a> Project<'a> {
             }
             mi.plugins.push(id);
         }
+        let settings = std::fs::read_to_string(root.join("settings.gradle.kts")).unwrap_or_default();
+        let remaps = project_dir_remaps(&settings);
         for f in self.core(core::GRADLE_DEPENDENCY) {
             let m = self.module(f.file);
             if m == u32::MAX {
                 continue;
             }
-            // `:core:ui` is the directory `core/ui` (unless settings.gradle.kts moves it, which
-            // lintel does not read).
-            let dir = self.str(f.b).trim_start_matches(':').replace(':', "/");
-            if let Ok(d) = self.modules.binary_search_by(|x| x.as_str().cmp(dir.as_str())) {
+            if let Some(d) = self.module_of_project_path(self.str(f.b), &remaps) {
                 let deps = &mut info[m as usize].dependencies;
-                if d as u32 != m && !deps.contains(&(d as u32)) {
-                    deps.push(d as u32);
+                if d != m && !deps.contains(&d) {
+                    deps.push(d);
                 }
             }
         }
@@ -499,6 +498,47 @@ fn cmp_components(a: &str, b: &str) -> std::cmp::Ordering {
 }
 
 /// The index of the deepest module directory that is a prefix of a path.
+/// The literal `project(":x").projectDir = file("dir")` lines of a settings script: (`:x`, `dir`).
+fn project_dir_remaps(settings: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for line in settings.lines() {
+        let line = line.trim();
+        let Some(rest) = line.strip_prefix("project(\"") else { continue };
+        let Some((path, rest)) = rest.split_once('"') else { continue };
+        let rest = rest.trim_start_matches(')').trim_start();
+        let Some(rest) = rest.strip_prefix(".projectDir").map(str::trim_start).and_then(|r| r.strip_prefix('=')) else { continue };
+        let rest = rest.trim_start();
+        let Some(rest) = rest.strip_prefix("file(\"").or_else(|| rest.strip_prefix("File(\"")) else { continue };
+        let Some((dir, _)) = rest.split_once('"') else { continue };
+        if path.contains('$') || dir.contains('$') {
+            continue;
+        }
+        out.push((path.to_string(), dir.trim_start_matches("./").trim_end_matches('/').to_string()));
+    }
+    out
+}
+
+impl Project<'_> {
+    /// The module a Gradle project path (`:core:ui`) names: a literal `projectDir` remap in
+    /// `settings.gradle.kts`, else the directory `core/ui`, else the one module directory named
+    /// like the path's last part (a remap lintel cannot evaluate, such as
+    /// `project(":$feature").projectDir = file("features/$feature")` in a loop).
+    fn module_of_project_path(&self, path: &str, remaps: &[(String, String)]) -> Option<u32> {
+        let find = |dir: &str| self.modules.binary_search_by(|x| x.as_str().cmp(dir)).ok().map(|d| d as u32);
+        if let Some((_, dir)) = remaps.iter().find(|(p, _)| p == path) {
+            return find(dir);
+        }
+        let dir = path.trim_start_matches(':').replace(':', "/");
+        if let Some(d) = find(&dir) {
+            return Some(d);
+        }
+        let last = dir.rsplit('/').next()?;
+        let mut hits = self.modules.iter().enumerate().filter(|(_, m)| m.rsplit('/').next() == Some(last));
+        let (i, _) = hits.next()?;
+        hits.next().is_none().then_some(i as u32)
+    }
+}
+
 /// `dir/path` with `.` and `..` segments resolved, as a path relative to the project root.
 fn join_rel(dir: &str, path: &str) -> String {
     let mut parts: Vec<&str> = dir.split('/').filter(|s| !s.is_empty()).collect();

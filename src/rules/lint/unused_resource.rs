@@ -2,7 +2,8 @@
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/UnusedResourceDetector.kt`, and the model it
 //! drives, sdk-common's `com.android.ide.common.resources.usage.ResourceUsageModel` (with
-//! `ResourceStore`, `ResourcesUtil.findUnusedResources`, `ResourceUrl`, `ResourceType`).
+//! `ResourceStore`, `ResourcesUtil.findUnusedResources`, `ResourceUrl`, `ResourceType`), and
+//! lint-api's `ResourceReference` (what a code reference to a resource is).
 //! Issues: UnusedResources, UnusedIds (off by default).
 //!
 //! lint builds a graph: every resource a file declares is a node, every `@type/name` inside the
@@ -10,32 +11,48 @@
 //! (`R.type.name`) and a few special cases mark nodes reachable. What is declared and cannot be
 //! reached from a reachable node is unused. A second pass then looks at the declarations of the
 //! unused ones only: one that is suppressed there (`tools:ignore`, or a `<!--suppress Id -->`
-//! comment on the line before) is kept, *and so is everything
-//! it refers to*; the others are reported, once, at the declaration in the folder with the
-//! shortest name.
+//! comment on the line before) is kept, *and so is everything it refers to*; the others are
+//! reported, once per module, at the declaration in the folder with the shortest name.
 //!
 //! lintel's threads meet files in no order, and lint's model is in a few places sensitive to it
 //! (a lookup finds only what was added before). So each file notes what lint would have done to
 //! the model as a list of events, and `finish` replays them in the order lint visits files: the
-//! manifest, then `res` folders and their files by name, then code.
+//! manifest, then `res` folders and their files by name (`Project::lint_rank`), then code.
+//!
+//! Code. lint asks `ResourceReference.get` of every reference expression: a qualified name whose
+//! last three parts are `R.type.name` is a resource reference without resolving anything (its
+//! `asQualifiedPath` sees through parentheses around a receiver, not through calls, `this` or
+//! `!!`); any other name counts only if it resolves to a field of an `R` class. On lint's command
+//! line (a folder without a Gradle build) there is no `R` class to resolve to, so only those
+//! qualified names count; a Kotlin import alias of an `R` field is one more quirk (used anywhere in
+//! its file, it counts). In a Gradle build `R` resolves, so a field imported by name (Kotlin
+//! `import a.R.string.x`, Java `import static`), a type of `R` imported (`import a.R.string`), an
+//! alias of `R` and star imports of them count when the code uses them. Java sources (which the
+//! engine lists but does not parse) are read here and scanned the same way. A name that resolves
+//! to `android.R` is the framework's: `android.R.type.name`, or `R.type.name` in a file that
+//! imports `android.R` (lint asks the SDK whether the field exists there; code that compiles only
+//! names fields that do).
 //!
 //! What a project is. Run on a folder without a Gradle build file, the whole folder is one
 //! application, as for lint's command line. In a Gradle build lint reports only for application
-//! modules (`skip-libraries`), a module at a time; lintel has no Gradle model, so:
-//! - a module is an application when its `build.gradle.kts` assigns `applicationId` or names the
-//!   plugin `com.android.application`; other modules (libraries, modules configured elsewhere,
-//!   Groovy scripts) are not reported on;
-//! - of an application's resources only those under `src/main/res` (or `res`) are reported: which
-//!   other source sets belong to the variant lint analysed is the build's knowledge;
+//! modules (`skip-libraries`), a module at a time, for one variant (`lintDebug`):
+//! - a module is an application when the Gradle model says so (`Project::module_info`), or its
+//!   `build.gradle.kts` assigns `applicationId` or names the plugin `com.android.application`;
+//!   other modules (libraries, modules configured by convention plugins) are not reported on;
+//! - the variant is `debug`: `main` and `debug` (`commonMain`, `androidMain` in a multiplatform
+//!   module) are in it, and the tests' code counts as uses; `release` source sets are not, nor
+//!   are the tests' resources. Other source sets (flavors, other build types) are the build's
+//!   knowledge: their code and resources count as uses, their resources are not reported;
 //! - with `checkDependencies = true` lint merges the models of the modules the application
 //!   depends on: lintel counts the uses in every module, and reports the resources of the modules
 //!   reached through `project(":a:b")` dependencies whose directory is `a/b`.
+//!
 //! Each of these errs towards reporting less.
 //!
-//! Not seen, because lintel does not read the files: uses in Java sources, and the references
-//! lint finds inside `res/raw` HTML, CSS, JavaScript and other non-XML files (`android_res/…`
-//! URLs, `href`/`src` file names). Resources made by `resValue(…)` in a build script are not
-//! known either (lint reports unused ones at the build file).
+//! Not seen, because lintel does not read the files: the references lint finds inside `res/raw`
+//! HTML, CSS, JavaScript and other non-XML files (`android_res/…` URLs, `href`/`src` file
+//! names). Resources made by `resValue(…)` in a build script are not known either (lint reports
+//! unused ones at the build file, once per component).
 //!
 //! Binding classes (`ActivityMainBinding`) stand for their layout: lint resolves the class and
 //! checks that it extends `ViewDataBinding`/`ViewBinding`; lintel goes by the name being written
@@ -98,6 +115,8 @@ const OVERLAYABLE: u8 = 26;
 const MACRO: u8 = 29;
 const REAL_TYPES: usize = 24;
 
+const AAPT_URI: &[u8] = b"http://schemas.android.com/aapt";
+
 /// `ResourceType.fromClassName`: the name of a class of `R`.
 fn type_from_class(name: &[u8]) -> Option<u8> {
     TYPES[..REAL_TYPES].iter().position(|t| t.as_bytes() == name).map(|i| i as u8)
@@ -144,212 +163,26 @@ fn folder_type(folder_type: &str) -> Option<u8> {
 struct Url<'a> {
     ty: u8,
     name: &'a [u8],
-    /// The part before the colon; empty if there is none.
-    namespace: &'a [u8],
+    framework: bool,
     create: bool,
 }
 
-impl Url<'_> {
-    fn is_framework(&self) -> bool {
-        self.namespace == b"android"
-    }
-}
-
-/// `ResourceUrl.parse(String)`, step for step. Its quirks: the name is whatever follows the last
-/// separator found, unvalidated (spaces and all); the type and the namespace are looked for in
-/// either order, so in `@string/a:b` the namespace is `a` and the name `b`; `?name` is an `attr`.
+/// `ResourceUrl.parse(String)` (the shared `parse_ref`), with the type as a `ResourceType`.
 fn parse_url(v: &[u8]) -> Option<Url<'_>> {
-    let n = v.len();
-    let (mut i, theme, create) = match *v.first()? {
-        b'?' => (1, true, false),
-        b'@' => {
-            if n == 1 {
-                return None;
-            }
-            if v[1] == b'+' {
-                (2, false, true)
-            } else {
-                (1, false, false)
-            }
-        }
-        _ => return None,
+    let r = parse_ref(v)?;
+    Some(Url { ty: type_from_value(r.ty)?, name: r.name, framework: r.is_framework(), create: r.create })
+}
+
+/// Guava's `Splitter.trimResults()`: `CharMatcher.whitespace()` off both ends.
+fn guava_trim(t: &[u8]) -> &[u8] {
+    let s = std::str::from_utf8(t).unwrap_or("");
+    let ws = |c: char| {
+        matches!(c, '\t'..='\r' | ' ' | '\u{85}' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}')
     };
-    if i == n {
-        return None;
+    if s.len() != t.len() {
+        return t;
     }
-    if v[i] == b'*' {
-        i += 1;
-    }
-    const NONE: usize = usize::MAX;
-    let mut token = i;
-    let (mut type_begin, mut type_end) = (NONE, NONE);
-    let (mut ns_begin, mut ns_end) = (NONE, NONE);
-    while (type_begin == NONE || ns_begin == NONE) && i < n {
-        match v[i] {
-            b'/' if type_begin == NONE => {
-                type_begin = token;
-                type_end = i;
-                token = i + 1;
-            }
-            b':' if ns_begin == NONE => {
-                ns_begin = token;
-                ns_end = i;
-                if ns_begin == ns_end {
-                    return None;
-                }
-                token = i + 1;
-            }
-            b'[' => {
-                let mut c = b'[';
-                while c != b']' && i < n - 1 {
-                    i += 1;
-                    c = v[i];
-                }
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    if n <= token {
-        return None;
-    }
-    let ty = if type_begin != NONE && type_end > type_begin {
-        type_from_value(&v[type_begin..type_end])?
-    } else if theme {
-        ATTR
-    } else {
-        return None;
-    };
-    let namespace = if ns_begin != NONE && ns_begin < ns_end { &v[ns_begin..ns_end] } else { &v[..0] };
-    Some(Url { ty, name: &v[token..], namespace, create })
-}
-
-/// Java's `String.trim()`: everything up to and including U+0020 goes.
-fn java_trim(mut t: &[u8]) -> &[u8] {
-    while let [first, rest @ ..] = t {
-        if *first <= b' ' {
-            t = rest;
-        } else {
-            break;
-        }
-    }
-    while let [rest @ .., last] = t {
-        if *last <= b' ' {
-            t = rest;
-        } else {
-            break;
-        }
-    }
-    t
-}
-
-/// `Character.isJavaIdentifierPart`, for a byte: letters, digits, `_`, `$`, the ignorable control
-/// characters, and (taken as letters) everything outside ASCII.
-fn is_java_identifier_part(b: u8) -> bool {
-    b.is_ascii_alphanumeric() || b == b'_' || b == b'$' || b >= 0x80 || b <= 8 || (0x0e..=0x1b).contains(&b) || b == 0x7f
-}
-
-const SUPPRESS_PREFIX: &[u8] = b"<!--suppress ";
-/// The prefix Studio's inspections put before a lint id.
-const STUDIO_ID_PREFIX: &[u8] = b"AndroidLint";
-
-/// `Character.isWhitespace`.
-fn is_java_whitespace(c: char) -> bool {
-    matches!(c, '\t'..='\r' | '\x1c'..='\x1f') || (c.is_whitespace() && !matches!(c, '\u{85}' | '\u{a0}' | '\u{2007}' | '\u{202f}'))
-}
-
-/// `Context.getSuppressionDirective` for the element that starts at `start`: what follows
-/// `<!--suppress ` on the last line before the element's line that is not blank, to the start of
-/// the element's line. The prefix may be anywhere on that line, and an element on the first line
-/// of the file, or right after an empty first line, has none.
-fn suppression_directive(src: &[u8], start: usize) -> Option<&[u8]> {
-    if start == 0 || start >= src.len() {
-        return None;
-    }
-    let line_start = src[..=start].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
-    if line_start <= 1 {
-        return None;
-    }
-    // `findPrefixOnPreviousLine`: backwards from the last character of the line before.
-    let mut seen_non_whitespace = false;
-    let mut offset = line_start - 1;
-    while offset > 0 {
-        offset -= 1;
-        let c = src[offset];
-        if c & 0xc0 == 0x80 {
-            continue;
-        }
-        if seen_non_whitespace && c == b'\n' {
-            return None;
-        }
-        if !seen_non_whitespace {
-            let ch = if c < 0x80 {
-                c as char
-            } else {
-                let len = if c >= 0xf0 { 4 } else if c >= 0xe0 { 3 } else { 2 };
-                src.get(offset..offset + len).and_then(|b| std::str::from_utf8(b).ok()).and_then(|t| t.chars().next()).unwrap_or('?')
-            };
-            seen_non_whitespace = !is_java_whitespace(ch);
-        }
-        if c == b'<' && src[offset..].starts_with(SUPPRESS_PREFIX) {
-            let from = offset + SUPPRESS_PREFIX.len();
-            return (from < line_start).then(|| &src[from..line_start]);
-        }
-    }
-    None
-}
-
-/// `Context.isSuppressedWithComment(line, issue)`: the line names the issue, `all`, or the
-/// issue's category, as a word and whatever the case. (Neither issue has aliases.)
-fn comment_names(line: &[u8], issue: &RuleMeta) -> bool {
-    line_contains_id(line, issue.id.as_bytes()) || line_contains_id(line, b"all") || line_contains_id(line, issue.set.as_bytes())
-}
-
-/// `Context.lineContainsId`.
-fn line_contains_id(line: &[u8], id: &[u8]) -> bool {
-    let mut from = 0;
-    while from + id.len() <= line.len() {
-        let Some(index) = (from..=line.len() - id.len()).find(|&i| line[i..i + id.len()].eq_ignore_ascii_case(id)) else { return false };
-        let end = index + id.len();
-        let word = if end < line.len() && is_java_identifier_part(line[end]) {
-            false
-        } else if index > 0 && is_java_identifier_part(line[index - 1]) {
-            // `AndroidLintUnusedResources`, as Studio writes it.
-            let n = STUDIO_ID_PREFIX.len();
-            index >= n && &line[index - n..index] == STUDIO_ID_PREFIX && (index == n || !is_java_identifier_part(line[index - n - 1]))
-        } else {
-            true
-        };
-        if word {
-            return true;
-        }
-        from = end;
-    }
-    false
-}
-
-/// `LintDriver.matches(issue, id)`, for one id of a `tools:ignore` list: the issue's id, `all` or
-/// the issue's category, whatever the case, or the id after `AndroidLint`.
-fn ignore_names(id: &[u8], issue: &RuleMeta) -> bool {
-    let name = issue.id.as_bytes();
-    id.eq_ignore_ascii_case(name)
-        || id.eq_ignore_ascii_case(b"all")
-        || id.eq_ignore_ascii_case(issue.set.as_bytes())
-        || id.strip_prefix(STUDIO_ID_PREFIX).is_some_and(|rest| rest.eq_ignore_ascii_case(name))
-}
-
-/// `SdkUtils.fileNameToResourceName`: the name up to the last dot, or to `.9.png`.
-fn file_resource_name(file_name: &str) -> &str {
-    match file_name.rfind('.') {
-        None | Some(0) => file_name,
-        Some(dot) => {
-            if file_name.ends_with(".9.png") && file_name.len() > 6 {
-                &file_name[..file_name.len() - 6]
-            } else {
-                &file_name[..dot]
-            }
-        }
-    }
+    s.trim_matches(ws).as_bytes()
 }
 
 /// `SdkUtils.isBitmapFile`.
@@ -386,6 +219,16 @@ fn glob(pattern: &[u8], name: &[u8]) -> bool {
     }
 }
 
+/// `Character.isJavaIdentifierPart` of the character that starts at `b[i]` (UTF-8).
+fn ident_part_at(b: &[u8], i: usize) -> bool {
+    let c = b[i];
+    if c < 0x80 {
+        return java::is_java_identifier_part(c as char);
+    }
+    let len = if c >= 0xf0 { 4 } else if c >= 0xe0 { 3 } else { 2 };
+    b.get(i..i + len).and_then(|s| std::str::from_utf8(s).ok()).and_then(|s| s.chars().next()).is_some_and(java::is_java_identifier_part)
+}
+
 // --- events -----------------------------------------------------------------------------------
 
 /// What a file does to lint's model, in the order it does it. A fact's `n` is
@@ -396,13 +239,13 @@ const MODULE: u16 = 2;
 /// A module's build script depends on `project(a)`.
 const DEPENDENCY: u16 = 3;
 
-/// Resource `type1`/`a` is declared here. Flags: `F_PUBLIC`, `F_REACHABLE`, `F_SUPPRESSED`.
+/// Resource `type1`/`a` is declared here. Flags: `F_PUBLIC`, `F_REACHABLE`.
 const DECLARE: u64 = 1;
 /// Resource `type1`/`a` refers to `type2`/`b`.
 const REFER: u64 = 2;
 /// The same, but only if `type2`/`b` is already known to the model (lint's `getResource`).
 const REFER_KNOWN: u64 = 3;
-/// Resource `type1`/`a` is reachable.
+/// Resource `type1`/`a` is reachable. Flag `F_RESOLVED`: only where `R` resolves (Gradle).
 const REACH: u64 = 4;
 /// `tools:keep="a"`.
 const KEEP: u64 = 5;
@@ -416,8 +259,8 @@ const BINDING_USE: u64 = 8;
 
 const F_PUBLIC: u64 = 1;
 const F_REACHABLE: u64 = 2;
-/// A `<!--suppress -->` comment before the declaring element, or one around it, names the issue.
-const F_SUPPRESSED: u64 = 4;
+/// A code reference that lint makes by resolving a name to a field of `R`: in a Gradle build only.
+const F_RESOLVED: u64 = 8;
 const F_DATA_BINDING: u64 = 1;
 
 const MODULE_APP: u64 = 1;
@@ -441,8 +284,6 @@ struct Walk<'s> {
     /// The number lint gives the next resource inlined with `<aapt:attr>`.
     inlined: u32,
     watch_face: WatchFace,
-    /// `Context.containsCommentSuppress`: the text has `<!--suppress ` somewhere.
-    suppress_comments: bool,
 }
 
 /// Whether the document is one of Wear's Watch Face Format: `<WatchFaces>` or `<WatchFace>`.
@@ -454,6 +295,7 @@ enum WatchFace {
 }
 
 impl Walk<'_> {
+    #[allow(clippy::too_many_arguments)]
     fn event(&mut self, kind: u64, node: u32, off: u32, t1: u8, a: &[u8], t2: u8, b: &[u8], flags: u64) {
         self.seq += 1;
         self.out.fact(EVENT, node, off, a, b, b"", kind | (t1 as u64) << 8 | (t2 as u64) << 16 | flags << 24 | self.seq << 32);
@@ -469,28 +311,15 @@ impl Walk<'_> {
 
     /// `declareResource(type, name, node)` of lint's subclass of the model, in an XML file. The
     /// place is where the second pass would put the finding: the `name` attribute if the node is
-    /// an element that has one, else the node.
+    /// an element that has one, else the node. The fact is noted on the element, so the engine
+    /// records the suppressions there (`tools:ignore`, `<!--suppress -->`, on it and around it)
+    /// for the second pass.
     fn declare(&mut self, f: &XmlFile, e: u32, off: u32, ty: u8, name: &[u8], mut flags: u64) {
         if name.is_empty() {
             return;
         }
-        if ty == RAW && is_keep_file(f, name) {
+        if (ty == RAW && is_keep_file(f, name)) || (ty == XML && is_watch_face_entry(f, e)) {
             flags |= F_REACHABLE;
-        } else if ty == XML && is_watch_face_entry(f, e) {
-            flags |= F_REACHABLE;
-        }
-        if self.suppress_comments {
-            // `LintDriver.isSuppressed(XmlContext, Issue, Node)`, the half that reads comments:
-            // the element and each one around it. (The `tools:ignore` half is in the fact.)
-            let issue = if ty == ID { &UNUSED_IDS } else { &UNUSED_RESOURCES };
-            let mut at = Some(e);
-            while let Some(el) = at {
-                if suppression_directive(f.src, f.elem(el).start as usize).is_some_and(|line| comment_names(line, issue)) {
-                    flags |= F_SUPPRESSED;
-                    break;
-                }
-                at = f.parent(el);
-            }
         }
         self.event(DECLARE, e, off, ty, &field_name(name), 0, b"", flags);
     }
@@ -501,24 +330,21 @@ impl Walk<'_> {
         for e in f.elems() {
             let el = f.elem(e);
             for a in f.attrs(e) {
-                let v = f.attr_value(a);
-                if let Some(url) = parse_url(v) {
-                    if !url.is_framework() {
+                if let Some(url) = parse_url(&f.value(a)) {
+                    if !url.framework {
                         self.reach(a.value_start, url.ty, url.name);
                     }
                 }
             }
             if el.content_end > el.open_end {
-                each_child(f, e, |f, child| {
-                    // Text only: lint does not look inside CDATA here.
-                    if let Child::Text(start, end) = child {
-                        if let Some(url) = parse_url(java_trim(&f.src[start as usize..end as usize])) {
-                            if !url.is_framework() {
-                                self.reach(start, url.ty, url.name);
-                            }
+                // Text only: lint does not look inside CDATA here.
+                for t in f.text_nodes(e).filter(|t| !t.cdata) {
+                    if let Some(url) = parse_url(java_trim(&f.node_value(&t))) {
+                        if !url.framework {
+                            self.reach(t.start, url.ty, url.name);
                         }
                     }
-                });
+                }
             }
         }
     }
@@ -528,8 +354,9 @@ impl Walk<'_> {
         let tag = f.name(e);
         let el = f.elem(e);
         if let Some(from) = from {
-            // Resources inlined with `<aapt:attr>`: aapt names them after the file and a counter.
-            if tag == b"aapt:attr" {
+            // Resources inlined with `<aapt:attr>` (local name `attr` in the aapt namespace): aapt
+            // names them after the file and a counter.
+            if is_aapt_attr(f, e) {
                 for _ in f.children(e) {
                     let mut name = from.name.to_vec();
                     name.push(b'_');
@@ -539,12 +366,10 @@ impl Walk<'_> {
                 }
             }
             let attrs = f.attrs(e);
-            if attrs.iter().filter(|a| f.attr_value(a).starts_with(b"@+")).count() > 1 {
+            if attrs.iter().filter(|a| f.value(a).starts_with(b"@+")).count() > 1 {
                 // More than one attribute may declare a resource: which declaration is the
                 // first matters, and lint's DOM hands attributes out sorted by name.
-                let mut sorted: Vec<&Attr> = attrs.iter().collect();
-                sorted.sort_by_key(|a| f.attr_name(a));
-                for a in sorted {
+                for a in f.attrs_lint_order(e) {
                     self.attribute(f, e, a, from);
                 }
             } else {
@@ -557,20 +382,19 @@ impl Walk<'_> {
             // in the model.
             if tag == b"rawPathResId" {
                 let mut text = Vec::new();
-                each_child(f, e, |f, child| {
-                    if let Child::Text(start, end) | Child::CData(start, end) = child {
-                        text.extend_from_slice(&f.src[start as usize..end as usize]);
-                    }
-                });
+                for t in f.text_nodes(e) {
+                    text.extend_from_slice(&f.node_value(&t));
+                }
                 if !text.is_empty() {
                     self.event(REFER_KNOWN, u32::MAX, el.start, from.ty, &from.name, RAW, java_trim(&text), 0);
                 }
             }
         } else {
-            // Where nothing is being declared, only the shrinker's attributes are read.
-            for a in f.attrs(e) {
-                if f.prefix(a) == b"tools" {
-                    self.tools_attribute(f, a);
+            // Where nothing is being declared, only the shrinker's attributes are read
+            // (`getAttributeNodeNS(TOOLS_URI, …)`).
+            for local in [&b"keep"[..], b"discard"] {
+                if let Some(a) = f.tools_attr(e, local) {
+                    self.tools_attribute(f, e, a);
                 }
             }
         }
@@ -583,12 +407,12 @@ impl Walk<'_> {
             };
             let mut ty = match local {
                 b"eat-comment" => None,
-                b"item" => f.attr_str(e, b"type").filter(|t| !t.is_empty()).and_then(type_from_class),
+                b"item" => f.value_of(e, b"type").filter(|t| !t.is_empty()).and_then(|t| type_from_class(&t)),
                 _ => type_from_tag(local),
             };
             if let Some(t) = ty {
                 let name_attr = f.attr(e, b"name");
-                let name = name_attr.map(|a| f.attr_value(a)).unwrap_or(b"");
+                let name = name_attr.map(|a| f.value(a)).unwrap_or(Cow::Borrowed(b""));
                 if name.is_empty() {
                     // A quirk: an element that would define a resource but has no name ends the
                     // walk of its subtree.
@@ -597,24 +421,22 @@ impl Walk<'_> {
                 let off = name_attr.map(|a| a.name_start).unwrap_or(el.start);
                 if t == PUBLIC {
                     // <public type="string" name="x"/> declares the resource it publishes.
-                    ty = f.attr_str(e, b"type").filter(|t| !t.is_empty()).and_then(type_from_value);
+                    ty = f.value_of(e, b"type").filter(|t| !t.is_empty()).and_then(|t| type_from_value(&t));
                     if let Some(t) = ty {
-                        self.declare(f, e, off, t, name, F_PUBLIC);
-                        definition = Some(Res { ty: t, name: field_name(name) });
+                        self.declare(f, e, off, t, &name, F_PUBLIC);
+                        definition = Some(Res { ty: t, name: Cow::Owned(field_name(&name).into_owned()) });
                     }
                 } else {
-                    self.declare(f, e, off, t, name, 0);
-                    definition = Some(Res { ty: t, name: field_name(name) });
+                    self.declare(f, e, off, t, &name, 0);
+                    definition = Some(Res { ty: t, name: Cow::Owned(field_name(&name).into_owned()) });
                 }
             }
             let from = definition.as_ref().or(from);
             if ty == Some(STRING) {
                 // Only the text of a string counts, not the markup inside it.
-                each_child(f, e, |f, child| {
-                    if let Child::Text(start, end) | Child::CData(start, end) = child {
-                        self.text(f, start, end, from);
-                    }
-                });
+                for t in f.text_nodes(e) {
+                    self.text(f, &t, from);
+                }
                 return;
             }
             if tag == b"style" {
@@ -625,13 +447,13 @@ impl Walk<'_> {
             if tag == b"item" && definition.is_none() && f.parent(e).map(|p| f.name(p)) == Some(b"style") {
                 // A style item naming its attribute with android:name (not `name`): the style
                 // refers to that attr, if lint already knows both.
-                if let Some(name) = f.android_str(e, b"name") {
+                if let Some(name) = f.attr_uri(e, ANDROID_URI, b"name").map(|a| f.value(a)) {
                     if !name.is_empty() && !name.starts_with(b"android:") {
                         let style = f.parent(e).unwrap();
-                        let style_name = f.attr_str(style, b"name").unwrap_or(b"");
+                        let style_name = f.value_of(style, b"name").unwrap_or(Cow::Borrowed(b""));
                         if !style_name.is_empty() {
-                            let style_res = Res { ty: STYLE, name: field_name(style_name) };
-                            self.event(REFER_KNOWN, u32::MAX, el.start, STYLE, &style_res.name, ATTR, name, 0);
+                            let style_res = Res { ty: STYLE, name: Cow::Owned(field_name(&style_name).into_owned()) };
+                            self.event(REFER_KNOWN, u32::MAX, el.start, STYLE, &style_res.name, ATTR, &name, 0);
                             self.children(f, e, Some(&style_res));
                             return;
                         }
@@ -644,72 +466,92 @@ impl Walk<'_> {
         self.children(f, e, from);
     }
 
+    /// The child nodes of an element in document order: elements, and (only as a reference from
+    /// something) text and CDATA.
     fn children(&mut self, f: &XmlFile, e: u32, from: Option<&Res>) {
         let el = f.elem(e);
         if el.content_end <= el.open_end {
             return;
         }
-        if !el.has_child_elems && from.is_none() {
+        if from.is_none() {
             // Text counts only as a reference from something.
+            if el.has_child_elems {
+                for c in f.children(e) {
+                    self.element(f, c, None);
+                }
+            }
             return;
         }
-        each_child(f, e, |f, child| match child {
-            Child::Element(c) => self.element(f, c, from),
-            Child::Text(start, end) | Child::CData(start, end) => self.text(f, start, end, from),
-        });
+        let mut texts = f.text_nodes(e).peekable();
+        if el.has_child_elems {
+            for c in f.children(e) {
+                let start = f.elem(c).start;
+                while let Some(t) = texts.next_if(|t| t.start < start) {
+                    self.text(f, &t, from);
+                }
+                self.element(f, c, from);
+            }
+        }
+        for t in texts {
+            self.text(f, &t, from);
+        }
     }
 
     /// A text node: a resource URL, after the whole text went through `resourceNameToFieldName`
     /// (a quirk: so `@android:color/x` becomes `@android_color/x`, which is no URL at all).
-    fn text(&mut self, f: &XmlFile, start: u32, end: u32, from: Option<&Res>) {
+    fn text(&mut self, f: &XmlFile, n: &TextNode, from: Option<&Res>) {
         let Some(from) = from else { return };
-        let t = java_trim(&f.src[start as usize..end as usize]);
+        let value = f.node_value(n);
+        let t = java_trim(&value);
         if !matches!(t.first(), Some(b'@' | b'?')) {
             return;
         }
         let t = field_name(t);
         if let Some(url) = parse_url(&t) {
-            if !url.is_framework() {
-                self.event(REFER, u32::MAX, start, from.ty, &from.name, url.ty, url.name, 0);
+            if !url.framework {
+                self.event(REFER, u32::MAX, n.start, from.ty, &from.name, url.ty, url.name, 0);
             }
         }
     }
 
-    fn tools_attribute(&mut self, f: &XmlFile, a: &Attr) {
-        let kind = match f.local(a) {
-            b"keep" => KEEP,
-            b"discard" => DISCARD,
+    /// `recordToolsAttributes`: an attribute in the tools namespace, by its local name.
+    fn tools_attribute(&mut self, f: &XmlFile, e: u32, a: &Attr) {
+        if f.attr_ns_uri(e, a) != Some(TOOLS_URI) {
+            return;
+        }
+        let kind = match f.dom_local_name(a) {
+            Some(b"keep") => KEEP,
+            Some(b"discard") => DISCARD,
             _ => return,
         };
-        self.event(kind, u32::MAX, a.name_start, 0, f.attr_value(a), 0, b"", 0);
+        self.event(kind, u32::MAX, a.name_start, 0, &f.value(a), 0, b"", 0);
     }
 
     /// One attribute of an element inside the declaration of `from`.
     fn attribute(&mut self, f: &XmlFile, e: u32, a: &Attr, from: &Res) {
-        if f.prefix(a) == b"tools" {
-            // tools:keep and tools:discard are noted, and then the attribute is read like any
-            // other: `tools:text="@string/x"` is a use of the string.
-            self.tools_attribute(f, a);
-        }
-        let v = f.attr_value(a);
+        // tools:keep and tools:discard are noted, and then the attribute is read like any other:
+        // `tools:text="@string/x"` is a use of the string.
+        self.tools_attribute(f, e, a);
+        let v = f.value(a);
         let Some(&first) = v.first() else { return };
         if first != b'@' && first != b'?' {
-            if f.local(a) == b"constraint_referenced_ids" {
+            if f.dom_local_name(a) == Some(b"constraint_referenced_ids") {
                 for id in v.split(|&b| b == b',') {
-                    let id = java_trim(id);
+                    let id = guava_trim(id);
                     if !id.is_empty() {
-                        self.reach(a.value_start, ID, id);
+                        // `addResource(ID, id)`: the name as written, not a field name.
+                        self.event(REACH, u32::MAX, a.value_start, ID, id, 0, b"", 0);
                     }
                 }
             } else if self.watch_face != WatchFace::No {
-                self.watch_face_attribute(f, a, from);
+                self.watch_face_attribute(f, a, &v, from);
             }
             return;
         }
-        match parse_url(v) {
-            Some(url) if !url.is_framework() => {
+        match parse_url(&v) {
+            Some(url) if !url.framework => {
                 if url.create {
-                    let is_id = f.local(a) == b"id";
+                    let is_id = f.dom_local_name(a) == Some(b"id");
                     if is_id && (self.root_is_layout || (self.root_is_navigation && f.name(e) == b"action")) {
                         // The ids of a data binding layout are fields of its binding class, and
                         // those of navigation actions are used by generated code: reachable, and
@@ -717,7 +559,7 @@ impl Walk<'_> {
                         self.reach(a.value_start, url.ty, url.name);
                     } else {
                         self.declare(f, e, a.name_start, url.ty, url.name, 0);
-                        if !is_id || !f.is_android(a) {
+                        if !is_id || f.attr_ns_uri(e, a) != Some(ANDROID_URI) {
                             // `@+id/x` anywhere but in android:id is also a use of the id.
                             self.refer(a.value_start, from, url.ty, url.name);
                         } else if matches!(f.name(e), b"fragment" | b"androidx.fragment.app.FragmentContainerView") {
@@ -730,7 +572,7 @@ impl Walk<'_> {
             }
             _ => {
                 if v.starts_with(b"@{") || v.starts_with(b"@={") {
-                    self.binding_expression(f, e, a, from);
+                    self.binding_expression(f, e, a, &v, from);
                 }
             }
         }
@@ -740,12 +582,14 @@ impl Walk<'_> {
     /// (`res/xml/watch_face_shapes.xml`) a `file` is a raw resource; in a `<WatchFace>` document
     /// `resource`, `icon` and `defaultImageResource` are drawables (unless an `[expression]`),
     /// `family` a font (unless `SYNC_TO_DEVICE`), `displayName` and `screenReaderText` strings.
-    fn watch_face_attribute(&mut self, f: &XmlFile, a: &Attr, from: &Res) {
-        let v = java_trim(f.attr_value(a));
+    fn watch_face_attribute(&mut self, f: &XmlFile, a: &Attr, value: &[u8], from: &Res) {
+        let v = java_trim(value);
         let name = f.local(a);
         // `ResourceUrl.isValidName`: a Java identifier, dots allowed after the first character.
         let valid = |n: &[u8]| match n.split_first() {
-            Some((&c, rest)) => (c.is_ascii_alphabetic() || c == b'_' || c == b'$' || c >= 0x80) && rest.iter().all(|&b| is_java_identifier_part(b) || b == b'.'),
+            Some((&c, rest)) => {
+                (c.is_ascii_alphabetic() || c == b'_' || c == b'$' || c >= 0x80) && (0..rest.len()).all(|i| rest[i] == b'.' || rest[i] >= 0x80 || ident_part_at(rest, i))
+            }
             None => false,
         };
         if self.watch_face == WatchFace::Shapes {
@@ -767,18 +611,17 @@ impl Walk<'_> {
     }
 
     /// A data binding expression: the `@type/name` and `R.type.name` inside it.
-    fn binding_expression(&mut self, f: &XmlFile, e: u32, a: &Attr, from: &Res) {
-        let v = f.attr_value(a);
+    fn binding_expression(&mut self, f: &XmlFile, e: u32, a: &Attr, v: &[u8], from: &Res) {
         let n = v.len();
         let skip = if v.starts_with(b"@={") { 3 } else { 2 };
         let mut i = skip;
         while let Some(at) = v[i.min(n)..].iter().position(|&b| b == b'@').map(|p| p + i) {
             let mut end = at + 1;
-            while end < n && (is_java_identifier_part(v[end]) || matches!(v[end], b'.' | b'/' | b'+')) {
+            while end < n && (ident_part_at(v, end) || matches!(v[end], b'_' | b'.' | b'/' | b'+')) {
                 end += 1;
             }
             if let Some(url) = parse_url(&v[at..end]) {
-                if !url.is_framework() {
+                if !url.framework {
                     if url.create {
                         self.declare(f, e, a.name_start, url.ty, url.name, 0);
                     }
@@ -790,11 +633,11 @@ impl Walk<'_> {
         let mut i = skip;
         while let Some(at) = find(v, i, b"R.") {
             let mut end = at + 2;
-            if is_java_identifier_part(v[at - 1]) {
+            if ident_part_at(v, at - 1) {
                 i = at + 2;
                 continue;
             }
-            while end < n && (is_java_identifier_part(v[end]) || v[end] == b'.') {
+            while end < n && (ident_part_at(v, end) || v[end] == b'.') {
                 end += 1;
             }
             let mut parts = v[at + 2..end].split(|&b| b == b'.');
@@ -816,7 +659,7 @@ impl Walk<'_> {
     /// `Widget_Big.Bold` has the parents `Widget_Big` *and* `Widget`.
     fn style_parents(&mut self, f: &XmlFile, e: u32, def: &Res) {
         let off = f.elem(e).start;
-        if let Some(parent) = f.attr_str(e, b"parent") {
+        if let Some(parent) = f.value_of(e, b"parent") {
             if parent.is_empty() || parent.starts_with(b"@android:style/") || parent.starts_with(b"android:") {
                 return;
             }
@@ -824,11 +667,11 @@ impl Walk<'_> {
             if !parent.starts_with(b"@style/") {
                 url.extend_from_slice(if parent.starts_with(b"style/") { b"@" } else { b"@style/" });
             }
-            url.extend_from_slice(parent);
+            url.extend_from_slice(&parent);
             let url = field_name(&url);
             if let Some(u) = parse_url(&url) {
-                if !u.is_framework() {
-                    self.event(REFER, u32::MAX, off, def.ty, &def.name, u.ty, u.name, 0);
+                if !u.framework {
+                    self.event(REFER, u32::MAX, off, def.ty, &def.name, u.ty, &field_name(u.name), 0);
                 }
             }
         } else {
@@ -850,12 +693,23 @@ fn find(hay: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
     hay[from..].windows(needle.len()).position(|w| w == needle).map(|p| p + from)
 }
 
+/// An element whose local name is `attr` in the aapt namespace (`<aapt:attr>`, whatever prefix).
+fn is_aapt_attr(f: &XmlFile, e: u32) -> bool {
+    let tag = f.name(e);
+    let (prefix, local) = match tag.iter().position(|&b| b == b':') {
+        Some(i) => (&tag[..i], &tag[i + 1..]),
+        None => (&tag[..0], tag),
+    };
+    local == b"attr" && f.ns_uri(e, prefix) == Some(AAPT_URI)
+}
+
 /// lint leaves alone a raw resource that is the shrinker's keep file: one named `keep`, or one
-/// declared in a document whose root is empty and carries a `tools:keep`, `tools:discard` or
-/// `tools:shrinkMode` before any attribute that is neither `xmlns:` nor `tools:`. A quirk:
-/// "before" is in the order of lint's DOM, which keeps attributes sorted by name, so
-/// `<resources version="1" tools:keep="…"/>` is a keep file and `<resources a="1" tools:keep="…"/>`
-/// is not.
+/// declared in a document whose root has no child node and whose attributes, in the order of
+/// lint's DOM (sorted by name), reach a `…shrinkMode`, `…discard` or `…keep` among the tools
+/// ones before any other: an attribute whose name starts with neither `xmlns:` nor `tools` (a
+/// quirk: no colon) and that is not in the tools namespace ends the search with "no". So
+/// `<resources version="1" tools:keep="…"/>` is a keep file and `<resources a="1"
+/// tools:keep="…"/>` is not.
 fn is_keep_file(f: &XmlFile, name: &[u8]) -> bool {
     if name == b"keep" {
         return true;
@@ -865,13 +719,16 @@ fn is_keep_file(f: &XmlFile, name: &[u8]) -> bool {
     if el.content_end > el.open_end {
         return false;
     }
-    let attrs = f.attrs(root);
-    let ordinary = |n: &[u8]| !n.starts_with(b"xmlns:") && !n.starts_with(b"tools:");
-    // The first, by name, of the attributes that end the search with "no".
-    let stop = attrs.iter().map(|a| f.attr_name(a)).filter(|n| ordinary(n)).min();
-    attrs.iter().map(|a| f.attr_name(a)).any(|n| {
-        !ordinary(n) && (n.ends_with(b"shrinkMode") || n.ends_with(b"discard") || n.ends_with(b"keep")) && stop.map_or(true, |s| n < s)
-    })
+    for a in f.attrs_lint_order(root) {
+        let n = f.attr_name(a);
+        if !n.starts_with(b"xmlns:") && !n.starts_with(b"tools") && f.attr_ns_uri(root, a) != Some(TOOLS_URI) {
+            return false;
+        }
+        if n.ends_with(b"shrinkMode") || n.ends_with(b"discard") || n.ends_with(b"keep") {
+            return true;
+        }
+    }
+    false
 }
 
 /// Wear OS reads `res/xml/watch_face_info.xml` (`<WatchFaceInfo>`) and `watch_face_shapes.xml`
@@ -884,62 +741,6 @@ fn is_watch_face_entry(f: &XmlFile, e: u32) -> bool {
         _ => return false,
     };
     f.root().map(|r| f.name(r)) == Some(tag) || f.name(e) == tag
-}
-
-/// A DOM child of an element, as lint's parser makes them: text is cut at child elements,
-/// comments, processing instructions and CDATA sections.
-enum Child {
-    Element(u32),
-    Text(u32, u32),
-    CData(u32, u32),
-}
-
-fn each_child(f: &XmlFile, e: u32, mut each: impl FnMut(&XmlFile, Child)) {
-    let el = f.elem(e);
-    let mut at = el.open_end as usize;
-    let gap = |from: usize, to: usize, each: &mut dyn FnMut(&XmlFile, Child)| {
-        let src = f.src;
-        let mut text = from;
-        let mut i = from;
-        while i < to {
-            if src[i] != b'<' {
-                i += 1;
-                continue;
-            }
-            let (kind, close): (u8, &[u8]) = if src[i..to].starts_with(b"<!--") {
-                (0, b"-->")
-            } else if src[i..to].starts_with(b"<![CDATA[") {
-                (1, b"]]>")
-            } else if src[i..to].starts_with(b"<?") {
-                (0, b"?>")
-            } else {
-                i += 1;
-                continue;
-            };
-            if i > text {
-                each(f, Child::Text(text as u32, i as u32));
-            }
-            let open = if kind == 1 { 9 } else { 2 };
-            let end = find(&src[..to], i + open, close).unwrap_or(to);
-            if kind == 1 {
-                each(f, Child::CData((i + 9) as u32, end as u32));
-            }
-            i = (end + close.len()).min(to);
-            text = i;
-        }
-        if to > text {
-            each(f, Child::Text(text as u32, to as u32));
-        }
-    };
-    if el.has_child_elems {
-        for c in f.children(e) {
-            let ce = f.elem(c);
-            gap(at, ce.start as usize, &mut each);
-            each(f, Child::Element(c));
-            at = ce.close_end as usize;
-        }
-    }
-    gap(at, el.content_end as usize, &mut each);
 }
 
 /// `String.toClassName("Binding")` of the detector, copied from data binding: the parts between
@@ -964,6 +765,372 @@ fn binding_class(resource: &str) -> Vec<u8> {
     out
 }
 
+// --- references in code -------------------------------------------------------------------------
+
+/// What a token is to a qualified name, in either language.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Pk {
+    Ident,
+    /// `.` or Kotlin's `?.`.
+    Dot,
+    LPar,
+    RPar,
+    /// A token after which `(` starts arguments: `]`, `this`, `super`, a closing quote.
+    CallPrev,
+    Other,
+}
+
+/// A qualified name `q.….X.s1[.s2]` around the receiver token `X` at `i`, as `asQualifiedPath`
+/// reads one: the receivers may be wrapped in parentheses (`(R).string.x`, `(a.R.string).x`),
+/// but every part is a simple name: no call, `this`, `!!` or indexing in it.
+struct QualifiedPath {
+    /// The selectors after the receiver (`s2` is `s1` when there is one).
+    s1: usize,
+    s2: usize,
+    /// How many names come before the receiver, and the first of them.
+    qualifiers: usize,
+    first: usize,
+}
+
+/// `selectors` is 1 or 2. `call_after(i)`: the token after `i` starts the arguments of a call to
+/// it (then the last selector is a call and the whole is no qualified name).
+fn qualified_path(len: usize, kind: &dyn Fn(usize) -> Pk, call_after: &dyn Fn(usize) -> bool, i: usize, selectors: usize) -> Option<QualifiedPath> {
+    let mut j = i + 1;
+    let mut closes = 0;
+    let mut sel = [0usize; 2];
+    for s in sel.iter_mut().take(selectors) {
+        while j < len && kind(j) == Pk::RPar {
+            closes += 1;
+            j += 1;
+        }
+        if j + 1 >= len || kind(j) != Pk::Dot || kind(j + 1) != Pk::Ident {
+            return None;
+        }
+        *s = j + 1;
+        j += 2;
+    }
+    let last = sel[selectors - 1];
+    if call_after(last) {
+        return None;
+    }
+    let mut p = i;
+    let mut qualifiers = 0;
+    while p >= 1 && kind(p - 1) == Pk::Dot {
+        let mut q = p - 1;
+        while q >= 1 && kind(q - 1) == Pk::RPar {
+            closes += 1;
+            q -= 1;
+        }
+        if q == 0 || kind(q - 1) != Pk::Ident {
+            return None;
+        }
+        p = q - 1;
+        qualifiers += 1;
+    }
+    let first = p;
+    // The parentheses that close after a receiver open in front of the name.
+    let mut opens = 0;
+    while opens < closes && p >= 1 && kind(p - 1) == Pk::LPar {
+        opens += 1;
+        p -= 1;
+    }
+    if opens < closes {
+        return None;
+    }
+    if closes > 0 && p >= 1 && matches!(kind(p - 1), Pk::Ident | Pk::RPar | Pk::CallPrev) {
+        // `f(R).string.x`: those are a call's parentheses.
+        return None;
+    }
+    Some(QualifiedPath { s1: sel[0], s2: sel[selectors - 1], qualifiers, first })
+}
+
+/// What a file imports from an `R` class, for the references that lint makes by resolving.
+#[derive(Default)]
+struct RImports<'a> {
+    /// `import a.R as X`: the alias, and whether it is `android.R`.
+    aliases: Vec<(&'a [u8], bool)>,
+    /// `import android.R`.
+    android_r: bool,
+    /// `import a.R.*` (Java `import a.R.*;`, `import static a.R.*;`).
+    star_r: bool,
+    /// `import a.R.string [as S]`: the name it goes by, the type.
+    types: Vec<(&'a [u8], u8)>,
+    /// `import a.R.string.*`.
+    star_types: Vec<u8>,
+    /// `import a.R.string.x [as A]`: the name it goes by, the type, the field, whether aliased.
+    fields: Vec<(&'a [u8], u8, &'a [u8], bool)>,
+}
+
+impl<'a> RImports<'a> {
+    fn is_empty(&self) -> bool {
+        self.aliases.is_empty() && !self.star_r && self.types.is_empty() && self.star_types.is_empty() && self.fields.is_empty()
+    }
+
+    /// One import: the dotted path, whether it ends in `.*`, its alias.
+    fn add(&mut self, path: &'a [u8], star: bool, alias: Option<&'a [u8]>) {
+        let mut segs: [&[u8]; 4] = [b""; 4];
+        let mut count = 0;
+        for s in path.rsplit(|&b| b == b'.') {
+            if count == 4 {
+                break;
+            }
+            segs[count] = s.trim_ascii();
+            count += 1;
+        }
+        // segs[0] is the last segment.
+        let Some(r) = (0..count.min(3)).find(|&k| segs[k] == b"R") else { return };
+        // The package: what comes before `R`.
+        let r_start = path.len() - path.rsplit(|&b| b == b'.').take(r + 1).map(|s| s.len() + 1).sum::<usize>() + 1;
+        let package = if r_start >= 1 { path[..r_start - 1].trim_ascii() } else { b"" };
+        let android = package == b"android";
+        match r {
+            0 if star => self.star_r |= !android,
+            0 => match alias {
+                Some(a) => self.aliases.push((a, android)),
+                None => self.android_r |= android,
+            },
+            1 if !android => {
+                if let Some(ty) = type_from_class(segs[0]) {
+                    if star {
+                        self.star_types.push(ty);
+                    } else {
+                        self.types.push((alias.unwrap_or(segs[0]), ty));
+                    }
+                }
+            }
+            2 if !android && !star => {
+                if let Some(ty) = type_from_class(segs[1]) {
+                    self.fields.push((alias.unwrap_or(segs[0]), ty, segs[0], alias.is_some()));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The references to resources in a file's code from `start` on: `each(type, name, resolved,
+/// token)`, where `resolved` says lint makes it only by resolving a name to `R` (Gradle builds).
+fn code_refs<'a>(
+    len: usize,
+    start: usize,
+    kind: &dyn Fn(usize) -> Pk,
+    text: &dyn Fn(usize) -> &'a [u8],
+    call_after: &dyn Fn(usize) -> bool,
+    imports: &RImports<'a>,
+    each: &mut dyn FnMut(u8, &'a [u8], bool, usize),
+) {
+    let resolving = !imports.is_empty();
+    for i in start..len {
+        if kind(i) != Pk::Ident {
+            continue;
+        }
+        let name = text(i);
+        if name == b"R" {
+            let Some(p) = qualified_path(len, kind, call_after, i, 2) else { continue };
+            // The package is what comes before `R`: `android` is the framework's. So is a plain
+            // `R` where the file imports `android.R`.
+            let framework = if p.qualifiers == 0 { imports.android_r } else { p.qualifiers == 1 && text(p.first) == b"android" };
+            if framework {
+                continue;
+            }
+            if let Some(ty) = type_from_class(text(p.s1)) {
+                each(ty, text(p.s2), false, i);
+            }
+            continue;
+        }
+        if !resolving || (i >= 1 && kind(i - 1) == Pk::Dot) {
+            continue;
+        }
+        // A simple name that resolves to `R`, one of its classes or one of its fields.
+        if let Some(&(_, android)) = imports.aliases.iter().find(|(a, _)| *a == name) {
+            if let Some(p) = qualified_path(len, kind, call_after, i, 2) {
+                if !android {
+                    if let Some(ty) = type_from_class(text(p.s1)) {
+                        each(ty, text(p.s2), true, i);
+                    }
+                }
+            }
+            continue;
+        }
+        let class = imports.types.iter().find(|(local, _)| *local == name).map(|&(_, ty)| ty).or_else(|| if imports.star_r { type_from_class(name) } else { None });
+        if let Some(ty) = class {
+            if let Some(p) = qualified_path(len, kind, call_after, i, 1) {
+                each(ty, text(p.s1), true, i);
+                continue;
+            }
+        }
+        for &(local, ty, field, aliased) in &imports.fields {
+            if local == name {
+                // A quirk of lint's command line, where `R` does not resolve: an alias of a field
+                // of `R` still counts.
+                each(ty, field, !aliased, i);
+            }
+        }
+        for &ty in &imports.star_types {
+            each(ty, name, true, i);
+        }
+    }
+}
+
+fn kt_kind(f: &KtFile, i: usize) -> Pk {
+    match f.toks()[i].kind {
+        T::Ident => Pk::Ident,
+        T::Dot | T::SafeAccess => Pk::Dot,
+        T::LPar => Pk::LPar,
+        T::RPar => Pk::RPar,
+        T::RBracket | T::This | T::Super | T::CloseQuote => Pk::CallPrev,
+        _ => Pk::Other,
+    }
+}
+
+// --- Java -------------------------------------------------------------------------------------
+
+/// A Java token, as far as qualified names go.
+#[derive(Clone, Copy)]
+struct JTok {
+    kind: Pk,
+    start: u32,
+    end: u32,
+    /// `;` or `*`, which import declarations need.
+    punct: u8,
+}
+
+/// Java's tokens, without comments, string, text block, character and number literals. Unicode
+/// escapes are translated first, as the Java compiler does (`R.string.a_b` is `a_b`).
+fn java_tokens(src: &[u8], buf: &mut Vec<u8>, toks: &mut Vec<JTok>) {
+    buf.clear();
+    toks.clear();
+    unicode_unescape(src, buf);
+    let s = &buf[..];
+    let n = s.len();
+    let mut i = 0;
+    while i < n {
+        let c = s[i];
+        match c {
+            b' ' | b'\t' | b'\n' | b'\r' | 0x0c => i += 1,
+            b'/' if s.get(i + 1) == Some(&b'/') => {
+                i = s[i..].iter().position(|&b| b == b'\n' || b == b'\r').map_or(n, |p| i + p);
+            }
+            b'/' if s.get(i + 1) == Some(&b'*') => {
+                i = find(s, i + 2, b"*/").map_or(n, |p| p + 2);
+            }
+            b'"' if s[i..].starts_with(b"\"\"\"") => {
+                let mut j = i + 3;
+                while j < n && !s[j..].starts_with(b"\"\"\"") {
+                    j += if s[j] == b'\\' { 2 } else { 1 };
+                }
+                i = (j + 3).min(n);
+            }
+            b'"' | b'\'' => {
+                let mut j = i + 1;
+                while j < n && s[j] != c && s[j] != b'\n' {
+                    j += if s[j] == b'\\' { 2 } else { 1 };
+                }
+                i = (j + 1).min(n);
+            }
+            b'0'..=b'9' => {
+                i += 1;
+                while i < n && (s[i].is_ascii_alphanumeric() || s[i] == b'_' || (s[i] == b'.' && s.get(i + 1).is_some_and(|d| d.is_ascii_digit())) || (matches!(s[i], b'+' | b'-') && matches!(s[i - 1], b'e' | b'E' | b'p' | b'P'))) {
+                    i += 1;
+                }
+                toks.push(JTok { kind: Pk::Other, start: i as u32, end: i as u32, punct: 0 });
+            }
+            b'.' if s.get(i + 1).is_some_and(|d| d.is_ascii_digit()) => {
+                i += 1;
+                while i < n && (s[i].is_ascii_alphanumeric() || s[i] == b'_') {
+                    i += 1;
+                }
+                toks.push(JTok { kind: Pk::Other, start: i as u32, end: i as u32, punct: 0 });
+            }
+            _ if c >= 0x80 || c == b'_' || c == b'$' || c.is_ascii_alphabetic() => {
+                let start = i;
+                while i < n && (s[i] >= 0x80 || ident_part_at(s, i)) {
+                    i += 1;
+                }
+                let word = &s[start..i];
+                let kind = if word == b"this" || word == b"super" { Pk::CallPrev } else { Pk::Ident };
+                toks.push(JTok { kind, start: start as u32, end: i as u32, punct: 0 });
+            }
+            _ => {
+                let kind = match c {
+                    b'.' => Pk::Dot,
+                    b'(' => Pk::LPar,
+                    b')' => Pk::RPar,
+                    b']' => Pk::CallPrev,
+                    _ => Pk::Other,
+                };
+                toks.push(JTok { kind, start: i as u32, end: i as u32 + 1, punct: if c == b';' || c == b'*' { c } else { 0 } });
+                i += 1;
+            }
+        }
+    }
+}
+
+/// Java's translation of `\uXXXX` escapes (a backslash preceded by an even number of backslashes;
+/// any number of `u`s).
+fn unicode_unescape(src: &[u8], out: &mut Vec<u8>) {
+    if find(src, 0, b"\\u").is_none() {
+        out.extend_from_slice(src);
+        return;
+    }
+    let mut i = 0;
+    let mut backslashes = 0;
+    while i < src.len() {
+        let b = src[i];
+        if b == b'\\' && backslashes % 2 == 0 && src.get(i + 1) == Some(&b'u') {
+            let mut j = i + 1;
+            while src.get(j) == Some(&b'u') {
+                j += 1;
+            }
+            let hex = src.get(j..j + 4).and_then(|h| std::str::from_utf8(h).ok()).and_then(|h| u32::from_str_radix(h, 16).ok()).and_then(char::from_u32);
+            if let Some(c) = hex {
+                let mut tmp = [0u8; 4];
+                out.extend_from_slice(c.encode_utf8(&mut tmp).as_bytes());
+                i = j + 4;
+                backslashes = 0;
+                continue;
+            }
+        }
+        backslashes = if b == b'\\' { backslashes + 1 } else { 0 };
+        out.push(b);
+        i += 1;
+    }
+}
+
+/// The resource references in a Java file: `each(type, name, resolved)`.
+fn java_refs(src: &[u8], buf: &mut Vec<u8>, toks: &mut Vec<JTok>, each: &mut dyn FnMut(u8, &[u8], bool)) {
+    java_tokens(src, buf, toks);
+    let s = &buf[..];
+    let toks = &toks[..];
+    let text = |i: usize| &s[toks[i].start as usize..toks[i].end as usize];
+    // The package and import declarations: `import [static] a.b.c[.*];`.
+    let mut imports = RImports::default();
+    let mut at = 0;
+    while at < toks.len() && toks[at].kind == Pk::Ident && matches!(text(at), b"package" | b"import") {
+        let is_import = text(at) == b"import";
+        let mut j = at + 1;
+        if j < toks.len() && toks[j].kind == Pk::Ident && text(j) == b"static" {
+            j += 1;
+        }
+        let first = j;
+        let mut star = false;
+        while j < toks.len() && toks[j].punct != b';' {
+            star |= toks[j].punct == b'*';
+            j += 1;
+        }
+        if is_import && first < j {
+            let last = if star { j.saturating_sub(3) } else { j - 1 };
+            if last >= first && last < toks.len() {
+                imports.add(&s[toks[first].start as usize..toks[last].end as usize], star, None);
+            }
+        }
+        at = j + 1;
+    }
+    let kind = |i: usize| toks[i].kind;
+    let call_after = |i: usize| i + 1 < toks.len() && toks[i + 1].kind == Pk::LPar;
+    code_refs(toks.len(), at.min(toks.len()), &kind, &text, &call_after, &imports, &mut |ty, name, resolved, _| each(ty, name, resolved));
+}
+
 #[derive(Default)]
 pub struct Check;
 
@@ -985,16 +1152,7 @@ impl LintCheck for Check {
     fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
         // lint skips documents without a root element.
         let Some(root) = f.root() else { return };
-        let mut w = Walk {
-            out,
-            seq: 0,
-            values: false,
-            root_is_layout: false,
-            root_is_navigation: false,
-            inlined: 1,
-            watch_face: WatchFace::No,
-            suppress_comments: find(f.src, 0, SUPPRESS_PREFIX).is_some(),
-        };
+        let mut w = Walk { out, seq: 0, values: false, root_is_layout: false, root_is_navigation: false, inlined: 1, watch_face: WatchFace::No };
         if f.kind == XmlKind::Manifest {
             w.manifest(f);
             return;
@@ -1021,7 +1179,7 @@ impl LintCheck for Check {
         };
         // The file is a resource: found, if unused, at its root element, or (a quirk of asking
         // any declaring node for its `name` attribute first) at the root's attribute `name`.
-        let name = file_resource_name(file_name).as_bytes();
+        let name = resource_name(file_name).as_bytes();
         let off = f.attr(root, b"name").map(|a| a.name_start).unwrap_or(f.elem(root).start);
         w.declare(f, root, off, ty, name, 0);
         let from = Res { ty, name: field_name(name) };
@@ -1031,12 +1189,12 @@ impl LintCheck for Check {
             let mut i = 0;
             while let Some(at) = find(f.src, i, b"android_res/") {
                 let begin = at + 12;
-                if let Some(len) = f.src[begin..].iter().position(|&b| b != b'/' && !is_java_identifier_part(b)) {
+                if let Some(len) = (begin..f.src.len()).position(|k| f.src[k] != b'/' && !ident_part_at(f.src, k) && f.src[k] < 0x80) {
                     let mut url = Vec::with_capacity(len + 1);
                     url.push(b'@');
                     url.extend_from_slice(&f.src[begin..begin + len]);
                     if let Some(u) = parse_url(&url) {
-                        if !u.is_framework() {
+                        if !u.framework {
                             w.reach(at as u32, u.ty, u.name);
                         }
                     }
@@ -1052,12 +1210,8 @@ impl LintCheck for Check {
             };
             if w.root_is_layout {
                 // <data class="com.example.Custom"> names the class; the first <data> that has one.
-                let custom = f
-                    .children(root)
-                    .filter(|&c| f.name(c) == b"data")
-                    .filter_map(|c| f.attr_str(c, b"class"))
-                    .find(|c| !c.is_empty())
-                    .map(|c| &c[c.iter().rposition(|&b| b == b'.').map(|i| i + 1).unwrap_or(0)..]);
+                let custom = f.children(root).filter(|&c| f.name(c) == b"data").filter_map(|c| f.value_of(c, b"class")).find(|c| !c.is_empty());
+                let custom = custom.as_deref().map(|c| &c[c.iter().rposition(|&b| b == b'.').map(|i| i + 1).unwrap_or(0)..]);
                 match custom {
                     Some(class) if class.ends_with(b"Binding") => w.event(BINDING, u32::MAX, 0, 0, class, 0, resource.as_bytes(), F_DATA_BINDING),
                     // A class of any other name: lintel only notes the names in code that end in
@@ -1065,7 +1219,7 @@ impl LintCheck for Check {
                     Some(_) => w.reach(0, LAYOUT, resource.as_bytes()),
                     None => w.event(BINDING, u32::MAX, 0, 0, &binding_class(resource), 0, resource.as_bytes(), F_DATA_BINDING),
                 }
-            } else if f.attr_str(root, b"tools:viewBindingIgnore") != Some(b"true") {
+            } else if f.tools_attr(root, b"viewBindingIgnore").map(|a| f.value(a)).as_deref() != Some(b"true") {
                 w.event(BINDING, u32::MAX, 0, 0, &binding_class(resource), 0, resource.as_bytes(), 0);
             }
         }
@@ -1077,60 +1231,40 @@ impl LintCheck for Check {
         true
     }
 
-    /// `R.type.name`, as lint's `ResourceReference` reads it off a qualified name: the last three
-    /// parts, whatever comes before; a framework resource when what comes before is `android`
-    /// (or the file imports `android.R`), and then not this project's.
+    /// The references lint's `ResourceReference` finds in the file's code (see the header), and
+    /// the names that look like binding classes.
     fn kt_file(&self, f: &KtFile, out: &mut Sink) {
         let toks = f.toks();
         let n = toks.len();
-        // Other names `R` goes by in this file (`import a.b.R as AppR`), and whether each is
-        // android's.
-        let mut aliases: Vec<(&[u8], bool)> = Vec::new();
-        let mut imports_android_r = false;
-        for i in 0..n {
-            let t = toks[i];
-            if t.kind != T::Ident {
-                continue;
-            }
-            let text = t.text(f.src);
-            let is_r = text == b"R";
-            let alias = if is_r || aliases.is_empty() { None } else { aliases.iter().find(|(a, _)| *a == text) };
-            if !is_r && alias.is_none() {
+        for (i, t) in toks.iter().enumerate() {
+            if t.kind == T::Ident {
+                let text = t.text(f.src);
                 if text.len() > 7 && text.ends_with(b"Binding") {
                     out.fact(EVENT, u32::MAX, t.start, text, b"", b"", BINDING_USE | (i as u64) << 32);
                 }
-                continue;
             }
-            // What comes before: `android.` and nothing more is the framework's R.
-            let qualified = i >= 2 && toks[i - 1].kind == T::Dot && toks[i - 2].kind == T::Ident;
-            let android = qualified && toks[i - 2].text(f.src) == b"android" && !(i >= 3 && toks[i - 3].kind == T::Dot);
-            if is_r && i + 1 < n && toks[i + 1].kind != T::Dot && toks[i + 1].kind != T::SafeAccess {
-                if i + 2 < n && toks[i + 1].kind == T::As && toks[i + 2].kind == T::Ident {
-                    aliases.push((toks[i + 2].text(f.src), android));
-                } else if android && i >= 3 && toks[i - 3].kind == T::Ident && toks[i - 3].soft() == Soft::Import {
-                    imports_android_r = true;
-                }
-                continue;
-            }
-            // `R?.string?.name` is the same qualified name to lint.
-            let dot = |k: T| k == T::Dot || k == T::SafeAccess;
-            if !(i + 4 < n && dot(toks[i + 1].kind) && toks[i + 2].kind == T::Ident && dot(toks[i + 3].kind) && toks[i + 4].kind == T::Ident) {
-                continue;
-            }
-            let framework = match alias {
-                Some(&(_, android_alias)) => android_alias,
-                None => android || (!qualified && imports_android_r),
-            };
-            if framework {
-                continue;
-            }
-            let Some(ty) = type_from_class(toks[i + 2].text(f.src)) else { continue };
-            let mut name = toks[i + 4].text(f.src);
-            if name.len() > 2 && name[0] == b'`' {
-                name = &name[1..name.len() - 1];
-            }
-            out.fact(EVENT, u32::MAX, t.start, name, b"", b"", REACH | (ty as u64) << 8 | (i as u64) << 32);
         }
+        let mut r_imports = RImports::default();
+        for imp in imports(f) {
+            r_imports.add(imp.path, imp.star, imp.alias);
+        }
+        // Imports are not expressions: the code starts after them.
+        let start = f.tree.child(0, K::ImportList).map_or(0, |l| f.tok_range(l).end as usize);
+        let kind = |i: usize| kt_kind(f, i);
+        let text = |i: usize| {
+            let t = toks[i].text(f.src);
+            if t.len() > 2 && t[0] == b'`' {
+                &t[1..t.len() - 1]
+            } else {
+                t
+            }
+        };
+        // `x(…)` is a call when `(` is on the same line.
+        let call_after = |i: usize| i + 1 < n && toks[i + 1].kind == T::LPar && !f.src[toks[i].end as usize..toks[i + 1].start as usize].contains(&b'\n');
+        code_refs(n, start, &kind, &text, &call_after, &r_imports, &mut |ty, name, resolved, i| {
+            let flags = if resolved { F_RESOLVED } else { 0 };
+            out.fact(EVENT, u32::MAX, toks[i].start, name, b"", b"", REACH | (ty as u64) << 8 | flags << 24 | (i as u64) << 32);
+        });
     }
 
     // --- Gradle ---------------------------------------------------------------------------
@@ -1174,7 +1308,7 @@ impl LintCheck for Check {
                     } else if text.first() == Some(&b'@') {
                         // A manifest placeholder's value that is a resource URL is a use.
                         if let Some(url) = parse_url(text) {
-                            if !url.is_framework() {
+                            if !url.framework {
                                 out.fact(EVENT, u32::MAX, t.start, &field_name(url.name), b"", b"", REACH | (url.ty as u64) << 8 | (i as u64) << 32);
                             }
                         }
@@ -1206,16 +1340,40 @@ impl LintCheck for Check {
         if events.is_empty() && assets.is_empty() {
             return;
         }
+        // Java sources: the engine lists them; their references are read here.
+        let mut java = JavaRefs::default();
+        let java_files = p.core(core::JAVA_FILE);
+        if !java_files.is_empty() && events.iter().any(|e| e.n & 0xff == DECLARE) || !assets.is_empty() && !java_files.is_empty() {
+            let (mut buf, mut toks, mut src) = (Vec::new(), Vec::new(), Vec::new());
+            for jf in java_files {
+                src.clear();
+                if let Ok(mut file) = std::fs::File::open(p.root.join(p.path(jf.file))) {
+                    let _ = std::io::Read::read_to_end(&mut file, &mut src);
+                }
+                let from = java.refs.len();
+                let bytes = &mut java.bytes;
+                let refs = &mut java.refs;
+                java_refs(&src, &mut buf, &mut toks, &mut |ty, name, resolved| {
+                    let name = field_name(name);
+                    refs.push((ty, bytes.len() as u32, name.len() as u32, resolved));
+                    bytes.extend_from_slice(&name);
+                });
+                java.files.push((jf.file, from, java.refs.len()));
+            }
+        }
         // The events of each file, together.
         let mut files: Vec<FileEvents> = Vec::new();
         for (i, e) in events.iter().enumerate() {
             match files.last_mut() {
-                Some(last) if last.file == e.file => last.end = i,
-                _ => files.push(FileEvents { file: e.file, start: i, end: i, asset: usize::MAX }),
+                Some(FileEvents { file, what: What::Events(_, end) }) if *file == e.file => *end = i,
+                _ => files.push(FileEvents { file: e.file, what: What::Events(i, i) }),
             }
         }
         for (i, a) in assets.iter().enumerate() {
-            files.push(FileEvents { file: a.fact.file, start: 0, end: 0, asset: i });
+            files.push(FileEvents { file: a.fact.file, what: What::Asset(i) });
+        }
+        for (i, &(file, _, _)) in java.files.iter().enumerate() {
+            files.push(FileEvents { file, what: What::Java(i) });
         }
 
         let modules = p.modules.len();
@@ -1223,7 +1381,7 @@ impl LintCheck for Check {
         if modules == 0 {
             // No Gradle build: one application, as for lint's command line.
             let unit = Unit { uses: None, reports: None, gradle: false };
-            run_unit(p, out, events, &assets, &files, &unit, &mut reported);
+            run_unit(p, out, events, &assets, &java, &files, &unit, &mut reported);
             return;
         }
         let mut flags = vec![0u64; modules];
@@ -1231,6 +1389,11 @@ impl LintCheck for Check {
             let m = p.module(fact.file);
             if m != u32::MAX {
                 flags[m as usize] |= fact.n;
+            }
+        }
+        for (m, mi) in p.module_info.iter().enumerate() {
+            if mi.kind == ModuleKind::Application {
+                flags[m] |= MODULE_APP;
             }
         }
         for app in 0..modules {
@@ -1259,16 +1422,16 @@ impl LintCheck for Check {
                 Some(reports.clone())
             };
             let unit = Unit { uses, reports: Some(reports), gradle: true };
-            run_unit(p, out, events, &assets, &files, &unit, &mut reported);
+            run_unit(p, out, events, &assets, &java, &files, &unit, &mut reported);
         }
     }
 }
 
-/// The path in `project(":a:b")`, when the call is a dependency of the module's main code:
-/// `implementation`/`api`/`compileOnly`/`runtimeOnly` in the script's own `dependencies { }`, or
-/// in those of the `commonMain`/`androidMain` source sets of a multiplatform module. Test and
-/// build-type configurations are left out: they are not what an application is built from, or
-/// not in every variant.
+/// The path in `project(":a:b")`, when the call is a dependency of the module's main code or of
+/// its debug build type: `implementation`/`api`/`compileOnly`/`runtimeOnly` (or `debug…`) in the
+/// script's own `dependencies { }`, or in those of the `commonMain`/`androidMain` source sets of a
+/// multiplatform module. Test and release configurations are left out: they are not what the
+/// variant lint analyses is built from.
 fn main_dependency<'a>(f: &KtFile<'a>, call: u32) -> Option<&'a [u8]> {
     let tree = f.tree;
     let path = plain_string(f, arg_expression(f, value_args(f, call).next()?)?)?;
@@ -1278,7 +1441,12 @@ fn main_dependency<'a>(f: &KtFile<'a>, call: u32) -> Option<&'a [u8]> {
     if tree.k(arg) != K::ValueArgument || tree.k(configuration) != K::Call {
         return None;
     }
-    if !matches!(callee_name(f, configuration)?, b"implementation" | b"api" | b"compileOnly" | b"runtimeOnly") {
+    let conf = callee_name(f, configuration)?;
+    let conf = conf.strip_prefix(b"debug").map_or(conf, |rest| rest);
+    if !matches!(conf, b"implementation" | b"api" | b"compileOnly" | b"runtimeOnly" | b"Implementation" | b"Api" | b"CompileOnly" | b"RuntimeOnly") {
+        return None;
+    }
+    if conf[0].is_ascii_uppercase() && callee_name(f, configuration)? == conf {
         return None;
     }
     // The `dependencies { }` the configuration call is a statement of.
@@ -1329,15 +1497,29 @@ fn asset<'p>(p: &'p Project, fact: &'p Fact) -> Option<Asset<'p>> {
     if file_name.starts_with('.') || file_name.ends_with('~') || file_name == "Thumbs.db" {
         return None;
     }
-    Some(Asset { fact, ty, name: field_name(file_resource_name(file_name).as_bytes()) })
+    Some(Asset { fact, ty, name: field_name(resource_name(file_name).as_bytes()) })
 }
 
-/// The events of one file (`events[start..=end]`), or one asset.
+/// The references read from the project's Java files: per file, a range of `refs`, each a type,
+/// a name in `bytes`, and whether it needs resolution.
+#[derive(Default)]
+struct JavaRefs {
+    bytes: Vec<u8>,
+    refs: Vec<(u8, u32, u32, bool)>,
+    files: Vec<(u32, usize, usize)>,
+}
+
+/// What one entry of lint's visit is.
+enum What {
+    /// A file's events, `events[start..=end]`.
+    Events(usize, usize),
+    Asset(usize),
+    Java(usize),
+}
+
 struct FileEvents {
     file: u32,
-    start: usize,
-    end: usize,
-    asset: usize,
+    what: What,
 }
 
 /// What lint analyses as one application.
@@ -1346,7 +1528,34 @@ struct Unit {
     uses: Option<Vec<bool>>,
     /// The modules whose resources are reported (`None`: every file).
     reports: Option<Vec<bool>>,
+    /// A Gradle build: `R` resolves, and only the variant's source sets are analysed.
     gradle: bool,
+}
+
+/// Where a file is, to the debug variant lint analyses in a Gradle build.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SourceSet {
+    /// `main`, `debug` (`commonMain`, `androidMain`), or a module's `res/` without `src/`.
+    Variant,
+    /// A test source set: its code counts, its resources are another component's.
+    Test,
+    /// `release…`: not in the variant.
+    Excluded,
+    /// Product flavors, other build types, other targets' source sets: the build's knowledge.
+    Other,
+}
+
+fn source_set(p: &Project, file: u32) -> SourceSet {
+    let m = p.module(file);
+    let path = p.path(file);
+    let inner = if m == u32::MAX { path } else { path[p.modules[m as usize].len()..].trim_start_matches('/') };
+    let Some(rest) = inner.strip_prefix("src/") else { return SourceSet::Variant };
+    match rest.split('/').next().unwrap_or("") {
+        "main" | "debug" | "commonMain" | "androidMain" => SourceSet::Variant,
+        s if s.starts_with("release") || s.contains("Release") => SourceSet::Excluded,
+        s if s.starts_with("test") || s.starts_with("androidTest") || s.ends_with("Test") => SourceSet::Test,
+        _ => SourceSet::Other,
+    }
 }
 
 /// A resource in lint's model.
@@ -1356,8 +1565,6 @@ struct Node<'p> {
     declared: bool,
     reachable: bool,
     public: bool,
-    /// One of its declarations is under a `<!--suppress -->` comment for its issue.
-    suppressed: bool,
     refs: Vec<u32>,
     /// Where it is declared, in the order lint meets the declarations.
     declarations: Vec<&'p Fact>,
@@ -1375,7 +1582,7 @@ impl<'p> Model<'p> {
             return i;
         }
         let i = self.nodes.len() as u32;
-        self.nodes.push(Node { ty, name, declared: false, reachable: false, public: false, suppressed: false, refs: Vec::new(), declarations: Vec::new() });
+        self.nodes.push(Node { ty, name, declared: false, reachable: false, public: false, refs: Vec::new(), declarations: Vec::new() });
         self.index.insert((ty, name), i);
         i
     }
@@ -1398,34 +1605,39 @@ impl<'p> Model<'p> {
     }
 }
 
-/// The path of a resource file, in the parts lint orders its visits by.
-struct ResPath<'a> {
-    /// `…/src/main/res`.
-    root: &'a str,
-    /// `values-es`.
-    dir: &'a str,
-    name: &'a str,
-}
-
-fn res_path(path: &str) -> ResPath<'_> {
-    let (rest, name) = path.rsplit_once('/').unwrap_or(("", path));
-    let (root, dir) = rest.rsplit_once('/').unwrap_or(("", rest));
-    ResPath { root, dir, name }
-}
-
-fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], assets: &'p [Asset<'p>], files: &[FileEvents], unit: &Unit, reported: &mut HashSet<(u32, u32)>) {
-    // lint's order: the manifest; then each `res` folder, its folders by name and their files
-    // by name; then code.
+#[allow(clippy::too_many_arguments)]
+fn run_unit<'p>(
+    p: &'p Project,
+    out: &mut ProjectSink,
+    events: &'p [Fact],
+    assets: &'p [Asset<'p>],
+    java: &'p JavaRefs,
+    files: &[FileEvents],
+    unit: &Unit,
+    reported: &mut HashSet<(u32, u32)>,
+) {
+    let is_res = |file: u32| matches!(p.files[file as usize].kind, FileKind::Xml(k) if k != XmlKind::Manifest) || p.files[file as usize].kind == FileKind::Asset;
     let mut order: Vec<&FileEvents> = files
         .iter()
-        .filter(|fe| match &unit.uses {
-            None => true,
-            Some(uses) => {
-                let m = p.module(fe.file);
-                m != u32::MAX && uses[m as usize]
+        .filter(|fe| {
+            if !unit.gradle {
+                return true;
+            }
+            let m = p.module(fe.file);
+            if let Some(uses) = &unit.uses {
+                if m == u32::MAX || !uses[m as usize] {
+                    return false;
+                }
+            }
+            match source_set(p, fe.file) {
+                SourceSet::Excluded => false,
+                SourceSet::Test => !is_res(fe.file),
+                _ => true,
             }
         })
         .collect();
+    // lint's order: the manifest; then the resources, folders by name and their files by name;
+    // then code.
     let class = |fe: &FileEvents| -> u8 {
         match p.files[fe.file as usize].kind {
             FileKind::Xml(XmlKind::Manifest) => 0,
@@ -1433,19 +1645,7 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
             _ => 2,
         }
     };
-    order.sort_by(|a, b| {
-        let (ca, cb) = (class(a), class(b));
-        ca.cmp(&cb).then_with(|| {
-            let (pa, pb) = (p.path(a.file), p.path(b.file));
-            if ca != 1 {
-                return pa.cmp(pb);
-            }
-            let (ra, rb) = (res_path(pa), res_path(pb));
-            // `main` before the other source sets.
-            let main = |r: &str| !r.ends_with("src/main/res");
-            (p.module(a.file), main(ra.root), ra.root, ra.dir, ra.name).cmp(&(p.module(b.file), main(rb.root), rb.root, rb.dir, rb.name))
-        })
-    });
+    order.sort_by_key(|fe| (class(fe), p.lint_rank(fe.file)));
 
     let mut model = Model { nodes: Vec::new(), index: HashMap::new() };
     let mut keep: Vec<&[u8]> = Vec::new();
@@ -1454,19 +1654,33 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
     let mut binding_uses: HashSet<&[u8]> = HashSet::new();
     let mut in_order: Vec<&Fact> = Vec::new();
     for fe in order {
-        if fe.asset != usize::MAX {
-            let a = &assets[fe.asset];
-            let i = model.add(a.ty, &a.name) as usize;
-            model.nodes[i].declared = true;
-            model.nodes[i].declarations.push(a.fact);
-            // res/raw/keep.xml is the shrinker's keep file whatever is in it; so is keep.png.
-            if a.ty == RAW && &*a.name == b"keep" {
-                model.nodes[i].reachable = true;
+        let (start, end) = match fe.what {
+            What::Asset(i) => {
+                let a = &assets[i];
+                let i = model.add(a.ty, &a.name) as usize;
+                model.nodes[i].declared = true;
+                model.nodes[i].declarations.push(a.fact);
+                // res/raw/keep.xml is the shrinker's keep file whatever is in it; so is keep.png.
+                if a.ty == RAW && &*a.name == b"keep" {
+                    model.nodes[i].reachable = true;
+                }
+                continue;
             }
-            continue;
-        }
+            What::Java(i) => {
+                let (_, from, to) = java.files[i];
+                for &(ty, s, len, resolved) in &java.refs[from..to] {
+                    if resolved && !unit.gradle {
+                        continue;
+                    }
+                    let i = model.add(ty, &java.bytes[s as usize..(s + len) as usize]);
+                    model.nodes[i as usize].reachable = true;
+                }
+                continue;
+            }
+            What::Events(start, end) => (start, end),
+        };
         in_order.clear();
-        in_order.extend(&events[fe.start..=fe.end]);
+        in_order.extend(&events[start..=end]);
         in_order.sort_by_key(|e| e.n >> 32);
         for &e in &in_order {
             let (kind, t1, t2, flags) = (e.n & 0xff, (e.n >> 8) as u8, (e.n >> 16) as u8, (e.n >> 24) & 0xff);
@@ -1477,7 +1691,6 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
                     node.declared = true;
                     node.public |= flags & F_PUBLIC != 0;
                     node.reachable |= flags & F_REACHABLE != 0;
-                    node.suppressed |= flags & F_SUPPRESSED != 0;
                     node.declarations.push(e);
                 }
                 REFER => {
@@ -1492,6 +1705,9 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
                     }
                 }
                 REACH => {
+                    if flags & F_RESOLVED != 0 && !unit.gradle {
+                        continue;
+                    }
                     let i = model.add(t1, p.s(e.a));
                     model.nodes[i as usize].reachable = true;
                 }
@@ -1536,7 +1752,7 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
             for pattern in value.split(|&b| b == b',') {
                 let pattern = java_trim(pattern);
                 let Some(url) = parse_url(pattern) else { continue };
-                if url.is_framework() {
+                if url.framework {
                     continue;
                 }
                 if url.name.contains(&b'*') || url.name.contains(&b'?') {
@@ -1573,19 +1789,16 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
         return;
     }
 
-    // The second pass: an unused resource suppressed where it is declared is kept, and what it
-    // refers to with it.
+    // The second pass: an unused resource suppressed where it is declared (`tools:ignore` or a
+    // `<!--suppress -->` comment, on the element or one around it) is kept, and what it refers
+    // to with it.
     let issue_of = |ty: u8| if ty == ID { &UNUSED_IDS } else { &UNUSED_RESOURCES };
-    let suppressed = |fact: &Fact, issue: &RuleMeta| {
-        let ignore = p.s(fact.ignore);
-        !ignore.is_empty() && ignore.split(|&b| b == b',').any(|id| ignore_names(id, issue))
-    };
     let kept: Vec<u32> = unused
         .iter()
         .copied()
         .filter(|&i| {
             let n = &model.nodes[i as usize];
-            n.suppressed || n.declarations.iter().any(|d| suppressed(d, issue_of(n.ty)))
+            n.declarations.iter().any(|d| out.suppressed_at(issue_of(n.ty), d))
         })
         .collect();
     model.visit(kept);
@@ -1600,7 +1813,9 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
         let mut places: Vec<(u32, &Fact, usize)> = Vec::new();
         for &d in &node.declarations {
             let module = p.module(d.file);
-            let len = res_path(p.path(d.file)).dir.len();
+            let path = p.path(d.file);
+            let dir = path.rsplit('/').nth(1).unwrap_or("");
+            let len = dir.len();
             match places.iter_mut().find(|(m, _, _)| *m == module) {
                 Some(place) => {
                     if len < place.2 {
@@ -1612,13 +1827,7 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
         }
         for (module, d, _) in places {
             if let Some(reports) = &unit.reports {
-                if module == u32::MAX || !reports[module as usize] {
-                    continue;
-                }
-                // Only the source set every variant has.
-                let path = p.path(d.file);
-                let in_module = path[p.modules[module as usize].len()..].trim_start_matches('/');
-                if !(in_module.starts_with("src/main/res/") || in_module.starts_with("src/androidMain/res/") || in_module.starts_with("res/")) {
+                if module == u32::MAX || !reports[module as usize] || source_set(p, d.file) != SourceSet::Variant {
                     continue;
                 }
             }
@@ -1626,5 +1835,34 @@ fn run_unit<'p>(p: &'p Project, out: &mut ProjectSink, events: &'p [Fact], asset
                 out.report(issue_of(node.ty), d, format!("The resource `R.{}.{}` appears to be unused", TYPES[node.ty as usize], String::from_utf8_lossy(node.name)));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn java(src: &str) -> Vec<(String, bool)> {
+        let (mut buf, mut toks) = (Vec::new(), Vec::new());
+        let mut v = Vec::new();
+        java_refs(src.as_bytes(), &mut buf, &mut toks, &mut |ty, name, resolved| v.push((format!("{}.{}", TYPES[ty as usize], String::from_utf8_lossy(name)), resolved)));
+        v
+    }
+
+    #[test]
+    fn java_references() {
+        let src = "package a;\nimport static a.R.string.st;\nimport a.R.color;\nclass C {\n int x = R.string.plain + a.R.dimen.q + st + color.c;\n // R.string.comment\n String s = \"R.string.str\";\n int y = this.R.string.no + (R).string.paren + R.string.call();\n}\n";
+        assert_eq!(
+            java(src),
+            vec![
+                ("string.plain".to_string(), false),
+                ("dimen.q".to_string(), false),
+                ("string.st".to_string(), true),
+                ("color.c".to_string(), true),
+                ("string.paren".to_string(), false),
+            ]
+        );
+        assert_eq!(java("class C { int x = R.string.a\\u005fb; }"), vec![("string.a_b".to_string(), false)]);
+        assert!(java("import android.R;\nclass C { int x = R.string.ok + android.R.color.c; }").is_empty());
     }
 }

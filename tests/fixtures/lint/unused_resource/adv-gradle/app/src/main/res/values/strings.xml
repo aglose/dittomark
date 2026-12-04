@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App</string>
+    <string name="g_import_used">x</string>
+    <string name="g_import_unused">x</string>
+    <string name="g_nested">x</string>
+    <string name="g_alias_r">x</string>
+    <string name="g_plain">x</string>
+    <string name="g_unused">x</string>
+    <string name="g_test">x</string>
+    <string name="g_android_test">x</string>
+    <string name="g_java_static">x</string>
+    <string name="g_java_star">x</string>
+    <string name="g_java_test">x</string>
+    <string name="g_placeholder">x</string>
+    <string name="g_star_kt">x</string>
+    <string name="g_in_lib_ref">x</string>
+    <string name="g_release_ref">x</string>
+    <string name="g_debug_ref">x</string>
+</resources>

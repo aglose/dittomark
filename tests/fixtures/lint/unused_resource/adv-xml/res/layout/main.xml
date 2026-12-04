@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:t="http://schemas.android.com/tools"
+    t:keep="@string/kept_by_t,&#64;string/kept_entity"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <TextView
+        android:id="@id/declared_id"
+        android:text="&#64;string/via_entity"
+        android:hint=" @string/padded"
+        android:contentDescription="@string/used_tab_ref&#9;"
+        android:layout_width="@dimen/ spaced_ref"
+        android:layout_height="wrap_content">@string/padded_text</TextView>
+    <TextView
+        android:text="@string/text_entity"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+</LinearLayout>
