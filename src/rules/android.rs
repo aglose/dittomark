@@ -87,14 +87,18 @@ pub fn xml_kind_of(folder_type: &str) -> XmlKind {
 /// The name of the resource a file defines, from its file name (`SdkUtils.fileNameToResourceName`):
 /// everything before the last dot, or before `.9.png`; `a.b.png` is the resource `a.b`.
 pub fn resource_name(file_name: &str) -> &str {
-    if let Some(stem) = file_name.strip_suffix(".9.png") {
-        if !stem.is_empty() {
-            return stem;
-        }
-    }
+    // `SdkUtils.fileNameToResourceName`: up to `.9.png`, else up to the last dot; a name whose
+    // only dot is its first character, and `.9.png` itself, are kept whole.
     match file_name.rfind('.') {
-        Some(i) if i > 0 => &file_name[..i],
-        _ => file_name,
+        None | Some(0) => file_name,
+        Some(_) if file_name.ends_with(".9.png") => {
+            if file_name.len() > 6 {
+                &file_name[..file_name.len() - 6]
+            } else {
+                file_name
+            }
+        }
+        Some(dot) => &file_name[..dot],
     }
 }
 

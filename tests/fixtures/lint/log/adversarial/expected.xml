@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `DEBUG`, the corresponding log call should be `Log.d`, not `Log.i`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="    init { if (Log.isLoggable(T1, Log.DEBUG)) Log.i(T2, &quot;m&quot;) }"
+        errorLine2="                                                  ~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="51"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="35"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `DEBUG`, the corresponding log call should be `Log.d`, not `Log.i`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="    init { if (Log.isLoggable(T1, Log.DEBUG)) Log.i(T2, &quot;m&quot;) }"
+        errorLine2="                                                  ~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="51"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="35"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `i()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="    init { if (Log.isLoggable(T1, Log.DEBUG)) Log.i(T2, &quot;m&quot;) }"
+        errorLine2="                                                    ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="53"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="31"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `i()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="    init { if (Log.isLoggable(T1, Log.DEBUG)) Log.i(T2, &quot;m&quot;) }"
+        errorLine2="                                                    ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="53"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="31"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="    val x = run { if (Log.isLoggable(T1, Log.DEBUG)) Log.d(T2, foo()) }"
+        errorLine2="                                                           ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="23"
+            column="60"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="23"
+            column="38"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `WARN`, the corresponding log call should be `Log.w`, not `Log.d`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="    val y: Int get() { if (Log.isLoggable(T1, Log.WARN)) return Log.d(T1, foo()); return 0 }"
+        errorLine2="                                                                    ~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="24"
+            column="69"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="24"
+            column="47"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `INFO`, the corresponding log call should be `Log.i`, not `Log.d`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="            Log.isLoggable(T1, Log.INFO) -> Log.d(T2, foo())"
+        errorLine2="                                                ~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="27"
+            column="49"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="27"
+            column="32"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `d()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="            Log.isLoggable(T1, Log.INFO) -> Log.d(T2, foo())"
+        errorLine2="                                                  ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="27"
+            column="51"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="27"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `e()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (b) Log.d(T1, foo()) else if (Log.isLoggable(T1, Log.ERROR)) Log.e(T2, foo())"
+        errorLine2="                                                                              ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="34"
+            column="79"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="34"
+            column="57"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `v()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        fun local() { if (Log.isLoggable(T1, Log.VERBOSE)) Log.v(T2, foo()) }"
+        errorLine2="                                                                 ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="36"
+            column="66"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="36"
+            column="42"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched tags: the `println()` and `isLoggable()` calls typically should pass the same tag: `T1` versus `T2`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(T1, Log.DEBUG)) Log.println(Log.INFO, T2, foo())"
+        errorLine2="                                                                 ~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="40"
+            column="66"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="40"
+            column="28"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LogTagMismatch"
+        severity="Error"
+        message="Mismatched logging levels: when checking `isLoggable` level `DEBUG`, the corresponding log call should be `Log.d`, not `Log.w`"
+        category="Correctness"
+        priority="5"
+        summary="Mismatched Log Tags"
+        explanation="When guarding a `Log.v(tag, ...)` call with `Log.isLoggable(tag)`, the tag passed to both calls should be the same. Similarly, the level passed in to `Log.isLoggable` should typically match the type of `Log` call, e.g. if checking level `Log.DEBUG`, the corresponding `Log` call should be `Log.d`, not `Log.i`."
+        errorLine1="        if (Log.isLoggable(T1, Log.DEBUG)) { Log.d(T1, foo()); Log.w(T1, foo()) }"
+        errorLine2="                                                                   ~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="41"
+            column="68"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="41"
+            column="32"
+            message="Conflicting tag"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                                                      ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                                                      ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="    init { Log.d(LONG, foo()) }"
+        errorLine2="                 ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="    init { Log.d(LONG, foo()) }"
+        errorLine2="                 ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class B(val p: Int = 0, val q: Int = 1) { init { Log.v(LONG, foo()) } }"
+        errorLine2="                                                       ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="17"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class B(val p: Int = 0, val q: Int = 1) { init { Log.v(LONG, foo()) } }"
+        errorLine2="                                                       ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="17"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="fun lit() = object : Base(Log.d(LONG, foo())) {}"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="18"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="fun lit() = object : Base(Log.d(LONG, foo())) {}"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="18"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="class Once(val p: Int) { init { Log.d(LONG, foo()) } }"
+        errorLine2="                                      ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="20"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="            b -> Log.d(LONG, foo())"
+        errorLine2="                       ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="28"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        n.also { Log.d(tag = LONG, msg = foo()) }"
+        errorLine2="                             ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="38"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.println(Log.DEBUG, LONG, foo())"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="39"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        @Suppress(&quot;x&quot;) Log.d(LONG, foo())"
+        errorLine2="                             ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="42"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 35 (ThisTagIsMuchLongerThanTwentyThree!)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        Log.d(&quot;$LONG!&quot;, foo())"
+        errorLine2="              ~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="43"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="LongLogTag"
+        severity="Error"
+        message="The logging tag can be at most 23 characters, was 34 (ThisTagIsMuchLongerThanTwentyThree)"
+        category="Correctness"
+        priority="5"
+        summary="Too Long Log Tags"
+        explanation="Log tags are only allowed to be at most 23 tag characters long."
+        errorLine1="        android.util.Log.d(LONG, foo())"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="44"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.i(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.i(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class A(val p: Int = Log.d(LONG, foo())) : Base(Log.i(LONG, foo())) {"
+        errorLine2="                                                ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="    init { Log.d(LONG, foo()) }"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="14"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="    init { Log.d(LONG, foo()) }"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="14"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.v(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class B(val p: Int = 0, val q: Int = 1) { init { Log.v(LONG, foo()) } }"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="17"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.v(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class B(val p: Int = 0, val q: Int = 1) { init { Log.v(LONG, foo()) } }"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="17"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="fun lit() = object : Base(Log.d(LONG, foo())) {}"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="18"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="fun lit() = object : Base(Log.d(LONG, foo())) {}"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="18"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="class Once(val p: Int) { init { Log.d(LONG, foo()) } }"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="20"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        val s = n.takeIf { Log.isLoggable(T1, Log.DEBUG) }?.let { Log.d(T1, foo()) }"
+        errorLine2="                                                                  ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="35"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        b &amp;&amp; Log.d(T1, foo()) > 0"
+        errorLine2="             ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="37"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        n.also { Log.d(tag = LONG, msg = foo()) }"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="38"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.println(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        Log.println(Log.DEBUG, LONG, foo())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="39"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        @Suppress(&quot;x&quot;) Log.d(LONG, foo())"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="42"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        Log.d(&quot;$LONG!&quot;, foo())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="43"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LogConditional"
+        severity="Warning"
+        message="The log call Log.d(...) should be conditional: surround with `if (Log.isLoggable(...))` or `if (BuildConfig.DEBUG) { ... }`"
+        category="Performance"
+        priority="5"
+        summary="Unconditional Logging Calls"
+        explanation="The `BuildConfig` class provides a constant, `DEBUG`, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a `if (false)` check, surrounding your logging calls with a check for `BuildConfig.DEBUG` is a good idea.&#xA;&#xA;If you **really** intend for the logging to be present in release mode, you can suppress this warning with a `@SuppressLint` annotation for the intentional logging calls."
+        errorLine1="        android.util.Log.d(LONG, foo())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="44"
+            column="9"/>
+    </issue>
+
+</issues>

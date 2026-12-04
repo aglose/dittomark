@@ -12,11 +12,14 @@
 //! has in default folders and in the others, the languages of the `values` folders, which
 //! languages each string is translated to, and which strings are not translatable. The second
 //! reports. Here each file notes its resources as facts while it goes by, and `finish` replays the
-//! first pass over them in lint's order (folders by name, files by name) before reporting.
+//! first pass over them in lint's visiting order (`Project::lint_rank`: each resource folder,
+//! empty or not, before its files) before reporting.
 //!
 //! What lint does that is easy to take for a mistake, and is reproduced:
 //! - A folder is a default folder when its qualifiers are only a density and/or a version
 //!   (`values-v21`, `drawable-hdpi`); everything else, valid configuration or not, is not.
+//! - Every `values` folder lint visits counts its language, also one that is empty or holds
+//!   only files lint cannot parse (`checkFolder` comes before, and without, the files).
 //! - A string counts as translated to *n* languages by the size of the set of languages it was
 //!   seen in, and that set also holds the "language" of folders without one (`values-land` adds
 //!   the empty language) and of `tools:locale`. A string is missing translations only if that
@@ -24,21 +27,24 @@
 //!   missing translation.
 //! - The languages in the message are in the iteration order of a `java.util.HashSet<String>`.
 //! - `Untranslatable` is reported only in folders whose name has a two-letter language or a
-//!   `b+` locale (`getLocaleAndRegion`): never in `values-fil`.
+//!   `b+` locale (`getLocaleAndRegion`): never in `values-fil`. Suppressing `ExtraTranslation`,
+//!   its former id, suppresses it too (the detector asks `isSuppressed(EXTRA)` itself).
 //! - A translation of a string that is non-translatable "elsewhere" is reported only if the
 //!   `translatable="false"` declaration was visited first.
 //! - A file whose root says `translatable="false"`, or named `donottranslate*` or
 //!   `analytics.xml`, is skipped entirely: it defines no base names either.
 //! - Without a `name` attribute, an XML file that is a resource is reported at its root tag: at
 //!   the `<` if the whole element is on one line, else at the tag's name.
-//!
-//! - A file that reports on its own in either pass (a folder marked non-translatable, an element
-//!   without a name) is reported twice when lint makes the second pass.
+//! - lint makes its second pass when a string lacks translations (and `MissingTranslation` is
+//!   on) or a resource lacks a default. A file that reports on its own in either pass (a folder
+//!   marked non-translatable, an element without a name) is reported twice then.
+//! - Each of those two conditions asks for the second pass separately, and lint's driver then
+//!   lists the detector twice among the binary-resource scanners (the XML scanners go through a
+//!   set): a non-XML file without a default is reported twice when both hold.
 //!
 //! What lint knows from the build and lintel does not: the variant's `resourceConfigurations`
 //! (lint then only asks for those languages), and which source sets belong to the variant it
-//! analyses (here every `res` folder of a module is taken together, the main one first). Nor
-//! does lintel see empty resource folders or files whose name starts with a dot.
+//! analyses (here every `res` folder of a module's non-test source sets is taken together).
 
 use crate::engine::FileKind;
 use crate::rules::prelude::*;
@@ -92,6 +98,25 @@ pub static ISSUES: &[&RuleMeta] = &[&EXTRA_TRANSLATION, &MISSING_TRANSLATION, &M
 /// Issues of this detector that lintel does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
+/// The resource folder types the detector visits: all of them (lintel's `Other` is a folder lint
+/// does not take for a resource folder).
+static KINDS: &[XmlKind] = &[
+    XmlKind::Layout,
+    XmlKind::Values,
+    XmlKind::Drawable,
+    XmlKind::Mipmap,
+    XmlKind::Menu,
+    XmlKind::Xml,
+    XmlKind::Navigation,
+    XmlKind::Color,
+    XmlKind::Anim,
+    XmlKind::Animator,
+    XmlKind::Transition,
+    XmlKind::Font,
+    XmlKind::Raw,
+    XmlKind::Interpolator,
+];
+
 // --- facts ------------------------------------------------------------------------------------
 
 /// A resource XML file was visited. For a values file `a` is its `tools:locale`. For a file that
@@ -99,9 +124,12 @@ pub static UNPORTED: &[(&str, &str)] = &[];
 const FILE: u16 = 1;
 /// A values file defines a resource: `a` its type, `b` its name as a field of `R`.
 const DEF: u16 = 2;
-/// Something reported while the file went by that lint reports again if it makes a second pass
-/// over the module: `a` the message, `n` 1 for `Untranslatable`, 0 for `MissingTranslation`.
+/// Something a file reports on its own in every pass lint makes over the module: `a` the
+/// message, `n` one of `UNTRANSLATABLE_FOLDER`, `MISSING_NAME`.
 const AGAIN: u16 = 3;
+/// A string marked `translatable="false"` in a translated folder (reported in the first pass
+/// only): `a` the message.
+const LOCAL: u16 = 4;
 
 /// `FILE`: a values file whose `<resources>` are read.
 const VALUES: u64 = 1;
@@ -113,6 +141,10 @@ const STR: u64 = 1;
 const NOT_TRANSLATABLE: u64 = 2;
 /// `DEF`: written as `<string-array>`.
 const STRING_ARRAY: u64 = 4;
+/// `AGAIN`: a non-translatable folder in a translated one (`Untranslatable`).
+const UNTRANSLATABLE_FOLDER: u64 = 1;
+/// `AGAIN`: an element without a `name` (`MissingTranslation`).
+const MISSING_NAME: u64 = 0;
 
 #[derive(Default)]
 pub struct Check;
@@ -123,7 +155,7 @@ impl LintCheck for Check {
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
-        ALL_RESOURCES
+        KINDS
     }
 
     fn wants_xml_file(&self) -> bool {
@@ -133,24 +165,22 @@ impl LintCheck for Check {
     fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
         let Some(root) = f.root() else { return };
         let folder = f.folder();
-        // `interpolator` is the one resource folder type lintel has no kind for.
-        if f.kind == XmlKind::Other && split_folder(folder).0 != "interpolator" {
-            return;
-        }
         let file_name = f.path.rsplit('/').next().unwrap_or(f.path);
-        // The file is noted whatever it holds: its folder counts among the module's languages.
+        // The file is noted whatever it holds: lint visits it in its folder.
         if file_name.starts_with("donottranslate") || file_name == "analytics.xml" {
             out.fact(FILE, root, 0, b"", b"", b"", 0);
             return;
         }
+        // `getAttributeNode("translatable")`: by its name as written, the DOM's value.
         if let Some(t) = f.attr(root, b"translatable") {
-            if f.attr_value(t) == b"false" {
-                if folder != "values" && has_locale_and_region(folder) && !ignores_extra(f, root) {
+            if f.value(t).as_ref() == b"false" {
+                if folder != "values" && has_locale_and_region(folder) {
                     if let Some(lang) = folder_language(folder) {
-                        let lang = describe(lang.as_str());
-                        let msg = format!("This resource folder is marked as non-translatable yet is in a translated resource folder ({lang})");
-                        out.fact(AGAIN, root, t.name_start, msg.as_bytes(), b"", b"", 1);
-                        out.report_attr(&UNTRANSLATABLE, root, t, msg);
+                        let msg = format!(
+                            "This resource folder is marked as non-translatable yet is in a translated resource folder ({})",
+                            describe(lang.as_str())
+                        );
+                        out.fact(AGAIN, root, t.name_start, msg.as_bytes(), b"", b"", UNTRANSLATABLE_FOLDER);
                     }
                 }
                 out.fact(FILE, root, 0, b"", b"", b"", 0);
@@ -163,12 +193,10 @@ impl LintCheck for Check {
                 return;
             }
             // `getElementLocation(root, attribute = "name")`: the attribute; without one, the
-            // element if it fits on a line, else its tag name.
-            let el = f.elem(root);
+            // element as `getElementLocation(root)` places it.
             let at = match f.attr(root, b"name") {
                 Some(a) => a.name_start,
-                None if f.line_of(el.start) == f.line_of(el.close_end) => el.start,
-                None => el.name_start,
+                None => f.element_location(root),
             };
             out.fact(FILE, root, at, b"", b"", b"", RESOURCE);
             return;
@@ -177,71 +205,67 @@ impl LintCheck for Check {
             out.fact(FILE, root, 0, b"", b"", b"", 0);
             return;
         }
-        let mut default_locale: &[u8] = b"";
-        if let Some(a) = f.attr_ns(root, b"tools", b"locale") {
-            let v = f.attr_value(a);
-            if !is_blank(v) {
-                default_locale = v;
-                if let Some(lang) = folder_language(folder) {
-                    let declared = v.split(|&b| b == b'-').next().unwrap_or(v);
-                    if lang.as_str().as_bytes() != declared {
-                        out.report_value(
-                            &MISSING_TRANSLATION,
-                            root,
-                            a,
-                            format!(
-                                "Suspicious `tools:locale` declaration of language `{}`; the parent folder `{folder}` implies language {}",
-                                String::from_utf8_lossy(declared),
-                                lang.as_str()
-                            ),
-                        );
-                    }
+        // `getAttributeNS(TOOLS_URI, "locale")`, whatever prefix the file binds it to.
+        let locale = f.tools_attr(root, b"locale").map(|a| (a, f.value(a))).filter(|(_, v)| !is_blank(v));
+        if let Some((a, v)) = &locale {
+            if let Some(lang) = folder_language(folder) {
+                let declared = v.split(|&b| b == b'-').next().unwrap_or(v);
+                if lang.as_str().as_bytes() != declared {
+                    // `getValueLocation`: on the attribute name's line.
+                    let (line, col) = f.value_line_col(a);
+                    out.report_line_col(
+                        &MISSING_TRANSLATION,
+                        root,
+                        line,
+                        col,
+                        format!(
+                            "Suspicious `tools:locale` declaration of language `{}`; the parent folder `{folder}` implies language {}",
+                            String::from_utf8_lossy(declared),
+                            lang.as_str()
+                        ),
+                    );
                 }
             }
         }
-        out.fact(FILE, root, 0, default_locale, b"", b"", VALUES);
+        out.fact(FILE, root, 0, locale.as_ref().map_or(&b""[..], |(_, v)| v), b"", b"", VALUES);
         // What the folder's name says, worked out for the first element that needs it.
         let mut folder_cfg: Option<Folder> = None;
         for c in f.children(root) {
             let Some(ty) = element_type(f, c) else { continue };
             let Some(name) = f.attr(c, b"name") else {
                 let msg = format!("Missing `name` attribute in `<{}>` declaration", f.name_str(c));
-                out.fact(AGAIN, c, f.elem(c).start, msg.as_bytes(), b"", b"", 0);
-                out.report_elem(&MISSING_TRANSLATION, f, c, msg);
+                out.fact(AGAIN, c, f.elem(c).start, msg.as_bytes(), b"", b"", MISSING_NAME);
                 continue;
             };
-            let original = f.attr_value(name);
-            if is_blank(original) || matches!(ty, b"mipmap" | b"style" | b"styleable") {
+            let original = f.value(name);
+            if is_blank(&original) || matches!(ty.as_ref(), b"mipmap" | b"style" | b"styleable") {
                 continue;
             }
+            let field = field_name(&original);
             let mut flags = 0;
-            if ty == b"string" || ty == b"plurals" {
+            if ty.as_ref() == b"string" || ty.as_ref() == b"plurals" {
                 flags |= STR;
                 if let Some(t) = f.attr(c, b"translatable") {
                     // Kotlin's `toBoolean`: anything but `true`, whatever its case, is false.
-                    if !f.attr_value(t).eq_ignore_ascii_case(b"true") {
+                    if !f.value(t).eq_ignore_ascii_case(b"true") {
                         flags |= NOT_TRANSLATABLE;
                         let cfg = folder_cfg.get_or_insert_with(|| Folder::of(folder));
-                        if !cfg.default && cfg.locale_and_region && !ignores_extra(f, c) {
+                        if !cfg.default && cfg.locale_and_region {
                             if let Some(lang) = cfg.lang {
-                                out.report_attr(
-                                    &UNTRANSLATABLE,
-                                    c,
-                                    t,
-                                    format!(
-                                        "The resource string \"{}\" is marked as translatable=\"false\", but is translated to {} here",
-                                        String::from_utf8_lossy(&field_name(original)),
-                                        describe(lang.as_str())
-                                    ),
+                                let msg = format!(
+                                    "The resource string \"{}\" is marked as translatable=\"false\", but is translated to {} here",
+                                    String::from_utf8_lossy(&field),
+                                    describe(lang.as_str())
                                 );
+                                out.fact(LOCAL, c, t.name_start, msg.as_bytes(), b"", b"", 0);
                             }
                         }
                     }
                 }
-            } else if ty == b"array" && f.name(c) == b"string-array" {
+            } else if ty.as_ref() == b"array" && f.name(c) == b"string-array" {
                 flags |= STRING_ARRAY;
             }
-            out.fact(DEF, c, name.name_start, ty, &field_name(original), b"", flags);
+            out.fact(DEF, c, name.name_start, &ty, &field, b"", flags);
         }
     }
 
@@ -253,38 +277,71 @@ impl LintCheck for Check {
         let files = p.own(FILE);
         let defs = p.own(DEF);
         let mut entries: Vec<Entry> = Vec::with_capacity(files.len());
-        // Only a folder with qualifiers can hold a translation or lack a default.
+        // Only a folder with qualifiers can hold a translation, count a language or lack a
+        // default.
         let mut qualified = false;
-        let mut d = 0;
         for fact in files {
+            // lint's resource folders are the variant's, not its tests'.
+            if p.in_test_sources(fact.file) {
+                continue;
+            }
             let Some((root, folder, name)) = split_res_path(p.path(fact.file)) else { continue };
-            while d < defs.len() && defs[d].file < fact.file {
-                d += 1;
-            }
-            let first = d;
-            while d < defs.len() && defs[d].file == fact.file {
-                d += 1;
-            }
+            let lo = defs.partition_point(|d| d.file < fact.file);
+            let hi = lo + defs[lo..].partition_point(|d| d.file == fact.file);
             qualified |= folder.contains('-');
-            entries.push(Entry { module: p.module(fact.file), root, folder, name, file: fact.file, fact: Some(fact), defs: (first, d), info: 0, default_lang: None });
+            entries.push(Entry { rank: p.lint_rank(fact.file), root, folder, name, file: fact.file, what: What::Xml(fact, lo, hi), info: 0, default_lang: None });
         }
         for (i, file) in p.files.iter().enumerate() {
-            if file.kind != FileKind::Asset {
-                continue;
-            }
-            let Some((root, folder, name)) = split_res_path(&file.rel) else { continue };
-            if !is_folder_type(split_folder(folder).0) {
+            let i = i as u32;
+            let (what, split) = match file.kind {
+                // A resource folder, empty or not: `checkFolder`.
+                FileKind::Dir => (What::Dir, file.rel.rsplit_once('/').map(|(root, folder)| (root, folder, ""))),
+                // Not XML: what lint hands to `checkBinaryResource`.
+                FileKind::Asset => (What::Binary, split_res_path(&file.rel)),
+                _ => continue,
+            };
+            let Some((root, folder, name)) = split else { continue };
+            if !(root == "res" || root.ends_with("/res")) || !is_folder_type(split_folder(folder).0) || p.in_test_sources(i) {
                 continue;
             }
             qualified |= folder.contains('-');
-            entries.push(Entry { module: p.module(i as u32), root, folder, name, file: i as u32, fact: None, defs: (0, 0), info: 0, default_lang: None });
+            entries.push(Entry { rank: p.lint_rank(i), root, folder, name, file: i, what, info: 0, default_lang: None });
         }
-        if !qualified {
-            return;
+        // The modules lint goes through a second time.
+        let mut second_pass: Vec<u32> = Vec::new();
+        if qualified {
+            self.replay(p, out, entries, &mut second_pass);
         }
-        // lint's order: a module's resource roots (`main` first), in each its folders by name,
-        // in each its files by name.
-        entries.sort_unstable_by(|a, b| (a.module, !is_main(a.root), a.root, a.folder, a.name).cmp(&(b.module, !is_main(b.root), b.root, b.folder, b.name)));
+        // What a file reports on its own: once in the first pass, and once more in the second.
+        for fact in p.own(LOCAL) {
+            if !out.suppressed_at(&EXTRA_TRANSLATION, fact) {
+                out.report(&UNTRANSLATABLE, fact, p.str(fact.a));
+            }
+        }
+        for fact in p.own(AGAIN) {
+            let (issue, extra) = match fact.n {
+                UNTRANSLATABLE_FOLDER => (&UNTRANSLATABLE, true),
+                _ => (&MISSING_TRANSLATION, false),
+            };
+            if extra && out.suppressed_at(&EXTRA_TRANSLATION, fact) {
+                continue;
+            }
+            let times = if second_pass.contains(&p.module(fact.file)) { 2 } else { 1 };
+            for _ in 0..times {
+                out.report(issue, fact, p.str(fact.a));
+            }
+        }
+    }
+}
+
+impl Check {
+    /// lint's first pass over the resource folders and files, module by module, and the
+    /// reports at its end; notes the modules that get a second pass.
+    fn replay<'p>(&self, p: &'p Project, out: &mut ProjectSink, mut entries: Vec<Entry<'p>>, second_pass: &mut Vec<u32>) {
+        let defs = p.own(DEF);
+        // lint's order: module by module, a module's resource roots as its build lists them,
+        // in each the folders by name, each before its files, and those by name.
+        entries.sort_unstable_by_key(|e| e.rank);
 
         // Every language there is, so that the languages of a string are a row of bits.
         let mut langs: Vec<Lang> = vec![Lang::NONE];
@@ -292,7 +349,7 @@ impl LintCheck for Check {
         for i in 0..entries.len() {
             let new = i == 0 || {
                 let (a, b) = (&entries[i - 1], &entries[i]);
-                (a.module, a.root, a.folder) != (b.module, b.root, b.folder)
+                (a.root, a.folder) != (b.root, b.folder) || p.module(a.file) != p.module(b.file)
             };
             if new {
                 let mut info = Folder::of(entries[i].folder);
@@ -301,7 +358,7 @@ impl LintCheck for Check {
             }
             let e = &mut entries[i];
             e.info = folders.len() as u32 - 1;
-            if let Some(fact) = e.fact {
+            if let What::Xml(fact, ..) = e.what {
                 let locale = p.str(fact.a);
                 if !locale.is_empty() {
                     e.default_lang = qualifiers_language(locale).map(|l| intern(&mut langs, l));
@@ -310,15 +367,13 @@ impl LintCheck for Check {
         }
 
         let mut st = State::new(langs.len().div_ceil(64));
-        // What files reported on their own, and the modules lint goes through a second time.
-        let again = p.own(AGAIN);
-        let mut second_pass: Vec<u32> = Vec::new();
+        let missing_enabled = out.is_enabled(&MISSING_TRANSLATION);
         let mut i = 0;
         while i < entries.len() {
-            let module = entries[i].module;
+            let module = p.module(entries[i].file);
             st.clear();
             let mut last_folder = u32::MAX;
-            while i < entries.len() && entries[i].module == module {
+            while i < entries.len() && p.module(entries[i].file) == module {
                 let e = &entries[i];
                 i += 1;
                 let folder = &folders[e.info as usize];
@@ -332,20 +387,23 @@ impl LintCheck for Check {
                         }
                     }
                 }
-                let Some(fact) = e.fact else {
-                    // What lint hands to `checkBinaryResource`: images, and anything in `raw` or
-                    // `font`. (Fonts since lint 9.6; the lint 9.4 of the SDK's command-line tools
-                    // skips them.)
-                    if ty != "values" && ty != "mipmap" && (ty == "raw" || ty == "font" || is_bitmap(e.name)) {
-                        st.resource(folder.default, Res { ty: ty.as_bytes(), name: resource_name(e.name).as_bytes(), folder: e.folder, at: At::File(e.file) });
+                let (fact, lo, hi) = match e.what {
+                    What::Dir => continue,
+                    What::Binary => {
+                        // Images, and anything in `raw` or `font` (since lint 9.6; the lint 9.4
+                        // of the SDK's command-line tools skips fonts).
+                        if ty != "values" && ty != "mipmap" && (ty == "raw" || ty == "font" || is_bitmap(e.name)) {
+                            st.resource(folder.default, Res { ty: ty.as_bytes(), name: resource_name(e.name).as_bytes(), folder: e.folder, at: At::File(e.file) });
+                        }
+                        continue;
                     }
-                    continue;
+                    What::Xml(fact, lo, hi) => (fact, lo, hi),
                 };
                 if fact.n & RESOURCE != 0 {
                     st.resource(folder.default, Res { ty: ty.as_bytes(), name: resource_name(e.name).as_bytes(), folder: e.folder, at: At::Fact(fact) });
                     continue;
                 }
-                for def in &defs[e.defs.0..e.defs.1] {
+                for def in &defs[lo..hi] {
                     let name = p.s(def.b);
                     st.resource(folder.default, Res { ty: p.s(def.a), name, folder: e.folder, at: At::Fact(def) });
                     if def.n & STR == 0 {
@@ -366,7 +424,7 @@ impl LintCheck for Check {
                         st.not_translatable.insert(name);
                         continue;
                     }
-                    if folder.locale_and_region && st.not_translatable.contains(name) && !ignores(p, def, EXTRA_TRANSLATION.id) {
+                    if folder.locale_and_region && st.not_translatable.contains(name) && !out.suppressed_at(&EXTRA_TRANSLATION, def) {
                         if let Some(lang) = folder.lang {
                             out.report(
                                 &UNTRANSLATABLE,
@@ -382,36 +440,36 @@ impl LintCheck for Check {
                     st.translated(name, folder.lang_id.or(e.default_lang).unwrap_or(0));
                 }
             }
-            if st.report(p, out, &langs, !again.is_empty()) {
+            if st.report(p, out, &langs, missing_enabled) {
                 second_pass.push(module);
-            }
-        }
-        // The second pass visits every file again, and what a file reports on its own, whatever
-        // the pass, comes out twice: lint's report lists such a finding two times.
-        for fact in again {
-            if second_pass.contains(&p.module(fact.file)) {
-                out.report(if fact.n == 1 { &UNTRANSLATABLE } else { &MISSING_TRANSLATION }, fact, p.str(fact.a));
             }
         }
     }
 }
 
-/// A resource file, with what orders it as lint visits it.
+/// A resource file or folder, with its place in lint's visiting order.
 struct Entry<'p> {
-    module: u32,
+    rank: u32,
     /// The path of its `res` directory.
     root: &'p str,
     folder: &'p str,
+    /// The file's name (empty for a folder).
     name: &'p str,
     file: u32,
-    /// Its `FILE` fact; none for a file that is not XML.
-    fact: Option<&'p Fact>,
-    /// Its `DEF` facts, as a range of them all.
-    defs: (usize, usize),
+    what: What<'p>,
     /// Its folder, as an index into the folders met.
     info: u32,
     /// The language of its `tools:locale`.
     default_lang: Option<u16>,
+}
+
+enum What<'p> {
+    /// A resource folder.
+    Dir,
+    /// A file that is not XML.
+    Binary,
+    /// An XML file: its `FILE` fact and its `DEF` facts, as a range of them all.
+    Xml(&'p Fact, usize, usize),
 }
 
 /// A resource, and where to report it.
@@ -511,18 +569,16 @@ impl<'p> State<'p> {
         }
     }
 
-    /// The end of the first pass, and the second: missing translations and resources without a
-    /// default. If `passes` is asked, returns whether lint makes the second pass at all, which
-    /// it does when either kind of finding is pending. (That takes `MissingTranslation` to be
-    /// enabled, as it is unless configured off: a check cannot ask.)
-    fn report(&self, p: &Project, out: &mut ProjectSink, langs: &[Lang], passes: bool) -> bool {
-        let mut second_pass = false;
-        if !self.rows.is_empty() && !self.languages.is_empty() {
+    /// The end of the first pass (`afterCheckRootProject`), and the second: missing translations
+    /// and resources without a default. Returns whether lint makes the second pass.
+    fn report(&self, p: &Project, out: &mut ProjectSink, langs: &[Lang], missing_enabled: bool) -> bool {
+        // `processMissingTranslations` goes through the base names of every resource type, not
+        // only strings: a dimension is as "untranslated" as a string to it, and is enough to ask
+        // for the second pass, though only strings and plurals are reported.
+        let mut missing_pass = false;
+        if missing_enabled && !self.rows.is_empty() && !self.languages.is_empty() {
             let count = self.languages.len() as u32;
-            // `processMissingTranslations` goes through the base names of every resource type,
-            // not only strings: a dimension is as "untranslated" as a string to it, and is
-            // enough to ask for the second pass, though only strings and plurals are reported.
-            second_pass = passes && self.base.iter().any(|&(_, name)| self.translations(name) < count && !self.not_translatable.contains(name));
+            missing_pass = self.base.iter().any(|&(_, name)| self.translations(name) < count && !self.not_translatable.contains(name));
             // The languages as the set iterates them (the sort is stable).
             let mut languages = self.languages.clone();
             languages.sort_by_key(|&l| langs[l as usize].java_hash() & (self.table - 1));
@@ -553,11 +609,15 @@ impl<'p> State<'p> {
                 out.report(&MISSING_TRANSLATION, def, msg);
             }
         }
+        // `processExtraTranslations`.
+        let extra_pass = self.other.iter().any(|res| !self.base.contains(&(res.ty, res.name)));
+        // Each `requestRepeat` lists the detector once more for the second pass: the binary
+        // resource scanners are a list, so a non-XML file is visited, and reported, once for each.
+        let binary_times = missing_pass as u32 + extra_pass as u32;
         for res in &self.other {
             if self.base.contains(&(res.ty, res.name)) {
                 continue;
             }
-            second_pass = true;
             let name = String::from_utf8_lossy(res.name);
             let folder = res.folder;
             let msg = match res.ty {
@@ -577,10 +637,15 @@ impl<'p> State<'p> {
                     let issue = if res.ty == b"string" || fact.n & STRING_ARRAY != 0 { &EXTRA_TRANSLATION } else { &MISSING_DEFAULT_RESOURCE };
                     out.report(issue, fact, msg);
                 }
-                At::File(file) => out.report_file(&MISSING_DEFAULT_RESOURCE, file, msg),
+                At::File(file) => {
+                    for _ in 1..binary_times {
+                        out.report_file(&MISSING_DEFAULT_RESOURCE, file, msg.clone());
+                    }
+                    out.report_file(&MISSING_DEFAULT_RESOURCE, file, msg);
+                }
             }
         }
-        second_pass
+        missing_pass || extra_pass
     }
 
     /// How many languages a name was seen in.
@@ -601,11 +666,6 @@ fn split_res_path(path: &str) -> Option<(&str, &str, &str)> {
     (root == "res" || root.ends_with("/res")).then_some((root, folder, name))
 }
 
-/// Whether a `res` directory is the main source set's, which lint lists first.
-fn is_main(root: &str) -> bool {
-    root.ends_with("/main/res") || root.ends_with("/androidMain/res")
-}
-
 /// `ResourceFolderType.getTypeByName`.
 fn is_folder_type(ty: &str) -> bool {
     matches!(ty, "anim" | "animator" | "color" | "drawable" | "font" | "interpolator" | "layout" | "menu" | "mipmap" | "navigation" | "raw" | "transition" | "values" | "xml")
@@ -615,15 +675,6 @@ fn is_folder_type(ty: &str) -> bool {
 fn is_bitmap(name: &str) -> bool {
     let n = name.as_bytes();
     [&b".png"[..], b".gif", b".jpeg", b".jpg", b".bmp", b".webp", b".avif"].iter().any(|ext| n.len() >= ext.len() && n[n.len() - ext.len()..].eq_ignore_ascii_case(ext))
-}
-
-/// `SdkUtils.fileNameToResourceName`: the name up to its last dot, or up to `.9.png`.
-fn resource_name(file: &str) -> &str {
-    match file.rfind('.') {
-        None | Some(0) => file,
-        Some(_) if file.ends_with(".9.png") && file.len() > 6 => &file[..file.len() - 6],
-        Some(dot) => &file[..dot],
-    }
 }
 
 /// `SdkUtils.isServiceKey`, and the two names the detector adds: keys of developer services,
@@ -644,53 +695,38 @@ fn is_service_key(name: &[u8]) -> bool {
     )
 }
 
-/// Kotlin's `isBlank`.
+/// Kotlin's `isBlank`: every character `Char.isWhitespace`.
 fn is_blank(v: &[u8]) -> bool {
-    v.iter().all(|b| b.is_ascii_whitespace()) || std::str::from_utf8(v).is_ok_and(|s| s.chars().all(char::is_whitespace))
+    v.iter().all(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)) || std::str::from_utf8(v).is_ok_and(|s| s.chars().all(java::kotlin_is_whitespace))
 }
 
 /// `ResourceType.fromXmlTag` for a child of `<resources>`, less the types the detector skips
-/// before it looks at the name (`id`, `public`): the type's name.
-fn element_type<'a>(f: &XmlFile<'a>, e: u32) -> Option<&'a [u8]> {
+/// before it looks at the name (`id`, `public`, `aapt`): the type's name.
+fn element_type<'a>(f: &XmlFile<'a>, e: u32) -> Option<Cow<'a, [u8]>> {
     let tag = f.name(e);
     // The tag's local name.
     let tag = match tag.iter().position(|&b| b == b':') {
         Some(i) => &tag[i + 1..],
         None => tag,
     };
-    Some(match tag {
+    Some(Cow::Borrowed(match tag {
+        // `TAG_NAMES`: the real types' names and `string-array` / `integer-array`, with
+        // `declare-styleable`, `overlayable` and `macro`.
         b"anim" | b"animator" | b"array" | b"attr" | b"bool" | b"color" | b"dimen" | b"drawable" | b"font" | b"fraction" | b"integer" | b"interpolator" | b"layout"
         | b"menu" | b"mipmap" | b"navigation" | b"plurals" | b"raw" | b"string" | b"style" | b"transition" | b"xml" | b"overlayable" | b"macro" => tag,
         b"string-array" | b"integer-array" => b"array",
         b"declare-styleable" => b"styleable",
         // `<item type="…">`: the type is a class of `R` (`ResourceType.fromClassName`).
-        b"item" => match f.attr_str(e, b"type")? {
-            ty @ (b"anim" | b"animator" | b"array" | b"attr" | b"bool" | b"color" | b"dimen" | b"drawable" | b"font" | b"fraction" | b"integer" | b"interpolator"
-            | b"layout" | b"menu" | b"mipmap" | b"navigation" | b"plurals" | b"raw" | b"string" | b"style" | b"styleable" | b"transition" | b"xml") => ty,
-            _ => return None,
-        },
-        _ => return None,
-    })
-}
-
-/// Whether `ExtraTranslation` is ignored here: `Untranslatable` was once reported under that id,
-/// and lint still honours it.
-fn ignores_extra(f: &XmlFile, e: u32) -> bool {
-    let mut at = Some(e);
-    while let Some(e) = at {
-        if let Some(v) = f.attr_str(e, b"tools:ignore") {
-            if v.split(|&b| b == b',').any(|id| id.trim_ascii() == EXTRA_TRANSLATION.id.as_bytes()) {
-                return true;
-            }
+        b"item" => {
+            let ty = f.value(f.attr(e, b"type")?);
+            return match ty.as_ref() {
+                b"anim" | b"animator" | b"array" | b"attr" | b"bool" | b"color" | b"dimen" | b"drawable" | b"font" | b"fraction" | b"integer" | b"interpolator"
+                | b"layout" | b"menu" | b"mipmap" | b"navigation" | b"plurals" | b"raw" | b"string" | b"style" | b"styleable" | b"transition" | b"xml" => Some(ty),
+                _ => None,
+            };
         }
-        at = f.parent(e);
-    }
-    false
-}
-
-/// Whether an issue is ignored where a fact was noted.
-fn ignores(p: &Project, fact: &Fact, id: &str) -> bool {
-    fact.ignore.len != 0 && p.s(fact.ignore).split(|&b| b == b',').any(|i| i == id.as_bytes())
+        _ => return None,
+    }))
 }
 
 // --- languages --------------------------------------------------------------------------------
@@ -1154,6 +1190,11 @@ mod tests {
         assert_eq!(resource_name("a.b.xml"), "a.b");
         assert_eq!(resource_name("noext"), "noext");
         assert_eq!(resource_name(".hidden"), ".hidden");
+        assert_eq!(resource_name(".9.png"), ".9.png");
+        assert_eq!(resource_name("a.9.png"), "a");
+        // Kotlin's `isBlank`: U+0085 is not white space to Java, U+2007 is a space character.
+        assert!(!is_blank("\u{85}".as_bytes()));
+        assert!(is_blank("\u{2007}\u{a0} ".as_bytes()));
         // `"de".hashCode()` is 3201, `"fr".hashCode()` 3276.
         assert_eq!(Lang::new("de").unwrap().java_hash(), 3201);
         assert_eq!(Lang::new("fr").unwrap().java_hash(), 3276);

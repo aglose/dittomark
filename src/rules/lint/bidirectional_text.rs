@@ -59,51 +59,22 @@ impl LintCheck for Check {
         if !f.src[s as usize..e as usize].contains(&0xE2) {
             return;
         }
-        // Rebuild the lexer's literal tokens (each one a literal of its own in UAST): a line
-        // break, `"` and `\` of a raw string and a lone `$` are tokens of their own; escapes and
-        // templates end a token.
+        // Each literal token of a template (`LiteralStringEntry`: the lexer ends one at a line
+        // break, `"` and `\` of a raw string and at a lone `$`) is a literal of its own in UAST,
+        // reported at its start. Escapes and `$name` hold no bidirectional character.
         let mut pieces: Vec<u32> = Vec::new();
-        let mut run: Option<usize> = None;
-        let flush = |run: &mut Option<usize>, end: usize, pieces: &mut Vec<u32>| {
-            if let Some(start) = run.take() {
-                if unterminated(&f.src[start..end]) {
-                    pieces.push(start as u32);
-                }
-            }
-        };
         for c in f.tree.children(n) {
-            let (cs, ce) = f.span(c);
-            let (cs, ce) = (cs as usize, ce as usize);
-            match f.tree.k(c) {
-                K::LiteralStringEntry => {
-                    for i in cs..ce {
-                        if matches!(f.src[i], b'\n' | b'\r' | b'"' | b'\\' | b'$') {
-                            flush(&mut run, i, &mut pieces);
-                        } else if run.is_none() {
-                            run = Some(i);
-                        }
-                    }
+            if f.tree.k(c) == K::LiteralStringEntry {
+                let (cs, ce) = f.span(c);
+                if unterminated(&f.src[cs as usize..ce as usize]) {
+                    pieces.push(cs);
                 }
-                K::ShortTemplateEntry => {
-                    flush(&mut run, cs, &mut pieces);
-                    // lintel's lexer takes every byte >= 0x80 for an identifier character; the
-                    // Kotlin lexer ends `$name` at the first character that is not a letter, digit
-                    // or `_`, and what follows is literal text (a lone `$` if no name follows),
-                    // running on into the next literal.
-                    let rest = kotlin_template_name_end(&f.src[cs..ce]);
-                    if cs + rest < ce {
-                        run = Some(cs + rest);
-                    }
-                }
-                _ => flush(&mut run, cs, &mut pieces),
             }
         }
-        let last_end = f.tree.last_child(n).map_or(0, |c| f.span(c).1 as usize);
-        flush(&mut run, last_end, &mut pieces);
-        if pieces.is_empty() || !visited(f, n) {
+        if pieces.is_empty() {
             return;
         }
-        let times = uast_visits(f, n);
+        let times = uast_times(f, n);
         for off in pieces {
             for _ in 0..times {
                 out.report(&BIDI_SPOOFING, n, off, "String contains misleading Unicode bidirectional text");
@@ -132,24 +103,6 @@ impl LintCheck for Check {
             }
         }
     }
-}
-
-/// The length of `$name` as the Kotlin lexer reads it in a template entry (`$` and a name of
-/// letters, digits and `_` starting with a letter or `_`), or 1 for a lone `$`.
-fn kotlin_template_name_end(text: &[u8]) -> usize {
-    let Ok(s) = std::str::from_utf8(text) else { return text.len() };
-    let mut chars = s.char_indices().skip(1);
-    match chars.next() {
-        Some((_, '`')) => return text.len(),
-        Some((_, c)) if c == '_' || java::is_letter(c) => {}
-        _ => return 1,
-    }
-    for (i, c) in chars {
-        if !(c == '_' || java::is_letter(c) || java::is_digit(c)) {
-            return i;
-        }
-    }
-    text.len()
 }
 
 /// `containsUnterminatedBidiSegment`, over UTF-8.
@@ -213,17 +166,37 @@ fn comment_owner(f: &KtFile, off: u32) -> u32 {
     }
 }
 
-/// Whether UAST visits the string literals under `n` at all. Strings in a type's annotations and
-/// in a value class's `init` blocks are not in the UAST tree; arguments of an annotation on a member or top-level property are visited
-/// only when the annotation lands on the field or an accessor.
-fn visited(f: &KtFile, n: u32) -> bool {
-    // The outermost annotation entry (or `@[…]` group) the node is in.
+/// How many times lint's UAST walk reaches the expression `n`: 0 where UAST does not go, else
+/// [`uast_visits`] times the number of JVM elements an annotation around `n` lands on.
+///
+/// Not in the UAST tree: annotations on a type, a type alias or a type parameter, and a value
+/// class's `init` blocks. The arguments of an annotation on a property are visited once for each
+/// JVM element UAST visits that the annotation lands on: the field or an accessor (`@field:`,
+/// `@get:`, …), a constructor parameter (`@param:`), not the Kotlin property (`@property:`). With
+/// no use site the annotation class's `@Target` decides (Kotlin 2's rule: a constructor's
+/// `val` parameter gets the parameter target if applicable and also the property, or the field
+/// when only that applies); when the class is not declared in this file lintel cannot tell, and
+/// counts 0 (never reporting what lint may not).
+pub(super) fn uast_times(f: &KtFile, n: u32) -> u32 {
+    match annotation_visits(f, n) {
+        0 => 0,
+        a => a * uast_visits(f, n),
+    }
+}
+
+fn annotation_visits(f: &KtFile, n: u32) -> u32 {
+    // The outermost annotation entry (or `@[…]` group) the node is in, and the outermost entry.
     let mut ann = None;
+    let mut entry = None;
     let mut p = f.tree.parent_of(n);
     while let Some(a) = p {
         match f.tree.k(a) {
-            K::AnnotationEntry | K::Annotation => ann = Some(a),
-            K::TypeReference if ann.is_some() => return false,
+            K::AnnotationEntry => {
+                ann = Some(a);
+                entry = Some(a);
+            }
+            K::Annotation => ann = Some(a),
+            K::TypeReference if ann.is_some() => return 0,
             _ => {}
         }
         p = f.tree.parent_of(a);
@@ -232,26 +205,80 @@ fn visited(f: &KtFile, n: u32) -> bool {
         // The `init` blocks of a value class are not in UAST.
         let init = f.tree.ancestor(n, &[K::ClassInitializer]);
         let class = init.and_then(|i| f.tree.parent_of(i)).and_then(|b| f.tree.parent_of(b));
-        return !class.is_some_and(|c| f.tree.k(c) == K::Class && f.has_modifier(c, Soft::Value));
+        return u32::from(!class.is_some_and(|c| f.tree.k(c) == K::Class && f.has_modifier(c, Soft::Value)));
     };
-    let Some(list) = f.tree.parent_of(ann) else { return true };
+    let Some(list) = f.tree.parent_of(ann) else { return 1 };
     if f.tree.k(list) != K::ModifierList {
         // A file annotation, an annotated expression.
-        return true;
+        return 1;
     }
-    let Some(decl) = f.tree.parent_of(list) else { return true };
+    let Some(decl) = f.tree.parent_of(list) else { return 1 };
     let target = use_site(f, ann);
+    let ctor_property = f.tree.k(decl) == K::ValueParameter
+        && (f.own_token(decl, T::Val).is_some() || f.own_token(decl, T::Var).is_some())
+        && f.tree.parent_of(decl).and_then(|l| f.tree.parent_of(l)).is_some_and(|c| f.tree.k(c) == K::PrimaryConstructor);
     match f.tree.k(decl) {
-        K::TypeAlias | K::TypeParameter => false,
-        K::Property if !is_local(f, decl) => {
-            // `@field:`, `@get:`, `@set:`, `@setparam:`, `@delegate:` land on a JVM member that
-            // UAST visits; `@property:` does not, and with no use site it depends on the
-            // annotation class's `@Target`.
-            matches!(target, Some(Soft::Field | Soft::Get | Soft::Set | Soft::Setparam | Soft::Delegate))
-        }
-        K::ValueParameter => target != Some(Soft::Property),
-        _ => true,
+        K::TypeAlias | K::TypeParameter => 0,
+        K::Property | K::ValueParameter if (f.tree.k(decl) == K::Property && !is_local(f, decl)) || ctor_property => match target {
+            Some(Soft::Property) => 0,
+            Some(_) => 1,
+            None => {
+                let Some(t) = entry.and_then(|e| annotation_targets(f, e)) else { return 0 };
+                let field = u32::from(t & PROPERTY == 0 && t & FIELD != 0);
+                if ctor_property {
+                    u32::from(t & PARAM != 0) + field
+                } else {
+                    field
+                }
+            }
+        },
+        K::ValueParameter => u32::from(target != Some(Soft::Property)),
+        _ => 1,
     }
+}
+
+const PARAM: u8 = 1;
+const PROPERTY: u8 = 2;
+const FIELD: u8 = 4;
+
+/// The targets (of `PARAM`, `PROPERTY`, `FIELD`) of the annotation class an entry names, when that
+/// class is declared at the top of this file: its `@Target`, or Kotlin's default targets.
+fn annotation_targets(f: &KtFile, entry: u32) -> Option<u8> {
+    let ty = f.tree.child(entry, K::TypeReference).and_then(|t| f.tree.child(t, K::UserType))?;
+    if f.tree.child(ty, K::UserType).is_some() {
+        return None;
+    }
+    let name = f.text(ty);
+    if imported(f, name).is_some() {
+        return None;
+    }
+    let class = f.tree.children(0).find(|&d| f.tree.k(d) == K::Class && f.name(d) == Some(name))?;
+    if !f.has_modifier(class, Soft::Annotation) {
+        return None;
+    }
+    let Some(list) = f.tree.child(class, K::ModifierList) else { return Some(PARAM | PROPERTY | FIELD) };
+    let target = f.tree.children(list).find(|&e| {
+        f.tree.k(e) == K::AnnotationEntry
+            && f.tree.child(e, K::TypeReference).is_some_and(|t| f.text(t) == b"Target")
+            && imported(f, b"Target").is_none_or(|p| p == b"kotlin.annotation.Target")
+    });
+    let Some(target) = target else { return Some(PARAM | PROPERTY | FIELD) };
+    let mut t = 0;
+    for a in value_args(f, target) {
+        let e = arg_expression(f, a)?;
+        let last = match f.tree.k(e) {
+            K::NameRef => e,
+            K::DotQualified => f.tree.last_child(e)?,
+            _ => return None,
+        };
+        t |= match f.text(last) {
+            b"VALUE_PARAMETER" => PARAM,
+            b"PROPERTY" => PROPERTY,
+            b"FIELD" => FIELD,
+            _ => 0,
+        };
+    }
+    Some(t)
 }
 
 /// The use-site target of an annotation entry or `@[…]` group: `field` of `@field:Ann`.

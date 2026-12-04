@@ -161,13 +161,34 @@ fn lint_fixtures_match_lint() {
         let module = module_dir.file_name().unwrap().to_string_lossy().to_string();
         let Some((_, issues, true)) = modules.iter().find(|(m, _, _)| *m == module) else { continue };
         let only: Vec<String> = issues.iter().map(|m| m.id.to_string()).collect();
-        for case in dirs(&module_dir) {
-            if !case.join("expected.xml").is_file() {
-                continue;
+        // A case is a directory with an `expected.xml`; a directory without one groups cases.
+        let mut cases = Vec::new();
+        for d in dirs(&module_dir) {
+            if d.join("expected.xml").is_file() {
+                cases.push(d);
+            } else {
+                cases.extend(dirs(&d).into_iter().filter(|c| c.join("expected.xml").is_file()));
             }
+        }
+        for case in cases {
             ran += 1;
-            if let Some(diff) = check(&case, only.clone(), false, manifest_min_sdk(&case)) {
-                failures.push(format!("{module}/{}\n{diff}", case.file_name().unwrap().to_string_lossy()));
+            // lint was run with the case's `lint.xml`: an issue it sets to `ignore` is off, so the
+            // detector's `isEnabled` branches for that subset are what expected.xml shows.
+            let mut only = only.clone();
+            let lint_xml = case.join("lint.xml");
+            if lint_xml.is_file() {
+                let mut c = Config::new(case.clone());
+                c.load_lint_xml(&lint_xml).unwrap();
+                // `<issue id="all" severity="ignore"/>` turns off every issue not named on its own.
+                let named = |id: &str| c.lint_issues.iter().find(|i| i.id == id).map(|i| i.severity);
+                let all_off = named("all") == Some(Some(None));
+                only.retain(|id| match named(id) {
+                    Some(sev) => sev != Some(None),
+                    None => !all_off,
+                });
+            }
+            if let Some(diff) = check(&case, only, false, manifest_min_sdk(&case)) {
+                failures.push(format!("{module}/{}\n{diff}", case.strip_prefix(&module_dir).unwrap().display()));
             }
         }
     }

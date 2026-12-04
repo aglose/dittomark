@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a&#46;b">a</string>
+    <string name="c">c</string>
+    <string name="d">d</string>
+    <string name="e" translatable="&#102;alse">e</string>
+    <string name="&#32;">blank</string>
+    <dimen name="w&#45;x">1dp</dimen>
+</resources>

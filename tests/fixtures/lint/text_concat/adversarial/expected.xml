@@ -1,0 +1,709 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Aone&quot; here? Resulting string is &quot;twoAone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Aone&quot;) : Base(&quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="11"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="10"
+            column="26"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Aone&quot; here? Resulting string is &quot;twoAone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Aone&quot;) : Base(&quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="11"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="10"
+            column="26"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Atwo&quot; here? Resulting string is &quot;twoAtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Atwo&quot;) { init { val x = &quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="12"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="11"
+            column="21"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Atwo&quot; here? Resulting string is &quot;twoAtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Atwo&quot;) { init { val x = &quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="12"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="11"
+            column="21"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Athree&quot; here? Resulting string is &quot;twoAthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Athree&quot; } }"
+        errorLine2="     ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="12"
+            column="31"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Athree&quot; here? Resulting string is &quot;twoAthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Athree&quot; } }"
+        errorLine2="     ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="13"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="12"
+            column="31"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Bone&quot; here? Resulting string is &quot;twoBone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Bone&quot;) { init { val x = &quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="14"
+            column="32"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Btwo&quot; here? Resulting string is &quot;twoBtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Btwo&quot; } }"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="16"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="15"
+            column="31"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Lone&quot; here? Resulting string is &quot;twoLone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Lone&quot;) {}"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="18"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="17"
+            column="28"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Lone&quot; here? Resulting string is &quot;twoLone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Lone&quot;) {}"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="18"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="17"
+            column="28"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Pone&quot; here? Resulting string is &quot;twoPone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Pone&quot;, q: String = &quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="20"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="19"
+            column="26"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Pone&quot; here? Resulting string is &quot;twoPone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Pone&quot;, q: String = &quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="20"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="19"
+            column="26"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Ptwo&quot; here? Resulting string is &quot;twoPtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Ptwo&quot;)"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="21"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="20"
+            column="26"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Ctwo&quot; here? Resulting string is &quot;twoCtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Ctwo&quot;) val a2 = 1"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="27"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="26"
+            column="13"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Cthree&quot; here? Resulting string is &quot;twoCthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Cthree&quot;) val a3 = 1"
+        errorLine2="     ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="29"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="28"
+            column="8"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Cfive&quot; here? Resulting string is &quot;twoCfive&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Cfive&quot;) val a5 = 1"
+        errorLine2="     ~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="33"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="32"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Cseven&quot; here? Resulting string is &quot;twoCseven&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;Cseven&quot;) fun f() {}"
+        errorLine2="         ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="38"
+            column="10"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="37"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Ceight&quot; here? Resulting string is &quot;twoCeight&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;Ceight&quot;) p: Int) {}"
+        errorLine2="         ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="40"
+            column="10"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="39"
+            column="17"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Done&quot; here? Resulting string is &quot;twoDone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Done&quot;) val p: Int, @property:Ann(&quot;one two&quot; +"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="43"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="42"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Etwo&quot; here? Resulting string is &quot;twoEtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Etwo&quot;) class E"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="48"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="47"
+            column="7"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Rone&quot; here? Resulting string is &quot;twoRone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;&quot;&quot;Rone&quot;&quot;&quot;"
+        errorLine2="       ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="57"
+            column="8"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="56"
+            column="13"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Tone&quot; here? Resulting string is &quot;twoTone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Tone&quot;}&quot;"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="67"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="66"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Ttwo&quot; here? Resulting string is &quot;twoTtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Ttwo&quot;}&quot;"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="69"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="68"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Tthree&quot; here? Resulting string is &quot;twoTthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="}Tthree&quot;"
+        errorLine2=" ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="71"
+            column="2"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="70"
+            column="14"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;ǅ&quot; on the previous line and &quot;ǅUthree&quot; here? Resulting string is &quot;ǅǅUthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;ǅUthree&quot;"
+        errorLine2="     ~~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="79"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="78"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;None&quot; here? Resulting string is &quot;twoNone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    ((&quot;None&quot;))"
+        errorLine2="       ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="83"
+            column="8"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="82"
+            column="13"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Ntwo&quot; here? Resulting string is &quot;twoNtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Ntwo&quot;"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="86"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="84"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Nfour&quot; here? Resulting string is &quot;twoNfour&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Nfour&quot;)"
+        errorLine2="     ~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="90"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="89"
+            column="21"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;z&quot; on the previous line and &quot;Nfive&quot; here? Resulting string is &quot;zNfive&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Nfive&quot;"
+        errorLine2="     ~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="92"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="91"
+            column="24"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Nsix&quot; here? Resulting string is &quot;twoNsix&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="    &quot;Nsix&quot; + &quot;x&quot;)"
+        errorLine2="     ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="94"
+            column="6"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="93"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Fone&quot; here? Resulting string is &quot;twoFone&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;Fone&quot; }"
+        errorLine2="         ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="98"
+            column="10"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="97"
+            column="30"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Ftwo&quot; here? Resulting string is &quot;twoFtwo&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="            &quot;Ftwo&quot;"
+        errorLine2="             ~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="101"
+            column="14"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="100"
+            column="15"
+            message="Previous text here"/>
+    </issue>
+
+    <issue
+        id="TextConcatSpace"
+        severity="Warning"
+        message="Missing space between &quot;two&quot; on the previous line and &quot;Fthree&quot; here? Resulting string is &quot;twoFthree&quot;."
+        category="Correctness"
+        priority="6"
+        summary="Missing space in text concatenation?"
+        explanation="When splitting strings up across separate lines, it&apos;s easy to accidentally miss a separating space. This lint check looks for cases of string concatenation where a separating space may be missing."
+        errorLine1="        &quot;Fthree&quot;"
+        errorLine2="         ~~~~~~">
+        <location
+            file="src/sample/Adversarial.kt"
+            line="106"
+            column="10"/>
+        <location
+            file="src/sample/Adversarial.kt"
+            line="105"
+            column="11"
+            message="Previous text here"/>
+    </issue>
+
+</issues>

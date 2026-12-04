@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a.b">a</string>
+    <string name="c" translatable="&#116;rue">c</string>
+    <string name="d" translatable="&#102;alse">d</string>
+    <string name="e">e</string>
+    <string name="x&amp;y">only here</string>
+    <string name="&#9;">tab</string>
+    <dimen name="w-x">2dp</dimen>
+</resources>

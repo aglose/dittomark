@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="class C(@PAnn(&quot;c1‮&quot;) val a: Int, @FAnn(&quot;c2‮&quot;) val b: Int, @VAnn(&quot;c3‮&quot;) val c: Int, @PFAnn(&quot;c4‮&quot;) val d: Int, @FVAnn(&quot;c5‮&quot;) val e: Int, @DAnn(&quot;c6‮&quot;) val g: Int) {"
+        errorLine2="                                        ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="12"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="class C(@PAnn(&quot;c1‮&quot;) val a: Int, @FAnn(&quot;c2‮&quot;) val b: Int, @VAnn(&quot;c3‮&quot;) val c: Int, @PFAnn(&quot;c4‮&quot;) val d: Int, @FVAnn(&quot;c5‮&quot;) val e: Int, @DAnn(&quot;c6‮&quot;) val g: Int) {"
+        errorLine2="                                                                 ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="12"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="class C(@PAnn(&quot;c1‮&quot;) val a: Int, @FAnn(&quot;c2‮&quot;) val b: Int, @VAnn(&quot;c3‮&quot;) val c: Int, @PFAnn(&quot;c4‮&quot;) val d: Int, @FVAnn(&quot;c5‮&quot;) val e: Int, @DAnn(&quot;c6‮&quot;) val g: Int) {"
+        errorLine2="                                                                                                                     ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="12"
+            column="118"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="class C(@PAnn(&quot;c1‮&quot;) val a: Int, @FAnn(&quot;c2‮&quot;) val b: Int, @VAnn(&quot;c3‮&quot;) val c: Int, @PFAnn(&quot;c4‮&quot;) val d: Int, @FVAnn(&quot;c5‮&quot;) val e: Int, @DAnn(&quot;c6‮&quot;) val g: Int) {"
+        errorLine2="                                                                                                                     ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="12"
+            column="118"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="class C(@PAnn(&quot;c1‮&quot;) val a: Int, @FAnn(&quot;c2‮&quot;) val b: Int, @VAnn(&quot;c3‮&quot;) val c: Int, @PFAnn(&quot;c4‮&quot;) val d: Int, @FVAnn(&quot;c5‮&quot;) val e: Int, @DAnn(&quot;c6‮&quot;) val g: Int) {"
+        errorLine2="                                                                                                                                              ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="12"
+            column="143"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="    @FAnn(&quot;m2‮&quot;) val m2 = 1"
+        errorLine2="           ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="14"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="    @FVAnn(&quot;m5‮&quot;) val m5 = 1"
+        errorLine2="            ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="    @FAnn(&quot;m7‮&quot;) var m7 = 1"
+        errorLine2="           ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="18"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="    @FAnn(&quot;m8‮&quot;) lateinit var m8: String"
+        errorLine2="           ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="19"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="    @FAnn(&quot;m9‮&quot;) @JvmField val m9 = 1"
+        errorLine2="           ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="20"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="    @FAnn(&quot;m10‮&quot;) val m10 by lazy { 1 }"
+        errorLine2="           ~~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="21"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="@FAnn(&quot;t2‮&quot;) val t2 = 1"
+        errorLine2="       ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="24"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="@FAnn(&quot;t5‮&quot;) const val t5 = 1"
+        errorLine2="       ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="26"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="BidiSpoofing"
+        severity="Error"
+        message="String contains misleading Unicode bidirectional text"
+        category="Security"
+        priority="2"
+        summary="Bidirectional text spoofing"
+        explanation="Unicode bidirectional text characters can alter the order in which the compiler processes tokens. However, this can also be used to hide malicious code, and can be difficult to spot. This lint check audits the source code and looks for cases where it looks like bidirectional text has the potential to be misleading."
+        url="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/"
+        urls="https://krebsonsecurity.com/2021/11/trojan-source-bug-threatens-the-security-of-all-code/,https://goo.gle/BidiSpoofing"
+        errorLine1="@FAnn(&quot;t6‮&quot;) private val t6 = 1"
+        errorLine2="       ~~~">
+        <location
+            file="src/p/Targets.kt"
+            line="27"
+            column="8"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:t="http://schemas.android.com/tools" t:locale="nl">
+    <string name="a">a</string>
+    <string name="b">b</string>
+    <string name="fixed" translatable="false">x</string>
+    <string name="fixed2" translatable="false">x</string>
+</resources>

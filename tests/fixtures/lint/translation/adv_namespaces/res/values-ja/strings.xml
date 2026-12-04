@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a">a</string>
+    <!--suppress ExtraTranslation -->
+    <string name="fixed">x</string>
+    <string name="fixed2">x</string>
+    <!--suppress ExtraTranslation -->
+    <string name="local" translatable="false">x</string>
+</resources>

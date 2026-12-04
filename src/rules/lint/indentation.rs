@@ -18,9 +18,15 @@
 //!   (`kotlin.Unit` is not `void`) for every other statement of code that compiles. The error
 //!   type of a call lint cannot resolve is not modelled: lintel takes the code to compile.
 //!
-//! The "indentation string differs" finding is a warning in lint (`overrideSeverity`); lintel
-//! reports it with the issue's severity, since a finding cannot carry its own.
+//! - an annotated expression statement (`@Suppress("X") call()`) is the expression after the
+//!   annotations: that is where the statement starts;
+//! - blocks UAST visits twice (a class's `init` blocks when every constructor parameter has a
+//!   default, a lambda in a constructor `val`'s default value) are reported twice, and a value
+//!   class's `init` blocks not at all ([`uast_times`]).
+//!
+//! The "indentation string differs" finding is a warning in lint (`overrideSeverity`).
 
+use crate::rules::lint::bidirectional_text::uast_times;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -67,11 +73,35 @@ impl LintCheck for Check {
                 return;
             }
         }
-        visit_block(f, block, lambda, out);
+        let times = uast_times(f, block);
+        if times == 0 {
+            return;
+        }
+        let mut found = Vec::new();
+        visit_block(f, block, lambda, &mut found);
+        for (off, warning, msg) in found {
+            let severity = if warning { Some(Severity::Warning) } else { None };
+            for _ in 1..times {
+                out.report_with(&SUSPICIOUS_INDENTATION, block, off, severity, msg.clone());
+            }
+            out.report_with(&SUSPICIOUS_INDENTATION, block, off, severity, msg);
+        }
     }
 }
 
-fn visit_block(f: &KtFile, block: u32, lambda: bool, out: &mut Sink) {
+/// The statement as UAST has it: an annotated expression is the expression it annotates.
+fn unannotated(f: &KtFile, mut n: u32) -> u32 {
+    while f.tree.k(n) == K::Annotated {
+        match f.tree.last_child(n) {
+            Some(c) => n = c,
+            None => break,
+        }
+    }
+    n
+}
+
+/// One block's findings: (offset, is lint's severity overridden to a warning, message).
+fn visit_block(f: &KtFile, block: u32, lambda: bool, found: &mut Vec<(u32, bool, String)>) {
     let src = f.src;
     let n = f.tree.children(block).count();
     let block_end = f.tree.end[block as usize];
@@ -79,6 +109,7 @@ fn visit_block(f: &KtFile, block: u32, lambda: bool, out: &mut Sink) {
     let mut prev_indent: i64 = -1;
     let mut prev_stmt = u32::MAX;
     for (i, stmt) in f.tree.children(block).enumerate() {
+        let stmt = unannotated(f, stmt);
         let before = prev_stmt;
         prev_stmt = stmt;
         if (lambda && i == n - 1) || matches!(f.tree.k(stmt), K::Class | K::ObjectDeclaration) {
@@ -97,7 +128,7 @@ fn visit_block(f: &KtFile, block: u32, lambda: bool, out: &mut Sink) {
         let Some(indent) = width(src, line_start, start) else { return };
 
         // A body that is not a block, on its own line, indented like the statement.
-        if let Some(body) = control_body(f, stmt) {
+        if let Some(body) = control_body(f, stmt).map(|b| unannotated(f, b)) {
             let is_if = f.tree.k(stmt) == K::If;
             let jump = |s: u32| matches!(f.tree.k(s), K::Return | K::Break | K::Continue);
             // In a lambda the last statement is an implicit `return`, a jump too.
@@ -112,12 +143,7 @@ fn visit_block(f: &KtFile, block: u32, lambda: bool, out: &mut Sink) {
                 let nested_start = f.span(body).0 as usize;
                 if let Some(nested_line) = line_begin_backwards(src, nested_start) {
                     if width(src, nested_line, nested_start) == Some(indent) {
-                        out.report(
-                            &SUSPICIOUS_INDENTATION,
-                            block,
-                            nested_start as u32,
-                            "Suspicious indentation: This is conditionally executed; expected it to be indented",
-                        );
+                        found.push((nested_start as u32, false, "Suspicious indentation: This is conditionally executed; expected it to be indented".to_string()));
                     }
                 }
             }
@@ -133,27 +159,25 @@ fn visit_block(f: &KtFile, block: u32, lambda: bool, out: &mut Sink) {
             if !has_benign_predecessor(f, prev, stmt) && !condition_commented_out(src, line_start, prev_indent) {
                 let Some(summary) = describe(f, prev) else { return };
                 let nested = if is_control(f, deparenthesize_only(f, prev)) { "nested under" } else { "continuing" };
-                out.report(
-                    &SUSPICIOUS_INDENTATION,
-                    block,
+                found.push((
                     start as u32,
+                    false,
                     format!("Suspicious indentation: This is indented but is not {nested} the previous expression (`{summary}`...)"),
-                );
+                ));
                 return;
             }
         } else if indent <= prev_indent {
             let ps = prev_start as usize;
             if let Some(delta) = (0..indent as usize).find(|&d| src[ps + d] != src[line_start + d]) {
-                out.report(
-                    &SUSPICIOUS_INDENTATION,
-                    block,
+                found.push((
                     (line_start + delta) as u32,
+                    true,
                     format!(
                         "The indentation string here is different from on the previous line (`{}` vs `{}`)",
                         describe_char(src[ps + delta]),
                         describe_char(src[line_start + delta])
                     ),
-                );
+                ));
                 return;
             }
         }

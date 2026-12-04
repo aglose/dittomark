@@ -13,8 +13,12 @@
 //! with a likely receiver (`with`, `apply`, `run`) in between. A call on another receiver
 //! (`adapter.notifyDataSetChanged()`), or in a class that extends `RecyclerView.Adapter`
 //! through another class (`ListAdapter`, a base adapter), needs the receiver's type or the class
-//! hierarchy, and is not reported; nor is a call in an `inner` class of the adapter.
+//! hierarchy, and is not reported; nor is a call in an `inner` class of the adapter. A local
+//! function of that name declared before the call is what it calls. UAST visits some calls twice
+//! (an `init` block of a class whose constructor parameters all have defaults), and lint reports
+//! each visit ([`uast_times`]).
 
+use crate::rules::lint::bidirectional_text::uast_times;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -80,20 +84,29 @@ impl LintCheck for Check {
                 }
             }
         }
+        let mut child = call;
         while let Some(c) = cur {
             match f.tree.k(c) {
+                // `fun notifyDataSetChanged()` declared earlier in an enclosing block.
+                K::Block => {
+                    if f.tree.children(c).take_while(|&s| s != child).any(|s| f.tree.k(s) == K::Fun && f.name(s) == Some(b"notifyDataSetChanged")) {
+                        return;
+                    }
+                }
                 K::ClassBody => {
                     let Some(owner) = f.tree.parent_of(c) else { return };
                     // Measured: lint 9.6 does not report in an object literal extending the
                     // adapter (the anonymous class is not found to be a subclass).
                     let literal = f.tree.parent_of(owner).map_or(false, |p| f.tree.k(p) == K::ObjectLiteral);
                     if matches!(f.tree.k(owner), K::Class | K::ObjectDeclaration) && !literal && extends_adapter(f, owner) {
-                        out.report(
-                            &NOTIFY_DATA_SET_CHANGED,
-                            call,
-                            at,
-                            "It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort.",
-                        );
+                        for _ in 0..uast_times(f, call) {
+                            out.report(
+                                &NOTIFY_DATA_SET_CHANGED,
+                                call,
+                                at,
+                                "It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort.",
+                            );
+                        }
                     }
                     return;
                 }
@@ -114,6 +127,7 @@ impl LintCheck for Check {
                 K::Class | K::ObjectDeclaration | K::File => return,
                 _ => {}
             }
+            child = c;
             cur = f.tree.parent_of(c);
         }
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:x="urn:x">
+    <string>no name</string>
+    <item type="string">no name</item>
+    <item type="id"/>
+    <item type="macro"/>
+    <item>no type</item>
+    <public type="string"/>
+    <id/>
+    <eat-comment/>
+    <macro>m</macro>
+    <overlayable/>
+    <x:string>prefixed</x:string>
+    <declare-styleable/>
+    <style/>
+    <string-array/>
+    <sample/>
+    <string name="">empty</string>
+    <string name="  ">blank</string>
+</resources>

@@ -720,7 +720,8 @@ fn classify(rel: &str, name: &str) -> Option<FileKind> {
     if res != "res" {
         return None;
     }
-    if !name.ends_with(".xml") {
+    // lint takes `.XML` as XML too (`SdkUtils.endsWithIgnoreCase`).
+    if !(name.len() > 4 && name.as_bytes()[name.len() - 4..].eq_ignore_ascii_case(b".xml")) {
         // An image, a font, a raw file: a resource by its name alone. lint lists every file of
         // a resource folder, dot-files (`.DS_Store`) included.
         return Some(FileKind::Asset);

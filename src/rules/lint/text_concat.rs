@@ -10,7 +10,12 @@
 //! pair of neighbouring operands it takes the string text closest to the `+` on either side, and
 //! reports when the left one ends with a word after a space, the right one starts with a letter,
 //! and a line break lies between them.
+//!
+//! Where UAST does not go (annotations on a type or a type alias, most annotations on a property,
+//! a value class's `init` blocks) lint sees nothing, and what UAST visits twice it reports twice
+//! ([`uast_times`]).
 
+use crate::rules::lint::bidirectional_text::uast_times;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -100,23 +105,24 @@ fn check(f: &KtFile, node: u32, lhs: u32, rhs: u32, out: &mut Sink) {
         return;
     }
     let Ok(right_str) = std::str::from_utf8(right) else { return };
+    let times = uast_times(f, node);
+    if times == 0 {
+        return;
+    }
     let last_word = left_str.rsplit(' ').next().unwrap_or("");
     let first_word = right_str.split(' ').next().unwrap_or("");
-    out.report(
-        &TEXT_CONCAT_SPACE,
-        node,
-        rs,
-        format!(
-            "Missing space between \"{last_word}\" on the previous line and \"{first_word}\" here? Resulting string is \"{last_word}{first_word}\"."
-        ),
-    );
+    let msg = format!("Missing space between \"{last_word}\" on the previous line and \"{first_word}\" here? Resulting string is \"{last_word}{first_word}\".");
+    for _ in 1..times {
+        out.report(&TEXT_CONCAT_SPACE, node, rs, msg.clone());
+    }
+    out.report(&TEXT_CONCAT_SPACE, node, rs, msg);
 }
 
 /// `findString(PsiElement, biasLeft)`: the literal string entry nearest the `+`, as a byte range.
 fn find_string(f: &KtFile, n: u32, bias_left: bool) -> Option<(u32, u32)> {
     match f.tree.k(n) {
         K::Parenthesized => find_string(f, f.tree.first_child(n)?, bias_left),
-        K::LiteralStringEntry => Some(segment(f, n, bias_left)),
+        K::LiteralStringEntry => Some(f.span(n)),
         K::Binary => {
             if f.op_kind(n) != T::Plus {
                 return None;
@@ -127,41 +133,12 @@ fn find_string(f: &KtFile, n: u32, bias_left: bool) -> Option<(u32, u32)> {
         K::StringTemplate => {
             let entry = if bias_left { f.tree.first_child(n)? } else { f.tree.last_child(n)? };
             if f.tree.k(entry) == K::LiteralStringEntry {
-                Some(segment(f, entry, bias_left))
+                Some(f.span(entry))
             } else {
                 None
             }
         }
         _ => None,
-    }
-}
-
-/// The part of a literal entry that is one `KtLiteralStringTemplateEntry` in the compiler's tree:
-/// the first (`first`) or the last. Workaround for a difference in lintel's tree: in a raw string
-/// the Kotlin lexer ends a `REGULAR_STRING_PART` at every line break and backslash, each of which
-/// is an entry of its own, while lintel keeps them in one entry. (Lone `$` and `"` are already
-/// split as in the compiler.) Pairs of operands inside one lintel entry never report, since one
-/// side of each is a line break or a backslash, so only the outer pieces matter.
-fn segment(f: &KtFile, entry: u32, first: bool) -> (u32, u32) {
-    let (s, e) = f.span(entry);
-    let raw = f.tree.parent_of(entry).map_or(false, |t| f.text(t).starts_with(b"\"\"\""));
-    if !raw {
-        return (s, e);
-    }
-    let text = &f.src[s as usize..e as usize];
-    let split = |b: &u8| *b == b'\n' || *b == b'\\';
-    if first {
-        match text.iter().position(split) {
-            Some(0) => (s, s + 1),
-            Some(i) => (s, s + i as u32),
-            None => (s, e),
-        }
-    } else {
-        match text.iter().rposition(split) {
-            Some(i) if i + 1 == text.len() => (e - 1, e),
-            Some(i) => (s + i as u32 + 1, e),
-            None => (s, e),
-        }
     }
 }
 

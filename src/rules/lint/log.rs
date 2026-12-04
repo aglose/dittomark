@@ -21,6 +21,7 @@
 //! does not show, makes lintel leave that one finding out rather than guess (see `Res`, `eval`,
 //! `constness`, `tag_desc`).
 
+use crate::rules::lint::bidirectional_text::uast_times;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -112,8 +113,13 @@ impl LintCheck for Check {
             return;
         }
         let args = &args[..count];
+        // UAST visits some calls twice (and some not at all); lint reports each visit.
+        let times = uast_times(f, call);
+        if times == 0 {
+            return;
+        }
 
-        let within = name == IS_LOGGABLE || check_within_conditional(f, call, name, args, out);
+        let within = name == IS_LOGGABLE || check_within_conditional(f, call, name, args, times, out);
         if matches!(name, b"i" | b"d" | b"v" | b"println") && !within {
             let message = if name == PRINTLN { 2 } else { 1 };
             // `performsWork`; undecidable: leave it out.
@@ -122,7 +128,9 @@ impl LintCheck for Check {
                     Some(p) if is_qualified(f, p) && f.tree.last_child(p) == Some(call) => f.span(p).0,
                     _ => f.span(call).0,
                 };
-                out.report(
+                report_times(
+                    out,
+                    times,
                     &LOG_CONDITIONAL,
                     call,
                     at,
@@ -140,7 +148,9 @@ impl LintCheck for Check {
             if let Some(Val::Str(tag)) = eval(f, arg, 0) {
                 let len = tag.encode_utf16().count();
                 if len > 23 {
-                    out.report(
+                    report_times(
+                        out,
+                        times,
                         &LONG_LOG_TAG,
                         call,
                         f.span(arg).0,
@@ -181,13 +191,13 @@ fn is_log_call(f: &KtFile, call: u32, name: &[u8]) -> bool {
 /// method, a class, a field or an initializer. A local named function and a lambda are not
 /// methods in UAST (a local function is a variable holding a lambda), so the walk goes on
 /// through them.
-fn check_within_conditional(f: &KtFile, log_call: u32, name: &[u8], args: &[u32], out: &mut Sink) -> bool {
+fn check_within_conditional(f: &KtFile, log_call: u32, name: &[u8], args: &[u32], times: u32, out: &mut Sink) -> bool {
     let mut cur = f.tree.parent_of(log_call);
     while let Some(c) = cur {
         match f.tree.k(c) {
             K::If => {
                 let Some(cond) = f.tree.child(c, K::Condition).and_then(|x| f.tree.first_child(x)) else { return true };
-                return check_logging_condition(f, cond, log_call, name, args, out);
+                return check_logging_condition(f, cond, log_call, name, args, times, out);
             }
             K::WhenEntry => {
                 let mut within = false;
@@ -198,7 +208,7 @@ fn check_within_conditional(f: &KtFile, log_call: u32, name: &[u8], args: &[u32]
                         _ => None,
                     };
                     if let Some(v) = value {
-                        within = check_logging_condition(f, v, log_call, name, args, out) || within;
+                        within = check_logging_condition(f, v, log_call, name, args, times, out) || within;
                     }
                 }
                 return within;
@@ -226,7 +236,7 @@ fn is_local_fun(f: &KtFile, fun: u32) -> bool {
 }
 
 /// `checkLoggingCondition`.
-fn check_logging_condition(f: &KtFile, expr: u32, log_call: u32, name: &[u8], args: &[u32], out: &mut Sink) -> bool {
+fn check_logging_condition(f: &KtFile, expr: u32, log_call: u32, name: &[u8], args: &[u32], times: u32, out: &mut Sink) -> bool {
     // `findSelector`.
     let mut sel = expr;
     loop {
@@ -245,7 +255,7 @@ fn check_logging_condition(f: &KtFile, expr: u32, log_call: u32, name: &[u8], ar
     match f.tree.k(sel) {
         K::Call => {
             if callee_name(f, sel) == Some(IS_LOGGABLE) {
-                check_tag_consistent(f, log_call, name, args, sel, out);
+                check_tag_consistent(f, log_call, name, args, sel, times, out);
             }
             true
         }
@@ -255,7 +265,7 @@ fn check_logging_condition(f: &KtFile, expr: u32, log_call: u32, name: &[u8], ar
 }
 
 /// `checkTagConsistent`.
-fn check_tag_consistent(f: &KtFile, log_call: u32, name: &[u8], args: &[u32], is_loggable: u32, out: &mut Sink) {
+fn check_tag_consistent(f: &KtFile, log_call: u32, name: &[u8], args: &[u32], is_loggable: u32, times: u32, out: &mut Sink) {
     // `valueArguments` includes trailing lambdas.
     let mut is_args: Vec<u32> = value_args(f, is_loggable).filter_map(|a| arg_expression(f, a)).collect();
     is_args.extend(f.tree.children(is_loggable).filter(|&c| f.tree.k(c) == K::LambdaArgument));
@@ -272,7 +282,9 @@ fn check_tag_consistent(f: &KtFile, log_call: u32, name: &[u8], args: &[u32], is
     if let (Some(a), Some(b)) = (tag_desc(f, is_tag), tag_desc(f, log_tag)) {
         let same = matches!((&a, &b), (Tag::Named(x, _), Tag::Named(y, _)) if x == y);
         if !same {
-            out.report(
+            report_times(
+                out,
+                times,
                 &LOG_TAG_MISMATCH,
                 is_loggable,
                 f.span(log_tag).0,
@@ -301,7 +313,9 @@ fn check_tag_consistent(f: &KtFile, log_call: u32, name: &[u8], args: &[u32], is
         return;
     }
     let Some(callee) = f.tree.first_child(log_call) else { return };
-    out.report(
+    report_times(
+        out,
+        times,
         &LOG_TAG_MISMATCH,
         is_loggable,
         f.span(callee).0,
@@ -990,4 +1004,12 @@ fn performs_work(f: &KtFile, n: u32) -> Option<bool> {
         K::IntConst | K::FloatConst | K::CharConst | K::BoolConst | K::Null => Some(false),
         _ => Some(true),
     }
+}
+
+/// One report per UAST visit of the call.
+fn report_times(out: &mut Sink, times: u32, issue: &'static RuleMeta, node: u32, off: u32, msg: String) {
+    for _ in 1..times {
+        out.report(issue, node, off, msg.clone());
+    }
+    out.report(issue, node, off, msg);
 }

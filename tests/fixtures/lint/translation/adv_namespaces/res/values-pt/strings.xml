@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:t="http://schemas.android.com/tools" translatable="false" t:ignore="ExtraTranslation, MissingTranslation">
+    <string name="k">x</string>
+</resources>
