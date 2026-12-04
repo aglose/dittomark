@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--suppress OldTargetApi -->
+    <uses-sdk android:targetSdkVersion="34" />
+    <application />
+</manifest>

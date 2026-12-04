@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="android.defaultConfig.versionCode = 2000000000"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="17"
+            column="1"/>
+    </issue>
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="    defaultConfig.versionCode = 2000000001"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="19"
+            column="5"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="android.defaultConfig.targetSdk = 34"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="16"
+            column="1"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="            version = release(35)"
+        errorLine2="                      ~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="23"
+            column="23"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Application ID suffix should probably start with a &quot;.&quot;"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="            applicationIdSuffix = &quot;dbg&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="30"
+            column="13"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (15) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="android.defaultConfig.minSdk = 15"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="15"
+            column="1"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (14) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="    defaultConfig.minSdk = 14"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="20"
+            column="5"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="    &lt;uses-sdk android:targetSdkVersion=&quot;33&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="man36/src/debug/AndroidManifest.xml"
+            line="2"
+            column="15"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="        android:targetSdkVersion=&quot;36&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="man36/src/main/AndroidManifest.xml"
+            line="3"
+            column="9"/>
+    </issue>
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="        defaultConfig.versionCode = 2000000000"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="164"
+            column="9"/>
+    </issue>
+    <issue
+        id="JcenterRepositoryObsolete"
+        severity="Warning"
+        message="JCenter Maven repository is no longer receiving updates: newer library versions may be available elsewhere"
+        category="Correctness"
+        priority="8"
+        summary="JCenter Maven repository is read-only"
+        explanation="The JCenter Maven repository is no longer accepting submissions of Maven artifacts since 31st March 2021.  Ensure that the project is configured to search in repositories with the latest versions of its dependencies."
+        url="https://developer.android.com/r/tools/jcenter-end-of-service"
+        urls="https://developer.android.com/r/tools/jcenter-end-of-service"
+        errorLine1="            jcenter()"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="162"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;31&quot; with just 31)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            this.compileSdk = &quot;31&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="171"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;32&quot; with just 32)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            androidx { compileSdk = &quot;32&quot; }"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="172"
+            column="24"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;34&quot; with just 34)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            compileSdk = &quot;34&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="176"
+            column="13"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="Deprecated: Replace &apos;com.google.android.gms:play-services-appindexing:9.0.0&apos; with &apos;com.google.firebase:firebase-appindexing:10.0.0&apos; or above. More info: http://firebase.google.com/docs/app-indexing/android/migrate"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="        implementation(&quot;com.google.android.gms&quot;, &quot;play-services-appindexing&quot;, &quot;9.0.0&quot;)"
+        errorLine2="                                                                              ~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="157"
+            column="79"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="        android.defaultConfig { targetSdk = 34 }"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="165"
+            column="33"/>
+    </issue>
+    <issue
+        id="InstantAppDeprecation"
+        severity="Warning"
+        message="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        category="Correctness"
+        priority="5"
+        summary="Instant App Deprecation"
+        explanation="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        errorLine1="        implementation(group = &quot;com.google.android.gms&quot;, name = &quot;play-services-instantapps&quot;, version = &quot;1.0&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="156"
+            column="9"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:first:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:first:1.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="91"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:d:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:d:1.+&quot;) //noinspection GradleDynamicVersion"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="100"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:i:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:i:1.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="109"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example$:x:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example\$:x:1.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="122"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:kmp:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="        implementation(&quot;com.example:kmp:1.+&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="135"
+            column="24"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:kmp2:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="            implementation(&quot;com.example:kmp2:1.+&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="140"
+            column="28"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:apply:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="        implementation(&quot;com.example:apply:1.+&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="144"
+            column="24"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:decl:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="        implementation(&quot;com.example:decl:1.+&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="147"
+            column="24"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:deep:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="            implementation(&quot;com.example:deep:1.+&quot;)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="151"
+            column="28"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Avoid using absolute paths in .gradle files"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="        implementation(files(&quot;/kmp&quot;))"
+        errorLine2="                       ~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="136"
+            column="24"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeImplementation`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeImplementation(&quot;com.google.dagger:dagger-compiler:2.0&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="sup/build.gradle.kts"
+            line="112"
+            column="5"/>
+    </issue>
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="        versionCode = 2000000000"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="wear/build.gradle.kts"
+            line="11"
+            column="9"/>
+    </issue>
+
+</issues>

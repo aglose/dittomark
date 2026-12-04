@@ -46,7 +46,8 @@
 //! - UseTomlInstead: Use TOML Version Catalog Instead (gradle)
 //! - OldTargetApi: Target SDK attribute is not targeting latest version (gradle)
 //!
-//! Ported: `UseTomlInstead` for Kotlin module build scripts (`build.gradle.kts`; Groovy scripts are
+//! Ported: the checks of `dsl.rs` (one walk of each module's `build.gradle.kts`, see there), and
+//! `UseTomlInstead` for Kotlin module build scripts (`build.gradle.kts`; Groovy scripts are
 //! not parsed, and lint does not visit other `*.gradle.kts` scripts), as lint's
 //! `UastGradleVisitor` feeds `checkDslPropertyAssignment`: a call with one unnamed, non-lambda
 //! argument that is a statement of a `dependencies { }` block (or `implementation(…)` one block
@@ -65,6 +66,9 @@
 
 use crate::rules::prelude::*;
 
+#[path = "gradle_dsl.rs"]
+mod dsl;
+
 pub const IMPLEMENTED: bool = true;
 
 pub static USE_TOML_INSTEAD: RuleMeta = RuleMeta {
@@ -77,56 +81,65 @@ pub static USE_TOML_INSTEAD: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&USE_TOML_INSTEAD];
+pub static ISSUES: &[&RuleMeta] = &[
+    &USE_TOML_INSTEAD,
+    &dsl::ANNOTATION_PROCESSOR_ON_COMPILE_PATH,
+    &dsl::BUNDLED_GMS,
+    &dsl::CHROMEOS_ABI_SUPPORT,
+    &dsl::DATA_BINDING_WITHOUT_KAPT,
+    &dsl::DEPRECATED,
+    &dsl::HIGH_APP_VERSION_CODE,
+    &dsl::INSTANT_APP_DEPRECATION,
+    &dsl::JAVA_PLUGIN_LANGUAGE_LEVEL,
+    &dsl::JCENTER_REPOSITORY_OBSOLETE,
+    &dsl::MIN_SDK_TOO_LOW,
+    &dsl::PATH,
+    &dsl::PLUS,
+    &dsl::STRING_INTEGER,
+    &dsl::TARGET_NEWER,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AccidentalOctal", "not ported: a Kotlin script cannot write an octal literal; Groovy scripts are not parsed"),
     ("AndroidGradlePluginVersion", "needs the latest Android Gradle Plugin versions (network or lint's bundled data)"),
-    ("AnnotationProcessorOnCompilePath", "not ported in this batch (decidable from the script's dependency names)"),
     ("BomWithoutPlatform", "needs to know which artifacts are BOMs (the Maven repositories)"),
-    ("UseOfBundledGooglePlayServices", "not ported in this batch (decidable from the script's dependency names)"),
-    ("ChromeOsAbiSupport", "not ported in this batch (needs the module's ABI filters across build types)"),
     ("GradleCompatible", "needs the resolved dependency graph (versions of every artifact)"),
     ("CoreLibDesugaringV1", "needs the resolved desugar_jdk_libs version and the compile SDK"),
-    ("DataBindingWithoutKapt", "not ported in this batch (decidable from the script)"),
     ("GradleDependency", "needs the latest versions of the dependencies (network, Maven metadata)"),
-    ("GradleDeprecated", "not ported in this batch (decidable from plugin ids in the script)"),
     ("GradleDeprecatedConfiguration", "needs the Android Gradle Plugin version of the build"),
     ("OutdatedLibrary", "needs the Google Play SDK Index"),
-    ("DevModeObsolete", "not ported in this batch (a Groovy-era dev block)"),
+    ("DevModeObsolete", "lint reports it only outside a Gradle run (in the IDE): `./gradlew lint` never does"),
     ("DuplicatePlatformClasses", "needs the resolved dependency graph"),
     ("EditedTargetSdkVersion", "needs lint's record of the previous targetSdkVersion"),
     ("ExpiredTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
     ("ExpiringTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
     ("GradleGetter", "Groovy scripts only (not parsed by dittomark)"),
     ("GradlePluginVersion", "needs the Android Gradle Plugin version of the build"),
-    ("HighAppVersionCode", "not ported in this batch (decidable from a literal versionCode)"),
     ("GradleIdeError", "needs the IDE's Gradle sync model"),
-    ("InstantAppDeprecation", "not ported in this batch"),
-    ("JavaPluginLanguageLevel", "not ported in this batch (decidable from the script)"),
-    ("JcenterRepositoryObsolete", "not ported in this batch (decidable from the script)"),
     ("KaptUsageInsteadOfKsp", "needs to know which annotation processors support KSP (lint's bundled data) per resolved dependency"),
     ("KtxExtensionAvailable", "needs the resolved dependency graph and the KTX artifacts' versions"),
     ("LifecycleAnnotationProcessorWithJava8", "needs the module's Java language level from the build model"),
-    ("MinSdkTooLow", "not ported in this batch (decidable from a literal minSdk)"),
     ("SimilarGradleDependency", "needs the resolved versions of every dependency"),
     ("NotInterpolated", "Groovy scripts only (single-quoted strings)"),
-    ("GradlePath", "not ported in this batch (decidable from files(...) paths)"),
     ("PlaySdkIndexDeprecated", "needs the Google Play SDK Index"),
     ("PlaySdkIndexGenericIssues", "needs the Google Play SDK Index"),
     ("PlaySdkIndexNonCompliant", "needs the Google Play SDK Index"),
     ("PlaySdkIndexVulnerability", "needs the Google Play SDK Index"),
-    ("GradleDynamicVersion", "not ported in this batch (decidable from a `+` in a literal coordinate)"),
     ("NewerVersionAvailable", "needs the latest versions of the dependencies (network)"),
     ("R8GradualApi", "needs the Android Gradle Plugin version and gradle.properties"),
     ("RiskyLibrary", "needs the Google Play SDK Index"),
-    ("StringShouldBeInt", "not ported in this batch (decidable from the script)"),
-    ("OldTargetApi", "not ported in this batch (decidable from a literal targetSdk and lint's highest known API)"),
 ];
 
 /// A dependency lint would move to the version catalog, at its value.
 const DEPENDENCY: u16 = 1;
+/// A `targetSdk` in a build script that is not the latest (`OldTargetApi`), unless the module is a
+/// Wear one.
+const SCRIPT_TARGET: u16 = 2;
+/// The same, at a manifest's `android:targetSdkVersion`.
+const MANIFEST_TARGET: u16 = 3;
+/// A manifest declares `uses-feature android.hardware.type.watch`.
+const WATCH: u16 = 4;
 
 #[derive(Default)]
 pub struct Check;
@@ -137,7 +150,32 @@ impl LintCheck for Check {
     }
 
     fn gradle_kinds(&self) -> &'static [K] {
-        &[K::Call]
+        &[K::File, K::Call]
+    }
+
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        &[XmlKind::Manifest]
+    }
+
+    fn elements(&self) -> &'static [&'static str] {
+        &["uses-feature"]
+    }
+
+    fn attributes(&self) -> &'static [&'static str] {
+        &["targetSdkVersion"]
+    }
+
+    fn element(&self, f: &XmlFile, e: u32, out: &mut Sink) {
+        if f.android(e, b"name").is_some_and(|a| &*f.value(a) == b"android.hardware.type.watch") {
+            out.fact(WATCH, e, f.elem(e).start, b"", b"", b"", 0);
+        }
+    }
+
+    // `visitAttribute`: Integer.parseInt of the value.
+    fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
+        if f.is_android(a) && std::str::from_utf8(&f.value(a)).ok().and_then(|v| v.parse::<i32>().ok()).is_some_and(dsl::not_latest_target) {
+            out.fact(MANIFEST_TARGET, e, a.name_start, b"", b"", b"", 0);
+        }
     }
 
     fn gradle_node(&self, f: &KtFile, n: u32, out: &mut Sink) {
@@ -148,6 +186,10 @@ impl LintCheck for Check {
             return;
         }
         let tree = f.tree;
+        if tree.k(n) == K::File {
+            dsl::script(f, out);
+            return;
+        }
         let Some(property) = callee_name(f, n) else { return };
         // `UastGradleVisitor.handleMethodCall`: one unnamed argument that is not a lambda, the
         // call a statement of a named block (`isMethodCallInClosure`).
@@ -238,6 +280,34 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        // lint asks the module's merged manifest whether it is a Wear app: its own manifests and
+        // those of the modules it depends on.
+        let watch: Vec<u32> = p.own(WATCH).iter().filter(|f| !p.in_test_sources(f.file)).map(|f| p.module(f.file)).collect();
+        let is_wear = |module: u32| {
+            if watch.is_empty() {
+                return false;
+            }
+            let mut seen = vec![module];
+            let mut next = 0;
+            while next < seen.len() {
+                let m = seen[next];
+                next += 1;
+                if watch.contains(&m) {
+                    return true;
+                }
+                for &d in p.module_info.get(m as usize).map_or(&[][..], |i| &i.dependencies) {
+                    if !seen.contains(&d) {
+                        seen.push(d);
+                    }
+                }
+            }
+            false
+        };
+        for fact in p.own(SCRIPT_TARGET).iter().chain(p.own(MANIFEST_TARGET).iter().filter(|f| !p.in_test_sources(f.file))) {
+            if !is_wear(p.module(fact.file)) {
+                out.report(&dsl::TARGET_NEWER, fact, dsl::NOT_LATEST_MESSAGE);
+            }
+        }
         if !p.has_version_catalog {
             return;
         }
