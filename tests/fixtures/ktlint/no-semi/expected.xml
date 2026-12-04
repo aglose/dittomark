@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <checkstyle version="8.0">
-    <file name="/Users/aglose/dittomark/.claude/worktrees/ktlint-foundation-7b322e/tests/fixtures/ktlint/no-semi/Cases.kt">
+    <file name="Cases.kt">
         <error line="1" column="12" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
         <error line="3" column="13" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
         <error line="7" column="18" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />

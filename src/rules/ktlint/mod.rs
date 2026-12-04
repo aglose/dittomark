@@ -35,6 +35,10 @@ macro_rules! ported {
 
 ported! {
     no_semi,
+    // Spacing (2).
+    fun_keyword_spacing,
+    nullable_type_spacing,
+    spacing_between_function_name_and_opening_parenthesis,
 }
 
 /// The meta of a ktlint rule, by id.

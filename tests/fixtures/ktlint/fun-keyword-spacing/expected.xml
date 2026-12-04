@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="3" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="5" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="7" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="10" column="4" severity="error" message="Space expected between the fun keyword and backtick" source="standard:fun-keyword-spacing" />
+        <error line="10" column="4" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="12" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="14" column="4" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="16" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="16" column="4" severity="error" message="Expected a single space" source="standard:type-parameter-list-spacing" />
+        <error line="16" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="18" column="5" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="20" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="20" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="26" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="26" column="4" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="26" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="27" column="8" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="27" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="32" column="21" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="32" column="22" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="35" column="8" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="35" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="37" column="16" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="37" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+    </file>
+</checkstyle>

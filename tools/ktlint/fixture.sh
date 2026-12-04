@@ -10,6 +10,9 @@ for d in "$@"; do
   rule="standard:${name%%--*}"
   [ -f "$d/.editorconfig" ] || printf 'root = true\n\n[*.{kt,kts}]\n' > "$d/.editorconfig"
   tools/ktlint/run.sh lint --out "$d/expected.xml" "$d" 2>/dev/null
+  # File names relative to the fixture, so the report holds in any checkout.
+  abs=$(cd "$d" && pwd -P)
+  sed -i '' "s|name=\"$abs/|name=\"|" "$d/expected.xml"
   echo "== $name: $(grep -c "source=\"$rule\"" "$d/expected.xml") findings of $rule"
   target/release/dittomark parity "$d" --only "$rule" --ktlint-report "$d/expected.xml" --exclude expected.xml --examples | grep -v '^$' | grep -v 'rules compared' || true
 done
