@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="18" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="6" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+    </file>
+</checkstyle>

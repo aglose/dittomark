@@ -88,11 +88,9 @@ impl KtRule for Rule {
             return;
         }
         // `ktlint_function_naming_ignore_when_annotated_with`: a comma-separated list of names, as
-        // written (ktlint does not lower-case them). Absent, nothing is ignored. (Set to `unset`,
-        // ktlint ignores functions annotated `@unset`; the reader here drops an `unset` property,
-        // so such a function is reported: a finding ktlint does not make, in a case no real code
-        // has.)
-        let names: Vec<String> = match super::props(out).get("ktlint_function_naming_ignore_when_annotated_with") {
+        // written (ktlint does not lower-case them). Absent, nothing is ignored. Set to `unset`,
+        // ktlint reads it as the name `unset` (functions annotated `@unset` are ignored).
+        let names: Vec<String> = match super::props(out).props.raw("ktlint_function_naming_ignore_when_annotated_with") {
             None => Vec::new(),
             Some(v) => v.split(',').map(|s| s.trim().to_string()).collect(),
         };

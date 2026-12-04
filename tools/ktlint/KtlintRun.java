@@ -73,7 +73,7 @@ public class KtlintRun {
         for (Path p : paths) {
             if (Files.isDirectory(p)) {
                 try (Stream<Path> s = Files.walk(p)) {
-                    s.filter(f -> f.toString().endsWith(".kt") || f.toString().endsWith(".kts")).sorted().forEach(files::add);
+                    s.filter(f -> Files.isRegularFile(f) && (f.toString().endsWith(".kt") || f.toString().endsWith(".kts"))).sorted().forEach(files::add);
                 }
             } else files.add(p);
         }
