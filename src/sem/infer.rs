@@ -1,0 +1,1670 @@
+//! What a name refers to, what type an expression has, which functions a call may mean, and what
+//! a lambda is given.
+//!
+//! Overloads are not chosen as the compiler chooses them. A call's candidates are every function
+//! it can mean by name, receiver and argument count (never fewer than the compiler considers),
+//! and an answer is given only when all of them agree on it.
+
+use super::stub::{flag, DeclKind};
+use super::ty::{self, cls, subst, Env, Null, Ty};
+use super::{name_str, Cls, Level, Local, Mem, Recv, Sem, Sig, SigKind, SParam, Why};
+use crate::classpath as cp;
+use crate::kotlin::{K, T};
+use crate::rules::psi;
+use std::rc::Rc;
+use std::sync::Arc;
+
+/// What a lambda gets from where it is passed.
+#[derive(Debug, Default)]
+pub struct LamSig {
+    /// False: nothing below is known (the receiver in particular).
+    pub known: bool,
+    /// How many parameters the expected function type has (0 when no function type is expected).
+    pub arity: usize,
+    pub recv: Option<Ty>,
+    pub params: Vec<Ty>,
+}
+
+/// What an unqualified name means as a value.
+#[derive(Debug)]
+pub enum Val {
+    Local(Local),
+    /// A property of an implicit receiver.
+    Member(Mem),
+    /// A declaration in the body of a local or anonymous class of this file: its node.
+    NodeMember(u32),
+    /// Top-level properties (or extension properties that apply), all the name can mean.
+    Top(Vec<Arc<Sig>>),
+    /// A class or object.
+    Classifier(Box<str>),
+    /// An enum entry of this class.
+    EnumEntry(Box<str>),
+    Package(String),
+    Unknown(Why),
+}
+
+#[derive(Clone, Debug)]
+pub struct Cand {
+    pub sig: Arc<Sig>,
+    pub env: Env,
+}
+
+enum Tri<X> {
+    Yes(X),
+    No,
+    Maybe,
+}
+
+#[derive(Debug)]
+pub struct ArgShape {
+    pub positional: usize,
+    pub named: Vec<Box<str>>,
+    pub trailing: bool,
+}
+
+#[derive(Debug, Clone)]
+pub enum ArgPos {
+    Trailing,
+    Index(usize),
+    Named(Box<str>),
+}
+
+enum Exp {
+    None,
+    Ty(Ty),
+    Arg(u32, ArgPos),
+    Unknown,
+}
+
+#[derive(Debug, PartialEq)]
+enum Shape {
+    Unknown,
+    NotFn,
+    Fn { arity: usize, recv: Option<Ty>, params: Vec<Ty> },
+}
+
+/// What an expression before a `.` is.
+pub enum Qual {
+    Value,
+    Class(Box<str>),
+    Package(String),
+    Unknown(Why),
+}
+
+impl<'a> Sem<'a> {
+    // --- implicit receivers ---------------------------------------------------------------
+
+    /// The members named `name` an implicit receiver has: resolved ones, declarations of a local
+    /// or anonymous class (as nodes), and whether that is all of them.
+    pub fn recv_members(&mut self, r: &Recv, name: &[u8]) -> (Vec<Mem>, Vec<u32>, bool) {
+        let n = name_str(name);
+        if let Ty::Class { .. } = &r.ty {
+            let (m, complete) = self.members(&r.ty, n);
+            return (m, Vec::new(), complete);
+        }
+        let Some(node) = r.node else { return (Vec::new(), Vec::new(), false) };
+        let nodes = self.node_members(node, name);
+        let (supers, mut complete) = self.node_supers(node);
+        let mut mems = Vec::new();
+        for s in supers {
+            let (m, c) = self.members(&s, n);
+            mems.extend(m);
+            complete &= c;
+        }
+        let (any, c) = self.members(&cls("kotlin.Any"), n);
+        mems.extend(any);
+        complete &= c;
+        (mems, nodes, complete)
+    }
+
+    fn inner_ext_names(&mut self) -> &Vec<Box<[u8]>> {
+        if self.inner_exts.is_none() {
+            let f = self.f;
+            let mut v: Vec<Box<[u8]>> = Vec::new();
+            for n in 0..f.tree.len() {
+                if !matches!(f.tree.k(n), K::Fun | K::Property) || f.tree.parent_of(n) == Some(0) {
+                    continue;
+                }
+                if super::stub::receiver_and_type(f, n).0.is_some() {
+                    if let Some(nm) = f.name(n) {
+                        v.push(name_str(nm).as_bytes().into());
+                    }
+                }
+            }
+            self.inner_exts = Some(v);
+        }
+        self.inner_exts.as_ref().unwrap()
+    }
+
+    /// The extensions named `name` the file's imports and package bring, and whether that is
+    /// all an extension of that name can be here.
+    fn exts(&mut self, name: &[u8]) -> (Vec<Arc<Sig>>, bool) {
+        self.exts_but(name, false)
+    }
+
+    /// `exts`; with `inner_elsewhere`, the caller looks for the extensions declared inside
+    /// classes and functions itself (`member_exts`).
+    fn exts_but(&mut self, name: &[u8], inner_elsewhere: bool) -> (Vec<Arc<Sig>>, bool) {
+        let n = name_str(name);
+        let sc = self.scan_scopes(self.fs, n);
+        let mut known = !(sc.unknown_explicit || sc.unknown_star);
+        if !inner_elsewhere && self.inner_ext_names().iter().any(|x| &**x == n.as_bytes()) {
+            known = false;
+        }
+        let v = sc.levels.iter().flat_map(|l| l.iter()).filter(|s| s.recv.is_some()).cloned().collect();
+        (v, known)
+    }
+
+    fn ext_applies(&mut self, sig: &Sig, t: &Ty) -> Tri<Env> {
+        let Some(recv) = &sig.recv else { return Tri::No };
+        match recv {
+            Ty::Param { name, .. } if sig.tparams.iter().any(|t| **t == **name) => {
+                let mut env = Env::new();
+                if !matches!(t, Ty::Unknown) {
+                    env.push((name.clone(), ty::with_null(t.clone(), Null::NotNull)));
+                }
+                Tri::Yes(env)
+            }
+            Ty::Class { fq, .. } => {
+                if &**fq == "kotlin.Any" {
+                    return Tri::Yes(Env::new());
+                }
+                if !matches!(t, Ty::Class { .. }) {
+                    return Tri::Maybe;
+                }
+                match self.as_super(t, fq) {
+                    Ok(Some(sup)) => {
+                        let mut env = Env::new();
+                        self.unify(recv, &sup, &sig.tparams, &mut env);
+                        Tri::Yes(env)
+                    }
+                    Ok(None) => Tri::Maybe,
+                    Err(()) => Tri::No,
+                }
+            }
+            _ => Tri::Maybe,
+        }
+    }
+
+    /// Bind the type parameters `tparams` that `pat` mentions to what `actual` has in their place.
+    fn unify(&mut self, pat: &Ty, actual: &Ty, tparams: &[Box<str>], env: &mut Env) {
+        match pat {
+            Ty::Param { name, .. } => {
+                if tparams.iter().any(|t| **t == **name) && !env.iter().any(|(n, _)| n == name) && !matches!(actual, Ty::Unknown) {
+                    env.push((name.clone(), actual.clone()));
+                }
+            }
+            Ty::Class { fq, args, .. } => {
+                let Ty::Class { .. } = actual else { return };
+                let Ok(Some(Ty::Class { args: aargs, .. })) = self.as_super(actual, fq) else { return };
+                for (p, a) in args.iter().zip(aargs.iter()) {
+                    self.unify(&p.ty, &a.ty, tparams, env);
+                }
+            }
+            Ty::Unknown => {}
+        }
+    }
+
+    // --- names as values ------------------------------------------------------------------
+
+    /// What an unqualified name used as a value refers to.
+    pub fn resolve_value(&mut self, at: u32, name: &[u8]) -> Val {
+        let v = self.resolve_value_inner(at, name);
+        if self.trace.is_some() {
+            let d = match &v {
+                Val::Local(l) => format!("local {l:?}"),
+                Val::Member(m) => format!("member {}.{}", m.sig.owner, m.sig.name),
+                Val::NodeMember(n) => format!("member at node {n}"),
+                Val::Top(s) => format!("top-level {}", s.iter().map(|s| format!("{}.{}", s.owner, s.name)).collect::<Vec<_>>().join(" | ")),
+                Val::Classifier(c) => format!("class {c}"),
+                Val::EnumEntry(..) => "enum entry".to_string(),
+                Val::Package(p) => format!("package {p}"),
+                Val::Unknown(w) => format!("unknown ({w:?})"),
+            };
+            self.tr(at, "name", &d);
+        }
+        v
+    }
+
+    fn resolve_value_inner(&mut self, at: u32, name: &[u8]) -> Val {
+        let n = name_str(name);
+        let mut cur = self.cursor(at);
+        while let Some(l) = self.next_level(&mut cur, name) {
+            match l {
+                Level::Locals(ls) => {
+                    if let Some(v) = ls.iter().find(|l| matches!(l, Local::Var(_) | Local::CtorParam(_) | Local::It(_) | Local::Field)) {
+                        return Val::Local(*v);
+                    }
+                    if ls.iter().any(|l| matches!(l, Local::Class(_))) {
+                        return Val::Unknown(self.why(Why::Unsupported));
+                    }
+                }
+                Level::Unknown(w) => return Val::Unknown(w),
+                Level::Recv(r) => {
+                    let (mems, nodes, complete) = self.recv_members(&r, name);
+                    if let Some(&nd) = nodes.iter().find(|&&c| self.f.tree.k(c) != K::Fun) {
+                        return Val::NodeMember(nd);
+                    }
+                    if let Some(m) = mems.iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()) {
+                        return Val::Member(m.clone());
+                    }
+                    if mems.iter().any(|m| m.sig.kind == SigKind::Prop) {
+                        return Val::Unknown(self.why(Why::Unsupported));
+                    }
+                    // A nested class, object or enum entry of the receiver's class.
+                    if let Ty::Class { fq, .. } = &r.ty {
+                        if let Some(v) = self.static_value(fq, n) {
+                            return v;
+                        }
+                    }
+                    if !complete {
+                        return Val::Unknown(self.why(Why::Supertype));
+                    }
+                    let (exts, known) = self.exts(name);
+                    if !known {
+                        return Val::Unknown(self.why(Why::Import));
+                    }
+                    let mut found = Vec::new();
+                    for e in exts.iter().filter(|e| e.kind == SigKind::Prop) {
+                        match self.ext_applies(e, &r.ty) {
+                            Tri::Yes(_) => found.push(e.clone()),
+                            Tri::Maybe => return Val::Unknown(self.why(Why::Receiver)),
+                            Tri::No => {}
+                        }
+                    }
+                    if !found.is_empty() {
+                        return Val::Top(found);
+                    }
+                }
+                Level::File => {
+                    let sc = self.scan_scopes(self.fs, n);
+                    if sc.unknown_explicit {
+                        return Val::Unknown(self.why(Why::Import));
+                    }
+                    for lvl in 0..4 {
+                        if lvl == 2 && sc.unknown_star {
+                            return Val::Unknown(self.why(Why::Import));
+                        }
+                        let props: Vec<Arc<Sig>> = sc.levels[lvl].iter().filter(|s| s.kind == SigKind::Prop && s.recv.is_none()).cloned().collect();
+                        if !props.is_empty() {
+                            return Val::Top(props);
+                        }
+                        if let Some(c) = &sc.classes[lvl] {
+                            return Val::Classifier(c.clone());
+                        }
+                    }
+                    if sc.unknown_star {
+                        return Val::Unknown(self.why(Why::Import));
+                    }
+                    if self.w.has_package(n) {
+                        return Val::Package(n.to_string());
+                    }
+                    return Val::Unknown(self.why(Why::Unresolved));
+                }
+            }
+        }
+        Val::Unknown(self.why(Why::Unresolved))
+    }
+
+    /// A nested classifier or enum entry `name` of the class `fq`, as a value.
+    fn static_value(&mut self, fq: &str, name: &str) -> Option<Val> {
+        match self.class(fq)? {
+            Cls::Proj(id) => {
+                let fsd = &self.w.files[id.0 as usize];
+                for &k in &fsd.decls[id.1 as usize].children {
+                    let d = &fsd.decls[k as usize];
+                    if &*d.name != name {
+                        continue;
+                    }
+                    if d.kind == DeclKind::EnumEntry {
+                        return Some(Val::EnumEntry(fq.into()));
+                    }
+                    if d.kind.is_classifier() {
+                        return Some(Val::Classifier(d.fq.clone()));
+                    }
+                }
+                None
+            }
+            Cls::Lib(l) => {
+                if l.enum_entries.iter().any(|e| &**e == name) {
+                    return Some(Val::EnumEntry(fq.into()));
+                }
+                if l.nested.iter().any(|e| &**e == name) {
+                    return Some(Val::Classifier(format!("{fq}.{name}").into()));
+                }
+                None
+            }
+        }
+    }
+
+    // --- types of expressions -------------------------------------------------------------
+
+    pub fn type_of(&mut self, e: u32) -> Ty {
+        if let Some(t) = self.types.get(&e) {
+            return t.clone();
+        }
+        if self.busy.contains(&e) || self.busy.len() > 64 {
+            return Ty::Unknown;
+        }
+        self.busy.push(e);
+        let t = self.type_of_inner(e);
+        self.busy.pop();
+        self.c.stats.types += 1;
+        if !matches!(t, Ty::Unknown) {
+            self.c.stats.types_known += 1;
+        }
+        if self.trace.is_some() {
+            self.tr(e, "type", &t);
+        }
+        self.types.insert(e, t.clone());
+        t
+    }
+
+    fn type_of_inner(&mut self, e: u32) -> Ty {
+        let f = self.f;
+        match f.tree.k(e) {
+            K::StringTemplate => cls("kotlin.String"),
+            K::BoolConst => cls("kotlin.Boolean"),
+            K::CharConst => cls("kotlin.Char"),
+            K::IntConst | K::FloatConst => match super::stub::hint_of(f, e) {
+                super::stub::Hint::Int => cls("kotlin.Int"),
+                super::stub::Hint::Long => cls("kotlin.Long"),
+                super::stub::Hint::Float => cls("kotlin.Float"),
+                super::stub::Hint::Double => cls("kotlin.Double"),
+                _ => Ty::Unknown,
+            },
+            K::Parenthesized | K::Labeled | K::Annotated => match f.tree.last_child(e) {
+                Some(c) if psi::is_expression(f.tree.k(c)) => self.type_of(c),
+                _ => Ty::Unknown,
+            },
+            K::NameRef => {
+                let v = self.resolve_value(e, f.text(e));
+                self.val_type(&v)
+            }
+            K::This => self.this_type(e),
+            K::DotQualified | K::SafeQualified => {
+                let mut kids = f.tree.children(e);
+                let (Some(recv), Some(sel)) = (kids.next(), kids.next()) else { return Ty::Unknown };
+                let t = match f.tree.k(sel) {
+                    K::Call => self.call_type(sel),
+                    K::NameRef => self.selector_type(recv, sel),
+                    _ => Ty::Unknown,
+                };
+                ty::nullable_if(t, f.tree.k(e) == K::SafeQualified)
+            }
+            K::Call => self.call_type(e),
+            K::BinaryWithType => {
+                let Some(tr) = f.tree.child(e, K::TypeReference) else { return Ty::Unknown };
+                let t = self.type_of_ref(tr);
+                ty::nullable_if(t, f.op_kind(e) == T::AsSafe)
+            }
+            K::IsExpr => cls("kotlin.Boolean"),
+            K::Binary => self.binary_type(e),
+            K::Prefix => match f.op_kind(e) {
+                T::Excl => cls("kotlin.Boolean"),
+                _ => Ty::Unknown,
+            },
+            K::Postfix => {
+                if f.op_kind(e) == T::ExclExcl {
+                    match f.tree.first_child(e) {
+                        Some(c) => ty::with_null(self.type_of(c), Null::NotNull),
+                        None => Ty::Unknown,
+                    }
+                } else {
+                    Ty::Unknown
+                }
+            }
+            _ => Ty::Unknown,
+        }
+    }
+
+    fn binary_type(&mut self, e: u32) -> Ty {
+        let f = self.f;
+        let op = f.op_kind(e);
+        match op {
+            T::EqEq | T::ExclEq | T::EqEqEq | T::ExclEqEq | T::Lt | T::Gt | T::LtEq | T::GtEq | T::AndAnd | T::OrOr | T::In | T::NotIn => cls("kotlin.Boolean"),
+            T::Plus => {
+                // `String + anything` is a String: `String.plus(Any?)` is a member, and wins.
+                let Some(l) = f.tree.first_child(e) else { return Ty::Unknown };
+                let lt = self.type_of(l);
+                if ty::is_class(&lt, "kotlin.String") && !matches!(lt, Ty::Class { null: Null::Nullable | Null::Platform, .. }) {
+                    cls("kotlin.String")
+                } else {
+                    Ty::Unknown
+                }
+            }
+            T::Elvis => {
+                let mut kids = f.tree.children(e).filter(|&c| f.tree.k(c) != K::OperationRef);
+                let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return Ty::Unknown };
+                let lt = ty::with_null(self.type_of(l), Null::NotNull);
+                if matches!(lt, Ty::Unknown) {
+                    return Ty::Unknown;
+                }
+                // `a ?: return`, `a ?: throw …`, `a ?: error(…)`-like right sides do not change it;
+                // otherwise both sides must be the same type.
+                if matches!(f.tree.k(r), K::Return | K::Throw | K::Break | K::Continue) {
+                    return lt;
+                }
+                let rt = self.type_of(r);
+                if rt == lt {
+                    lt
+                } else {
+                    Ty::Unknown
+                }
+            }
+            _ => Ty::Unknown,
+        }
+    }
+
+    pub fn val_type(&mut self, v: &Val) -> Ty {
+        match v {
+            Val::Local(l) => self.local_type(*l),
+            Val::Member(m) => ty::erase_params(&subst(&m.sig.ret, &m.env)),
+            Val::NodeMember(n) => match self.f.tree.k(*n) {
+                K::Property | K::ValueParameter => self.local_type(Local::Var(*n)),
+                _ => Ty::Unknown,
+            },
+            Val::Top(sigs) => {
+                let first = ty::erase_params(&sigs[0].ret);
+                if sigs.iter().all(|s| ty::erase_params(&s.ret) == first) {
+                    first
+                } else {
+                    Ty::Unknown
+                }
+            }
+            Val::Classifier(fq) => self.object_type(fq),
+            Val::EnumEntry(fq) => cls(fq),
+            Val::Package(_) | Val::Unknown(_) => Ty::Unknown,
+        }
+    }
+
+    /// A class name used as a value: the object itself, or the class's companion.
+    fn object_type(&mut self, fq: &str) -> Ty {
+        match self.class(fq) {
+            Some(Cls::Proj(id)) => {
+                let fsd = &self.w.files[id.0 as usize];
+                let d = &fsd.decls[id.1 as usize];
+                if matches!(d.kind, DeclKind::Object | DeclKind::Companion) {
+                    return cls(fq);
+                }
+                match d.children.iter().find(|&&k| fsd.decls[k as usize].kind == DeclKind::Companion) {
+                    Some(&k) => cls(&fsd.decls[k as usize].fq),
+                    None => Ty::Unknown,
+                }
+            }
+            Some(Cls::Lib(l)) => {
+                if matches!(l.kind, cp::ClassKind::Object | cp::ClassKind::CompanionObject) {
+                    return cls(fq);
+                }
+                match &l.companion {
+                    Some(c) => cls(&format!("{fq}.{c}")),
+                    None => Ty::Unknown,
+                }
+            }
+            None => Ty::Unknown,
+        }
+    }
+
+    /// Whether `Name(…)` cannot mean the class `fq`: an interface that is no SAM (`MutableStateFlow`,
+    /// which a function of the same name stands in for) whose companion has no `invoke`.
+    pub(crate) fn never_called(&mut self, fq: &str) -> bool {
+        let interface = match self.class(fq) {
+            Some(Cls::Proj(id)) => self.w.decl(id).kind == DeclKind::Interface,
+            Some(Cls::Lib(l)) => l.kind == cp::ClassKind::Interface,
+            None => false,
+        };
+        if !interface {
+            return false;
+        }
+        let me = self.self_type(fq);
+        if !matches!(self.sam_of(&me), Some(None)) {
+            return false;
+        }
+        match self.object_type(fq) {
+            Ty::Unknown => true,
+            companion => {
+                let (mems, complete) = self.members(&companion, "invoke");
+                let (exts, known) = self.exts(b"invoke");
+                mems.is_empty() && complete && exts.is_empty() && known
+            }
+        }
+    }
+
+    pub fn local_type(&mut self, l: Local) -> Ty {
+        let f = self.f;
+        match l {
+            Local::Var(n) | Local::CtorParam(n) => match f.tree.k(n) {
+                K::Property => {
+                    let (_, ty) = super::stub::receiver_and_type(f, n);
+                    if let Some(t) = ty {
+                        return self.type_of_ref(t);
+                    }
+                    if f.tree.child(n, K::PropertyDelegate).is_some() {
+                        return Ty::Unknown;
+                    }
+                    match psi::initializer(f, n) {
+                        Some(i) => self.type_of(i),
+                        None => Ty::Unknown,
+                    }
+                }
+                K::ValueParameter => {
+                    if let Some(t) = f.tree.child(n, K::TypeReference) {
+                        if f.has_modifier(n, crate::kotlin::Soft::Vararg) {
+                            return Ty::Unknown;
+                        }
+                        return self.type_of_ref(t);
+                    }
+                    let Some(owner) = f.tree.parent_of(n) else { return Ty::Unknown };
+                    match f.tree.k(owner) {
+                        K::ValueParameterList => {
+                            let Some(lit) = f.tree.parent_of(owner) else { return Ty::Unknown };
+                            if f.tree.k(lit) != K::FunctionLiteral {
+                                return Ty::Unknown;
+                            }
+                            let idx = f.tree.children(owner).filter(|&c| f.tree.k(c) == K::ValueParameter).position(|c| c == n);
+                            let lambda = f.tree.parent_of(lit).unwrap_or(lit);
+                            let sig = self.lambda_sig(lambda);
+                            match idx {
+                                Some(i) if sig.known => sig.params.get(i).cloned().unwrap_or(Ty::Unknown),
+                                _ => Ty::Unknown,
+                            }
+                        }
+                        K::For => {
+                            let Some(range) = f.tree.child(owner, K::LoopRange).and_then(|r| f.tree.first_child(r)) else { return Ty::Unknown };
+                            let rt = self.type_of(range);
+                            self.element_type(&rt)
+                        }
+                        _ => Ty::Unknown,
+                    }
+                }
+                K::DestructuringEntry => match f.tree.child(n, K::TypeReference) {
+                    Some(t) => self.type_of_ref(t),
+                    None => Ty::Unknown,
+                },
+                _ => Ty::Unknown,
+            },
+            Local::It(lambda) => {
+                let sig = self.lambda_sig(lambda);
+                if sig.known {
+                    sig.params.first().cloned().unwrap_or(Ty::Unknown)
+                } else {
+                    Ty::Unknown
+                }
+            }
+            Local::Fun(_) | Local::Class(_) | Local::Field => Ty::Unknown,
+        }
+    }
+
+    /// What iterating over a value of this type yields, for the types that say so themselves.
+    fn element_type(&mut self, t: &Ty) -> Ty {
+        if !matches!(t, Ty::Class { null: Null::NotNull, .. }) {
+            return Ty::Unknown;
+        }
+        if let Ty::Class { fq, args, .. } = t {
+            if &**fq == "kotlin.Array" {
+                return args.first().map(|a| ty::erase_params(&a.ty)).unwrap_or(Ty::Unknown);
+            }
+        }
+        match self.as_super(t, "kotlin.collections.Iterable") {
+            Ok(Some(Ty::Class { args, .. })) => args.first().map(|a| ty::erase_params(&a.ty)).unwrap_or(Ty::Unknown),
+            _ => Ty::Unknown,
+        }
+    }
+
+    /// The type of `this` (unlabelled) at a place.
+    pub fn this_type(&mut self, at: u32) -> Ty {
+        if let Some(q) = self.f.tree.child(at, K::LabelQualifier) {
+            return self.labelled_this(at, q);
+        }
+        let mut cur = self.cursor(at);
+        // A name no declaration has: only the receivers are of interest.
+        while let Some(l) = self.next_level(&mut cur, b"\0this") {
+            match l {
+                Level::Recv(r) => return r.ty,
+                Level::Unknown(_) => return Ty::Unknown,
+                Level::File => return Ty::Unknown,
+                Level::Locals(_) => {}
+            }
+        }
+        Ty::Unknown
+    }
+
+    /// `this@Label`: the class around named so. A function or a lambda of that name nearer than
+    /// the class has the label instead, and its receiver is not worked out here.
+    fn labelled_this(&mut self, at: u32, q: u32) -> Ty {
+        let f = self.f;
+        let label = name_str(f.text(q).strip_prefix(b"@").unwrap_or(f.text(q)));
+        let mut p = f.tree.parent_of(at);
+        while let Some(a) = p {
+            p = f.tree.parent_of(a);
+            match f.tree.k(a) {
+                K::Class | K::ObjectDeclaration | K::EnumEntry if f.name(a).map(name_str) == Some(label) => return self.class_recv(a).ty,
+                K::Fun if f.name(a).map(name_str) == Some(label) => return Ty::Unknown,
+                K::Labeled => {
+                    let t = f.text(a);
+                    if t.len() > label.len() && t.starts_with(label.as_bytes()) && t[label.len()] == b'@' {
+                        return Ty::Unknown;
+                    }
+                }
+                K::Call => {
+                    // `name { this@name }`: the lambda takes the name of the function it is passed to.
+                    if let Some(callee) = f.tree.first_child(a) {
+                        let t = f.text(callee);
+                        let last = t.rsplit(|&b| b == b'.').next().unwrap_or(t);
+                        if name_str(last) == label {
+                            return Ty::Unknown;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ty::Unknown
+    }
+
+    /// What an expression before a `.` is: a value, or the name of a class or a package.
+    pub fn qualifier(&mut self, e: u32) -> Qual {
+        let f = self.f;
+        match f.tree.k(e) {
+            K::NameRef => match self.resolve_value(e, f.text(e)) {
+                Val::Classifier(c) => Qual::Class(c),
+                Val::Package(p) => Qual::Package(p),
+                Val::Unknown(w) => Qual::Unknown(w),
+                _ => Qual::Value,
+            },
+            K::DotQualified => {
+                let mut kids = f.tree.children(e);
+                let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return Qual::Value };
+                if f.tree.k(r) != K::NameRef {
+                    return Qual::Value;
+                }
+                let name = name_str(f.text(r));
+                match self.qualifier(l) {
+                    Qual::Package(p) => {
+                        let fq = format!("{p}.{name}");
+                        if self.class(&fq).is_some() {
+                            Qual::Class(fq.into())
+                        } else if self.w.has_package(&fq) {
+                            Qual::Package(fq)
+                        } else if !self.w.top_level(&p, name).is_empty() || !self.lib_top_any(&p, name) {
+                            // A top-level property, or nothing known: a value either way.
+                            Qual::Value
+                        } else {
+                            Qual::Value
+                        }
+                    }
+                    Qual::Class(c) => match self.static_value(&c, name) {
+                        Some(Val::Classifier(n)) => Qual::Class(n),
+                        _ => Qual::Value,
+                    },
+                    Qual::Unknown(w) => Qual::Unknown(w),
+                    Qual::Value => Qual::Value,
+                }
+            }
+            _ => Qual::Value,
+        }
+    }
+
+    fn lib_top_any(&mut self, package: &str, name: &str) -> bool {
+        !self.lib_top(package, name).is_empty()
+    }
+
+    /// The type of `recv.name`.
+    fn selector_type(&mut self, recv: u32, sel: u32) -> Ty {
+        let f = self.f;
+        let name = f.text(sel);
+        let n = name_str(name);
+        let t = match self.qualifier(recv) {
+            Qual::Unknown(_) => return Ty::Unknown,
+            Qual::Package(p) => {
+                let mut sigs: Vec<Arc<Sig>> = Vec::new();
+                self.package_callables(self.fs, &p, n, &mut sigs);
+                sigs.retain(|s| s.kind == SigKind::Prop && s.recv.is_none());
+                if sigs.is_empty() {
+                    return Ty::Unknown;
+                }
+                return self.val_type(&Val::Top(sigs));
+            }
+            Qual::Class(c) => {
+                match self.static_value(&c, n) {
+                    Some(Val::EnumEntry(fq)) => return cls(&fq),
+                    Some(Val::Classifier(fq)) => return self.object_type(&fq),
+                    _ => {}
+                }
+                // A member of the object or companion, or a Java static field.
+                if let Some(Cls::Lib(l)) = self.class(&c) {
+                    if l.origin == cp::Origin::Java {
+                        let own = self.own_members(&Cls::Lib(l), n);
+                        let statics: Vec<&Arc<Sig>> = own.iter().filter(|s| s.kind == SigKind::Prop && s.flags & flag::STATIC != 0).collect();
+                        return match statics.as_slice() {
+                            [one] => ty::erase_params(&one.ret),
+                            _ => Ty::Unknown,
+                        };
+                    }
+                }
+                self.object_type(&c)
+            }
+            Qual::Value => self.type_of(recv),
+        };
+        if matches!(t, Ty::Unknown) {
+            self.why(Why::Receiver);
+            return Ty::Unknown;
+        }
+        let (mems, complete) = self.members(&t, n);
+        let props: Vec<&Mem> = mems.iter().filter(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0).collect();
+        if let Some(first) = props.first() {
+            // The most derived declaration comes first; overrides may only narrow the type.
+            return ty::erase_params(&subst(&first.sig.ret, &first.env));
+        }
+        if !complete {
+            self.why(Why::Supertype);
+            return Ty::Unknown;
+        }
+        // A Java getter read as a property: `x.name` for `getName()`.
+        if let Some(c) = name.first().filter(|c| c.is_ascii_lowercase()) {
+            let getter = format!("get{}{}", (*c as char).to_ascii_uppercase(), &n[1..]);
+            let (gm, _) = self.members(&t, &getter);
+            let getters: Vec<&Mem> = gm.iter().filter(|m| m.sig.kind == SigKind::Fun && m.sig.params.is_empty() && m.sig.decl.is_none() && m.sig.flags & flag::STATIC == 0).collect();
+            if let Some(g) = getters.first() {
+                if self.is_java(&g.sig.owner) {
+                    return ty::erase_params(&subst(&g.sig.ret, &g.env));
+                }
+            }
+        }
+        let (exts, known) = self.exts(name);
+        if !known {
+            self.why(Why::Import);
+            return Ty::Unknown;
+        }
+        let mut out: Option<Ty> = None;
+        for e in exts.iter().filter(|e| e.kind == SigKind::Prop) {
+            match self.ext_applies(e, &t) {
+                Tri::Yes(env) => {
+                    let rt = ty::erase_params(&subst(&e.ret, &env));
+                    match &out {
+                        None => out = Some(rt),
+                        Some(o) if *o == rt => {}
+                        Some(_) => return Ty::Unknown,
+                    }
+                }
+                Tri::Maybe => return Ty::Unknown,
+                Tri::No => {}
+            }
+        }
+        // A member extension property of an implicit receiver could be meant instead; such
+        // properties are rare enough that this is not looked into, only refused.
+        match out {
+            Some(t) if self.member_exts(sel, name).is_ok_and(|v| v.is_empty()) => t,
+            _ => Ty::Unknown,
+        }
+    }
+
+    fn is_java(&mut self, fq: &str) -> bool {
+        matches!(self.class(fq), Some(Cls::Lib(l)) if l.origin == cp::Origin::Java)
+    }
+
+    /// Extensions named `name` that are members of the implicit receivers around `at` (a DSL
+    /// scope's `Modifier.weight`): they come before imported extensions. `Err` when a receiver
+    /// around is unknown.
+    fn member_exts(&mut self, at: u32, name: &[u8]) -> Result<Vec<Mem>, Why> {
+        let mut out = Vec::new();
+        let mut cur = self.cursor(at);
+        while let Some(l) = self.next_level(&mut cur, name) {
+            match l {
+                Level::Locals(ls) => {
+                    for l in ls {
+                        if let Local::Fun(n) = l {
+                            if super::stub::receiver_and_type(self.f, n).0.is_some() {
+                                return Err(self.why(Why::Unsupported));
+                            }
+                        }
+                    }
+                }
+                Level::Unknown(w) => return Err(w),
+                Level::Recv(r) => {
+                    let (mems, nodes, complete) = self.recv_members(&r, name);
+                    for n in nodes {
+                        if super::stub::receiver_and_type(self.f, n).0.is_some() {
+                            return Err(self.why(Why::Unsupported));
+                        }
+                    }
+                    let exts: Vec<Mem> = mems.into_iter().filter(|m| m.sig.recv.is_some()).collect();
+                    if exts.is_empty() && !complete {
+                        return Err(self.why(Why::Supertype));
+                    }
+                    out.extend(exts);
+                }
+                Level::File => break,
+            }
+        }
+        Ok(out)
+    }
+
+    // --- calls ----------------------------------------------------------------------------
+
+    pub fn arg_shape(&self, call: u32) -> ArgShape {
+        let f = self.f;
+        let mut s = ArgShape { positional: 0, named: Vec::new(), trailing: f.tree.child(call, K::LambdaArgument).is_some() };
+        for a in psi::value_args(f, call) {
+            match f.tree.child(a, K::ValueArgumentName) {
+                Some(n) => s.named.push(name_str(f.text(n)).into()),
+                None => s.positional += 1,
+            }
+        }
+        s
+    }
+
+    fn fits(&mut self, sig: &Sig, a: &ArgShape) -> bool {
+        let given = a.positional + a.named.len() + a.trailing as usize;
+        let vararg = sig.params.iter().any(|p| p.vararg);
+        if !vararg && given > sig.params.len() {
+            return false;
+        }
+        if given < sig.params.iter().filter(|p| !p.has_default && !p.vararg).count() {
+            return false;
+        }
+        // Java parameter names are not part of a call; Kotlin ones must exist.
+        if sig.decl.is_some() && a.named.iter().any(|n| !sig.params.iter().any(|p| p.name == *n)) {
+            return false;
+        }
+        if a.trailing {
+            match sig.params.last() {
+                None => return false,
+                Some(p) => {
+                    if let Ty::Class { fq, .. } = &p.ty {
+                        if matches!(&**fq, "kotlin.String" | "kotlin.Int" | "kotlin.Long" | "kotlin.Boolean" | "kotlin.Float" | "kotlin.Double" | "kotlin.Char") {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        true
+    }
+
+    fn param_at<'s>(sig: &'s Sig, pos: &ArgPos) -> Option<&'s SParam> {
+        match pos {
+            ArgPos::Trailing => sig.params.last(),
+            ArgPos::Named(n) => sig.params.iter().find(|p| p.name == *n),
+            ArgPos::Index(i) => {
+                if let Some(v) = sig.params.iter().position(|p| p.vararg) {
+                    if v <= *i {
+                        return sig.params.get(v);
+                    }
+                }
+                sig.params.get(*i)
+            }
+        }
+    }
+
+    /// The constructors a class name can be called as.
+    fn ctor_cands(&mut self, fq: &str, out: &mut Vec<Cand>) -> Result<(), Why> {
+        let Some(c) = self.class(fq) else { return Err(self.why(Why::Library)) };
+        let ctors = self.own_members(&c, "<init>");
+        match &c {
+            Cls::Proj(id) => {
+                let d = self.w.decl(*id);
+                match d.kind {
+                    DeclKind::Class | DeclKind::EnumClass | DeclKind::AnnotationClass => {}
+                    // `Name(…)` on an object or interface: `invoke`, or a SAM constructor.
+                    _ => return Err(self.why(Why::Unsupported)),
+                }
+                if ctors.is_empty() {
+                    let me = self.self_type(fq);
+                    out.push(Cand { sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: Vec::new(), ret: me, tparams: d.type_params.clone(), flags: 0, decl: None }), env: Env::new() });
+                }
+            }
+            Cls::Lib(l) => {
+                if !matches!(l.kind, cp::ClassKind::Class | cp::ClassKind::AnnotationClass | cp::ClassKind::EnumClass) {
+                    return Err(self.why(Why::Unsupported));
+                }
+            }
+        }
+        out.extend(ctors.iter().map(|s| Cand { sig: s.clone(), env: Env::new() }));
+        Ok(())
+    }
+
+    /// A function-typed value called as a function.
+    fn invoke_cand(&mut self, t: &Ty, name: &str) -> Option<Cand> {
+        let (recv, params, ret) = ty::fn_parts(t)?;
+        if recv.is_some() || matches!(t, Ty::Class { null: Null::Nullable, .. }) {
+            return None;
+        }
+        Some(Cand {
+            sig: Arc::new(Sig {
+                name: name.into(),
+                kind: SigKind::Fun,
+                owner: "".into(),
+                member: false,
+                recv: None,
+                params: params.into_iter().enumerate().map(|(i, p)| SParam { name: format!("p{i}").into(), ty: p.clone(), has_default: false, vararg: false }).collect(),
+                ret: ret.clone(),
+                tparams: Vec::new(),
+                flags: 0,
+                decl: None,
+            }),
+            env: Env::new(),
+        })
+    }
+
+    /// What `value(…)` calls for a value of type `t`: the function type itself, or the `invoke`
+    /// operators of its class (members and the extensions in scope).
+    fn invoke_cands(&mut self, t: &Ty, name: &str, shape: &ArgShape) -> Result<Vec<Cand>, Why> {
+        if ty::fn_parts(t).is_some() {
+            return match self.invoke_cand(t, name) {
+                Some(c) => Ok(vec![c]),
+                None => Err(self.why(Why::Unsupported)),
+            };
+        }
+        if !matches!(t, Ty::Class { null: Null::NotNull, .. }) {
+            return Err(self.why(Why::Receiver));
+        }
+        let (mems, complete) = self.members(t, "invoke");
+        if !complete {
+            return Err(self.why(Why::Supertype));
+        }
+        let mut out: Vec<Cand> = Vec::new();
+        for m in mems {
+            if m.sig.kind != SigKind::Fun || m.sig.recv.is_some() {
+                return Err(self.why(Why::Unsupported));
+            }
+            if self.fits(&m.sig, shape) {
+                out.push(Cand { sig: m.sig, env: m.env });
+            }
+        }
+        let (exts, known) = self.exts(b"invoke");
+        if !known {
+            return Err(self.why(Why::Import));
+        }
+        for e in exts.iter().filter(|e| e.kind == SigKind::Fun) {
+            match self.ext_applies(e, t) {
+                Tri::Yes(env) => {
+                    if self.fits(e, shape) {
+                        out.push(Cand { sig: e.clone(), env });
+                    }
+                }
+                Tri::Maybe => return Err(self.why(Why::Receiver)),
+                Tri::No => {}
+            }
+        }
+        if out.is_empty() {
+            return Err(self.why(Why::Unresolved));
+        }
+        Ok(out)
+    }
+
+    /// The candidates of `name(…)` where the members found by that name are properties only:
+    /// the `invoke` of the property's type.
+    fn property_invoke(&mut self, mems: &[Mem], name: &str, shape: &ArgShape) -> Result<Vec<Cand>, Why> {
+        let mut t: Option<Ty> = None;
+        for m in mems {
+            if m.sig.kind != SigKind::Prop || m.sig.recv.is_some() {
+                return Err(self.why(Why::Unsupported));
+            }
+            let mt = subst(&m.sig.ret, &m.env);
+            match &t {
+                None => t = Some(mt),
+                Some(prev) if *prev == mt => {}
+                Some(_) => return Err(self.why(Why::Unsupported)),
+            }
+        }
+        match t {
+            Some(t) => self.invoke_cands(&t, name, shape),
+            None => Err(self.why(Why::Unsupported)),
+        }
+    }
+
+    /// A local function's signature, from its node.
+    fn local_fun_cand(&mut self, n: u32) -> Option<Cand> {
+        let f = self.f;
+        let (recv, ret) = super::stub::receiver_and_type(f, n);
+        if recv.is_some() {
+            return None;
+        }
+        let mut params = Vec::new();
+        for p in psi::value_params(f, n) {
+            let t = match f.tree.child(p, K::TypeReference) {
+                Some(t) => self.type_of_ref(t),
+                None => Ty::Unknown,
+            };
+            params.push(SParam { name: f.name(p).map(name_str).unwrap_or("").into(), ty: t, has_default: f.own_token(p, T::Eq).is_some(), vararg: f.has_modifier(p, crate::kotlin::Soft::Vararg) });
+        }
+        let ret = match ret {
+            Some(t) => self.type_of_ref(t),
+            None if psi::body_block(f, n).is_some() => cls("kotlin.Unit"),
+            None => Ty::Unknown,
+        };
+        let tparams = match f.tree.child(n, K::TypeParameterList) {
+            Some(l) => f.tree.children(l).filter_map(|c| f.name(c)).map(|b| name_str(b).into()).collect(),
+            None => Vec::new(),
+        };
+        Some(Cand { sig: Arc::new(Sig { name: f.name(n).map(name_str).unwrap_or("").into(), kind: SigKind::Fun, owner: "".into(), member: false, recv: None, params, ret, tparams, flags: 0, decl: None }), env: Env::new() })
+    }
+
+    /// The explicit receiver of a call: `r` in `r.f()` or `r?.f()`.
+    pub fn call_receiver(&self, call: u32) -> Option<u32> {
+        let f = self.f;
+        let p = f.tree.parent_of(call)?;
+        if !matches!(f.tree.k(p), K::DotQualified | K::SafeQualified) {
+            return None;
+        }
+        let first = f.tree.first_child(p)?;
+        if first == call {
+            None
+        } else {
+            Some(first)
+        }
+    }
+
+    /// Every function a call can mean (by name, receiver and argument count).
+    pub fn call_cands(&mut self, call: u32) -> Result<Vec<Cand>, Why> {
+        self.c.stats.calls += 1;
+        let r = self.call_cands_inner(call);
+        if r.is_ok() {
+            self.c.stats.calls_known += 1;
+        }
+        if self.trace.is_some() {
+            let d = match &r {
+                Ok(c) => c.iter().map(|c| format!("{}.{}/{}", c.sig.owner, c.sig.name, c.sig.params.len())).collect::<Vec<_>>().join(" | "),
+                Err(w) => format!("unknown ({w:?})"),
+            };
+            self.tr(call, "call", &d);
+        }
+        r
+    }
+
+    fn call_cands_inner(&mut self, call: u32) -> Result<Vec<Cand>, Why> {
+        let f = self.f;
+        let Some(callee) = f.tree.first_child(call).filter(|&c| f.tree.k(c) == K::NameRef) else { return Err(self.why(Why::Unsupported)) };
+        let name = f.text(callee);
+        let n = name_str(name);
+        let shape = self.arg_shape(call);
+        let mut out: Vec<Cand> = Vec::new();
+        match self.call_receiver(call) {
+            None => self.unqualified_cands(call, name, &shape, &mut out)?,
+            Some(recv) => {
+                let t = match self.qualifier(recv) {
+                    Qual::Unknown(w) => return Err(w),
+                    Qual::Package(p) => {
+                        let mut sigs: Vec<Arc<Sig>> = Vec::new();
+                        self.package_callables(self.fs, &p, n, &mut sigs);
+                        out.extend(sigs.into_iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).map(|s| Cand { sig: s, env: Env::new() }));
+                        let fq = format!("{p}.{n}");
+                        if self.class(&fq).is_some() {
+                            self.ctor_cands(&fq, &mut out)?;
+                        }
+                        None
+                    }
+                    Qual::Class(c) => {
+                        // A nested class's constructor, a Java static, or a member of the object
+                        // or companion (extensions on those included).
+                        if let Some(Val::Classifier(nested)) = self.static_value(&c, n) {
+                            self.ctor_cands(&nested, &mut out)?;
+                        }
+                        if let Some(Cls::Lib(l)) = self.class(&c) {
+                            if l.origin == cp::Origin::Java {
+                                let own = self.own_members(&Cls::Lib(l), n);
+                                out.extend(own.iter().filter(|s| s.kind == SigKind::Fun && s.flags & flag::STATIC != 0).map(|s| Cand { sig: s.clone(), env: Env::new() }));
+                            }
+                        }
+                        match self.object_type(&c) {
+                            Ty::Unknown => None,
+                            t => Some(t),
+                        }
+                    }
+                    Qual::Value => match self.type_of(recv) {
+                        Ty::Unknown => return Err(self.why(Why::Receiver)),
+                        t => Some(t),
+                    },
+                };
+                if let Some(t) = t {
+                    let (mems, complete) = self.members(&t, n);
+                    if !complete {
+                        return Err(self.why(Why::Supertype));
+                    }
+                    if mems.iter().any(|m| m.sig.kind == SigKind::Prop) {
+                        // A property called through `invoke`.
+                        return self.property_invoke(&mems, n, &shape);
+                    }
+                    out.extend(mems.into_iter().filter(|m| m.sig.flags & flag::STATIC == 0 && m.sig.recv.is_none()).map(|m| Cand { sig: m.sig, env: m.env }));
+                    let (exts, known) = self.exts_but(name, true);
+                    if !known {
+                        return Err(self.why(Why::Import));
+                    }
+                    let mut all: Vec<(Arc<Sig>, Env)> = exts.into_iter().filter(|e| e.kind == SigKind::Fun).map(|e| (e, Env::new())).collect();
+                    for m in self.member_exts(call, name)? {
+                        if m.sig.kind == SigKind::Fun {
+                            all.push((m.sig, m.env));
+                        }
+                    }
+                    for (e, base) in all {
+                        match self.ext_applies(&e, &t) {
+                            Tri::Yes(mut env) => {
+                                env.extend(base);
+                                out.push(Cand { sig: e, env });
+                            }
+                            Tri::Maybe => return Err(self.why(Why::Receiver)),
+                            Tri::No => {}
+                        }
+                    }
+                }
+            }
+        }
+        // Type arguments written at the call.
+        let targs: Vec<Ty> = match f.tree.child(call, K::TypeArgumentList) {
+            Some(list) => f.tree.children(list).map(|p| f.tree.child(p, K::TypeReference).map(|t| self.type_of_ref(t)).unwrap_or(Ty::Unknown)).collect(),
+            None => Vec::new(),
+        };
+        let mut fitting = Vec::new();
+        for mut c in out {
+            if !self.fits(&c.sig, &shape) {
+                continue;
+            }
+            if !targs.is_empty() {
+                if c.sig.tparams.len() != targs.len() {
+                    continue;
+                }
+                for (name, t) in c.sig.tparams.iter().zip(&targs) {
+                    if !matches!(t, Ty::Unknown) && !c.env.iter().any(|(n, _)| **n == **name) {
+                        c.env.push((name.clone().into(), t.clone()));
+                    }
+                }
+            }
+            fitting.push(c);
+        }
+        if fitting.is_empty() {
+            return Err(self.why(Why::Overload));
+        }
+        Ok(fitting)
+    }
+
+    fn unqualified_cands(&mut self, call: u32, name: &[u8], shape: &ArgShape, out: &mut Vec<Cand>) -> Result<(), Why> {
+        let n = name_str(name);
+        let mut cur = self.cursor(call);
+        while let Some(l) = self.next_level(&mut cur, name) {
+            match l {
+                Level::Locals(ls) => {
+                    for l in &ls {
+                        match *l {
+                            Local::Fun(node) => match self.local_fun_cand(node) {
+                                Some(c) => out.push(c),
+                                None => return Err(self.why(Why::Unsupported)),
+                            },
+                            Local::Class(_) => return Err(self.why(Why::Unsupported)),
+                            Local::Field => return Err(self.why(Why::Unsupported)),
+                            v => {
+                                // A function-typed value: `block()`.
+                                let t = self.local_type(v);
+                                out.extend(self.invoke_cands(&t, n, shape)?);
+                            }
+                        }
+                    }
+                    return Ok(());
+                }
+                Level::Unknown(w) => return Err(w),
+                Level::Recv(r) => {
+                    let (mems, nodes, complete) = self.recv_members(&r, name);
+                    if !nodes.is_empty() {
+                        // A function of a local or anonymous class.
+                        let mut any = false;
+                        for nd in nodes {
+                            if self.f.tree.k(nd) != K::Fun {
+                                return Err(self.why(Why::Unsupported));
+                            }
+                            match self.local_fun_cand(nd) {
+                                Some(c) => {
+                                    out.push(c);
+                                    any = true;
+                                }
+                                None => return Err(self.why(Why::Unsupported)),
+                            }
+                        }
+                        if any {
+                            return Ok(());
+                        }
+                    }
+                    if mems.iter().any(|m| m.sig.kind == SigKind::Prop || m.sig.recv.is_some()) {
+                        if !complete {
+                            return Err(self.why(Why::Supertype));
+                        }
+                        // A property called through `invoke`: `useCase(…)`.
+                        out.extend(self.property_invoke(&mems, n, shape)?);
+                        return Ok(());
+                    }
+                    let funs: Vec<Cand> = mems.into_iter().filter(|m| m.sig.kind == SigKind::Fun).map(|m| Cand { sig: m.sig, env: m.env }).collect();
+                    let mut here: Vec<Cand> = Vec::new();
+                    for c in funs {
+                        if self.fits(&c.sig, shape) {
+                            here.push(c);
+                        }
+                    }
+                    if !complete {
+                        return Err(self.why(Why::Supertype));
+                    }
+                    // A nested class of the receiver's class, called as a constructor.
+                    if let Ty::Class { fq, .. } = &r.ty {
+                        if let Some(Val::Classifier(nested)) = self.static_value(fq, n) {
+                            self.ctor_cands(&nested, &mut here)?;
+                        }
+                    }
+                    let (exts, known) = self.exts(name);
+                    if !known {
+                        return Err(self.why(Why::Import));
+                    }
+                    for e in exts.iter().filter(|e| e.kind == SigKind::Fun) {
+                        match self.ext_applies(e, &r.ty) {
+                            Tri::Yes(env) => {
+                                if self.fits(e, shape) {
+                                    here.push(Cand { sig: e.clone(), env });
+                                }
+                            }
+                            Tri::Maybe => return Err(self.why(Why::Receiver)),
+                            Tri::No => {}
+                        }
+                    }
+                    if !here.is_empty() {
+                        out.extend(here);
+                        return Ok(());
+                    }
+                }
+                Level::File => {
+                    let sc = self.scan_scopes(self.fs, n);
+                    if sc.unknown_explicit {
+                        return Err(self.why(Why::Import));
+                    }
+                    for lvl in 0..4 {
+                        if lvl == 2 && sc.unknown_star {
+                            return Err(self.why(Why::Import));
+                        }
+                        if sc.levels[lvl].iter().any(|s| s.kind == SigKind::Prop && s.recv.is_none()) {
+                            return Err(self.why(Why::Unsupported));
+                        }
+                        let mut here: Vec<Cand> = sc.levels[lvl].iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).map(|s| Cand { sig: s.clone(), env: Env::new() }).collect();
+                        if let Some(c) = &sc.classes[lvl] {
+                            self.class_call_cands(c, &mut here)?;
+                        }
+                        if !here.is_empty() {
+                            out.extend(here);
+                            return Ok(());
+                        }
+                    }
+                    return Err(self.why(Why::Unresolved));
+                }
+            }
+        }
+        Err(self.why(Why::Unresolved))
+    }
+
+    /// `Name(…)` where `Name` is a class, an interface (a SAM constructor) or a typealias.
+    fn class_call_cands(&mut self, fq: &str, out: &mut Vec<Cand>) -> Result<(), Why> {
+        if let Some(id) = self.w.classifier(fq) {
+            if self.w.decl(id).kind == DeclKind::TypeAlias {
+                let ctx = self.decl_ctx(id, false);
+                let t = match &self.w.decl(id).ret {
+                    super::stub::Hint::Text(t) => self.resolve_text(t, &ctx),
+                    _ => Ty::Unknown,
+                };
+                return match ty::fq_of(&t) {
+                    Some(target) if !ty::is_fn_class(target) => {
+                        let target = target.to_string();
+                        self.class_call_cands(&target, out)
+                    }
+                    _ => Err(self.why(Why::Unsupported)),
+                };
+            }
+        } else if self.class(fq).is_none() {
+            // A library typealias.
+            let t = if self.w.has_cp { self.w.cp.typealias(fq) } else { None };
+            return match t.as_ref().and_then(ty::fq_of) {
+                Some(target) if !ty::is_fn_class(target) && target != fq => {
+                    let target = target.to_string();
+                    self.class_call_cands(&target, out)
+                }
+                _ => Err(self.why(Why::Library)),
+            };
+        }
+        let interface = match self.class(fq) {
+            Some(Cls::Proj(id)) => self.w.decl(id).kind == DeclKind::Interface,
+            Some(Cls::Lib(l)) => l.kind == cp::ClassKind::Interface,
+            None => false,
+        };
+        if interface {
+            if self.never_called(fq) {
+                return Ok(());
+            }
+            let me = self.self_type(fq);
+            return match self.sam_of(&me) {
+                Some(Some((params, ret))) => {
+                    let fnty = ty::cls_args(&format!("kotlin.Function{}", params.len()), params.into_iter().chain(std::iter::once(ret)).collect());
+                    let tparams = match self.class(fq) {
+                        Some(c) => self.class_tparams(&c),
+                        None => Vec::new(),
+                    };
+                    out.push(Cand {
+                        sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: vec![SParam { name: "function".into(), ty: fnty, has_default: false, vararg: false }], ret: me, tparams, flags: 0, decl: None }),
+                        env: Env::new(),
+                    });
+                    Ok(())
+                }
+                _ => Err(self.why(Why::Unsupported)),
+            };
+        }
+        self.ctor_cands(fq, out)
+    }
+
+    /// The type of a call: what every candidate returns, if they agree.
+    pub fn call_type(&mut self, call: u32) -> Ty {
+        let Ok(cands) = self.call_cands(call) else { return Ty::Unknown };
+        let f = self.f;
+        let args: Vec<u32> = psi::value_args(f, call).collect();
+        let mut out: Option<Ty> = None;
+        for c in &cands {
+            let mut env = c.env.clone();
+            // Bind what the arguments say about the function's own type parameters, where the
+            // result depends on them.
+            if c.sig.tparams.iter().any(|t| !env.iter().any(|(n, _)| **n == **t)) && mentions_param(&c.sig.ret) {
+                let mut i = 0;
+                for &a in &args {
+                    let pos = match f.tree.child(a, K::ValueArgumentName) {
+                        Some(n) => ArgPos::Named(name_str(f.text(n)).into()),
+                        None => {
+                            i += 1;
+                            ArgPos::Index(i - 1)
+                        }
+                    };
+                    let Some(p) = Self::param_at(&c.sig, &pos) else { continue };
+                    if !mentions_param(&p.ty) {
+                        continue;
+                    }
+                    let Some(e) = psi::arg_expression(f, a) else { continue };
+                    if f.tree.k(psi::deparenthesize(f, e)) == K::Lambda || f.own_token(a, T::Mul).is_some() {
+                        continue;
+                    }
+                    let at = self.type_of(e);
+                    let pt = p.ty.clone();
+                    let tps = c.sig.tparams.clone();
+                    self.unify(&pt, &at, &tps, &mut env);
+                }
+            }
+            let t = ty::erase_params(&subst(&c.sig.ret, &env));
+            match &out {
+                None => out = Some(t),
+                Some(o) if *o == t => {}
+                Some(o) => {
+                    // The same class with different arguments: the class is still known.
+                    match (ty::fq_of(o), ty::fq_of(&t)) {
+                        (Some(a), Some(b)) if a == b => out = Some(cls(a)),
+                        _ => {
+                            self.why(Why::Overload);
+                            return Ty::Unknown;
+                        }
+                    }
+                }
+            }
+        }
+        out.unwrap_or(Ty::Unknown)
+    }
+
+    // --- lambdas --------------------------------------------------------------------------
+
+    /// The single abstract method of an interface, as (parameters, result): `Some(None)` when
+    /// the type is not such an interface, `None` when that cannot be told.
+    fn sam_of(&mut self, t: &Ty) -> Option<Option<(Vec<Ty>, Ty)>> {
+        let Ty::Class { fq, .. } = t else { return Some(None) };
+        let c = self.class(fq)?;
+        match &c {
+            Cls::Proj(id) => {
+                let d = self.w.decl(*id);
+                if d.kind != DeclKind::Interface || d.flags & flag::FUN_INTERFACE == 0 {
+                    return Some(None);
+                }
+                if !d.supers.is_empty() {
+                    return None;
+                }
+                let fsd = &self.w.files[id.0 as usize];
+                let funs: Vec<u32> = d.children.iter().copied().filter(|&k| fsd.decls[k as usize].kind == DeclKind::Fun).collect();
+                // Which of several functions is the abstract one is not in the stub.
+                let [one] = funs.as_slice() else { return None };
+                let sig = self.proj_sig((id.0, *one));
+                let env = self.env_of(t);
+                Some(Some((sig.params.iter().map(|p| subst(&p.ty, &env)).collect(), subst(&sig.ret, &env))))
+            }
+            Cls::Lib(l) => {
+                if l.kind != cp::ClassKind::Interface {
+                    return Some(None);
+                }
+                if l.origin != cp::Origin::Java && l.flags & cp::class_flags::FUN_INTERFACE == 0 {
+                    return Some(None);
+                }
+                let lin = self.lin(fq);
+                if !lin.complete {
+                    return None;
+                }
+                let env = self.env_of(t);
+                let mut found: Option<(Vec<Ty>, Ty)> = None;
+                for item in lin.items.iter() {
+                    let item = subst(item, &env);
+                    let Some(Cls::Lib(il)) = ty::fq_of(&item).and_then(|q| self.class(q)) else { continue };
+                    if il.kind != cp::ClassKind::Interface {
+                        continue;
+                    }
+                    let ienv = self.env_of(&item);
+                    for m in il.members.iter().filter(|m| m.kind == cp::CallableKind::Fun && m.flags & cp::callable_flags::ABSTRACT != 0 && m.flags & cp::callable_flags::STATIC == 0) {
+                        if matches!(&*m.name, "equals" | "hashCode" | "toString") {
+                            continue;
+                        }
+                        let sig = (m.params.iter().map(|p| subst(&p.ty, &ienv)).collect::<Vec<Ty>>(), subst(&m.ret, &ienv));
+                        match &found {
+                            None => found = Some(sig),
+                            // An override repeated in a subinterface is the same method.
+                            Some(prev) if prev.0.len() == sig.0.len() => {}
+                            Some(_) => return Some(None),
+                        }
+                    }
+                }
+                Some(found)
+            }
+        }
+    }
+
+    fn shape_of(&mut self, t: &Ty) -> Shape {
+        match t {
+            Ty::Unknown => Shape::Unknown,
+            // A type parameter nothing bound: the lambda is typed on its own.
+            Ty::Param { .. } => Shape::NotFn,
+            Ty::Class { fq, .. } => {
+                if let Some((recv, params, _)) = ty::fn_parts(t) {
+                    return Shape::Fn { arity: params.len(), recv: recv.cloned(), params: params.into_iter().cloned().collect() };
+                }
+                if matches!(&**fq, "kotlin.Any" | "kotlin.Function") {
+                    return Shape::NotFn;
+                }
+                match self.sam_of(t) {
+                    Some(Some((params, _))) => Shape::Fn { arity: params.len(), recv: None, params },
+                    Some(None) => Shape::NotFn,
+                    None => Shape::Unknown,
+                }
+            }
+        }
+    }
+
+    fn expected(&mut self, lambda: u32) -> Exp {
+        let f = self.f;
+        let mut e = lambda;
+        let mut p = match f.tree.parent_of(e) {
+            Some(p) => p,
+            None => return Exp::Unknown,
+        };
+        while matches!(f.tree.k(p), K::Parenthesized | K::Labeled | K::Annotated) {
+            e = p;
+            p = match f.tree.parent_of(e) {
+                Some(p) => p,
+                None => return Exp::Unknown,
+            };
+        }
+        match f.tree.k(p) {
+            K::LambdaArgument => match f.tree.parent_of(p) {
+                Some(call) if f.tree.k(call) == K::Call => Exp::Arg(call, ArgPos::Trailing),
+                _ => Exp::Unknown,
+            },
+            K::ValueArgument => {
+                let Some(list) = f.tree.parent_of(p) else { return Exp::Unknown };
+                let Some(call) = f.tree.parent_of(list) else { return Exp::Unknown };
+                if f.tree.k(call) != K::Call || f.own_token(p, T::Mul).is_some() {
+                    return Exp::Unknown;
+                }
+                if let Some(n) = f.tree.child(p, K::ValueArgumentName) {
+                    return Exp::Arg(call, ArgPos::Named(name_str(f.text(n)).into()));
+                }
+                let mut i = 0;
+                for a in f.tree.children(list) {
+                    if a == p {
+                        break;
+                    }
+                    if f.tree.k(a) != K::ValueArgument {
+                        continue;
+                    }
+                    // A positional argument after a named or spread one: its place is not its index.
+                    if f.tree.child(a, K::ValueArgumentName).is_some() || f.own_token(a, T::Mul).is_some() {
+                        return Exp::Unknown;
+                    }
+                    i += 1;
+                }
+                Exp::Arg(call, ArgPos::Index(i))
+            }
+            K::Property => {
+                if psi::initializer(f, p) != Some(e) {
+                    return Exp::Unknown;
+                }
+                match super::stub::receiver_and_type(f, p).1 {
+                    Some(t) => Exp::Ty(self.type_of_ref(t)),
+                    None => Exp::None,
+                }
+            }
+            K::ValueParameter => match f.tree.child(p, K::TypeReference) {
+                Some(t) => Exp::Ty(self.type_of_ref(t)),
+                None => Exp::Unknown,
+            },
+            K::Fun => match super::stub::receiver_and_type(f, p).1 {
+                Some(t) => Exp::Ty(self.type_of_ref(t)),
+                None => Exp::None,
+            },
+            // A lambda as a statement, called on the spot or used as a receiver: nothing expects
+            // a type of it.
+            K::Block => Exp::None,
+            K::Call | K::DotQualified | K::SafeQualified if f.tree.first_child(p) == Some(e) => Exp::None,
+            _ => Exp::Unknown,
+        }
+    }
+
+    /// What the lambda `lambda` (a `K::Lambda`) is given where it stands.
+    pub fn lambda_sig(&mut self, lambda: u32) -> Rc<LamSig> {
+        if let Some(s) = self.lams.get(&lambda) {
+            return s.clone();
+        }
+        let unknown = Rc::new(LamSig::default());
+        if self.busy.contains(&lambda) || self.busy.len() > 64 {
+            return unknown;
+        }
+        self.busy.push(lambda);
+        let sig = self.lambda_sig_inner(lambda);
+        self.busy.pop();
+        self.c.stats.lambdas += 1;
+        if sig.known {
+            self.c.stats.lambdas_known += 1;
+        }
+        if self.trace.is_some() {
+            let d = if sig.known { format!("{} parameters, receiver {}", sig.arity, sig.recv.as_ref().map(|r| r.to_string()).unwrap_or("none".into())) } else { "unknown".to_string() };
+            self.tr(lambda, "lambda", &d);
+        }
+        let sig = Rc::new(sig);
+        self.lams.insert(lambda, sig.clone());
+        sig
+    }
+
+    fn lambda_sig_inner(&mut self, lambda: u32) -> LamSig {
+        let f = self.f;
+        // How many parameters the lambda declares itself, if it declares any.
+        let lit = f.tree.child(lambda, K::FunctionLiteral).unwrap_or(lambda);
+        let declared: Option<usize> = if f.tree.child(lit, K::ValueParameterList).is_some() || f.own_token(lit, T::Arrow).is_some() { Some(psi::value_params(f, lit).count()) } else { None };
+        let shapes: Vec<Shape> = match self.expected(lambda) {
+            Exp::Unknown => {
+                self.why(Why::Unsupported);
+                return LamSig::default();
+            }
+            Exp::None => vec![Shape::NotFn],
+            Exp::Ty(t) => vec![self.shape_of(&t)],
+            Exp::Arg(call, pos) => {
+                let Ok(cands) = self.call_cands(call) else { return LamSig::default() };
+                let mut v = Vec::new();
+                for c in &cands {
+                    let Some(p) = Self::param_at(&c.sig, &pos) else { continue };
+                    let t = subst(&p.ty, &c.env);
+                    v.push(self.shape_of(&t));
+                }
+                v
+            }
+        };
+        let mut agreed: Option<Shape> = None;
+        for s in shapes {
+            match &s {
+                Shape::Unknown => {
+                    self.why(Why::Overload);
+                    return LamSig::default();
+                }
+                // A function type of another size cannot take this lambda.
+                Shape::Fn { arity, .. } => match declared {
+                    Some(k) if *arity != k => continue,
+                    None if *arity > 1 => continue,
+                    _ => {}
+                },
+                Shape::NotFn => {}
+            }
+            match &agreed {
+                None => agreed = Some(s),
+                Some(a) => {
+                    let same = match (a, &s) {
+                        (Shape::NotFn, Shape::NotFn) => true,
+                        (Shape::Fn { arity: a1, recv: r1, .. }, Shape::Fn { arity: a2, recv: r2, .. }) => a1 == a2 && r1 == r2,
+                        _ => false,
+                    };
+                    if !same {
+                        self.why(Why::Overload);
+                        return LamSig::default();
+                    }
+                    // Parameter types the candidates differ on are not known.
+                    if let (Some(Shape::Fn { params: p1, .. }), Shape::Fn { params: p2, .. }) = (&mut agreed, &s) {
+                        for (x, y) in p1.iter_mut().zip(p2) {
+                            if x != y {
+                                *x = Ty::Unknown;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        match agreed {
+            None => {
+                self.why(Why::Overload);
+                LamSig::default()
+            }
+            Some(Shape::NotFn) | Some(Shape::Unknown) => LamSig { known: true, arity: 0, recv: None, params: Vec::new() },
+            Some(Shape::Fn { arity, recv, params }) => {
+                // A receiver of unknown type would leave every name inside unknown.
+                if matches!(recv, Some(Ty::Unknown)) || matches!(recv, Some(Ty::Param { .. })) {
+                    self.why(Why::Receiver);
+                    return LamSig::default();
+                }
+                LamSig { known: true, arity, recv, params: params.iter().map(ty::erase_params).collect() }
+            }
+        }
+    }
+}
+
+fn mentions_param(t: &Ty) -> bool {
+    match t {
+        Ty::Param { .. } => true,
+        Ty::Unknown => false,
+        Ty::Class { args, .. } => args.iter().any(|a| mentions_param(&a.ty)),
+    }
+}

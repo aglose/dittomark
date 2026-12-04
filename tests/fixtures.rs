@@ -198,3 +198,49 @@ fn lint_fixtures_match_lint() {
     eprintln!("lint fixtures: {ran} run, {} differ", failures.len());
     assert!(failures.is_empty(), "fixtures that differ from lint:\n{}", failures.join("\n"));
 }
+
+/// Rules that resolve names and types: `tests/fixtures/types/<RuleId>/` holds detekt's own test
+/// cases for the rule and the report of detekt run with `--analysis-mode full` against the Kotlin
+/// standard library and the JDK. dittomark may leave a finding out where it cannot resolve
+/// (`missed.txt` holds how many it is known to; more is a regression), but must never report
+/// one detekt does not, nor at another place or with another message.
+///
+/// Needs the libraries: `DITTOMARK_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
+/// the JDK's `java.base.jmod`. Skipped without it.
+#[test]
+fn type_fixtures_never_over_report() {
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
+        println!("types fixtures: skipped (DITTOMARK_TEST_CLASSPATH is not set)");
+        return;
+    };
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types");
+    let mut failures = Vec::new();
+    let (mut both, mut missed) = (0, 0);
+    for dir in dirs(&base) {
+        let rule = dir.file_name().unwrap().to_string_lossy().to_string();
+        let mut cfg = Config::new(dir.clone());
+        cfg.only = vec![rule.clone()];
+        cfg.lint_enabled = false;
+        cfg.detekt_all_rules = true;
+        cfg.exclude.push("expected.xml".into());
+        cfg.read_classpath_file(Path::new(&cp));
+        let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+        let allowed: u32 = std::fs::read_to_string(dir.join("missed.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        for (r, p) in &oracle::compare(&run, &expected, &active, false) {
+            both += p.both;
+            missed += p.missed;
+            if p.extra != 0 || p.same_col != p.both || p.same_msg != p.both || p.missed as u32 > allowed {
+                let mut out = format!("{r}: both {} missed {} (allowed {allowed}) extra {} col ok {} msg ok {}\n", p.both, p.missed, p.extra, p.same_col, p.same_msg);
+                for e in p.extra_examples.iter().chain(&p.missed_examples).chain(&p.msg_examples) {
+                    out.push_str(&format!("    {e}\n"));
+                }
+                failures.push(out);
+            }
+        }
+    }
+    println!("types fixtures: {both} findings decided, {missed} left to the real tool");
+    assert!(failures.is_empty(), "type fixtures differ:\n{}", failures.join("\n"));
+}

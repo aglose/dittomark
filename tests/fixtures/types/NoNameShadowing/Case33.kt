@@ -1,0 +1,9 @@
+package c33
+
+class A(val a: Int, val b: Int, c: Int){
+    class B(val a: Int = 0) {
+        fun test(b: Int) {
+            listOf(1).map { c ->  }
+        }
+    }
+}

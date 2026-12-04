@@ -75,11 +75,30 @@ pub struct Stats {
     pub syntax_errors: u32,
     pub files_with_syntax_errors: u32,
     pub facts: u32,
+    /// The second pass (rules that need names and types): files it parsed again, the time to
+    /// join the declarations and open the libraries, and the time of the pass itself.
+    pub sem_files: u32,
+    pub sem_world_us: u64,
+    pub sem_pass_us: u64,
+    /// Summed over the workers: reading and parsing the files again, and the rules with the
+    /// resolver.
+    pub sem_parse_us: u64,
+    /// Summed over the first pass's workers: writing down each file's declarations.
+    pub sem_stub_us: u64,
+    pub sem_rules_us: u64,
+    /// What the second pass read from the libraries: classes, packages, megabytes inflated, and
+    /// the time that took, summed over the threads.
+    pub lib_classes: u64,
+    pub lib_packages: u64,
+    pub lib_inflated: u64,
+    pub lib_us: u64,
+    pub sem: crate::sem::SemStats,
 }
 
 impl Stats {
     fn add(&mut self, s: &Stats, facts: usize) {
         self.kotlin_files += s.kotlin_files;
+        self.sem_stub_us += s.sem_stub_us;
         self.xml_files += s.xml_files;
         self.gradle_files += s.gradle_files;
         self.bytes += s.bytes;
@@ -176,6 +195,11 @@ pub struct Engine {
     gradle_dispatch: Vec<Vec<u16>>,
     /// Active detekt rules.
     kt_active: Vec<u16>,
+    /// Active rules of the second pass, those of them with a per-file hook, and who wants each
+    /// node kind there.
+    sem_active: Vec<u16>,
+    sem_file_rules: Vec<u16>,
+    sem_dispatch: Vec<Vec<u16>>,
     /// Per lint check: the index of its first issue among the metas.
     issue_base: Vec<u16>,
     /// Per lint check: whether any of its issues is active.
@@ -272,6 +296,8 @@ impl Engine {
         let mut dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut gradle_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut kt_active = Vec::new();
+        let (mut sem_active, mut sem_file_rules) = (Vec::new(), Vec::new());
+        let mut sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         for (i, r) in registry.kt.iter().enumerate() {
             if !states[i].active {
                 continue;
@@ -279,6 +305,15 @@ impl Engine {
             kt_active.push(i as u16);
             for &k in r.kinds() {
                 dispatch[k as usize].push(i as u16);
+            }
+            if !r.sem_kinds().is_empty() || r.wants_sem_file() {
+                sem_active.push(i as u16);
+                if r.wants_sem_file() {
+                    sem_file_rules.push(i as u16);
+                }
+                for &k in r.sem_kinds() {
+                    sem_dispatch[k as usize].push(i as u16);
+                }
             }
         }
         let mut xml_mask = vec![0u32; registry.checks.len()];
@@ -355,6 +390,9 @@ impl Engine {
             dispatch,
             gradle_dispatch,
             kt_active,
+            sem_active,
+            sem_file_rules,
+            sem_dispatch,
             issue_base,
             check_active,
             xml_mask,
@@ -462,7 +500,7 @@ impl Engine {
                                 }
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, seen, modules)
+                        (w.findings, w.stats, w.sink.facts, seen, modules, w.stubs)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
@@ -479,7 +517,9 @@ impl Engine {
         let mut findings = Vec::new();
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
-        for (f, s, facts, seen, m) in parts {
+        let mut stubs = Vec::new();
+        for (f, s, facts, seen, m, st) in parts {
+            stubs.extend(st);
             findings.extend(f);
             stats.add(&s, facts.facts.len());
             fact_bufs.push(facts);
@@ -503,9 +543,12 @@ impl Engine {
                 f.file = rank[f.file as usize];
             }
         }
+        for s in &mut stubs {
+            s.file = rank[s.file as usize];
+        }
         modules.sort();
         let has_version_catalog = self.cfg.root.join("gradle/libs.versions.toml").is_file();
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs)
     }
 
     fn threads(&self) -> usize {
@@ -569,6 +612,7 @@ impl Engine {
         let mut findings = Vec::new();
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
+        let mut stubs = Vec::new();
         std::thread::scope(|scope| {
             let mut handles = Vec::new();
             for _ in 0..threads {
@@ -588,23 +632,97 @@ impl Engine {
                                 w.check(i as u32, &files[i]);
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts)
+                        (w.findings, w.stats, w.sink.facts, w.stubs)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, s, facts) = h.join().expect("worker panicked");
+                let (f, s, facts, st) = h.join().expect("worker panicked");
+                stubs.extend(st);
                 findings.extend(f);
                 stats.add(&s, facts.facts.len());
                 fact_bufs.push(facts);
             }
         });
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs)
+    }
+
+    /// The second pass: the rules that need names and types, over every Kotlin file again, now
+    /// that what each file declares is known.
+    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, findings: &mut Vec<Finding>, stats: &mut Stats) {
+        let t0 = std::time::Instant::now();
+        let cp = crate::classpath::Classpath::open(&self.cfg.classpath);
+        let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
+        stats.sem_world_us = t0.elapsed().as_micros() as u64;
+        let t1 = std::time::Instant::now();
+        world.cp.set_serial(true);
+        let threads = self.threads().min(files.len().max(1));
+        let next = AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for _ in 0..threads {
+                let (world, next) = (&world, &next);
+                let handle = std::thread::Builder::new()
+                    .stack_size(64 << 20)
+                    .spawn_scoped(scope, move || {
+                        let mut w = Worker::new(self);
+                        const CHUNK: usize = 8;
+                        loop {
+                            let start = next.fetch_add(CHUNK, Ordering::Relaxed);
+                            if start >= files.len() {
+                                break;
+                            }
+                            for i in start..(start + CHUNK).min(files.len()) {
+                                if files[i].kind == FileKind::Kotlin {
+                                    w.sem_check(i as u32, &files[i], world);
+                                }
+                            }
+                        }
+                        let sem = w.sem_cache.stats;
+                        if self.cfg.last_run {
+                            // Freeing the worker's tables one entry at a time is work nothing
+                            // is waiting for.
+                            std::mem::forget(std::mem::take(&mut w.sem_cache));
+                        }
+                        (w.findings, w.stats, sem)
+                    })
+                    .expect("spawn worker");
+                handles.push(handle);
+            }
+            for h in handles {
+                let (f, ws, s) = h.join().expect("worker panicked");
+                findings.extend(f);
+                stats.sem_files += ws.sem_files;
+                stats.sem_parse_us += ws.sem_parse_us;
+                stats.sem_rules_us += ws.sem_rules_us;
+                stats.sem.add(&s);
+            }
+        });
+        stats.sem_pass_us = t1.elapsed().as_micros() as u64;
+        let lib = world.cp.stats();
+        stats.lib_classes = lib.classes;
+        stats.lib_packages = lib.packages;
+        stats.lib_inflated = lib.bytes_inflated;
+        stats.lib_us = lib.decode_nanos / 1000;
+        if self.cfg.last_run {
+            // The symbol table, the kept sources and the libraries' directories: left to the
+            // operating system, as the workers' tables are.
+            std::mem::forget(world);
+        }
     }
 
     /// Run the project checks, and put the findings in order.
-    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, stats: Stats, fact_bufs: Vec<FactBuf>) -> Run {
+    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>) -> Run {
+        if !self.sem_active.is_empty() {
+            // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
+            // away, so that a sampling profiler has something to look at.
+            let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            for _ in 0..repeat {
+                self.sem_pass(&files, stubs.clone(), &mut Vec::new(), &mut Stats::default());
+            }
+            self.sem_pass(&files, stubs, &mut findings, &mut stats);
+        }
         // lint analyses only Android modules: in a Gradle build, a lint finding in a module that
         // applies no Android plugin (a JVM or desktop-only module) is not lint's to make. The
         // module model comes from the Gradle scripts' facts, so the project is built once, here,
@@ -771,6 +889,9 @@ struct Worker<'e> {
     ignore: Vec<u8>,
     findings: Vec<Finding>,
     stats: Stats,
+    /// What each Kotlin file declares, for the second pass (kept only when a rule needs it).
+    stubs: Vec<crate::sem::stub::FileStub>,
+    sem_cache: crate::sem::Cache,
 }
 
 impl<'e> Worker<'e> {
@@ -788,6 +909,8 @@ impl<'e> Worker<'e> {
             ignore: Vec::new(),
             findings: Vec::new(),
             stats: Stats::default(),
+            stubs: Vec::new(),
+            sem_cache: crate::sem::Cache::default(),
         }
     }
 
@@ -802,6 +925,87 @@ impl<'e> Worker<'e> {
                     eprintln!("dittomark: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
                 }
             }
+        }
+    }
+
+    /// The second pass over one Kotlin file: parse it again and run the rules that resolve
+    /// names and types.
+    fn sem_check(&mut self, id: u32, file: &SourceFile, world: &crate::sem::stub::World) {
+        let e = self.engine;
+        let Some(fs) = world.file_stub(id) else { return };
+        let rel = file.rel.as_bytes();
+        for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
+            self.scope_on[i] = in_scope(ex, inc, within, rel);
+        }
+        let mut any = false;
+        for &r in &e.sem_active {
+            let st = &e.states[r as usize];
+            self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
+            any |= self.on[r as usize];
+        }
+        if !any {
+            return;
+        }
+        let t0 = std::time::Instant::now();
+        let src: &[u8] = &fs.src;
+        self.kt.parse(src);
+        self.stats.sem_files += 1;
+        let t1 = std::time::Instant::now();
+        self.stats.sem_parse_us += (t1 - t0).as_micros() as u64;
+        let kf = KtFile { path: &file.rel, src: src, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: false };
+        self.sink.raw.clear();
+        {
+            let mut cx = crate::sem::Sem::new(&kf, world, fs, &mut self.sem_cache);
+            for &r in &e.sem_file_rules {
+                if self.on[r as usize] {
+                    self.sink.rule = r;
+                    e.registry.kt[r as usize].sem_file(&mut cx, &mut self.sink);
+                }
+            }
+            let kinds = &self.kt.tree.kind;
+            // `DITTOMARK_SEM_STRESS=1`: ask for the type of every call and qualified expression
+            // and the signature of every lambda, as many type rules together would. A measure of
+            // what the resolver costs and knows, not a mode of use.
+            if sem_stress() {
+                for n in 0..kinds.len() {
+                    match kinds[n] {
+                        K::Call | K::DotQualified | K::SafeQualified => {
+                            cx.type_of(n as u32);
+                        }
+                        K::Lambda => {
+                            cx.lambda_sig(n as u32);
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            for n in 0..kinds.len() {
+                for &r in &e.sem_dispatch[kinds[n] as usize] {
+                    if self.on[r as usize] {
+                        self.sink.rule = r;
+                        e.registry.kt[r as usize].sem_node(&mut cx, n as u32, &mut self.sink);
+                    }
+                }
+            }
+        }
+        self.stats.sem_rules_us += t1.elapsed().as_micros() as u64;
+        if self.sink.raw.is_empty() {
+            return;
+        }
+        let suppressions = may_suppress(src);
+        for raw in self.sink.raw.drain(..) {
+            let meta = e.metas[raw.rule as usize];
+            let st = &e.states[raw.rule as usize];
+            if raw.node != u32::MAX && (suppressions || !st.ignore_annotated.is_empty() || !st.ignore_function.is_empty()) && kt_suppressed(&kf, raw.node, meta, st, suppressions) {
+                continue;
+            }
+            let (line, col) = match raw.line {
+                0 => self.kt.lexed.line_col(src, raw.off),
+                FILE_LEVEL => (0, 0),
+                l => (l, raw.col),
+            };
+            let anchor = if line == 0 { 0 } else { anchor_hash(src, &self.kt.lexed.line_starts, line) };
+            self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
         }
     }
 
@@ -895,6 +1099,13 @@ impl<'e> Worker<'e> {
                     FileKind::Kotlin => self.stats.kotlin_files += 1,
                     FileKind::Script => self.stats.kotlin_files += 1,
                     _ => self.stats.gradle_files += 1,
+                }
+                if !e.sem_active.is_empty() && file.kind == FileKind::Kotlin {
+                    let t = std::time::Instant::now();
+                    let mut stub = crate::sem::stub::extract(&kf, id);
+                    stub.src = self.buf.clone();
+                    self.stubs.push(stub);
+                    self.stats.sem_stub_us += t.elapsed().as_micros() as u64;
                 }
                 // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
                 for &r in &e.kt_active {
@@ -1727,4 +1938,9 @@ mod tests {
         assert!(fact_suppressed(b"Foo,!HardcodedText TypographyQuotes", &LINT));
         assert!(!fact_suppressed(b"Foo,!HardcodedText", &LINT));
     }
+}
+
+fn sem_stress() -> bool {
+    static S: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *S.get_or_init(|| std::env::var_os("DITTOMARK_SEM_STRESS").is_some())
 }

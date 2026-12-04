@@ -47,6 +47,7 @@ Options:
   --format FORMAT        text (default), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --threads N            Worker threads (default: one per core)
+  --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
 Parity options:
@@ -80,6 +81,7 @@ struct Args {
     format: Format,
     output: Option<PathBuf>,
     threads: usize,
+    classpath: Vec<PathBuf>,
     stats: bool,
     quiet: bool,
     detekt_report: Option<PathBuf>,
@@ -115,6 +117,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         format: Format::Text,
         output: None,
         threads: 0,
+        classpath: Vec::new(),
         stats: false,
         quiet: false,
         detekt_report: None,
@@ -158,6 +161,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             }
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
+            "--classpath" => a.classpath.push(PathBuf::from(value()?)),
             "--stats" => a.stats = true,
             "--quiet" => a.quiet = true,
             "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
@@ -222,6 +226,9 @@ fn build_config(a: &Args) -> Result<Config, String> {
     }
     if let Some(t) = a.target_sdk {
         cfg.target_sdk = Some(t);
+    }
+    for p in &a.classpath {
+        cfg.read_classpath_file(p);
     }
     if a.threads > 0 {
         cfg.threads = a.threads;
@@ -293,11 +300,43 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
     if s.syntax_errors > 0 {
         eprintln!("dittomark: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
     }
+    if s.sem_files > 0 {
+        let m = &s.sem;
+        let pct = |a: u64, b: u64| if b == 0 { 100.0 } else { a as f64 * 100.0 / b as f64 };
+        eprintln!(
+            "dittomark: type rules: {} files again in {:.1} ms (declarations and libraries {:.1} ms); known: lambdas {:.1}% of {}, calls {:.1}% of {}, expression types {:.1}% of {}",
+            s.sem_files,
+            s.sem_pass_us as f64 / 1e3,
+            s.sem_world_us as f64 / 1e3,
+            pct(m.lambdas_known, m.lambdas),
+            m.lambdas,
+            pct(m.calls_known, m.calls),
+            m.calls,
+            pct(m.types_known, m.types),
+            m.types,
+        );
+        eprintln!(
+            "dittomark: type rules, summed over the threads: declarations {:.1} ms, parsing {:.1} ms, rules and resolver {:.1} ms, of which libraries {:.1} ms ({} classes, {} packages, {:.1} MB inflated)",
+            s.sem_stub_us as f64 / 1e3,
+            s.sem_parse_us as f64 / 1e3,
+            s.sem_rules_us as f64 / 1e3,
+            s.lib_us as f64 / 1e3,
+            s.lib_classes,
+            s.lib_packages,
+            s.lib_inflated as f64 / 1e6,
+        );
+        let names = ["library", "lambda", "receiver", "supertype", "import", "overload", "unsupported", "unresolved"];
+        let parts: Vec<String> = names.iter().zip(m.unknown.iter()).filter(|(_, n)| **n > 0).map(|(w, n)| format!("{w} {n}")).collect();
+        if !parts.is_empty() {
+            eprintln!("dittomark: unknown answers by cause: {}", parts.join(", "));
+        }
+    }
 }
 
 fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let t0 = Instant::now();
-    let cfg = build_config(a)?;
+    let mut cfg = build_config(a)?;
+    cfg.last_run = std::env::var_os("DITTOMARK_SEM_REPEAT").is_none();
     let baseline_path = cfg.baseline.clone();
     let engine = Engine::new(cfg);
     if !engine.config_errors.is_empty() {

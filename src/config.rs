@@ -54,6 +54,12 @@ pub struct Config {
     /// lint's targetSdkVersion as stated (configuration, `--target-sdk`, the manifest), if it is.
     pub target_sdk: Option<u32>,
     pub threads: usize,
+    /// The libraries the code is compiled against (jars, AARs, `.jmod`s), for the rules that
+    /// need types: `[types] classpath`, a file listing them, or `--classpath`.
+    pub classpath: Vec<PathBuf>,
+    /// The process ends after this run (the command line's case): the workers' tables are then
+    /// left to the operating system instead of being freed entry by entry.
+    pub last_run: bool,
     /// If set, only these rule ids run.
     pub only: Vec<String>,
     /// If set, only rules of these rule sets run (those the configuration turns on).
@@ -90,6 +96,8 @@ impl Config {
             min_sdk_known: false,
             target_sdk: None,
             threads: 0,
+            classpath: Vec::new(),
+            last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
         }
@@ -135,6 +143,11 @@ impl Config {
                 ("", "plugins") => cfg.plugins = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("", "rules") => cfg.rule_packs = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("", "threads") => cfg.threads = value.parse().unwrap_or(0),
+                ("types", "classpath") => {
+                    for p in toml_list(value) {
+                        cfg.read_classpath_file(&cfg.root.join(p));
+                    }
+                }
                 ("detekt", "enabled") => cfg.detekt_enabled = value == "true",
                 ("detekt", "config") => {
                     let p = cfg.root.join(toml_str(value));
@@ -173,6 +186,18 @@ impl Config {
 
     /// Read a `lint.xml`: per issue, its severity (`ignore` turns it off; anything else turns it
     /// on) and the paths it is not reported in.
+    /// Read a classpath file: archive paths, one per line or `:`-separated. A file that is not
+    /// there adds nothing (the type rules then know no library).
+    pub fn read_classpath_file(&mut self, path: &Path) {
+        let Ok(text) = std::fs::read_to_string(path) else {
+            self.warnings.push(format!("classpath file {} not found: library types are unknown", path.display()));
+            return;
+        };
+        for p in text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()) {
+            self.classpath.push(PathBuf::from(p));
+        }
+    }
+
     pub fn load_lint_xml(&mut self, path: &Path) -> Result<(), String> {
         let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut doc = crate::xml::XmlDoc::default();

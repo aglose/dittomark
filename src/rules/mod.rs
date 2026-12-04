@@ -125,6 +125,19 @@ pub trait KtRule: Send + Sync {
     fn node(&self, _f: &KtFile, _n: u32, _out: &mut Sink) {}
     /// Called once per file, before its nodes; for rules about lines, comments or the file itself.
     fn file(&self, _f: &KtFile, _out: &mut Sink) {}
+
+    // Rules that need names and types resolved run in a second pass, when every file's
+    // declarations are known (`crate::sem`). `cx.f` is the file.
+    /// The node kinds `sem_node` should be called for.
+    fn sem_kinds(&self) -> &'static [K] {
+        &[]
+    }
+    fn sem_node(&self, _cx: &mut crate::sem::Sem, _n: u32, _out: &mut Sink) {}
+    /// Whether `sem_file` should be called, once per file before its nodes.
+    fn wants_sem_file(&self) -> bool {
+        false
+    }
+    fn sem_file(&self, _cx: &mut crate::sem::Sem, _out: &mut Sink) {}
 }
 
 /// A lint detector: one piece of logic reporting one or more issues.

@@ -1,0 +1,749 @@
+//! JVM class files: enough of the format to say what a class declares.
+//!
+//! A class file is a constant pool (every name and string, referred to by index), the class's
+//! flags and supertypes, its fields and methods, and attributes on each of those. A class Kotlin
+//! compiled carries `@kotlin.Metadata`, and what it declares is read from that
+//! (`kotlin_metadata`); for any other class it is read here from the fields and methods, with
+//! their generic signatures, nullability annotations and parameter names where the file has them.
+//! Method bodies are never looked at.
+
+use super::java_sig::{count_params, JavaNames, Sig};
+use super::{callable_flags as cf, class_flags as kf};
+use super::{Callable, CallableKind, Class, ClassKind, Null, Origin, Param, RawMember, Res, Ty, TyArg, Variance};
+use std::borrow::Cow;
+
+const ACC_PUBLIC: u16 = 0x0001;
+const ACC_PRIVATE: u16 = 0x0002;
+const ACC_PROTECTED: u16 = 0x0004;
+const ACC_STATIC: u16 = 0x0008;
+const ACC_FINAL: u16 = 0x0010;
+const ACC_BRIDGE: u16 = 0x0040;
+const ACC_VARARGS: u16 = 0x0080;
+const ACC_INTERFACE: u16 = 0x0200;
+const ACC_ABSTRACT: u16 = 0x0400;
+const ACC_SYNTHETIC: u16 = 0x1000;
+const ACC_ANNOTATION: u16 = 0x2000;
+const ACC_ENUM: u16 = 0x4000;
+const ACC_MANDATED: u16 = 0x8000;
+
+/// Appends a string of the constant pool, which is in "modified UTF-8": as UTF-8, but U+0000 is
+/// two bytes and a character beyond the BMP is two surrogates of three bytes each.
+pub(crate) fn mutf8_push(b: &[u8], out: &mut String) {
+    if let Ok(s) = std::str::from_utf8(b) {
+        // Valid UTF-8 has neither of the two differences (surrogates are not valid in it).
+        out.push_str(s);
+        return;
+    }
+    let mut units = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let c = b[i];
+        let at = |k: usize| (b.get(i + k).copied().unwrap_or(0) & 0x3f) as u16;
+        if c < 0x80 {
+            units.push(c as u16);
+            i += 1;
+        } else if c & 0xe0 == 0xc0 {
+            units.push(((c & 0x1f) as u16) << 6 | at(1));
+            i += 2;
+        } else {
+            units.push(((c & 0x0f) as u16) << 12 | at(1) << 6 | at(2));
+            i += 3;
+        }
+    }
+    out.extend(char::decode_utf16(units).map(|r| r.unwrap_or(char::REPLACEMENT_CHARACTER)));
+}
+
+/// A string of the constant pool as text.
+pub(crate) fn mutf8(b: &[u8]) -> Cow<'_, str> {
+    match std::str::from_utf8(b) {
+        Ok(s) => Cow::Borrowed(s),
+        Err(_) => {
+            let mut s = String::new();
+            mutf8_push(b, &mut s);
+            Cow::Owned(s)
+        }
+    }
+}
+
+/// A position in the file, with big-endian reads that fail past the end.
+#[derive(Clone)]
+struct Cur<'a> {
+    d: &'a [u8],
+    p: usize,
+}
+
+impl<'a> Cur<'a> {
+    #[inline]
+    fn take(&mut self, n: usize) -> Res<&'a [u8]> {
+        let s = self.d.get(self.p..self.p.wrapping_add(n)).ok_or("class file: truncated")?;
+        self.p += n;
+        Ok(s)
+    }
+
+    #[inline]
+    fn u1(&mut self) -> Res<u8> {
+        Ok(self.take(1)?[0])
+    }
+
+    #[inline]
+    fn u2(&mut self) -> Res<u16> {
+        let b = self.take(2)?;
+        Ok(u16::from_be_bytes([b[0], b[1]]))
+    }
+
+    #[inline]
+    fn u4(&mut self) -> Res<u32> {
+        let b = self.take(4)?;
+        Ok(u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
+    }
+
+    /// The attributes that start here (a count, then for each a name, a length and that many
+    /// bytes), given to `f` as the name's constant and the bytes.
+    fn attributes(&mut self, mut f: impl FnMut(u16, &'a [u8]) -> Res<()>) -> Res<()> {
+        for _ in 0..self.u2()? {
+            let name = self.u2()?;
+            let len = self.u4()? as usize;
+            f(name, self.take(len)?)?;
+        }
+        Ok(())
+    }
+}
+
+/// A class file, with its constant pool indexed and its members passed over.
+pub(crate) struct ClassFile<'a> {
+    data: &'a [u8],
+    /// Where each constant's tag byte is; 0 for the slots that hold none.
+    pool: Vec<u32>,
+    pub access: u16,
+    this_class: u16,
+    super_class: u16,
+    /// Where the count of interfaces, of fields and of class attributes are.
+    interfaces: usize,
+    members: usize,
+    attributes: usize,
+}
+
+/// `@kotlin.Metadata` as written on a class: the kind (1 class, 2 file facade, 3 synthetic,
+/// 4 multi-file facade, 5 multi-file part), and the data, still as constant-pool strings.
+pub(crate) struct Meta<'a> {
+    pub kind: i32,
+    pub d1: Vec<&'a [u8]>,
+    pub d2: Vec<&'a [u8]>,
+}
+
+/// An entry of `InnerClasses`: a nested class the file mentions, by internal name, with the class
+/// it is declared in, its simple name (neither for a local or anonymous class) and its real flags.
+pub(crate) struct Inner<'a> {
+    pub name: &'a [u8],
+    pub outer: Option<&'a [u8]>,
+    pub simple: Option<&'a [u8]>,
+    pub access: u16,
+}
+
+/// What the attributes of the class itself say.
+#[derive(Default)]
+pub(crate) struct ClassAttrs<'a> {
+    pub meta: Option<Meta<'a>>,
+    pub signature: Option<&'a [u8]>,
+    pub inner: Vec<Inner<'a>>,
+    pub deprecated: bool,
+    pub sealed: bool,
+}
+
+/// What the attributes of a field or method say. Annotation attributes are kept as they are and
+/// read when the member's types are known.
+#[derive(Default)]
+struct MemberAttrs<'a> {
+    signature: Option<&'a [u8]>,
+    deprecated: bool,
+    constant: bool,
+    /// What a nullability annotation on the member says of its type or result.
+    null: Option<Null>,
+    /// `Runtime(In)VisibleParameterAnnotations`, `MethodParameters`, `Runtime(In)VisibleTypeAnnotations`.
+    param_annotations: [Option<&'a [u8]>; 2],
+    method_parameters: Option<&'a [u8]>,
+    type_annotations: [Option<&'a [u8]>; 2],
+}
+
+/// What an annotation says about nullability, by its simple name: every library has its own
+/// `Nullable` and `NonNull`, and the compiler knows them by a list this stands in for.
+fn nullness(descriptor: &[u8]) -> Option<Null> {
+    let name = descriptor.strip_suffix(b";")?;
+    let simple = &name[name.iter().rposition(|&c| c == b'/' || c == b'$').map_or(0, |i| i + 1)..];
+    match simple {
+        b"Nullable" | b"RecentlyNullable" | b"CheckForNull" | b"NullableDecl" | b"NullableType" => Some(Null::Nullable),
+        b"NonNull" | b"NotNull" | b"Nonnull" | b"RecentlyNonNull" | b"NonNullDecl" => Some(Null::NotNull),
+        _ => None,
+    }
+}
+
+impl<'a> ClassFile<'a> {
+    pub(crate) fn parse(data: &'a [u8]) -> Res<ClassFile<'a>> {
+        let mut c = Cur { d: data, p: 0 };
+        if c.u4()? != 0xCAFE_BABE {
+            return Err("class file: bad magic");
+        }
+        c.take(4)?;
+        let count = c.u2()? as usize;
+        let mut pool = vec![0u32; count.max(1)];
+        let mut i = 1;
+        while i < count {
+            pool[i] = c.p as u32;
+            let skip = match c.u1()? {
+                1 => c.u2()? as usize,
+                3 | 4 | 9 | 10 | 11 | 12 | 17 | 18 => 4,
+                // Long and Double take two slots.
+                5 | 6 => {
+                    i += 1;
+                    8
+                }
+                7 | 8 | 16 | 19 | 20 => 2,
+                15 => 3,
+                _ => return Err("class file: unknown constant"),
+            };
+            c.take(skip)?;
+            i += 1;
+        }
+        let access = c.u2()?;
+        let this_class = c.u2()?;
+        let super_class = c.u2()?;
+        let interfaces = c.p;
+        let n = c.u2()? as usize;
+        c.take(2 * n)?;
+        let members = c.p;
+        // Fields, then methods: pass over both; only a class Kotlin did not compile needs them.
+        for _ in 0..2 {
+            for _ in 0..c.u2()? {
+                c.take(6)?;
+                c.attributes(|_, _| Ok(()))?;
+            }
+        }
+        Ok(ClassFile { data, pool, access, this_class, super_class, interfaces, members, attributes: c.p })
+    }
+
+    fn constant(&self, index: u16, tag: u8) -> Res<Cur<'a>> {
+        let at = *self.pool.get(index as usize).ok_or("class file: constant index out of range")? as usize;
+        if at == 0 || self.data[at] != tag {
+            return Err("class file: constant of the wrong kind");
+        }
+        Ok(Cur { d: self.data, p: at + 1 })
+    }
+
+    /// The bytes of a `CONSTANT_Utf8`.
+    fn utf8(&self, index: u16) -> Res<&'a [u8]> {
+        let mut c = self.constant(index, 1)?;
+        let len = c.u2()? as usize;
+        c.take(len)
+    }
+
+    /// The internal name a `CONSTANT_Class` holds.
+    fn class_name(&self, index: u16) -> Res<&'a [u8]> {
+        self.utf8(self.constant(index, 7)?.u2()?)
+    }
+
+    fn int(&self, index: u16) -> Res<i32> {
+        Ok(self.constant(index, 3)?.u4()? as i32)
+    }
+
+    /// The class's internal name: `java/util/Map$Entry`.
+    pub(crate) fn name(&self) -> Res<&'a [u8]> {
+        self.class_name(self.this_class)
+    }
+
+    /// Passes over an annotation's element-value pairs, or with `meta` reads them as those of
+    /// `@kotlin.Metadata`.
+    fn annotation_values(&self, c: &mut Cur<'a>, mut meta: Option<&mut Meta<'a>>) -> Res<()> {
+        for _ in 0..c.u2()? {
+            let name = c.u2()?;
+            let Some(m) = meta.as_deref_mut() else {
+                self.skip_value(c, 0)?;
+                continue;
+            };
+            match self.utf8(name)? {
+                b"k" if c.d.get(c.p) == Some(&b'I') => {
+                    c.p += 1;
+                    m.kind = self.int(c.u2()?)?;
+                }
+                which @ (b"d1" | b"d2") if c.d.get(c.p) == Some(&b'[') => {
+                    c.p += 1;
+                    let list = if which == b"d1" { &mut m.d1 } else { &mut m.d2 };
+                    for _ in 0..c.u2()? {
+                        if c.u1()? != b's' {
+                            return Err("class file: kotlin.Metadata data is not strings");
+                        }
+                        list.push(self.utf8(c.u2()?)?);
+                    }
+                }
+                _ => self.skip_value(c, 0)?,
+            }
+        }
+        Ok(())
+    }
+
+    /// Passes over one `element_value`.
+    fn skip_value(&self, c: &mut Cur<'a>, depth: u32) -> Res<()> {
+        if depth > 32 {
+            return Err("class file: annotation nested too deep");
+        }
+        match c.u1()? {
+            b'B' | b'C' | b'D' | b'F' | b'I' | b'J' | b'S' | b'Z' | b's' | b'c' => c.take(2).map(|_| ()),
+            b'e' => c.take(4).map(|_| ()),
+            b'@' => {
+                c.take(2)?;
+                for _ in 0..c.u2()? {
+                    c.take(2)?;
+                    self.skip_value(c, depth + 1)?;
+                }
+                Ok(())
+            }
+            b'[' => {
+                for _ in 0..c.u2()? {
+                    self.skip_value(c, depth + 1)?;
+                }
+                Ok(())
+            }
+            _ => Err("class file: unknown annotation value"),
+        }
+    }
+
+    /// The annotations that start at `c` (a count, then each): what they say about nullability,
+    /// and whether one is `@Deprecated`.
+    fn annotations(&self, c: &mut Cur<'a>, null: &mut Option<Null>, deprecated: &mut bool) -> Res<()> {
+        for _ in 0..c.u2()? {
+            let ty = self.utf8(c.u2()?)?;
+            if ty == b"Ljava/lang/Deprecated;" {
+                *deprecated = true;
+            } else if null.is_none() {
+                *null = nullness(ty);
+            }
+            self.annotation_values(c, None)?;
+        }
+        Ok(())
+    }
+
+    /// The attributes of the class itself.
+    pub(crate) fn class_attrs(&self) -> Res<ClassAttrs<'a>> {
+        let mut out = ClassAttrs::default();
+        let mut c = Cur { d: self.data, p: self.attributes };
+        c.attributes(|name, body| {
+            let mut b = Cur { d: body, p: 0 };
+            match self.utf8(name)? {
+                b"Signature" => out.signature = Some(self.utf8(b.u2()?)?),
+                b"Deprecated" => out.deprecated = true,
+                b"PermittedSubclasses" => out.sealed = true,
+                b"InnerClasses" => {
+                    for _ in 0..b.u2()? {
+                        let (inner, outer, simple, access) = (b.u2()?, b.u2()?, b.u2()?, b.u2()?);
+                        out.inner.push(Inner {
+                            name: self.class_name(inner)?,
+                            outer: if outer == 0 { None } else { Some(self.class_name(outer)?) },
+                            simple: if simple == 0 { None } else { Some(self.utf8(simple)?) },
+                            access,
+                        });
+                    }
+                }
+                b"RuntimeVisibleAnnotations" => {
+                    for _ in 0..b.u2()? {
+                        let ty = self.utf8(b.u2()?)?;
+                        if ty == b"Lkotlin/Metadata;" {
+                            let mut meta = Meta { kind: 1, d1: Vec::new(), d2: Vec::new() };
+                            self.annotation_values(&mut b, Some(&mut meta))?;
+                            out.meta = Some(meta);
+                        } else {
+                            out.deprecated |= ty == b"Ljava/lang/Deprecated;";
+                            self.annotation_values(&mut b, None)?;
+                        }
+                    }
+                }
+                _ => {}
+            }
+            Ok(())
+        })?;
+        Ok(out)
+    }
+
+    /// The fields (`methods` false) or methods as `(access, name, descriptor, attributes)`.
+    fn members(&self, methods: bool, mut f: impl FnMut(u16, &'a [u8], &'a [u8], MemberAttrs<'a>) -> Res<()>) -> Res<()> {
+        let mut c = Cur { d: self.data, p: self.members };
+        for pass in 0..2 {
+            for _ in 0..c.u2()? {
+                let (access, name, desc) = (c.u2()?, c.u2()?, c.u2()?);
+                if (pass == 1) != methods {
+                    c.attributes(|_, _| Ok(()))?;
+                    continue;
+                }
+                let mut a = MemberAttrs::default();
+                c.attributes(|name, body| {
+                    let mut b = Cur { d: body, p: 0 };
+                    match self.utf8(name)? {
+                        b"Signature" => a.signature = Some(self.utf8(b.u2()?)?),
+                        b"Deprecated" => a.deprecated = true,
+                        b"ConstantValue" => a.constant = true,
+                        b"RuntimeVisibleAnnotations" | b"RuntimeInvisibleAnnotations" => {
+                            self.annotations(&mut b, &mut a.null, &mut a.deprecated)?
+                        }
+                        b"RuntimeVisibleParameterAnnotations" => a.param_annotations[0] = Some(body),
+                        b"RuntimeInvisibleParameterAnnotations" => a.param_annotations[1] = Some(body),
+                        b"MethodParameters" => a.method_parameters = Some(body),
+                        b"RuntimeVisibleTypeAnnotations" => a.type_annotations[0] = Some(body),
+                        b"RuntimeInvisibleTypeAnnotations" => a.type_annotations[1] = Some(body),
+                        _ => {}
+                    }
+                    Ok(())
+                })?;
+                f(access, self.utf8(name)?, self.utf8(desc)?, a)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// What type annotations (`@Nullable String` where `Nullable` is `TYPE_USE`, as JSpecify's)
+    /// say: `on` is given the target (0x13 a field's type, 0x14 a method's result, 0x16 a
+    /// parameter's type, with its index) and the nullability, for annotations on the type itself
+    /// (not on a type argument or an array's element).
+    fn type_annotations(&self, body: &'a [u8], mut on: impl FnMut(u8, usize, Null)) -> Res<()> {
+        let mut c = Cur { d: body, p: 0 };
+        for _ in 0..c.u2()? {
+            let target = c.u1()?;
+            let mut index = 0;
+            match target {
+                0x00 | 0x01 => drop(c.u1()?),
+                0x10 | 0x17 => drop(c.u2()?),
+                0x11 | 0x12 => drop(c.u2()?),
+                0x13..=0x15 => {}
+                0x16 => index = c.u1()? as usize,
+                _ => return Err("class file: unknown type annotation target"),
+            }
+            // The path into the type: empty for the type itself; steps of kind 1 go into a
+            // nested class type (`Outer.@A Inner`), which is still the type as a whole here.
+            let mut whole = true;
+            for _ in 0..c.u1()? {
+                whole &= c.u1()? == 1;
+                c.u1()?;
+            }
+            let ty = self.utf8(c.u2()?)?;
+            self.annotation_values(&mut c, None)?;
+            if let (true, Some(null)) = (whole, nullness(ty)) {
+                on(target, index, null);
+            }
+        }
+        Ok(())
+    }
+
+    /// The methods with the `Deprecated` attribute, as name and descriptor. The Kotlin compiler
+    /// puts it on what is `@Deprecated` (on a deprecated property's accessors).
+    pub(crate) fn deprecated_methods(&self) -> Res<Vec<(&'a [u8], &'a [u8])>> {
+        let mut out = Vec::new();
+        let mut c = Cur { d: self.data, p: self.members };
+        for pass in 0..2 {
+            for _ in 0..c.u2()? {
+                let (_, name, desc) = (c.u2()?, c.u2()?, c.u2()?);
+                let mut deprecated = false;
+                c.attributes(|attribute, _| {
+                    deprecated |= pass == 1 && self.utf8(attribute)? == b"Deprecated";
+                    Ok(())
+                })?;
+                if deprecated {
+                    out.push((self.utf8(name)?, self.utf8(desc)?));
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Every field and method as the file has it, for checking against `javap`.
+    pub(crate) fn raw_members(&self) -> Res<Vec<RawMember>> {
+        let mut out = Vec::new();
+        for method in [false, true] {
+            self.members(method, |access, name, desc, _| {
+                let kept = access & ACC_SYNTHETIC == 0 && !(method && (access & ACC_BRIDGE != 0 || name == b"<clinit>"));
+                out.push(RawMember { name: mutf8(name).into(), descriptor: mutf8(desc).into(), access, method, kept });
+                Ok(())
+            })?;
+        }
+        Ok(out)
+    }
+
+    /// The class as Kotlin sees a Java class. `exists` says whether a class is on the classpath
+    /// (see `JavaNames`).
+    pub(crate) fn java_class(&self, attrs: &ClassAttrs<'a>, exists: &dyn Fn(&[u8]) -> bool) -> Res<Class> {
+        let names = JavaNames { inner: &attrs.inner, exists };
+        let internal = self.name()?;
+        let mut fq = String::new();
+        names.dotted(internal, &mut fq);
+        // A nested class's own flags are in its `InnerClasses` entry (`protected`, `static`).
+        let own = attrs.inner.iter().find(|e| e.name == internal);
+        let access = own.map_or(self.access, |e| e.access | (self.access & (ACC_INTERFACE | ACC_ABSTRACT | ACC_ANNOTATION | ACC_ENUM)));
+        let is_interface = access & ACC_INTERFACE != 0;
+        let is_enum = access & ACC_ENUM != 0;
+        // A member class that is not static has an instance of its outer class.
+        let is_inner = own.is_some_and(|e| e.outer.is_some() && e.access & ACC_STATIC == 0) && !is_interface;
+        let kind = if access & ACC_ANNOTATION != 0 {
+            ClassKind::AnnotationClass
+        } else if is_interface {
+            ClassKind::Interface
+        } else if is_enum {
+            ClassKind::EnumClass
+        } else {
+            ClassKind::Class
+        };
+
+        let from_signature = match attrs.signature {
+            Some(s) => Sig::new(s, &names).class_sig().ok(),
+            None => None,
+        };
+        let (type_params, mut supertypes) = match from_signature {
+            Some(found) => found,
+            None => {
+                // No signature (or one that cannot be read): the erased supertypes.
+                let mut supers = Vec::new();
+                let mut c = Cur { d: self.data, p: self.interfaces };
+                let plain = |name: &[u8]| Ty::Class {
+                    fq: names.kotlin_fq(name).into(),
+                    args: Vec::new(),
+                    null: Null::Platform,
+                    ext_fn: false,
+                    suspend_fn: false,
+                };
+                if self.super_class != 0 {
+                    supers.push(plain(self.class_name(self.super_class)?));
+                }
+                for _ in 0..c.u2()? {
+                    supers.push(plain(self.class_name(c.u2()?)?));
+                }
+                (Vec::new(), supers)
+            }
+        };
+        // An interface's superclass is `Object` in the file; in Kotlin it has only its
+        // superinterfaces, or `Any` when it has none.
+        if is_interface && supertypes.len() > 1 {
+            supertypes.remove(0);
+        }
+        for s in &mut supertypes {
+            if let Ty::Class { null, .. } = s {
+                *null = Null::NotNull;
+            }
+        }
+        let owner = Ty::Class {
+            fq: fq.as_str().into(),
+            args: type_params
+                .iter()
+                .map(|p| TyArg { variance: Variance::Inv, ty: Ty::Param { name: p.name.clone().into(), null: Null::NotNull } })
+                .collect(),
+            null: Null::NotNull,
+            ext_fn: false,
+            suspend_fn: false,
+        };
+
+        let mut members = Vec::new();
+        let mut enum_entries = Vec::new();
+        self.members(false, |access, name, desc, a| {
+            if access & ACC_SYNTHETIC != 0 {
+                return Ok(());
+            }
+            if access & ACC_ENUM != 0 {
+                enum_entries.push(mutf8(name).into());
+                return Ok(());
+            }
+            let mut ty = match a.signature.map(|s| Sig::new(s, &names).ty()) {
+                Some(Ok(ty)) => ty,
+                _ => Sig::new(desc, &names).ty()?,
+            };
+            let mut null = a.null;
+            for body in a.type_annotations.into_iter().flatten() {
+                self.type_annotations(body, |target, _, n| {
+                    if target == 0x13 {
+                        null.get_or_insert(n);
+                    }
+                })?;
+            }
+            apply_null(&mut ty, null);
+            let mut flags = member_visibility(access);
+            flags |= if access & ACC_FINAL != 0 { cf::FINAL } else { cf::VAR };
+            if access & ACC_STATIC != 0 {
+                flags |= cf::STATIC;
+                if access & ACC_FINAL != 0 && a.constant {
+                    flags |= cf::CONST;
+                }
+            }
+            if a.deprecated {
+                flags |= cf::DEPRECATED;
+            }
+            members.push(Callable {
+                name: mutf8(name).into(),
+                kind: CallableKind::JavaField,
+                receiver: None,
+                params: Vec::new(),
+                ret: ty,
+                type_params: Vec::new(),
+                flags,
+            });
+            Ok(())
+        })?;
+        self.members(true, |access, name, desc, a| {
+            if access & (ACC_SYNTHETIC | ACC_BRIDGE) != 0 || name == b"<clinit>" {
+                return Ok(());
+            }
+            let is_ctor = name == b"<init>";
+            let in_descriptor = count_params(desc);
+            let (sig, parsed) = match a.signature.map(|s| (s, Sig::new(s, &names).method_sig())) {
+                Some((s, Ok(parsed))) => (s, parsed),
+                _ => (desc, Sig::new(desc, &names).method_sig()?),
+            };
+            let (type_params, mut sig_params, mut ret) = parsed;
+            // `MethodParameters`: a name and flags for each parameter of the descriptor.
+            let mut declared: Vec<(u16, u16)> = Vec::new();
+            if let Some(body) = a.method_parameters {
+                let mut c = Cur { d: body, p: 0 };
+                for _ in 0..c.u1()? {
+                    declared.push((c.u2()?, c.u2()?));
+                }
+            }
+            // A constructor's descriptor may start with parameters the source does not have: the
+            // outer instance of an inner class's, the name and ordinal of an enum's. A generic
+            // signature leaves them out; otherwise they are dropped here. (Only a constructor's:
+            // the parameter of an enum's `valueOf` is marked as implicit too, and is real.)
+            if is_ctor && sig_params.len() == in_descriptor {
+                let lead = if declared.len() == in_descriptor {
+                    declared.iter().take_while(|(_, flags)| flags & (ACC_SYNTHETIC | ACC_MANDATED) != 0).count()
+                } else if is_inner {
+                    1
+                } else if is_enum && desc.starts_with(b"(Ljava/lang/String;I") {
+                    2
+                } else {
+                    0
+                };
+                sig_params.drain(..lead.min(in_descriptor));
+            }
+            let count = sig_params.len();
+            let lead = in_descriptor.saturating_sub(count);
+            let vararg = access & ACC_VARARGS != 0 && sig_params.last().is_some_and(|p| sig.get(p.at) == Some(&b'['));
+            let mut params = Vec::with_capacity(count);
+            for (i, p) in sig_params.into_iter().enumerate() {
+                let name = match declared.get(if declared.len() == count { i } else { lead + i }) {
+                    Some(&(name, _)) if name != 0 && (declared.len() == count || declared.len() == in_descriptor) => {
+                        mutf8(self.utf8(name)?).into()
+                    }
+                    _ => format!("p{i}").into(),
+                };
+                let is_vararg = vararg && i + 1 == count;
+                // A vararg parameter is its element type: read the type again without the `[`.
+                let ty = if is_vararg { Sig::at(sig, p.at + 1, &names).ty()? } else { p.ty };
+                params.push(Param { name, ty, has_default: false, vararg: is_vararg });
+            }
+            // Nullability of parameters: annotations on the parameter, one list per parameter.
+            // Compilers disagree on whether the leading synthetic parameters have a list.
+            for body in a.param_annotations.into_iter().flatten() {
+                let mut c = Cur { d: body, p: 0 };
+                let lists = c.u1()? as usize;
+                for at in 0..lists {
+                    let (mut null, mut deprecated) = (None, false);
+                    self.annotations(&mut c, &mut null, &mut deprecated)?;
+                    let param = (at + count).checked_sub(lists).and_then(|i| params.get_mut(i));
+                    if let Some(p) = param.filter(|p| !p.vararg) {
+                        apply_null(&mut p.ty, null);
+                    }
+                }
+            }
+            let mut ret_null = a.null;
+            for body in a.type_annotations.into_iter().flatten() {
+                self.type_annotations(body, |target, index, n| match target {
+                    0x14 => drop(ret_null.get_or_insert(n)),
+                    0x16 => {
+                        if let Some(p) = params.get_mut(index).filter(|p| !p.vararg) {
+                            apply_null(&mut p.ty, Some(n));
+                        }
+                    }
+                    _ => {}
+                })?;
+            }
+            if is_ctor {
+                ret = owner.clone();
+            } else {
+                apply_null(&mut ret, ret_null);
+            }
+            let mut flags = member_visibility(access);
+            flags |= if access & ACC_ABSTRACT != 0 {
+                cf::ABSTRACT
+            } else if is_ctor || access & (ACC_FINAL | ACC_STATIC | ACC_PRIVATE) != 0 {
+                cf::FINAL
+            } else {
+                cf::OPEN
+            };
+            if access & ACC_STATIC != 0 {
+                flags |= cf::STATIC;
+            }
+            if a.deprecated {
+                flags |= cf::DEPRECATED;
+            }
+            members.push(Callable {
+                name: mutf8(name).into(),
+                kind: if is_ctor { CallableKind::Ctor } else { CallableKind::Fun },
+                receiver: None,
+                params,
+                ret,
+                type_params,
+                flags,
+            });
+            Ok(())
+        })?;
+
+        let mut flags = member_visibility(access);
+        flags |= if attrs.sealed {
+            kf::SEALED
+        } else if access & ACC_ABSTRACT != 0 {
+            kf::ABSTRACT
+        } else if access & ACC_FINAL != 0 {
+            kf::FINAL
+        } else {
+            kf::OPEN
+        };
+        if is_inner {
+            flags |= kf::INNER;
+        }
+        if attrs.deprecated {
+            flags |= kf::DEPRECATED;
+        }
+        let nested = attrs
+            .inner
+            .iter()
+            .filter(|e| e.outer == Some(internal) && e.access & ACC_SYNTHETIC == 0)
+            .filter_map(|e| e.simple.map(|s| mutf8(s).into()))
+            .collect();
+        Ok(Class {
+            fq: fq.into(),
+            kind,
+            origin: Origin::Java,
+            type_params,
+            supertypes,
+            members,
+            nested,
+            companion: None,
+            enum_entries,
+            flags,
+        })
+    }
+}
+
+/// `public`, `protected`, `private` or none (package-private) as a flag of ours; the values are
+/// the same in `class_flags` and `callable_flags`.
+fn member_visibility(access: u16) -> u32 {
+    if access & ACC_PUBLIC != 0 {
+        cf::PUBLIC
+    } else if access & ACC_PROTECTED != 0 {
+        cf::PROTECTED
+    } else if access & ACC_PRIVATE != 0 {
+        cf::PRIVATE
+    } else {
+        cf::PACKAGE_PRIVATE
+    }
+}
+
+/// Gives a type from Java the nullability an annotation states. A primitive stays not-null.
+fn apply_null(ty: &mut Ty, null: Option<Null>) {
+    let Some(n) = null else { return };
+    match ty {
+        Ty::Class { null, .. } | Ty::Param { null, .. } if *null == Null::Platform => *null = n,
+        _ => {}
+    }
+}
