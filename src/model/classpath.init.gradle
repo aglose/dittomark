@@ -36,7 +36,8 @@ allprojects { p ->
 
             // A copy: resolving a configuration may add configurations.
             def wanted = new ArrayList(p.configurations).findAll { c ->
-                c.name.endsWith("CompileClasspath") && c.canBeResolved && !c.name.toLowerCase().contains("metadata") &&
+                // `compileClasspath` is a JVM project's main one; the rest are prefixed.
+                (c.name == "compileClasspath" || c.name.endsWith("CompileClasspath")) && c.canBeResolved && !c.name.toLowerCase().contains("metadata") &&
                     // Kotlin Multiplatform's other targets compile against klibs, not jars.
                     !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"])
             }.sort { it.name }

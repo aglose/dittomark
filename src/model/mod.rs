@@ -29,7 +29,7 @@ pub mod key;
 
 use crate::config::Config;
 use std::cmp::Ordering;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 /// The model file, relative to the project root.
@@ -265,9 +265,8 @@ pub fn apply(cfg: &mut Config) {
     }
     let mut classpath = model.union_classpath();
     let all = classpath.len();
-    // One `stat` for each directory entry, not for each classpath that names it.
-    let mut there: HashMap<PathBuf, bool> = HashMap::new();
-    classpath.retain(|p| *there.entry(p.clone()).or_insert_with(|| p.is_file()));
+    // Gradle cleans its caches: a library of the model may since have gone.
+    classpath.retain(|p| p.is_file());
     let gone = all - classpath.len();
     let mut notes = Vec::new();
     if gone > 0 {
