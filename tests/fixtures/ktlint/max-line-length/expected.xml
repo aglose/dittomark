@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+        <error line="5" column="30" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="8" column="1" severity="error" message="a block comment may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="8" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="15" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="16" column="41" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="18" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="18" column="7" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="18" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="19" column="1" severity="error" message="Unexpected indentation (6) (should be 4)" source="standard:indent" />
+        <error line="19" column="7" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="19" column="12" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="19" column="13" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="19" column="13" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="19" column="13" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="19" column="17" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="19" column="17" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="19" column="37" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="19" column="41" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="19" column="50" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="25" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="27" column="12" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="29" column="59" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="32" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="33" column="8" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="33" column="41" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="36" column="34" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="36" column="37" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="36" column="40" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="36" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="36" column="41" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="38" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="38" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="38" column="51" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="40" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="41" column="41" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="45" column="17" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="45" column="40" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="45" column="41" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="45" column="44" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="45" column="48" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="46" column="6" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="46" column="7" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="47" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="51" column="22" severity="error" message="A block comment may not be followed by any other element on that same line" source="standard:comment-wrapping" />
+        <error line="51" column="33" severity="error" message="Missing newline after &quot;=&quot;" source="standard:property-wrapping" />
+        <error line="53" column="16" severity="error" message="A block comment after any other element on the same line must be separated by a new line" source="standard:comment-wrapping" />
+        <error line="53" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="57" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="59" column="18" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="59" column="38" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="59" column="41" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="59" column="45" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="59" column="49" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="61" column="11" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="61" column="44" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="62" column="18" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="62" column="41" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="62" column="45" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="62" column="49" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="64" column="12" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="64" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="64" column="43" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="64" column="47" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="64" column="49" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
+    </file>
+    <file name="Invalid.kt">
+        <error line="1" column="11" severity="error" message="Not a valid Kotlin file (1:11 Package name must be a &apos;.&apos;-separated identifier list)" source="" />
+    </file>
+</checkstyle>

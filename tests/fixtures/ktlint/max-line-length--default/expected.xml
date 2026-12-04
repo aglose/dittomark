@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="A.kt">
+        <error line="1" column="142" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+        <error line="2" column="141" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+        <error line="4" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="5" column="139" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+    </file>
+    <file name="B.kt">
+        <error line="2" column="141" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+    </file>
+    <file name="C.kt">
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="141" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+        <error line="4" column="159" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="6" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="6" column="12" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="8" column="141" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+        <error line="8" column="157" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="9" column="8" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="9" column="141" severity="error" message="Exceeded max line length (140)" source="standard:max-line-length" />
+    </file>
+</checkstyle>
