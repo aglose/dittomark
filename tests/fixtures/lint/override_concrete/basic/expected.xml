@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class Neither : NotificationListenerService()"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="9"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationRemoved(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class OnlyPosted : NotificationListenerService() {"
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="16"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class OnlyRemoved : NotificationListenerService() {"
+        errorLine2="      ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="20"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class WrongSignature : NotificationListenerService() {"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="24"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationRemoved(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class FromBaseMissing : AbstractBase()"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="37"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 19"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class Annotated19 : NotificationListenerService()"
+        errorLine2="      ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="43"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 20"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class Target20 : NotificationListenerService()"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="46"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class Qualified : android.service.notification.NotificationListenerService()"
+        errorLine2="      ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="56"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="object Obj : NotificationListenerService()"
+        errorLine2="       ~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="58"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="val anon = object : NotificationListenerService() {}"
+        errorLine2="           ~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="60"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationPosted(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 19"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class TwoAnnotations : NotificationListenerService()"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="70"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OverrideAbstract"
+        severity="Error"
+        message="Must override `android.service.notification.NotificationListenerService.onNotificationRemoved(android.service.notification.StatusBarNotification)`: Method was abstract until 21, and your `minSdkVersion` is 18"
+        category="Correctness"
+        priority="6"
+        summary="Not overriding abstract methods on older platforms"
+        explanation="To improve the usability of some APIs, some methods that used to be `abstract` have been made concrete by adding default implementations. This means that when compiling with new versions of the SDK, your code does not have to override these methods.&#xA;&#xA;However, if your code is also targeting older versions of the platform where these methods were still `abstract`, the code will crash. You must override all methods that used to be abstract in any versions targeted by your application&apos;s `minSdkVersion`."
+        errorLine1="class SuspendIt : NotificationListenerService() {"
+        errorLine2="      ~~~~~~~~~">
+        <location
+            file="src/app/pkg/Listeners.kt"
+            line="79"
+            column="7"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,1 @@
+# expected.xml: lint 9.6 with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar. shadowed: the project declares a trim(…) and an isWhitespace extension of its own.
