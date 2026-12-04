@@ -42,7 +42,7 @@
 //!   lists the detector twice among the binary-resource scanners (the XML scanners go through a
 //!   set): a non-XML file without a default is reported twice when both hold.
 //!
-//! What lint knows from the build and lintel does not: the variant's `resourceConfigurations`
+//! What lint knows from the build and dittomark does not: the variant's `resourceConfigurations`
 //! (lint then only asks for those languages), and which source sets belong to the variant it
 //! analyses (here every `res` folder of a module's non-test source sets is taken together).
 
@@ -95,10 +95,10 @@ pub static UNTRANSLATABLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXTRA_TRANSLATION, &MISSING_TRANSLATION, &MISSING_DEFAULT_RESOURCE, &UNTRANSLATABLE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
-/// The resource folder types the detector visits: all of them (lintel's `Other` is a folder lint
+/// The resource folder types the detector visits: all of them (dittomark's `Other` is a folder lint
 /// does not take for a resource folder).
 static KINDS: &[XmlKind] = &[
     XmlKind::Layout,

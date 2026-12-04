@@ -12,7 +12,7 @@
 //!
 //! lint looks at calls UAST resolves to a constructor. Kotlin does not say `new`: `Foo()` is a
 //! constructor or a function, and only resolving tells (Compose's `Color(…)` and `Path()` are
-//! functions named like classes). lintel takes a call for a constructor where that is certain from
+//! functions named like classes). dittomark takes a call for a constructor where that is certain from
 //! the source: a class imported by name from `android.*`, `java.*` or `javax.*` (Java packages
 //! have no functions), the same written fully qualified, `SparseArray` where it refers to
 //! `android.util.SparseArray`, and the built-in classes `IntArray` (and the other primitive
@@ -43,7 +43,7 @@
 //!   lazily initialized.
 //!
 //! Because the flag outlives its method, what matters is the order in which UAST visits a file's
-//! methods, which is not source order. lintel replays it, as measured with lint 9.6:
+//! methods, which is not source order. dittomark replays it, as measured with lint 9.6:
 //!
 //! - the file facade (top-level functions and properties) comes first, then the classes in source
 //!   order;
@@ -61,7 +61,7 @@
 //! - an `internal` member's JVM name is mangled, a `@JvmName` renames it, `suspend` adds a
 //!   parameter.
 //!
-//! Where lintel cannot tell what lint's flag holds (a type alias in a parameter, an `internal`
+//! Where dittomark cannot tell what lint's flag holds (a type alias in a parameter, an `internal`
 //! member, `@JvmName`, companion properties next to object literals, …) it does not report.
 //!
 //! The quirks reproduced: a `canvas.getClipBounds()` in a property of a class that comes after a
@@ -73,11 +73,11 @@
 //! operand, `this.x`, or `::x.isInitialized`). Only the nearest `if` counts, the call may be in
 //! its `else`, and the right operand of `?:` is behind a synthetic `if` of UAST's own (so never
 //! lazy). An assignment to `a.b` counts only if `b` resolves to a Java field: where that decides,
-//! lintel does not report.
+//! dittomark does not report.
 //!
 //! `getClipBounds()` without a receiver and `x.clipBounds` (a Java getter seen as a property) are
 //! reported by lint when they resolve to a member of the enclosing class / to a Java getter; that
-//! takes resolving, so lintel reports neither (gap).
+//! takes resolving, so dittomark reports neither (gap).
 
 use crate::rules::prelude::*;
 
@@ -115,7 +115,7 @@ pub static USE_VALUE_OF: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DRAW_ALLOCATION, &USE_SPARSE_ARRAYS, &USE_VALUE_OF];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const ALLOC_MSG: &str = "Avoid object allocations during draw/layout operations (preallocate and reuse instead)";
@@ -127,7 +127,7 @@ const BLOCKED: [&[u8]; 4] = [b"onDraw", b"onMeasure", b"onLayout", b"layout"];
 /// `android.graphics.BitmapFactory`'s methods whose names start with `decode`.
 const DECODE: [&[u8]; 6] = [b"decodeByteArray", b"decodeFile", b"decodeFileDescriptor", b"decodeResource", b"decodeResourceStream", b"decodeStream"];
 
-/// What lintel knows of a yes/no of lint's.
+/// What dittomark knows of a yes/no of lint's.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Flag {
     No,

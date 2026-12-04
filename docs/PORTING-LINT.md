@@ -1,17 +1,17 @@
-# Porting an Android lint detector to lintel
+# Porting an Android lint detector to dittomark
 
-A lintel check reports what the lint issue of the same id reports: the same findings, on the same
-lines and columns, with the same messages. A port is done when `lintel parity` says so against the
+A dittomark check reports what the lint issue of the same id reports: the same findings, on the same
+lines and columns, with the same messages. A port is done when `dittomark parity` says so against the
 output of lint itself.
 
 Read `docs/PORTING.md` first for the Kotlin tree; this page is what is different for lint.
 
-## What lintel can and cannot know
+## What dittomark can and cannot know
 
-lintel reads source files: Kotlin, resource XML, manifests, Gradle Kotlin scripts. It has no
+dittomark reads source files: Kotlin, resource XML, manifests, Gradle Kotlin scripts. It has no
 compiler, no classpath and no bytecode. So, per issue of the detector you are porting:
 
-- **XML, resources, manifest**: port it. Everything lint reads there, lintel reads.
+- **XML, resources, manifest**: port it. Everything lint reads there, dittomark reads.
 - **Kotlin, decided by syntax and names**: port it. Where lint resolves a call or a type to check
   *which* `Log`, `Toast` or `remember` it is, go by the file's imports: `refers_to(f, b"Log",
   "android.util.Log")` is true when the file imports that class (by name, alias or `*`) or is in
@@ -23,7 +23,7 @@ compiler, no classpath and no bytecode. So, per issue of the detector you are po
   with one line saying what it needs: `("NewApi", "needs the API database and resolved calls")`.
   A check that guesses is worse than one that is absent, because its findings fail builds.
 - **Class files, images' pixels, the network, the Play SDK index**: `UNPORTED`, with the reason.
-- Java sources: lintel does not parse Java. Port the check for Kotlin and say so in the notes.
+- Java sources: dittomark does not parse Java. Port the check for Kotlin and say so in the notes.
 
 A detector often mixes these. Port the issues that can be ported and list the rest.
 
@@ -64,7 +64,7 @@ In `configure(&mut self, cfg: &RuleConfig)`, once before any file:
     cfg.values_with_reason(key, default)   detekt's valuesWithReason: [(value, Option<reason>)]
 
 The SDK levels come from `--min-sdk` / `--target-sdk` (or `[lint] min-sdk` / `target-sdk` in
-`lintel.toml`), else from the root `AndroidManifest.xml`'s `<uses-sdk>` (lint's command-line
+`dittomark.toml`), else from the root `AndroidManifest.xml`'s `<uses-sdk>` (lint's command-line
 layout). Per module, `p.module_info(file)` has the Gradle build's literal levels (below).
 
 While files go by, `out.is_enabled(&ISSUE)` answers the same on the `Sink`, and in `finish` on the
@@ -85,7 +85,7 @@ has no `line`, and is suppressed only by configuration (as in lint).
 
 ### Hooks
 
-| lint | lintel |
+| lint | dittomark |
 | --- | --- |
 | `XmlScanner.appliesTo(folderType)` | `xml_kinds()` → `&[XmlKind::Layout, …]`, `ALL_RESOURCES`, `ALL_XML`, or `&[XmlKind::Manifest]` |
 | `getApplicableElements()` + `visitElement` | `elements()` → names, or `ALL`; `element(f, e, out)` |
@@ -150,7 +150,7 @@ file read by a byte order mark keeps a UTF-8 one at the start, which positions d
 
 Where lint reports:
 
-| lint location | lintel |
+| lint location | dittomark |
 | --- | --- |
 | `context.getLocation(element)` | `out.report_elem(&ISSUE, f, e, msg)`: the `<` |
 | `getElementLocation(element)` / `context.getElementLocation(element)`, and `getLocation(element)` called on a `Context` that is not an `XmlContext` (in `afterCheckFile`) | `out.report_element(&ISSUE, f, e, msg)` (`f.element_location(e)`): the `<` if the whole element, end tag included, is on one line, else its name |
@@ -166,7 +166,7 @@ Where lint reports:
 
 Columns are UTF-16 units (an emoji is two); a byte order mark is not counted; `\r\n` files number
 like `\n` files. In a file with lone `\r` line ends, lint's DOM positions (elements, attributes,
-text) count `\r` as a line end and its offset-based ones do not; lintel follows the offset-based ones.
+text) count `\r` as a line end and its offset-based ones do not; dittomark follows the offset-based ones.
 
 Check the column in the oracle; when it differs, the location kind is the usual reason.
 
@@ -212,7 +212,7 @@ As in `docs/PORTING.md`, plus, for what lint gets from resolving:
 alias) first, then the file's own package, then star imports, then the default imports; for a type,
 the compiler's built-in classifiers (`Any`, `String`, `List`, `IntRange`, `Target`, …) come before
 star imports. An aliased import (`import a.Foo as Bar`) hides `Foo` from every scope but explicit
-imports: in that file `Foo` is not `a.Foo`. lintel cannot see what other packages declare, so a star
+imports: in that file `Foo` is not `a.Foo`. dittomark cannot see what other packages declare, so a star
 import of another package is taken not to declare the name.
 
 Typical translations: `visitMethodCall` on `android.util.Log#d` → `K::Call` whose callee is `d`,
@@ -308,7 +308,7 @@ keep its report next to the fixture:
 
     # from the crate root
     cargo build
-    ./target/debug/lintel parity tests/fixtures/lint/<detector>/<case> --only IssueA,IssueB \
+    ./target/debug/dittomark parity tests/fixtures/lint/<detector>/<case> --only IssueA,IssueB \
         --lint-report tests/fixtures/lint/<detector>/<case>/expected.xml --examples
 
 `lint96` is lint 9.6 (32.6.0-alpha02), the version of the project oracles and of the reference
@@ -317,12 +317,12 @@ one). kotlin-stdlib must be on `--libraries`: without it lint resolves no standa
 silently reports nothing for checks that need one. lint's command line refuses a directory with a
 Gradle build file, so Gradle-only code paths cannot get an `expected.xml` this way.
 
-A case whose lint run needed options keeps them in its own `lintel.toml` beside `expected.xml`
+A case whose lint run needed options keeps them in its own `dittomark.toml` beside `expected.xml`
 (`[lint] check-test-sources = true`, `config = "lint.xml"`, `min-sdk`, `target-sdk`); the fixture
 test reads it. One `expected.xml` per case: a second configuration is a second case.
 
 `--check` runs only those issues (and turns on ones that are off by default). The table lists, per
-issue, findings both made, those only lint made (`missed`), those only lintel made (`extra`), and
+issue, findings both made, those only lint made (`missed`), those only dittomark made (`extra`), and
 how many of the matches agree on column (`col ok`) and message (`msg ok`). A rule is `exact` only
 when all four agree; `DIFFERS (col/msg)` means every finding was found but some column or message
 is off. Findings on one line are paired by column and message first, so one wrong message among
@@ -332,7 +332,7 @@ Write fixtures that exercise every branch of the detector that you ported: each 
 reports, and next to it the nearest case that must not report. The detector's source comments and
 its issue explanation give the cases. Keep each fixture small. Put a manifest with
 `<uses-sdk android:minSdkVersion="…">` where the detector depends on the SDK level, and pass the
-same to lintel with `--min-sdk N`.
+same to dittomark with `--min-sdk N`.
 
 lint's own findings about your fixture that are not the issues under test do not matter (`--check`
 keeps them out).
@@ -367,7 +367,7 @@ on a fixture, compare against the project oracle your brief names instead, and s
   Java's semantics hold throughout: `\w \d \s \b` and POSIX `\p{Alpha}` are ASCII unless `(?U)`;
   `(?i)` is ASCII-only unless `(?u)`; `.` and `^`/`$` know Java's line terminators; `\A \Z \z`,
   inline flags anywhere, lookbehind, backreferences, atomic groups and possessive quantifiers
-  work; `\p{…}` uses JDK 21's tables. What lintel does not support (scripts, blocks, `\X`, `\N{}`,
+  work; `\p{…}` uses JDK 21's tables. What dittomark does not support (scripts, blocks, `\X`, `\N{}`,
   `CANON_EQ`, a few emoji and ideographic properties) makes `new` return `Err`: report it with
   `cfg.invalid`. Matching allocates nothing; compile the pattern once in `configure`.
 

@@ -10,7 +10,7 @@
 //! lint runs these checks in a module only when the library that ships them is among the module's
 //! dependencies. For the two Scaffold issues that is implied by what they look for (a call of that
 //! library's `Scaffold`). For UsingMaterialAndMaterial3Libraries it is not: the check is about
-//! `androidx.compose.material` imports and ships with material3. lintel has no classpath, so it
+//! `androidx.compose.material` imports and ships with material3. dittomark has no classpath, so it
 //! goes by the sources: the check is on in a Gradle module where some Kotlin file imports from
 //! `androidx.compose.material3`. A module that has material3 among its dependencies (perhaps only
 //! through another module) and never imports it is the case this misses.
@@ -51,7 +51,7 @@ pub static SCAFFOLD_M2: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MATERIAL_IMPORT, &SCAFFOLD_M3, &SCAFFOLD_M2];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "ConflictingOnColor",
     "compares each color argument by the text of the declaration it resolves to (a variable's last assignment, in any file) and maps positional arguments to the parameters of the resolved overload",
@@ -64,7 +64,7 @@ const M3_SCAFFOLD: &str = "androidx.compose.material3.Scaffold";
 const M2_SCAFFOLD: &str = "androidx.compose.material.Scaffold";
 
 /// Facts: a material import that the check would report (`M2_IMPORT`), and an import from
-/// material3, which is how lintel knows the module uses material3 (`M3_IMPORT`).
+/// material3, which is how dittomark knows the module uses material3 (`M3_IMPORT`).
 const M2_IMPORT: u16 = 1;
 const M3_IMPORT: u16 = 2;
 
@@ -292,7 +292,7 @@ enum Use {
 ///
 /// An inner lambda that writes its parameters shadows by their names. One that writes none
 /// shadows `it` if it has an implicit `it`, that is if the function type expected of it has one
-/// parameter: lint asks the compiler, lintel cannot, so a reference to `it` under such a lambda
+/// parameter: lint asks the compiler, dittomark cannot, so a reference to `it` under such a lambda
 /// decides nothing (`Use::Unknown` if there is no other).
 fn usage(f: &KtFile, fl: u32, name: &[u8]) -> Use {
     let mut unknown = false;

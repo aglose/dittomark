@@ -19,9 +19,9 @@
 //! count: `Timber.tag("t").d(…)`, `Timber.asTree().d(…)`, `tree.d(…)` with `tree` a
 //! `Timber.Tree` or `Timber.DebugTree`. `TimberTagLength` checks `Timber.tag(…)` as a member of
 //! `timber.log.Timber`, so it never fires on Kotlin (only on Java's static `Timber.tag`); the
-//! issue is listed so that lintel answers for it, and reports nothing, as lint does.
+//! issue is listed so that dittomark answers for it, and reports nothing, as lint does.
 //!
-//! lintel recognizes a `Tree` receiver where the source says so: `Timber.tag(…)` / `asTree()`
+//! dittomark recognizes a `Tree` receiver where the source says so: `Timber.tag(…)` / `asTree()`
 //! (also through `Timber.Forest`), `Timber.DebugTree()`, a cast, or a name whose declaration
 //! declares `Timber.Tree` / `Timber.DebugTree` (by the file's imports or in full) or is a local
 //! initialized by one of these. Types of arguments, as lint's `getExpressionType()` gives them,
@@ -30,15 +30,15 @@
 //! a throwable, `x.toString()`, and names whose declaration states the type (or is initialized by
 //! one of these). Constant strings are evaluated as lint's `ConstantEvaluator` does for literals,
 //! templates and `+` of constants, and names of `val`s initialized so. Where a type or value is
-//! not decided, lintel reports nothing that depends on it (a miss, never a guess).
+//! not decided, dittomark reports nothing that depends on it (a miss, never a guess).
 //!
 //! `LogNotTimber` depends on the project, not on Timber's API: lint runs the check only where
-//! Timber's `lint.jar` is loaded, that is where Timber is a dependency. lintel reports it in
+//! Timber's `lint.jar` is loaded, that is where Timber is a dependency. dittomark reports it in
 //! lint's command-line layout (no Gradle build), and in a Gradle project only when its version
 //! catalog or a module's build script names `com.jakewharton.timber` (a dependency that comes
 //! only transitively is not seen).
 //!
-//! Kotlin only (lintel does not parse Java).
+//! Kotlin only (dittomark does not parse Java).
 
 use crate::rules::lint::hardware_id::{call_args, call_start, declared_type, names_class, receiver, resolve, type_name};
 use crate::rules::prelude::*;
@@ -136,7 +136,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &TIMBER_EXCEPTION_LOGGING,
 ];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Fact: an `android.util.Log` call (reported in `finish` when Timber is a dependency).
@@ -414,7 +414,7 @@ fn check_format_arguments(f: &KtFile, call: u32, args: &[u32], out: &mut Sink) {
             out.report(&TIMBER_ARG_COUNT, call, call_start(f, call), count_msg());
         }
         let Some(arg) = argument else { continue };
-        // `getType`: an undecided type is lintel's "cannot tell", lint's null skips too only
+        // `getType`: an undecided type is dittomark's "cannot tell", lint's null skips too only
         // when unresolved; either way nothing is reported for this argument.
         let Some(t) = ty(f, arg, 0) else { continue };
         let class = t.class();
@@ -560,7 +560,7 @@ fn empty_message(f: &KtFile, arg: u32) -> Option<bool> {
     }
 }
 
-/// Whether lint's `ConstantEvaluator` might find a value lintel does not: names and qualified
+/// Whether lint's `ConstantEvaluator` might find a value dittomark does not: names and qualified
 /// names (constants elsewhere), arithmetic. Calls, templates with calls and the like are not
 /// constants.
 fn may_be_constant(f: &KtFile, e: u32) -> bool {
@@ -793,7 +793,7 @@ fn argument_types(s: &str) -> Vec<String> {
 
 // --- types -------------------------------------------------------------------------------------
 
-/// What lintel knows of an expression's type, enough for `getType` and `isSubclassOf(Throwable)`.
+/// What dittomark knows of an expression's type, enough for `getType` and `isSubclassOf(Throwable)`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Ty {
     /// The class `getTypeClass` maps the type to (`Object` for any other class).

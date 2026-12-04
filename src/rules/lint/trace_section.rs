@@ -18,7 +18,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("UnclosedTrace", "needs a control-flow graph over resolved calls: whether each call between begin and end can throw (declared throws, lint's pure-method table) or is a suspend function"),
 ];

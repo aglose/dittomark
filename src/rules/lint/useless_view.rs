@@ -35,7 +35,7 @@ pub static USELESS_PARENT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&USELESS_LEAF, &USELESS_PARENT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// The view groups lint looks at. Others (`ListView`, `TabHost`, `merge`, …) are left alone, both

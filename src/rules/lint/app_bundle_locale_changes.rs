@@ -16,7 +16,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AppBundleLocaleChanges", "needs the receiver's type: setLocale/setLocales/locale must resolve to members of android.content.res.Configuration, and the Play Core calls that cancel it to SplitInstallRequest.Builder / SplitInstallManager"),
 ];

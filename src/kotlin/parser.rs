@@ -9,7 +9,7 @@
 //!
 //! One thing the compiler's lexer does differently: it never joins `?.`; its parser joins it into
 //! one token where an expression wants it and keeps the `?` and the `.` apart in a type, so that
-//! `fun String?.f()`'s receiver is the nullable type `String?`. lintel's lexer joins `?.` always,
+//! `fun String?.f()`'s receiver is the nullable type `String?`. dittomark's lexer joins `?.` always,
 //! and the parser splits the token where a type ends in one (see `split_safe_access`).
 
 use super::syntax::{PNode, K};

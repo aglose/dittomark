@@ -4,7 +4,7 @@
 //! Issues: DuplicateDefinition, ReferenceType.
 //!
 //! lint keeps the names it has seen while it walks the files of one `values` folder, and reports
-//! the second definition of a name where it meets it. lintel's threads meet files in no fixed
+//! the second definition of a name where it meets it. dittomark's threads meet files in no fixed
 //! order, so each definition is noted as a fact and the duplicates are found at the end, among the
 //! facts of one folder taken in lint's visiting order: the same findings, in the same places.
 //!
@@ -46,7 +46,7 @@ pub static TYPE_MISMATCH: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DUPLICATE, &TYPE_MISMATCH];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A definition: `a` the resource type, `b` the name as a field of `R`, `c` the name as written.

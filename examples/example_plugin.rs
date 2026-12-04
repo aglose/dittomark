@@ -1,13 +1,13 @@
-//! A lintel plugin: rules in a shared library that lintel loads at run time, without being
-//! rebuilt. Build it and run lintel with it:
+//! A dittomark plugin: rules in a shared library that dittomark loads at run time, without being
+//! rebuilt. Build it and run dittomark with it:
 //!
 //!     cargo build --release --example example_plugin
-//!     lintel check PROJECT --plugin target/release/examples/libexample_plugin.dylib   # .so on Linux
+//!     dittomark check PROJECT --plugin target/release/examples/libexample_plugin.dylib   # .so on Linux
 //!
-//! In your own crate: `crate-type = ["cdylib"]`, `lintel` as a dependency, and this file's last
+//! In your own crate: `crate-type = ["cdylib"]`, `dittomark` as a dependency, and this file's last
 //! line.
 
-use lintel::rules::prelude::*;
+use dittomark::rules::prelude::*;
 
 /// Forbids `GlobalScope.launch { … }` / `GlobalScope.async { … }`. An option, `allowAsync`,
 /// read from the detekt-style configuration under `example-plugin: NoGlobalScopeLaunch:`.
@@ -51,6 +51,6 @@ impl KtRule for NoGlobalScopeLaunch {
     }
 }
 
-lintel::export_plugin!("example-plugin", "1.0.0", |registry| {
+dittomark::export_plugin!("example-plugin", "1.0.0", |registry| {
     registry.kt.push(Box::new(NoGlobalScopeLaunch::default()));
 });

@@ -17,7 +17,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("WrongViewCast", "needs resolved types: the cast's or the receiving variable's class (often inferred) and the class hierarchy of SDK and custom views"),
     ("FindViewByIdCast", "needs the resolved signature of the surrounding call (type-parameter parameter and return types) and the Java language level"),

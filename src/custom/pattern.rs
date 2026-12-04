@@ -1,4 +1,4 @@
-//! Code patterns: Kotlin with holes, matched against lintel's tree.
+//! Code patterns: Kotlin with holes, matched against dittomark's tree.
 //!
 //! A pattern is Kotlin source in which `$NAME` stands for any one node (an expression, a name, a
 //! type, a statement, an argument) and `$$$NAME` for any run of siblings (arguments, parameters,
@@ -13,7 +13,7 @@
 //! val $V = mutableStateOf($$$)
 //! ```
 //!
-//! The pattern is parsed by lintel's own parser, so it means what the same text means in a file:
+//! The pattern is parsed by dittomark's own parser, so it means what the same text means in a file:
 //! there is no second grammar to learn. Matching walks the pattern's tree against a node of the
 //! file's tree, kind by kind and token by token, ignoring layout and comments. Declarations match
 //! leniently: what a declaration pattern leaves out (modifiers, annotations, a return type, a
@@ -28,8 +28,8 @@
 use crate::kotlin::{KtFile, KtWorkspace, K, T};
 
 /// The prefix the parser sees in place of `$`, `$$$`.
-const ONE: &str = "__lintel_one_";
-const MANY: &str = "__lintel_many_";
+const ONE: &str = "__dittomark_one_";
+const MANY: &str = "__dittomark_many_";
 
 pub struct Pattern {
     /// The pattern's own source, as rewritten for the parser, and its tree.
@@ -142,8 +142,8 @@ impl Pattern {
     pub fn new(pattern: &str) -> Result<Pattern, String> {
         let body = rewrite(pattern.trim());
         let attempts: [(String, &[K]); 3] = [
-            (format!("fun __lintel_pattern() {{\n{body}\n}}\n"), &[K::Fun, K::Block]),
-            (format!("class __LintelPattern {{\n{body}\n}}\n"), &[K::Class, K::ClassBody]),
+            (format!("fun __dittomark_pattern() {{\n{body}\n}}\n"), &[K::Fun, K::Block]),
+            (format!("class __DittomarkPattern {{\n{body}\n}}\n"), &[K::Class, K::ClassBody]),
             (format!("{body}\n"), &[]),
         ];
         for (src, path) in attempts {

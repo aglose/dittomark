@@ -4,15 +4,15 @@
 //! Issues:
 //! - UsableSpace: Using getUsableSpace() (kotlin-syntactic)
 //!
-//! Ported for Kotlin (lintel does not parse Java). lint reports each call of
+//! Ported for Kotlin (dittomark does not parse Java). lint reports each call of
 //! `java.io.File#getUsableSpace` (and the property form `file.usableSpace`, which Kotlin UAST
 //! visits as a call of the getter) at the method name, unless the same file calls a method named
 //! `getAllocatableBytes` anywhere.
 //!
-//! Which `getUsableSpace` it is takes the receiver's type. lintel decides where the source writes
+//! Which `getUsableSpace` it is takes the receiver's type. dittomark decides where the source writes
 //! it: a cast (`(x as File)`), a name whose declaration (parameter, property, local variable)
 //! declares `File`, `x!!` of such a name, or a `File(…)` constructor call. Not decided (lint
-//! reports, lintel does not): receivers whose type only resolution knows (an inferred local, a
+//! reports, dittomark does not): receivers whose type only resolution knows (an inferred local, a
 //! call's result such as `file.absoluteFile`, a lambda's `it`), and an implicit `this` (a
 //! subclass of `File`, `with(file) { … }`).
 
@@ -34,7 +34,7 @@ pub static USABLE_SPACE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&USABLE_SPACE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FILE: &str = "java.io.File";

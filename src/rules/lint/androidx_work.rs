@@ -9,7 +9,7 @@
 //! WorkerHasAPublicModifier: every class or object extending `androidx.work.ListenableWorker`
 //! (`applicableSuperClasses`), not abstract and not an interface, that is not public on the JVM
 //! (`private` or `protected`: a Kotlin `internal` class is public there), at its name, unless the
-//! code calls `setWorkerFactory` on a `Configuration.Builder`. lintel follows the superclass chain
+//! code calls `setWorkerFactory` on a `Configuration.Builder`. dittomark follows the superclass chain
 //! through the project's own classes to the library's workers (`WORKERS`); a chain through
 //! another library's class is not decided and not reported. It takes any `setWorkerFactory(…)`
 //! call (or `workerFactory = …` assignment) anywhere in the project to be that one, so it reports
@@ -20,7 +20,7 @@
 //! argument for `repeatInterval`, a `long` (with `repeatIntervalTimeUnit`, a `TimeUnit` constant)
 //! or a `Duration` made by `Duration.ofNanos/ofMillis/ofSeconds/ofMinutes/ofHours/ofDays(n)`,
 //! comes to less than 15 minutes (`TimeUnit.MINUTES.convert`: truncated), at the constructor
-//! call. lint's `evaluate()` is reproduced for what lintel can evaluate: an integer literal (a
+//! call. lint's `evaluate()` is reproduced for what dittomark can evaluate: an integer literal (a
 //! Kotlin literal passed for a `long` is a `Long`), `-` before one, parentheses, and a `const val`
 //! of this file whose initializer is one; anything else (another file's constant, arithmetic,
 //! which lint evaluates as an `Int` and so leaves alone) is not decided. The overload is told by
@@ -58,7 +58,7 @@ pub static INVALID_PERIODIC_WORK_REQUEST_INTERVAL: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WORKER_HAS_A_PUBLIC_MODIFIER, &INVALID_PERIODIC_WORK_REQUEST_INTERVAL];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "BadConfigurationProvider",
@@ -305,7 +305,7 @@ fn time_unit<'a>(f: &KtFile<'a>, e: u32) -> Option<&'a [u8]> {
 }
 
 /// `Duration.ofX(n)` (or `java.time.Duration.ofX(n)`, or `ofX(n)` imported from it): the method's
-/// name and its argument's value, if lintel can evaluate it.
+/// name and its argument's value, if dittomark can evaluate it.
 fn duration_call<'a>(f: &KtFile<'a>, e: u32) -> Option<(&'a [u8], Option<i64>)> {
     let call = match f.tree.k(e) {
         K::Call => {
@@ -335,7 +335,7 @@ fn duration_call<'a>(f: &KtFile<'a>, e: u32) -> Option<(&'a [u8], Option<i64>)> 
     Some((name, value))
 }
 
-/// lint's `evaluate()` of an argument for a `long` parameter, taken `as? Long`: what lintel can
+/// lint's `evaluate()` of an argument for a `long` parameter, taken `as? Long`: what dittomark can
 /// evaluate is integer literals, `-`, `+ - * / %` and parentheses, and a `const val` of this
 /// file. Kotlin's types decide: a literal (or `-literal`) standing for the whole argument is a
 /// `Long` (its expected type); inside arithmetic it is an `Int` unless it has an `L` or does not

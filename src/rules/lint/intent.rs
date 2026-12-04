@@ -12,7 +12,7 @@
 //! nothing was seen in the constructor and the two are not in the same block, `if` (and the same
 //! branch of it), `when` entry or method; then it forgets both.
 //!
-//! What lintel follows, from source, of the data flow (anything else ends the analysis of that
+//! What dittomark follows, from source, of the data flow (anything else ends the analysis of that
 //! constructor with no finding):
 //! - the instance through parentheses, `!!`, chained calls of `Intent`'s own methods that return
 //!   the instance (the methods of android-35's `Intent` returning `Intent`, as lint's
@@ -32,7 +32,7 @@
 //!   literal or a constant of `Intent` (`Intent.ACTION_VIEW`), and not when it is `X::class.java`.
 //!   Other two-argument calls are not decided. A `null` literal is never counted.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -50,7 +50,7 @@ pub static INTENT_RESET: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INTENT_RESET];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const INTENT: &str = "android.content.Intent";

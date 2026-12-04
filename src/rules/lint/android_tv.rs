@@ -16,8 +16,8 @@
 //! only) `androidx.leanback:leanback` on the compile classpath.
 //!
 //! Known gap: the last of these needs the resolved dependencies (direct or transitive): in a
-//! Gradle module whose manifest alone does not make it a TV app, lintel reports nothing where lint
-//! may. On lint's command line there is no such dependency, and lintel is exact.
+//! Gradle module whose manifest alone does not make it a TV app, dittomark reports nothing where lint
+//! may. On lint's command line there is no such dependency, and dittomark is exact.
 
 use crate::rules::prelude::*;
 
@@ -85,7 +85,7 @@ pub static UNSUPPORTED_TV_HARDWARE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&IMPLIED_TOUCHSCREEN_HARDWARE, &MISSING_TV_BANNER, &MISSING_LEANBACK_LAUNCHER, &MISSING_LEANBACK_SUPPORT, &PERMISSION_IMPLIES_UNSUPPORTED_HARDWARE, &UNSUPPORTED_TV_HARDWARE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

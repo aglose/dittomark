@@ -27,7 +27,7 @@ pub static OBSOLETE_LAYOUT_PARAM: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_LAYOUT_PARAM];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A layout parameter on a root element or on a child of `<merge>`: `a` its local name.

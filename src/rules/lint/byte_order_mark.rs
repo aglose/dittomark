@@ -6,7 +6,7 @@
 //!
 //! lint scans the text of every manifest, resource XML file (not those in `res/raw`), Kotlin or
 //! Java source, Gradle script, `.properties` and ProGuard file for U+FEFF and reports each one
-//! but the first character, at that character. lintel reads the manifest, resource XML, Kotlin
+//! but the first character, at that character. dittomark reads the manifest, resource XML, Kotlin
 //! and `.gradle.kts` files; Java, Groovy Gradle, `.properties` and ProGuard files are not read.
 //!
 //! lint's text has a leading byte order mark stripped (the column of a later mark on line 1
@@ -17,10 +17,10 @@
 //! attribute values and comments) is a syntax error: such a file reports nothing.
 //!
 //! Suppression: in XML lint reports at the DOM node under the mark, so `tools:ignore` on the
-//! element around it applies (lintel reports at the innermost element containing the offset). In
+//! element around it applies (dittomark reports at the innermost element containing the offset). In
 //! Kotlin lint reports at an element of the file's Java (light) PSI; measured, `@SuppressLint`
 //! on an enclosing class or property suppresses it, `@SuppressLint` on a function and Kotlin's
-//! `@Suppress` do not. lintel does not reproduce that and reports Kotlin findings without a scope
+//! `@Suppress` do not. dittomark does not reproduce that and reports Kotlin findings without a scope
 //! node (no annotation suppresses them). A Gradle script's finding has no scope in lint either.
 
 use crate::rules::prelude::*;
@@ -39,7 +39,7 @@ pub static BYTE_ORDER_MARK: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BYTE_ORDER_MARK];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Found byte-order-mark in the middle of a file";

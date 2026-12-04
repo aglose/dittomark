@@ -47,7 +47,7 @@ impl KtRule for Rule {
         let tree = f.tree;
         // Quirk: a destructuring declaration that is not local (a member of a class, or at the
         // top level of a file that is not a script) is a syntax error, and the Kotlin parser
-        // puts its entries inside the error element, as lintel's does. detekt then sees a
+        // puts its entries inside the error element, as dittomark's does. detekt then sees a
         // declaration with no entries and never reports it.
         let entries = tree.children(n).filter(|&c| tree.k(c) == K::DestructuringEntry).count() as i64;
         if entries <= self.max_destructuring_entries {

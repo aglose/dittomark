@@ -40,7 +40,7 @@
 //! - `NotificationIconCompatibility` keeps one map per project and makes it anew for each `res`
 //!   directory, so only the last directory's icons are reported.
 //!
-//! What lintel does not know: a Gradle build's density splits (`getApplicableDensities`; taken
+//! What dittomark does not know: a Gradle build's density splits (`getApplicableDensities`; taken
 //! to be none) and which source sets lint's variant has (every `res` directory of a module
 //! that is not a test source set counts). A Watch Face Format project (no `IconLocation`) is
 //! recognised by the module's own manifests and `res/raw*` files; lint reads the merged
@@ -49,7 +49,7 @@
 //! in a method that constructs an `android.app.Notification.Builder`, which needs `R` resolved.
 //! Of several non-bitmap files of one notification icon, lint reports the last in the order the
 //! file system lists the folders (`File.listFiles`, unsorted: on APFS `drawable-v24` came before
-//! `drawable-anydpi`); lintel takes the last by name.
+//! `drawable-anydpi`); dittomark takes the last by name.
 //! `IconMissingDensityFolder` reports at the `res` directory, which project checks can report at
 //! only if discovery lists it as a `FileKind::Dir` entry.
 
@@ -148,7 +148,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &NOTIFICATION_ICON_COMPATIBILITY,
 ];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("IconDuplicatesConfig", "needs the bytes of the bitmaps (file sizes, then whole contents compared): project checks are given no way to locate a binary resource's bytes"),
     ("IconDuplicates", "needs the bytes of the bitmaps (file sizes, then whole contents compared): project checks are given no way to locate a binary resource's bytes"),
@@ -434,7 +434,7 @@ fn check_densities(p: &Project, out: &mut ProjectSink, res: &str, density: &[(&F
                 in_both.dedup();
                 // The last file in path order is where it is reported. A `-nodpi` name that the
                 // density folder does not have (`foo.png` against its `foo.jpg`) is a file that
-                // does not exist, which lintel cannot report at.
+                // does not exist, which dittomark cannot report at.
                 files.sort();
                 let (_, idx) = files.last().unwrap();
                 if *idx != u32::MAX {

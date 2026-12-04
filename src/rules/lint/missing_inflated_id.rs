@@ -4,7 +4,7 @@
 //! Issues:
 //! - MissingInflatedId: ID not found in inflated resource (xml-cross)
 //!
-//! Kotlin only (lintel does not parse Java). A `findViewById(…)` / `requireViewById(…)` call
+//! Kotlin only (dittomark does not parse Java). A `findViewById(…)` / `requireViewById(…)` call
 //! whose first argument is a resource reference: lint takes the layout from the first statement
 //! of the nearest enclosing block that is a `setContentView(…)` call (written as a plain call,
 //! anywhere in the block, before or after), and reports the first argument when every layout of
@@ -25,7 +25,7 @@
 //! - Resource arguments are read as `ResourceEvaluator` does: `R.type.name` (any package; not
 //!   `android.R`), through parentheses, `if (true)`/`if (false)`, and a local variable's value.
 //!
-//! Known gaps (lint may report where lintel does not): calls inside a lambda, an anonymous
+//! Known gaps (lint may report where dittomark does not): calls inside a lambda, an anonymous
 //! function or an extension function (lint 9.6 reports there only when the lambda's or receiver's
 //! type does not involve an `Activity`, as measured: `also`/`run`/`with` on `this` and
 //! `fun Activity.f()` report nothing, `"x".also { … }` does; that needs types); a resource
@@ -50,7 +50,7 @@ pub static MISSING_INFLATED_ID: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING_INFLATED_ID];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A call to check: `a` the layout's name, `b` the id's name.
@@ -211,7 +211,7 @@ fn first_arg(f: &KtFile, call: u32) -> Option<u32> {
     value_args(f, call).next().and_then(|a| arg_expression(f, a))
 }
 
-/// The resource name an expression evaluates to (`ResourceEvaluator.getResource`), if lintel can
+/// The resource name an expression evaluates to (`ResourceEvaluator.getResource`), if dittomark can
 /// tell and it is not a framework resource.
 fn resource<'a>(f: &KtFile<'a>, e: u32, depth: u32) -> Option<&'a [u8]> {
     if depth > 16 {

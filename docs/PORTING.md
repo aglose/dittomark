@@ -1,7 +1,7 @@
-# Porting a rule to lintel
+# Porting a rule to dittomark
 
-A lintel rule reports what the detekt rule or Android lint issue of the same id reports: the same
-findings, on the same lines and columns. A port is done when `lintel parity` says so, on real code.
+A dittomark rule reports what the detekt rule or Android lint issue of the same id reports: the same
+findings, on the same lines and columns. A port is done when `dittomark parity` says so, on real code.
 
 ## The shape of a rule
 
@@ -74,9 +74,9 @@ A subtree is a contiguous slice, so "count the `if`s in this function" is a loop
 ## How the tree maps to the Kotlin compiler's PSI
 
 The kinds are the compiler's element types under shorter names, nested the same way, so a rule
-written against PSI ports line by line. `lintel dump File.kt` prints a file's tree; use it.
+written against PSI ports line by line. `dittomark dump File.kt` prints a file's tree; use it.
 
-| PSI | lintel |
+| PSI | dittomark |
 | --- | --- |
 | `KtFile` | `K::File` (children: `FileAnnotationList`?, `PackageDirective`?, `ImportList`?, declarations) |
 | `KtScript` > `KtBlockExpression` | `K::Script` > `K::Block`: a `.kts` parsed with `KtWorkspace::parse_script` (after its package and imports) |
@@ -135,13 +135,13 @@ written against PSI ports line by line. `lintel dump File.kt` prints a file's tr
 
 The parser follows the compiler's (`KotlinParsing`, `KotlinExpressionParsing`) decision for
 decision, error recovery included: on HomeSafe, Element X (6,029 `.kt` and `.kts` files) and the
-1,525 fixture files, lintel's tree prints the same as the compiler's (with the differences below
+1,525 fixture files, dittomark's tree prints the same as the compiler's (with the differences below
 applied), apart from where the compiler's recovery from errors places empty error markers. The
 evidence is `tools/psidump` (the compiler's own parser, from detekt's jar, printing its tree in
-`lintel dump`'s format) and the corpus in `tests/parser/` (`cargo test --test parser`), one small
+`dittomark dump`'s format) and the corpus in `tests/parser/` (`cargo test --test parser`), one small
 file per case, each with the compiler's tree beside it.
 
-Where lintel's tree differs from PSI, and what to do about it:
+Where dittomark's tree differs from PSI, and what to do about it:
 
 - **Names are nodes.** A declaration's name is a `K::Name` child; in PSI it is a leaf, not a
   child. When a rule counts PSI children (`element.children.size`), use `psi_child_count(f, n)`.
@@ -207,11 +207,11 @@ it in a rule.
 Build, then compare with what detekt itself reported on real code:
 
     cargo build --release
-    ./target/release/lintel parity <project> --all-rules --only RuleA,RuleB \
+    ./target/release/dittomark parity <project> --all-rules --only RuleA,RuleB \
         --include '<globs the oracle was run on>' --detekt-report <oracle.xml> --examples
 
 The table lists, per rule, the findings both tools made, the ones only detekt made (`missed`) and
-the ones only lintel made (`extra`), with examples of each as `file:line:col`. `col ok` counts the
+the ones only dittomark made (`extra`), with examples of each as `file:line:col`. `col ok` counts the
 matches that also agree on the column. The goal is `missed = 0`, `extra = 0`, and `col ok = both`.
 
 Read the original's source for every branch, including its helper functions and the options it
@@ -235,11 +235,11 @@ The project oracles (detekt 2.0.0-alpha.7, every rule on, default options, no ty
 
     S=/private/tmp/claude-501/s/745839119948/scratchpad
     # HomeSafe: 1,273 files, 32,059 findings
-    ./target/debug/lintel parity /Users/aglose/AndroidStudioProjects/HomeSafe --all-rules \
+    ./target/debug/dittomark parity /Users/aglose/AndroidStudioProjects/HomeSafe --all-rules \
         --include '*/src/**/*.kt,features/*/src/**/*.kt' \
         --detekt-report $S/oracle/homesafe-detekt-all.xml --only RuleA,RuleB --examples
     # Element X: 4,400 files, 25,266 findings
-    ./target/debug/lintel parity $S/oss/element-x-android --all-rules \
+    ./target/debug/dittomark parity $S/oss/element-x-android --all-rules \
         --exclude 'tools/**,**/build/**' \
         --detekt-report $S/oracle/elementx-detekt-all.xml --only RuleA,RuleB --examples
 
@@ -256,7 +256,7 @@ detekt's own report beside it:
         --report checkstyle:"$PWD/expected.xml" --fail-on-severity Never      # add: --config config.yml
 
     # from the crate root
-    ./target/debug/lintel parity tests/fixtures/detekt/RuleA --all-rules --only RuleA \
+    ./target/debug/dittomark parity tests/fixtures/detekt/RuleA --all-rules --only RuleA \
         --detekt-report tests/fixtures/detekt/RuleA/expected.xml --examples   # add: --detekt-config …/config.yml
 
 The table also counts matching messages (`msg ok`): port the message text exactly, including

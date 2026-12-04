@@ -10,7 +10,7 @@
 //! to one of `android.text.InputType`'s password variations.
 //!
 //! lint resolves the reference (`visitReference`, `isMemberInClass(field, "android.text.InputType")`);
-//! lintel goes by the file's imports: `InputType.X` / `EditorInfo.X` (EditorInfo implements
+//! dittomark goes by the file's imports: `InputType.X` / `EditorInfo.X` (EditorInfo implements
 //! InputType, and a reference through it resolves to InputType's field) with the class
 //! imported or written out in full, or `X` alone, imported from either class by name or by `*`,
 //! where nothing in the project declares a name `X` that could shadow the import. Java sources are
@@ -19,7 +19,7 @@
 //! Known gap: lint visits a reference twice, and so reports it twice, when it is (in) the value
 //! assigned with `=` to a Java property through its synthetic setter (`editText.inputType =
 //! InputType.TYPE_TEXT_VARIATION_PASSWORD`); whether a property is one takes resolving it, and
-//! lintel reports it once.
+//! dittomark reports it once.
 
 use crate::rules::prelude::*;
 
@@ -37,7 +37,7 @@ pub static WEAR_PASSWORD_INPUT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEAR_PASSWORD_INPUT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

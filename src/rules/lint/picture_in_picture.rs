@@ -11,7 +11,7 @@
 //! that resolves counts as the latter). Which calls count is decided by resolving each one to its
 //! method and checking the method's class and supertypes (`extendsClass`): the receiver is usually
 //! an implicit `this` inside an activity whose supertypes come from libraries
-//! (`AppCompatActivity`), or a builder whose type is inferred. lintel cannot tell, and a guess
+//! (`AppCompatActivity`), or a builder whose type is inferred. dittomark cannot tell, and a guess
 //! either way reports apps that use the new approach or misses the ones that do not. The merged
 //! manifest of a Gradle app also includes its libraries' (AARs') activities.
 
@@ -21,7 +21,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "PictureInPictureIssue",
     "needs resolved calls: whether setPictureInPictureParams/enterPictureInPictureMode and setAutoEnterEnabled/setSourceRectHint are members of android.app.Activity / PictureInPictureParams.Builder or their subclasses (implicit receivers in activities with library supertypes, inferred builder types); and the merged manifest with libraries' activities",

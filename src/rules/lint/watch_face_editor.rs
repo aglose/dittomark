@@ -28,7 +28,7 @@ pub static WATCH_FACE_EDITOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WATCH_FACE_EDITOR];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A finding, at the `launchMode` attribute of the `<activity>`.

@@ -11,7 +11,7 @@
 //! - each attribute value of an annotation, "as annotation attributes". UAST gives one value per
 //!   annotation parameter: a vararg parameter given two or more arguments becomes one array value,
 //!   which is never a resource reference (measured), so which parameter is a vararg matters when
-//!   an annotation has two or more positional arguments. lintel then needs the annotation class
+//!   an annotation has two or more positional arguments. dittomark then needs the annotation class
 //!   declared in the same file; otherwise those arguments are skipped (see known gaps). Type-use
 //!   annotations (`val v: @A(…) Int`), annotations on type parameters, and annotations nested in
 //!   another's arguments are not visited by lint (measured).
@@ -28,11 +28,11 @@
 //! variable: a local variable, a function parameter (its default value), or a property that
 //! compiles to a field which lint's resolve returns (`const`, `@JvmField`, or `private` without a
 //! getter body); a property read through a getter is not followed (measured). At most three names
-//! are followed (`depth < 3`). lintel resolves names within the file only: locals and parameters
+//! are followed (`depth < 3`). dittomark resolves names within the file only: locals and parameters
 //! in scope before the use, members of the enclosing classes and their companions, then the
 //! file's top-level properties; a name it cannot resolve in the file is not followed.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -50,7 +50,7 @@ pub static NON_CONSTANT_RESOURCE_ID: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NON_CONSTANT_RESOURCE_ID];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `ResourceType.fromClassName` accepts these (layoutlib-api 32.6.0-alpha02).
@@ -217,7 +217,7 @@ fn unquote(t: &[u8]) -> &[u8] {
 }
 
 /// What a simple name resolves to, when lint's resolve gives a Java variable with an initializer:
-/// that initializer. `None` when it resolves to anything else or lintel cannot tell.
+/// that initializer. `None` when it resolves to anything else or dittomark cannot tell.
 fn resolve_initializer(f: &KtFile, use_: u32) -> Option<u32> {
     let name = unquote(f.text(use_));
     let mut child = use_;
@@ -289,7 +289,7 @@ fn resolve_initializer(f: &KtFile, use_: u32) -> Option<u32> {
                         }
                     }
                 }
-                // An inherited member could be the one: lintel cannot see supertypes.
+                // An inherited member could be the one: dittomark cannot see supertypes.
                 if f.tree.child(a, K::SuperTypeList).is_some() {
                     return None;
                 }

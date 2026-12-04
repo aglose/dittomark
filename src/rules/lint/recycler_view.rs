@@ -6,7 +6,7 @@
 //! - PendingBindings: Missing Pending Bindings (kotlin-semantic)
 //! - RecyclerView: RecyclerView Problems (kotlin-syntactic)
 //!
-//! Kotlin only (lintel does not parse Java). NotifyDataSetChanged is ported for the calls whose
+//! Kotlin only (dittomark does not parse Java). NotifyDataSetChanged is ported for the calls whose
 //! target the source shows: `notifyDataSetChanged()` (or `this.notifyDataSetChanged()`) written
 //! in the body of a class or object whose supertype list names `RecyclerView.Adapter` itself
 //! (androidx or support library), with no nested class, object, extension function or lambda
@@ -35,7 +35,7 @@ pub static NOTIFY_DATA_SET_CHANGED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NOTIFY_DATA_SET_CHANGED];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "PendingBindings",

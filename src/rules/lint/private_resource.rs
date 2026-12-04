@@ -19,7 +19,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "PrivateResource",
     "needs the dependencies' AARs: which resources a library keeps private is in its public.txt and R.txt, not in the project's sources",

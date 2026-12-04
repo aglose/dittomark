@@ -14,17 +14,17 @@
 //!   to a field named `ALLOW_ALL_HOSTNAME_VERIFIER`; at the argument. Kotlin's property syntax
 //!   (`conn.hostnameVerifier = …`) is such a call too.
 //!
-//! Ported for Kotlin (lintel does not parse Java). The class goes by the file's imports or its
+//! Ported for Kotlin (dittomark does not parse Java). The class goes by the file's imports or its
 //! qualified name. The setters: in the platform only `javax.net.ssl.HttpsURLConnection` has them
 //! with that parameter (Apache's `SSLSocketFactory.setHostnameVerifier` takes an
-//! `X509HostnameVerifier` and is not reported), so lintel takes `setDefaultHostnameVerifier`
+//! `X509HostnameVerifier` and is not reported), so dittomark takes `setDefaultHostnameVerifier`
 //! called on the class `HttpsURLConnection`, and `setHostnameVerifier` / `hostnameVerifier =` on
 //! a receiver whose type the source writes as `HttpsURLConnection` (a cast, or the declared type
 //! of the parameter, property or variable it names). The field is Apache's
 //! `SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER`, named through the class or imported; a
 //! parenthesized argument does not resolve in lint and is not reported.
 //!
-//! Not decided (lint reports, lintel does not): receivers whose type only resolution knows, other
+//! Not decided (lint reports, dittomark does not): receivers whose type only resolution knows, other
 //! classes' setters with a `HostnameVerifier` parameter, and fields of that name declared
 //! elsewhere.
 
@@ -46,7 +46,7 @@ pub static ALLOW_ALL_HOSTNAME_VERIFIER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ALLOW_ALL_HOSTNAME_VERIFIER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const VERIFIER: &str = "org.apache.http.conn.ssl.AllowAllHostnameVerifier";

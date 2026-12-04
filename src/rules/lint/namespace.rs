@@ -24,7 +24,7 @@
 //!   `RedundantNamespace` by this detector, and as `UnusedNamespace` ("already declared on the
 //!   root element") by `MissingPrefixDetector`, which leaves out custom views and `<fragment>`.
 //!   That second finding is here because the issue is. lint makes it only while `MissingPrefix`
-//!   is enabled too (the detector that makes it runs for that issue), and so does lintel.
+//!   is enabled too (the detector that makes it runs for that issue), and so does dittomark.
 //! - **A custom namespace URI in a library** (`http://schemas.android.com/apk/res/<package>`) is
 //!   `ResAuto` in a Gradle module and `LibraryCustomView` in a library of lint's command-line
 //!   layout (`project.properties` says `android.library=true`); in an application of that layout
@@ -88,7 +88,7 @@ pub static LIBRARY_CUSTOM_VIEW: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REDUNDANT_NAMESPACE, &RES_AUTO, &NAMESPACE_TYPO, &UNUSED_NAMESPACE, &LIBRARY_CUSTOM_VIEW];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// What the namespace of an application's own attributes used to start with.

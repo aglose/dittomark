@@ -11,14 +11,14 @@
 //! UnusedTransitionTargetStateParameter, ArcAnimationSpecTypeIssue,
 //! DisallowLookaheadAnimationVisualDebug.
 //!
-//! Kotlin only. lint finds these calls by resolving them; lintel goes by the callee's name and the
+//! Kotlin only. lint finds these calls by resolving them; dittomark goes by the callee's name and the
 //! file's imports (`refers_to`), or a fully qualified call.
 //!
 //! Most of these issues are "the lambda does not use its parameter" (`findUnreferencedParameters`
 //! in compose's lint utilities), which is syntax, with one exception: whether a nested lambda that
 //! names no parameters has an implicit `it` of its own (and so hides the outer `it`) depends on the
 //! function type the nested lambda is expected to have. Where the only uses of `it` are inside such
-//! nested lambdas, lintel cannot tell and reports nothing.
+//! nested lambdas, dittomark cannot tell and reports nothing.
 
 use super::compose_runtime::shadowed;
 use crate::rules::prelude::*;
@@ -100,7 +100,7 @@ pub static ARC_SPEC_TYPE: RuleMeta = RuleMeta {
 pub static ISSUES: &[&RuleMeta] =
     &[&UNUSED_CONTENT, &UNUSED_CONTENT_KEY, &UNUSED_CROSSFADE, &UNUSED_SHARED_MODIFIER, &LOOKAHEAD_DEBUG, &UNUSED_TRANSITION, &ARC_SPEC_TYPE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "ConstantContentStateKeyInItemsCall",
     "needs resolved calls: `sharedElement`/`sharedBounds` and `items` are members found through their receivers' types, and the call between them must resolve to a @Composable function",
@@ -184,7 +184,7 @@ impl LintCheck for Check {
             b"ArcAnimationSpec" => arc_animation_spec(f, call, out),
             b"animateValue" | b"animateFloat" | b"animateDp" | b"animateOffset" | b"animateSize" | b"animateIntOffset" | b"animateInt" | b"animateIntSize" | b"animateRect" | b"animateColor" => {
                 // lint asks for any call on a `Transition<S>` whose name starts with `animate` and
-                // takes a lambda of `(S) -> …`. Without types, lintel knows the ones the library
+                // takes a lambda of `(S) -> …`. Without types, dittomark knows the ones the library
                 // itself declares: an `animate*` imported from animation-core (`animateColor` from
                 // animation) that is given a lambda for `targetValueByState` can only be the
                 // `Transition` extension (`InfiniteTransition`'s take no lambda), and that lambda's
@@ -242,7 +242,7 @@ fn animated_content(f: &KtFile, call: u32, out: &mut Sink) {
 }
 
 /// `ArcAnimationSpecTypeDetector`: `ArcAnimationSpec<T>(…)` with an explicit `T` that is not one
-/// of the 2D types (`typeArg.canonicalText`, which expands a type alias). lintel reports where the
+/// of the 2D types (`typeArg.canonicalText`, which expands a type alias). dittomark reports where the
 /// written `T` cannot be an alias of one of them: a Kotlin built-in type, a type parameter of an
 /// enclosing declaration, or a class imported (or written) from an `androidx.compose` package.
 /// Any other type (a class of the project, a star import) is left out.

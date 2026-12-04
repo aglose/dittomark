@@ -17,7 +17,7 @@
 //! - missing attributes of the namespace the minSdk uses ("Missing required attribute(s)").
 //!
 //! The minSdk is the main project's: the manifest's (lint's command-line layout), or for a file in
-//! a Gradle module the literal its build script states; a module whose minSdk lintel cannot read
+//! a Gradle module the literal its build script states; a module whose minSdk dittomark cannot read
 //! gets none of the findings that depend on it.
 //!
 //! Not ported (the findings are missed): the provider query's syntax errors (`QueryResolver`'s
@@ -42,7 +42,7 @@ pub static FONT_VALIDATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&FONT_VALIDATION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An attribute in an unexpected namespace, at it: `n` 1 for an android one (reported below 28),

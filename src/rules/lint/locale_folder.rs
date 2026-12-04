@@ -76,7 +76,7 @@ pub static WRONG_REGION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&LOCALE_FOLDER, &INVALID_RESOURCE_FOLDER, &USE_ALPHA2, &WRONG_REGION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "GetLocales",
     "needs the call `getLocales()` resolved to `android.content.res.AssetManager` (and its subclasses), and the bytecode of the libraries for calls made there",

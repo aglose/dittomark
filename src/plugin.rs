@@ -1,16 +1,16 @@
 //! Plugins: rule crates built as shared libraries and loaded at run time, as detekt loads plugin
 //! jars and lint loads a library's `lint.jar`. A plugin can be rebuilt and shipped without
-//! rebuilding lintel, and works with any lintel that speaks the same interface version.
+//! rebuilding dittomark, and works with any dittomark that speaks the same interface version.
 //!
-//! The interface is deliberately small and owns no memory layout but its own: lintel gives the
-//! plugin a file (its path and bytes), the plugin parses it with its own copy of lintel's parser,
+//! The interface is deliberately small and owns no memory layout but its own: dittomark gives the
+//! plugin a file (its path and bytes), the plugin parses it with its own copy of dittomark's parser,
 //! runs its rules, and calls back with each finding (rule, byte offset, message). Nothing about
-//! lintel's tree crosses the boundary, so a plugin built against one lintel keeps working with the
+//! dittomark's tree crosses the boundary, so a plugin built against one dittomark keeps working with the
 //! next. The cost is one more parse of each Kotlin file, a few milliseconds on a large project.
 //!
-//! Writing one: a crate with `crate-type = ["cdylib"]`, depending on `lintel`, whose rules are
-//! ordinary `KtRule`s, and one line: `lintel::export_plugin!(|registry| { registry.kt.push(…) });`.
-//! Loading one: `plugins = ["path/to/libmy_rules.dylib"]` in `lintel.toml`, or `--plugin PATH`.
+//! Writing one: a crate with `crate-type = ["cdylib"]`, depending on `dittomark`, whose rules are
+//! ordinary `KtRule`s, and one line: `dittomark::export_plugin!(|registry| { registry.kt.push(…) });`.
+//! Loading one: `plugins = ["path/to/libmy_rules.dylib"]` in `dittomark.toml`, or `--plugin PATH`.
 
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::rules::{LintCheck, Origin, Registry, RuleMeta, Severity, Sink};
@@ -20,7 +20,7 @@ use std::path::Path;
 /// The interface version. A plugin exporting another version is refused, not guessed at.
 pub const ABI: u32 = 1;
 
-/// What a plugin exports, under the symbol `lintel_plugin_v1`.
+/// What a plugin exports, under the symbol `dittomark_plugin_v1`.
 #[repr(C)]
 pub struct PluginV1 {
     pub abi: u32,
@@ -68,7 +68,7 @@ extern "C" {
 #[cfg(unix)]
 const RTLD_NOW: c_int = 2;
 
-/// A loaded plugin, as a check of lintel's: its rules are its issues.
+/// A loaded plugin, as a check of dittomark's: its rules are its issues.
 pub struct Plugin {
     api: &'static PluginV1,
     metas: &'static [&'static RuleMeta],
@@ -100,14 +100,14 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
             if handle.is_null() {
                 return Err(format!("{}: {}", path.display(), cstr(dlerror())));
             }
-            let sym = dlsym(handle, c"lintel_plugin_v1".as_ptr());
+            let sym = dlsym(handle, c"dittomark_plugin_v1".as_ptr());
             if sym.is_null() {
-                return Err(format!("{}: not a lintel plugin (no `lintel_plugin_v1`)", path.display()));
+                return Err(format!("{}: not a dittomark plugin (no `dittomark_plugin_v1`)", path.display()));
             }
             let entry: extern "C" fn() -> *const PluginV1 = std::mem::transmute(sym);
             let api = &*entry();
             if api.abi != ABI {
-                return Err(format!("{}: plugin interface version {} (this lintel speaks {})", path.display(), api.abi, ABI));
+                return Err(format!("{}: plugin interface version {} (this dittomark speaks {})", path.display(), api.abi, ABI));
             }
             let infos = std::slice::from_raw_parts(api.rules, api.rule_count as usize);
             let name = cstr(api.name);
@@ -297,24 +297,24 @@ impl Exported {
     }
 }
 
-/// Export this crate's rules as a lintel plugin. In a `cdylib` crate:
+/// Export this crate's rules as a dittomark plugin. In a `cdylib` crate:
 ///
 /// ```ignore
-/// lintel::export_plugin!("my-rules", "1.0.0", |registry| {
+/// dittomark::export_plugin!("my-rules", "1.0.0", |registry| {
 ///     registry.kt.push(Box::new(MyRule::default()));
 /// });
 /// ```
 #[macro_export]
 macro_rules! export_plugin {
     ($name:expr, $version:expr, $register:expr) => {
-        static __LINTEL_PLUGIN: std::sync::OnceLock<std::sync::Mutex<&'static mut $crate::plugin::Exported>> = std::sync::OnceLock::new();
-        static __LINTEL_READ: std::sync::OnceLock<&'static $crate::plugin::Exported> = std::sync::OnceLock::new();
+        static __DITTOMARK_PLUGIN: std::sync::OnceLock<std::sync::Mutex<&'static mut $crate::plugin::Exported>> = std::sync::OnceLock::new();
+        static __DITTOMARK_READ: std::sync::OnceLock<&'static $crate::plugin::Exported> = std::sync::OnceLock::new();
 
-        fn __lintel_get() -> &'static $crate::plugin::Exported {
-            __LINTEL_READ.get_or_init(|| {
-                let lock = __LINTEL_PLUGIN.get_or_init(|| {
+        fn __dittomark_get() -> &'static $crate::plugin::Exported {
+            __DITTOMARK_READ.get_or_init(|| {
+                let lock = __DITTOMARK_PLUGIN.get_or_init(|| {
                     let register: fn(&mut $crate::rules::Registry) = $register;
-                    std::sync::Mutex::new(Box::leak(Box::new($crate::plugin::__build($name, $version, register, __lintel_configure, __lintel_check))))
+                    std::sync::Mutex::new(Box::leak(Box::new($crate::plugin::__build($name, $version, register, __dittomark_configure, __dittomark_check))))
                 });
                 let guard = lock.lock().unwrap();
                 // SAFETY: after configuration the plugin is only read; the mutable reference
@@ -323,19 +323,19 @@ macro_rules! export_plugin {
             })
         }
 
-        extern "C" fn __lintel_configure(yaml: *const u8, len: usize) {
+        extern "C" fn __dittomark_configure(yaml: *const u8, len: usize) {
             // SAFETY: the host passes `len` readable bytes.
             let text = unsafe { std::slice::from_raw_parts(yaml, len) };
             let text = std::str::from_utf8(text).unwrap_or("");
-            let lock = __LINTEL_PLUGIN.get_or_init(|| {
+            let lock = __DITTOMARK_PLUGIN.get_or_init(|| {
                 let register: fn(&mut $crate::rules::Registry) = $register;
-                std::sync::Mutex::new(Box::leak(Box::new($crate::plugin::__build($name, $version, register, __lintel_configure, __lintel_check))))
+                std::sync::Mutex::new(Box::leak(Box::new($crate::plugin::__build($name, $version, register, __dittomark_configure, __dittomark_check))))
             });
             lock.lock().unwrap().__configure(text);
         }
 
-        extern "C" fn __lintel_check(path: *const u8, path_len: usize, src: *const u8, src_len: usize, script: u8, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
-            let e = __lintel_get();
+        extern "C" fn __dittomark_check(path: *const u8, path_len: usize, src: *const u8, src_len: usize, script: u8, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
+            let e = __dittomark_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
@@ -348,8 +348,8 @@ macro_rules! export_plugin {
         }
 
         #[no_mangle]
-        pub extern "C" fn lintel_plugin_v1() -> *const $crate::plugin::PluginV1 {
-            __lintel_get().api()
+        pub extern "C" fn dittomark_plugin_v1() -> *const $crate::plugin::PluginV1 {
+            __dittomark_get().api()
         }
     };
 }

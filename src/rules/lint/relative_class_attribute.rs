@@ -8,7 +8,7 @@
 //! namespace, its application id, and whether it is a library. For a project with no build script,
 //! which is what lint's command line reads, the manifest's `package` is both namespace and
 //! application id, and `project.properties` says whether it is a library, as for lint. In a Gradle
-//! build lintel reads the namespace and application id off the module's `build.gradle.kts` where
+//! build dittomark reads the namespace and application id off the module's `build.gradle.kts` where
 //! they are string literals, and the module's kind from its plugins (`ModuleInfo`); where that
 //! leaves the answer open (see `finish`) it reports nothing. Groovy build scripts are not read.
 
@@ -28,7 +28,7 @@ pub static RELATIVE_CLASS_RESOLUTION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&RELATIVE_CLASS_RESOLUTION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A relative class name in a resource file: `a` the value.
@@ -66,7 +66,7 @@ fn is_build_script(f: &KtFile) -> bool {
 /// For a check's `gradle_node` on a `K::Binary`: note the `namespace = "…"` of a module's
 /// `build.gradle.kts`, to be read with `module_namespace`.
 ///
-/// This is how lintel learns what lint gets from the build model as `project.package`. Only a
+/// This is how dittomark learns what lint gets from the build model as `project.package`. Only a
 /// plain string literal is understood; the module of any other build has no known namespace.
 pub(super) fn note_namespace(f: &KtFile, n: u32, out: &mut Sink) {
     let Some((name, value)) = assignment(f, n) else { return };
@@ -155,10 +155,10 @@ impl LintCheck for Check {
                     None => continue,
                 },
                 // A Gradle module: the build script's `namespace` (a module without one that
-                // lintel can read is left out). A library always breaks. An app's id is its
+                // dittomark can read is left out). A library always breaks. An app's id is its
                 // namespace unless the script assigns one: decided when every assignment is the
                 // same string literal and no `applicationIdSuffix` (which may hold for the variant
-                // lint analyses or not) is anywhere in the script. A module whose kind lintel cannot
+                // lint analyses or not) is anywhere in the script. A module whose kind dittomark cannot
                 // tell (a convention plugin) is left out.
                 Some(info) => {
                     let Some(ns) = module_namespace(p, module) else { continue };

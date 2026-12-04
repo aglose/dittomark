@@ -26,7 +26,7 @@
 //! - quirk: a `@JvmStatic` member of a companion object is two `UMethod`s (the static one in
 //!   the outer class and the companion's own), so lint reports it twice.
 //!
-//! Kotlin only (lintel does not parse Java).
+//! Kotlin only (dittomark does not parse Java).
 
 use crate::rules::prelude::*;
 
@@ -44,7 +44,7 @@ pub static TRACE_RECOMPOSITION_ON_NON_COMPOSABLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TRACE_RECOMPOSITION_ON_NON_COMPOSABLE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const TRACE_RECOMPOSITION: &str = "com.skydoves.compose.stability.runtime.TraceRecomposition";

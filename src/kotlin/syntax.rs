@@ -495,7 +495,7 @@ impl<'a> KtFile<'a> {
     }
 }
 
-/// The tree as `lintel dump` prints it: a node per line, indented two spaces per level, with its
+/// The tree as `dittomark dump` prints it: a node per line, indented two spaces per level, with its
 /// kind, `line:column` and its first 60 characters (line breaks as spaces) in Rust's debug quotes.
 pub fn dump(f: &KtFile) -> String {
     let mut out = String::new();

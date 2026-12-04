@@ -6,19 +6,19 @@
 //! - LongLogTag: Too Long Log Tags (kotlin-syntactic)
 //! - LogTagMismatch: Mismatched Log Tags (kotlin-syntactic)
 //!
-//! Kotlin only (lintel does not parse Java). lint visits calls of `android.util.Log`'s `d`, `e`,
+//! Kotlin only (dittomark does not parse Java). lint visits calls of `android.util.Log`'s `d`, `e`,
 //! `i`, `v`, `w`, `println` and `isLoggable`. A call is one of those when it is written
 //! `Log.d(…)` with `Log` naming `android.util.Log` (import, alias, `*`), fully qualified, or
 //! `d(…)` with `android.util.Log.d` imported; and its argument count is one of the method's
 //! overloads (the only way lint resolves it).
 //!
 //! What lint decides by resolving names (a tag's value, whether a message "performs work",
-//! whether two tags are the same variable) lintel decides for names declared in the same file,
+//! whether two tags are the same variable) dittomark decides for names declared in the same file,
 //! found with Kotlin's scoping (locals before the use, parameters, members of the enclosing
 //! classes and their companions, top-level properties not hidden by an explicit import), plus
 //! `Obj.NAME` for an object or companion of a top-level class of the file and `this.NAME`. A
 //! name declared elsewhere, or anything else that lint's answer depends on in ways the source
-//! does not show, makes lintel leave that one finding out rather than guess (see `Res`, `eval`,
+//! does not show, makes dittomark leave that one finding out rather than guess (see `Res`, `eval`,
 //! `constness`, `tag_desc`).
 
 use crate::rules::lint::bidirectional_text::uast_times;
@@ -58,7 +58,7 @@ pub static LOG_TAG_MISMATCH: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&LOG_CONDITIONAL, &LONG_LOG_TAG, &LOG_TAG_MISMATCH];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 pub struct Check {
@@ -371,7 +371,7 @@ enum Res {
     /// A lambda's parameter (explicit), a loop variable or a `catch` parameter.
     OtherVar(u32),
     /// A primary constructor's parameter, or the implicit `it`, or a member of an outer class
-    /// that is not visible: lintel does not decide these.
+    /// that is not visible: dittomark does not decide these.
     Unsure,
     /// Not declared in this file where the use could see it.
     Unknown,
@@ -596,7 +596,7 @@ fn display(f: &KtFile, r: Res) -> Option<String> {
 }
 
 /// Whether a reference to the property resolves to its field (`const`, `@JvmField`, private)
-/// rather than to its getter. `None` for what lintel does not decide: other annotations (which
+/// rather than to its getter. `None` for what dittomark does not decide: other annotations (which
 /// may rename the getter, `@get:JvmName`), custom accessors.
 fn is_field(f: &KtFile, decl: u32) -> Option<bool> {
     let mut field = f.has_modifier(decl, Soft::Const) || f.has_modifier(decl, Soft::Private);
@@ -630,7 +630,7 @@ impl Tag {
     }
 }
 
-/// A tag as `checkTagConsistent` sees it, when lintel can tell.
+/// A tag as `checkTagConsistent` sees it, when dittomark can tell.
 fn tag_desc(f: &KtFile, n: u32) -> Option<Tag> {
     match f.tree.k(n) {
         K::StringTemplate => {
@@ -704,8 +704,8 @@ const ARRAY_CALLS: &[&[u8]] = &[
     b"BooleanArray",
 ];
 
-/// `ConstantEvaluator.evaluateString(…, allowUnknown = true)`, for what lintel can follow.
-/// `None`: lintel cannot tell what lint computes.
+/// `ConstantEvaluator.evaluateString(…, allowUnknown = true)`, for what dittomark can follow.
+/// `None`: dittomark cannot tell what lint computes.
 fn eval(f: &KtFile, n: u32, depth: u32) -> Option<Val> {
     if depth > 16 {
         return None;
@@ -729,7 +729,7 @@ fn eval(f: &KtFile, n: u32, depth: u32) -> Option<Val> {
                     _ => return None,
                 });
             }
-            // A raw string's lines are separate entries in the compiler's tree: one lintel entry
+            // A raw string's lines are separate entries in the compiler's tree: one dittomark entry
             // can be several operands, but only when it holds a line break or a backslash, and
             // joining strings gives the same either way.
             match vals.len() {
@@ -810,7 +810,7 @@ fn eval_res(f: &KtFile, at: u32, r: Res, depth: u32) -> Option<Val> {
             }
         }
         Res::Local(p) => {
-            // `findLastValue`: a local `val`'s last value is its initializer. lintel follows it
+            // `findLastValue`: a local `val`'s last value is its initializer. dittomark follows it
             // only within the same function body (no lambda or local declaration between), and
             // not when an enclosing `if` tests the variable (`surroundedByVariableCheck`).
             if f.tree.k(p) != K::Property || f.own_token(p, T::Var).is_some() || f.tree.child(p, K::PropertyDelegate).is_some() {
@@ -866,7 +866,7 @@ fn plus(vals: &[Val]) -> Option<Val> {
         return Some(Val::Int(sum));
     }
     if !vals.iter().any(|v| matches!(v, Val::Str(_))) {
-        // No string: numbers and chars added as numbers, which lintel does not model.
+        // No string: numbers and chars added as numbers, which dittomark does not model.
         return if vals.iter().any(|v| matches!(v, Val::Char(_) | Val::Int(_))) { None } else { Some(Val::Null) };
     }
     let mut s = String::new();
@@ -893,7 +893,7 @@ fn unescape(e: &[u8]) -> Option<char> {
         b"\\$" => Some('$'),
         _ if e.len() == 6 && e.starts_with(b"\\u") => {
             let v = u32::from_str_radix(std::str::from_utf8(&e[2..]).ok()?, 16).ok()?;
-            // A lone surrogate is not a `char`; lintel leaves such a tag out.
+            // A lone surrogate is not a `char`; dittomark leaves such a tag out.
             char::from_u32(v)
         }
         _ => None,
@@ -974,7 +974,7 @@ fn res_constness(f: &KtFile, r: Res) -> Option<bool> {
     }
 }
 
-/// `performsWork(argument)`. `None`: lintel cannot tell.
+/// `performsWork(argument)`. `None`: dittomark cannot tell.
 fn performs_work(f: &KtFile, n: u32) -> Option<bool> {
     match f.tree.k(n) {
         // In Kotlin UAST even a plain string literal is a polyadic expression: it performs no

@@ -39,7 +39,7 @@ pub static WEAR_STANDALONE_APP_FLAG: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_WEAR_FEATURE_ATTRIBUTE, &WEAR_STANDALONE_APP_FLAG];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// The `<application>` of a watch app without the standalone `<meta-data>`, at its name.

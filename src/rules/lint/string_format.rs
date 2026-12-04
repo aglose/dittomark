@@ -99,7 +99,7 @@ pub static PLURALS_CANDIDATE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&STRING_FORMAT_COUNT, &STRING_FORMAT_MATCHES, &STRING_FORMAT_INVALID, &PLURALS_CANDIDATE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "StringFormatTrivial",
     "reported only at String.format calls: needs the resolved overload of `format`, the format argument's constant value and the arguments' types",

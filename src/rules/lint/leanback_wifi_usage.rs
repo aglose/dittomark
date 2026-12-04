@@ -11,14 +11,14 @@
 //!
 //! The merged manifest is what lint's manifest merger makes, and a finding's place is where the
 //! merger's records say the merged element came from. Outside Gradle (lint's command line) the
-//! merged manifest is the root manifest's, and lintel models the merger as measured with lint 9.6:
+//! merged manifest is the root manifest's, and dittomark models the merger as measured with lint 9.6:
 //! when the merge succeeds its records send an element to the *first* element with its key (an
 //! identical duplicate is reported at the first); when it fails (two elements with one key that
 //! differ, anywhere in the manifest) lint finds the source element by its place among its
-//! siblings, which is the element itself. A manifest whose merge lintel cannot tell (`tools:`
+//! siblings, which is the element itself. A manifest whose merge dittomark cannot tell (`tools:`
 //! merge instructions, keyed elements without a key or with children duplicated) is reported only
 //! where the answer does not depend on it. In a Gradle build the merged manifest takes in the
-//! manifests of every module an application depends on; lintel reports only when one manifest
+//! manifests of every module an application depends on; dittomark reports only when one manifest
 //! holds all the elements that matter, none duplicated.
 
 use super::foreground_service_permission::depends_on;
@@ -39,7 +39,7 @@ pub static LEANBACK_USES_WIFI: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&LEANBACK_USES_WIFI];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Root children that matter, at the place lint would report them; `n` the bits below, and the
@@ -54,7 +54,7 @@ const REQUIRED: u64 = 1;
 const DUPLICATE: u64 = 2;
 /// The element has a `tools:` merge instruction: the merged manifest may not have it as written.
 const MERGE_RULE: u64 = 4;
-/// Duplicated, and lintel cannot tell whether lint's merge of this manifest succeeds, which
+/// Duplicated, and dittomark cannot tell whether lint's merge of this manifest succeeds, which
 /// decides where the finding goes.
 const UNSURE_PLACE: u64 = 8;
 const SEQ_SHIFT: u32 = 8;
@@ -187,7 +187,7 @@ fn decide<'f>(out: &mut ProjectSink, mut leanback: impl Iterator<Item = &'f Fact
 
 /// Whether lint's own merge of a manifest (outside Gradle) succeeds, keeping the records that
 /// send a merged element to its source: `Some(false)` when two sibling elements with one key
-/// differ (a merge error), `None` where lintel cannot tell (`tools:` merge instructions, a keyed
+/// differ (a merge error), `None` where dittomark cannot tell (`tools:` merge instructions, a keyed
 /// element without its key, duplicates with children, more than one `<application>` or
 /// `<uses-sdk>`).
 pub(super) fn merge_succeeds(f: &XmlFile, root: u32) -> Option<bool> {

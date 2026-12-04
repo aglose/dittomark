@@ -9,10 +9,10 @@
 //! with `<<<<<<< `, `=======` followed by `\n`, or `>>>>>>> `, at the line's start. The file is not
 //! parsed, so a file whose markers break its XML is still read.
 //!
-//! lintel reads the XML files lint lists there: the manifest and the files of the resource
+//! dittomark reads the XML files lint lists there: the manifest and the files of the resource
 //! folders. Not reported (gap): build scripts (lint reads a module's `build.gradle[.kts]` and
-//! `settings.gradle[.kts]` only when the module is a lint project of a Gradle build, which lintel
-//! cannot tell), `.properties` files (not read by lintel), and XML files under `assets/`.
+//! `settings.gradle[.kts]` only when the module is a lint project of a Gradle build, which dittomark
+//! cannot tell), `.properties` files (not read by dittomark), and XML files under `assets/`.
 
 use crate::rules::prelude::*;
 
@@ -30,7 +30,7 @@ pub static MERGE_MARKER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MERGE_MARKER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

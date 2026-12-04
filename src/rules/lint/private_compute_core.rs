@@ -15,7 +15,7 @@
 //! manifest and lint reads it as it is, each at its own place.
 //!
 //! Known gaps: a Gradle build's merged manifest includes its libraries' (AARs') manifests, whose
-//! components (not marked as private compute ones, as a rule) lintel cannot see, so lintel
+//! components (not marked as private compute ones, as a rule) dittomark cannot see, so dittomark
 //! reports only in lint's command-line layout. There, a permission declared twice alike is
 //! reported once: lint reports it twice, at the first declaration, or (when the merger rejects the
 //! manifest for some other conflicting element) at each.
@@ -36,7 +36,7 @@ pub static PRIVATE_COMPUTE_PERMISSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PRIVATE_COMPUTE_PERMISSION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

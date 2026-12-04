@@ -27,7 +27,7 @@ pub static HIGH_SAMPLING_RATE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&HIGH_SAMPLING_RATE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// The permission's `android:name` value; `n`: lint's line and column for it (`line << 32 | col`).

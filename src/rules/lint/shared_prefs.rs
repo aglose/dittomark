@@ -18,7 +18,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("MutatingSharedPrefs", "needs the receiver's type (getStringSet as a member of android.content.SharedPreferences, usually from a call's return type) and lint's DataFlowAnalyzer over resolved references"),
 ];

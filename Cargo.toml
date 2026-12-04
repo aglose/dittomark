@@ -1,16 +1,16 @@
 [package]
-name = "lintel"
+name = "dittomark"
 version = "0.1.0"
 edition = "2021"
 description = "One fast static-analysis gate for Kotlin and Android: detekt's and Android lint's rules, one baseline, one binary."
 license = "Apache-2.0"
 
 [lib]
-name = "lintel"
+name = "dittomark"
 path = "src/lib.rs"
 
 [[bin]]
-name = "lintel"
+name = "dittomark"
 path = "src/main.rs"
 
 # No dependencies, on purpose: the whole tool is this crate.

@@ -20,7 +20,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "UnspecifiedRegisterReceiverFlag",
     "needs resolved calls: whether the receiver is a Context, which overload (arguments found by parameter type), constant flags through fields, and the IntentFilter's actions by data flow",

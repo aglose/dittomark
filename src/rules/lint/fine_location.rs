@@ -8,7 +8,7 @@
 //! that is the manifest merger's output for the one manifest, or, if the merger rejects it, the
 //! manifest as it is: two declarations of one location permission that differ (other than in
 //! `tools:` attributes) make it fail, and `finish` follows both cases. In a Gradle build it is the
-//! app's manifests merged with its modules' and libraries': lintel takes the union of the
+//! app's manifests merged with its modules' and libraries': dittomark takes the union of the
 //! project's own (`mains`), and decides only where the merger cannot change the answer (no
 //! `tools:` instructions on these permissions, declarations of one permission agreeing).
 //! The merger also rejects a manifest for reasons of other elements (`manifest::merge_state`).
@@ -30,7 +30,7 @@ pub static COARSE_FINE_LOCATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&COARSE_FINE_LOCATION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 use super::foreground_service_permission::{mains, target_of, CLI};
@@ -209,7 +209,7 @@ impl LintCheck for Check {
             } else {
                 // A Gradle build's merged manifest is the manifest merger's output: one element
                 // per permission, attributes merged by priority, `tools:` instructions applied,
-                // the libraries' (AARs') manifests in. lintel decides only where that cannot
+                // the libraries' (AARs') manifests in. dittomark decides only where that cannot
                 // change the answer: no merger instructions on these permissions, and every
                 // declaration of one permission agreeing on whether it applies; it reports only
                 // a permission declared once, where lint traces the merged element back to.

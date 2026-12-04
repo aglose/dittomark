@@ -1,17 +1,17 @@
 //! Every fixture under `tests/fixtures` is a small project with the real tool's report beside it
-//! (`expected.xml`, made by detekt's or lint's own command line). lintel must report exactly the
+//! (`expected.xml`, made by detekt's or lint's own command line). dittomark must report exactly the
 //! same findings: same rule, file, line, column and message.
 //!
 //! - `tests/fixtures/detekt/<RuleId>[-<variant>]/`: Kotlin files, an optional `config.yml`.
 //! - `tests/fixtures/lint/<module>/<case>/`: a project in lint's command-line layout.
 //!
-//! A fixture may carry a `lintel.toml` with the settings its real-tool run had (lint's
+//! A fixture may carry a `dittomark.toml` with the settings its real-tool run had (lint's
 //! `check-test-sources`, a `[lint] config = "lint.xml"`, SDK levels): one `expected.xml` per case,
 //! the case's options beside it.
 
-use lintel::config::Config;
-use lintel::engine::Engine;
-use lintel::oracle;
+use dittomark::config::Config;
+use dittomark::engine::Engine;
+use dittomark::oracle;
 use std::path::{Path, PathBuf};
 
 fn dirs(p: &Path) -> Vec<PathBuf> {
@@ -24,14 +24,14 @@ fn dirs(p: &Path) -> Vec<PathBuf> {
 }
 
 /// Run one fixture; the differences, if any, as text. A known-gap case (its directory's name starts
-/// with `gap-`) shows what lintel deliberately does not report (lint's answer needs types there):
+/// with `gap-`) shows what dittomark deliberately does not report (lint's answer needs types there):
 /// it may miss findings, but never report one lint does not, nor at another column or with
 /// another message.
 fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> Option<String> {
     let gap = root.file_name().is_some_and(|n| n.to_string_lossy().starts_with("gap-"));
-    // A case's own settings (`lintel.toml`: lint's `check-test-sources`, a `lint.xml`, SDK levels)
+    // A case's own settings (`dittomark.toml`: lint's `check-test-sources`, a `lint.xml`, SDK levels)
     // stand for the options its real-tool command line was run with.
-    let toml = root.join("lintel.toml");
+    let toml = root.join("dittomark.toml");
     let mut cfg = if toml.is_file() { Config::load(root.to_path_buf(), &toml).unwrap() } else { Config::new(root.to_path_buf()) };
     cfg.only = only;
     // Only the rules of the tool that made expected.xml: lint and compose-rules share some ids
@@ -42,12 +42,12 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
         cfg.detekt_enabled = false;
     }
     cfg.exclude.push("expected.xml".into());
-    cfg.exclude.push("lintel.toml".into());
+    cfg.exclude.push("dittomark.toml".into());
     if detekt {
         cfg.detekt_all_rules = true;
         let yml = root.join("config.yml");
         if yml.is_file() {
-            cfg.detekt = lintel::yaml::parse(&std::fs::read_to_string(yml).unwrap());
+            cfg.detekt = dittomark::yaml::parse(&std::fs::read_to_string(yml).unwrap());
             // detekt was run with `--config config.yml` and without
             // `--build-upon-default-config`: only that file's rules and settings exist.
             cfg.detekt_defaults = false;
@@ -102,8 +102,8 @@ fn custom_packs_match_their_originals() {
     let mut failures = Vec::new();
     for dir in dirs(&base) {
         let pack = dir.join("rules.yml");
-        let loaded = lintel::custom::load(&pack).unwrap();
-        let examples = lintel::custom::run_tests(&loaded);
+        let loaded = dittomark::custom::load(&pack).unwrap();
+        let examples = dittomark::custom::run_tests(&loaded);
         if !examples.is_empty() {
             failures.push(format!("{}: examples\n  {}", dir.display(), examples.join("\n  ")));
         }
@@ -135,7 +135,7 @@ fn manifest_min_sdk(root: &Path) -> Option<u32> {
 #[test]
 fn detekt_fixtures_match_detekt() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/detekt");
-    let known: Vec<&str> = lintel::rules::detekt::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let known: Vec<&str> = dittomark::rules::detekt::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
     let (mut ran, mut failures) = (0, Vec::new());
     for dir in dirs(&base) {
         if !dir.join("expected.xml").is_file() {
@@ -158,7 +158,7 @@ fn detekt_fixtures_match_detekt() {
 #[test]
 fn lint_fixtures_match_lint() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint");
-    let modules = lintel::rules::lint::modules();
+    let modules = dittomark::rules::lint::modules();
     let (mut ran, mut failures) = (0, Vec::new());
     for module_dir in dirs(&base) {
         let module = module_dir.file_name().unwrap().to_string_lossy().to_string();

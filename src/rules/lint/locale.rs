@@ -7,7 +7,7 @@
 //!
 //! lint resolves each call to `toLowerCase`, `toUpperCase`, `format`, `getDefault`, `capitalize`
 //! and `decapitalize` and looks at the class that declares it (so a call through an import alias
-//! counts, and the method's own name is what the message says). lintel decides that from the
+//! counts, and the method's own name is what the message says). dittomark decides that from the
 //! call's shape and the file's imports (`refers_to`), for Kotlin sources (Java is not parsed); a
 //! name declared nearer than the imports (a local, a parameter, a function, class or property of
 //! an enclosing class or its companion, a local class or function, the file's own top-level
@@ -22,7 +22,7 @@
 //! - `String.format(…)` on `String` (kotlin's `String.Companion.format`, or `java.lang.String`,
 //!   also `?.` and an unqualified `format` imported from `java.lang.String`): the format is the
 //!   first value argument, which lint evaluates with `ConstantEvaluator` (see `const_string` for
-//!   what lintel evaluates). `"…".format(…)` never reports: kotlin's `String.format(vararg)` has
+//!   what dittomark evaluates). `"…".format(…)` never reports: kotlin's `String.format(vararg)` has
 //!   no `String` parameter at index 1, which is where lint looks for the format.
 //! - `toUpperCase()`, `toLowerCase()`, `capitalize()`, `decapitalize()` without a locale, kotlin's
 //!   extensions on a receiver whose type is `String` by its shape (see `is_string_typed`), and
@@ -37,7 +37,7 @@
 //! type is inferred (`s.toUpperCase()` is `String`'s or `Char`'s by the type of `s`; `it`, an
 //! implicit receiver, other calls' results), and a format that is a reference to a constant or a
 //! variable (lint follows them). Not modelled: lint crashes on `trimMargin` with a blank prefix
-//! and gives up the rest of that file (lintel reports nothing for that call and goes on).
+//! and gives up the rest of that file (dittomark reports nothing for that call and goes on).
 
 use crate::rules::lint::bidirectional_text::uast_visits;
 use crate::rules::lint::chrome_os_source::resolve_local;
@@ -67,7 +67,7 @@ pub static DEFAULT_LOCALE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CONSTANT_LOCALE, &DEFAULT_LOCALE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FORMAT_MESSAGE: &str = "Implicitly using the default locale is a common source of bugs: Use `String.format(Locale, ...)` instead";
@@ -449,7 +449,7 @@ fn is_string_class(f: &KtFile, recv: u32) -> bool {
     }
 }
 
-/// What lint's `ConstantEvaluator` makes of a format argument, where lintel can tell: a string
+/// What lint's `ConstantEvaluator` makes of a format argument, where dittomark can tell: a string
 /// literal (escapes decoded) and its `${…}` entries, `+` of a string and a constant (the
 /// compiler's constant folding, which lint falls back on: `"%" + 1` is `"%1"`, `"%" + 'd'` is
 /// `"%d"`), and `trimIndent()` / `trimMargin()` of a constant string (lint evaluates those two by

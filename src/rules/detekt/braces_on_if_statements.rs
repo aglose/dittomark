@@ -25,7 +25,7 @@ enum Policy {
     Never,
 }
 
-/// detekt's `BracePolicy.getValue`. detekt refuses to run on any other value; lintel keeps the
+/// detekt's `BracePolicy.getValue`. detekt refuses to run on any other value; dittomark keeps the
 /// option's default instead.
 fn policy(value: &str, default: Policy) -> Policy {
     match value {

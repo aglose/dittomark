@@ -25,7 +25,7 @@
 //!
 //! Not reproducible: when an include can mean several same-named files (none in the including
 //! file's own folder), lint takes them in the iteration order of a `HashMap` keyed by `File`,
-//! which depends on the absolute path of the checkout. lintel takes them in lint's visiting order. The
+//! which depends on the absolute path of the checkout. dittomark takes them in lint's visiting order. The
 //! order matters only if those variants in turn include a common layout.
 
 use crate::rules::prelude::*;
@@ -56,7 +56,7 @@ pub static DUPLICATE_IDS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DUPLICATE_INCLUDED_IDS, &DUPLICATE_IDS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An id a file defines (once per id): `a` the attribute's value, `@+id/name`.

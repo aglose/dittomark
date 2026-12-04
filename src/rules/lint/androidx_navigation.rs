@@ -52,7 +52,7 @@ pub static SCENE_EQUALS_HASH_CODE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DEEP_LINK_IN_ACTIVITY, &EMPTY_NAV_DEEP_LINK, &SCENE_EQUALS_HASH_CODE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "WrongStartDestinationType",
@@ -139,7 +139,7 @@ enum DeepLinkCall {
     Throws,
 }
 
-/// `navDeepLink { }`: the detector takes any resolved method of that name; lintel takes
+/// `navDeepLink { }`: the detector takes any resolved method of that name; dittomark takes
 /// navigation's own `androidx.navigation.navDeepLink`, by the file's imports or written in full
 /// (a project function of that name is not followed).
 fn deep_link_call(f: &KtFile, call: u32) -> DeepLinkCall {

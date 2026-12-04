@@ -22,11 +22,11 @@
 //! `@android_style/…` and never counts as blank; `tools:context=".X"` is not `$`-converted; one
 //! suppressed background stops all reports that would follow it.
 //!
-//! Whether a Kotlin class is an `Activity` lint decides by resolving its supertypes. lintel follows
+//! Whether a Kotlin class is an `Activity` lint decides by resolving its supertypes. dittomark follows
 //! a superclass through the project's own classes and recognises `android.app.Activity` by the
 //! file's imports; a superclass from a library (`AppCompatActivity`, `ListActivity`) cannot be
 //! resolved here. Such a class matters only when it would bring a theme to a layout it names; then
-//! the layout's theme is undecided and lintel says nothing about it (lint knows the answer).
+//! the layout's theme is undecided and dittomark says nothing about it (lint knows the answer).
 //!
 //! Not ported: `R.layout.x` written as a bare name imported from the R class (lint resolves it
 //! through the generated R class); Java sources; a Gradle module whose `namespace` is not a
@@ -50,7 +50,7 @@ pub static OVERDRAW: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&OVERDRAW];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A drawable folder's XML file (`beforeCheckFile`): `a` = `@drawable/<name>`.

@@ -1,19 +1,19 @@
 //! The parser regression corpus: every `tests/parser/*.kt` (and `*.kts`, parsed as a script) has
 //! beside it a `.tree`, the compiler's own tree for it (the PSI that detekt sees, written by
-//! `tools/psidump` from the Kotlin compiler's parser), in `lintel dump`'s format and with the
-//! documented differences of lintel's tree applied (`Name` nodes, no empty package directive,
-//! … see docs/PORTING.md). lintel's tree must print the same.
+//! `tools/psidump` from the Kotlin compiler's parser), in `dittomark dump`'s format and with the
+//! documented differences of dittomark's tree applied (`Name` nodes, no empty package directive,
+//! … see docs/PORTING.md). dittomark's tree must print the same.
 //!
 //! Errors are compared by where they start (see `normalize`): where exactly the compiler's error
 //! recovery places an empty error marker, or how it cuts skipped tokens into errors, is not
 //! something a rule can see.
 
-use lintel::kotlin::{syntax, KtFile, KtWorkspace};
+use dittomark::kotlin::{syntax, KtFile, KtWorkspace};
 use std::path::Path;
 
 /// The rendering compared: zero-width errors left out, `\u{…}` escapes read back (Java and Rust
 /// escape different characters), and a run of errors (with whatever is inside them) as one line
-/// at its start: the compiler makes an error of each token it skips, lintel one of each statement
+/// at its start: the compiler makes an error of each token it skips, dittomark one of each statement
 /// it skips.
 fn normalize(s: &str) -> String {
     let mut out = String::new();
@@ -97,7 +97,7 @@ fn parser_corpus_matches_the_compiler() {
             let (a, b): (Vec<_>, Vec<_>) = (theirs.lines().collect(), ours.lines().collect());
             let i = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
             failures.push(format!(
-                "{name}: line {}\n  compiler: {}\n  lintel:   {}",
+                "{name}: line {}\n  compiler: {}\n  dittomark:   {}",
                 i + 1,
                 a.get(i).unwrap_or(&"<end>"),
                 b.get(i).unwrap_or(&"<end>")

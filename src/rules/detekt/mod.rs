@@ -20,7 +20,7 @@ macro_rules! rules {
             )*
         }
 
-        /// Every detekt rule lintel knows of, and whether it is implemented.
+        /// Every detekt rule dittomark knows of, and whether it is implemented.
         pub fn known() -> Vec<(&'static RuleMeta, bool)> {
             vec![$((&$m::META, $m::IMPLEMENTED)),*]
         }

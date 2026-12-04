@@ -14,7 +14,7 @@
 //! `android.view.ViewGroup.LayoutParams` nested in a class `Outer` with `X` not `Outer_Layout`, is
 //! reported at the argument.
 //!
-//! What lintel decides from source:
+//! What dittomark decides from source:
 //! - `obtainStyledAttributes`' receiver is a `Context` when it is a name that resolves in the file
 //!   to a parameter or property declared `Context` (by the imports), or, inside a `View` subclass,
 //!   `context` / `getContext()` that resolve to no declaration of the file (so `View.getContext()`).
@@ -26,7 +26,7 @@
 //!   full, or a class of the same file that extends one. A superclass from a library (AppCompat,
 //!   Material, ConstraintLayout) or another file leaves it open, and nothing is reported.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -44,7 +44,7 @@ pub static CUSTOM_VIEW_STYLEABLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CUSTOM_VIEW_STYLEABLE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const CONTEXT: &str = "android.content.Context";

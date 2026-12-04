@@ -20,7 +20,7 @@ pub static WEB_VIEW_LAYOUT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEB_VIEW_LAYOUT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

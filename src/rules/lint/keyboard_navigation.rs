@@ -24,7 +24,7 @@ pub static KEYBOARD_INACCESSIBLE_WIDGET: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&KEYBOARD_INACCESSIBLE_WIDGET];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 pub struct Check {

@@ -26,7 +26,7 @@ pub static PROTECTED_PERMISSIONS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PROTECTED_PERMISSIONS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -87,7 +87,7 @@ impl Check {
 
 /// Whether an element of the file has two attributes of one namespace and local name under
 /// different prefixes (`android:name` and `a:name`, both bound to the Android URI). lint's
-/// namespace-aware parser rejects such a document, and no detector sees any of it; lintel's
+/// namespace-aware parser rejects such a document, and no detector sees any of it; dittomark's
 /// parser checks duplicates by the name as written only. Asked only before reporting.
 fn duplicate_namespaced_attrs(f: &XmlFile) -> bool {
     f.elems().any(|e| {

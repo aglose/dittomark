@@ -8,14 +8,14 @@
 //! second argument to a string constant, and reports an empty tag, a reserved one (`*…*`), or one
 //! without a `:`, at the call including its receiver (`pm.newWakeLock(…)` from `pm`).
 //!
-//! The receiver is a `PowerManager` for lintel when the source says so: a name whose declared
+//! The receiver is a `PowerManager` for dittomark when the source says so: a name whose declared
 //! type is `PowerManager` (see `wrong_call::declared_type`), an `as PowerManager` cast, or
 //! `getSystemService(PowerManager::class.java)`; also behind `?.`, `!!` and parentheses.
 //!
 //! lint's `ConstantEvaluator` goes far (it follows non-const `val`s, member and constructor
 //! properties, parameters' default values, the last assignment of a local `var`, `plus`,
 //! `toString()`, `trimMargin()`, constant `if` conditions, inherited members, other files…).
-//! lintel evaluates a subset exactly and leaves the rest unevaluated (no finding, a known gap):
+//! dittomark evaluates a subset exactly and leaves the rest unevaluated (no finding, a known gap):
 //!
 //! - string literals, raw or not, with their escapes;
 //! - templates and `+` whose parts all evaluate to strings (a template that is a single `$x` or
@@ -24,11 +24,11 @@
 //! - a name resolved in this file (as `non_constant_resource_id` does: locals before the use,
 //!   parameters, enclosing classes and companions, top-level) to a `val` without a getter body, a
 //!   local `val`, or a function or constructor parameter's default value (a constructor `var`
-//!   property too, measured). Other `var`s are not evaluated by lintel (lint follows a local
+//!   property too, measured). Other `var`s are not evaluated by dittomark (lint follows a local
 //!   one's assignments, and gives up on member and top-level ones). A class with supertypes
 //!   could inherit a member of that name, so a name not declared in it is not followed past it.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::lint::wrong_call::{cast_type, declared_type, is_type};
 use crate::rules::prelude::*;
@@ -47,7 +47,7 @@ pub static INVALID_WAKE_LOCK_TAG: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_WAKE_LOCK_TAG];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const POWER_MANAGER: &str = "android.os.PowerManager";
@@ -140,7 +140,7 @@ fn system_service(f: &KtFile, call: u32) -> bool {
     }
 }
 
-/// The string an expression evaluates to, for the subset lintel evaluates exactly.
+/// The string an expression evaluates to, for the subset dittomark evaluates exactly.
 fn eval(f: &KtFile, e: u32, depth: u32) -> Option<String> {
     if depth > 16 {
         return None;
@@ -178,7 +178,7 @@ fn entry(f: &KtFile, en: u32, depth: u32) -> Option<String> {
         K::LiteralStringEntry => Some(String::from_utf8_lossy(f.text(en)).into_owned()),
         K::EscapeStringEntry => unescape(f.text(en)),
         K::ShortTemplateEntry => {
-            // `$name`: lintel's entry has no NameRef child; resolve the name it holds.
+            // `$name`: dittomark's entry has no NameRef child; resolve the name it holds.
             let name = f.text(en).strip_prefix(b"$")?;
             if name == b"this" {
                 return None;
@@ -208,7 +208,7 @@ fn unescape(t: &[u8]) -> Option<String> {
     }
 }
 
-/// The expression a simple name's value comes from, when lintel can tell it within the file:
+/// The expression a simple name's value comes from, when dittomark can tell it within the file:
 /// the initializer of a `val` (local, member, top-level; not one with a getter body), or a
 /// parameter's default value.
 pub(crate) fn resolve_value(f: &KtFile, use_: u32, name: &[u8]) -> Option<u32> {

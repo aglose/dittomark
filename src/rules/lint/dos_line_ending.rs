@@ -25,7 +25,7 @@ pub static MANGLED_CRLF: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MANGLED_CRLF];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

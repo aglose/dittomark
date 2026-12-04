@@ -8,7 +8,7 @@
 //! (`findCompileDependency`, transitive dependencies included) and the project is not a Watch Face
 //! Format project. On lint's command line there is no build variant and nothing is ever
 //! reported; in a Gradle build the answer needs the resolved dependency graph and the merged
-//! manifest (libraries' manifests included), which lintel does not have.
+//! manifest (libraries' manifests included), which dittomark does not have.
 
 use crate::rules::prelude::*;
 
@@ -16,7 +16,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "WearableActionDuplicate",

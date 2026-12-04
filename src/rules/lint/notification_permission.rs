@@ -18,7 +18,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "NotificationPermission",
     "needs the resolved owner of `notify` (NotificationManager or NotificationManagerCompat) and of `areNotificationsEnabled`, the merged manifest with library manifests (POST_NOTIFICATIONS), and library bytecode (calls from dependencies are reported too)",

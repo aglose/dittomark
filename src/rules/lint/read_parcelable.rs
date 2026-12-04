@@ -9,7 +9,7 @@
 //! `android.os.Parcel`, and reports one with no argument ("Using the default class loader…") or
 //! with the single argument `null` (a parenthesized `null` does not count), from the method name.
 //!
-//! lintel knows the receiver is a `Parcel` when the source says so:
+//! dittomark knows the receiver is a `Parcel` when the source says so:
 //!
 //! - an explicit receiver (also with `?.`, `!!` or parentheses) that is a name whose declared type
 //!   is `Parcel` (see `wrong_call::declared_type`), an `as Parcel` cast, or `Parcel.obtain()`;
@@ -26,7 +26,7 @@
 //! Not decided (known gaps): receivers whose type is inferred (`it`, `parcel.apply { … }`,
 //! `with(parcel) { … }`, a property initialized by a call).
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::lint::wrong_call::{cast_type, declared_type, is_type};
 use crate::rules::prelude::*;
@@ -45,7 +45,7 @@ pub static PARCEL_CLASS_LOADER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PARCEL_CLASS_LOADER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PARCEL: &str = "android.os.Parcel";

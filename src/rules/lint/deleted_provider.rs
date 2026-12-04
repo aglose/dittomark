@@ -8,7 +8,7 @@
 //! `java.security.SecureRandom` (static factories), and with exactly two arguments reports the
 //! second, as written (parentheses included), when its `ConstantEvaluator` value is `"Crypto"`.
 //!
-//! Ported for Kotlin (lintel does not parse Java). The receiver names the class by the file's
+//! Ported for Kotlin (dittomark does not parse Java). The receiver names the class by the file's
 //! imports (an alias included) or by its qualified name; Kotlin cannot reach a Java static
 //! through an instance, so that is every way to call it except a statically imported bare
 //! `getInstance(…)`, which a member of an enclosing class could shadow: not reported (gap).
@@ -34,7 +34,7 @@ pub static DELETED_PROVIDER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DELETED_PROVIDER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

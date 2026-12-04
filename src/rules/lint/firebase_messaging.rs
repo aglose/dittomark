@@ -11,7 +11,7 @@
 //! reported too (a quirk kept). Anonymous objects are classes for lint; it reports them at the
 //! `object` keyword.
 //!
-//! lintel has no classpath, so it follows the inheritance through the project's own Kotlin
+//! dittomark has no classpath, so it follows the inheritance through the project's own Kotlin
 //! classes and typealiases, resolving each supertype name the way the compiler does from source:
 //! classes nested in the enclosing classes, then an explicit import (or its alias), then the
 //! file's package, then `*` imports. Java sources are not parsed, so a Java class between a
@@ -35,7 +35,7 @@ pub static MISSING_FIREBASE_INSTANCE_TOKEN_REFRESH: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING_FIREBASE_INSTANCE_TOKEN_REFRESH];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SERVICE: &[u8] = b"com.google.firebase.messaging.FirebaseMessagingService";
@@ -256,7 +256,7 @@ pub(crate) mod types {
         /// each led by its kind: `D` definitive (an explicit import: it is that or nothing),
         /// `O` a class nested in an enclosing class, `C` a candidate from the package or a `*`
         /// import (each taken if the project declares it, or it is the class looked for; a `C`
-        /// that Java code may declare stops the search, as lintel cannot tell). Backticks are
+        /// that Java code may declare stops the search, as dittomark cannot tell). Backticks are
         /// dropped from imports as from the written name. A candidate an aliased import names
         /// is hidden (`import a.Foo as Bar`: `Foo` is no longer `a.Foo` through the package or
         /// `import a.*`, measured with lint).

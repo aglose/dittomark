@@ -22,7 +22,7 @@ pub static MANIFEST_TYPO: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MANIFEST_TYPO];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// The detector's `sValidTags`, in the order its `HashSet` gives them back.

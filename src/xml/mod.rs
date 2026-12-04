@@ -11,7 +11,7 @@
 //! - **Positions.** Lines end at `\n` (so `\r\n` files number as lint does); columns count UTF-16
 //!   code units, and what lint does not see (a byte order mark, junk it drops before the first
 //!   `<`) is not counted. (In a file whose lines end in a lone `\r`, lint's DOM positions count
-//!   that `\r` as a line end while its offset-based ones do not; lintel follows the latter.)
+//!   that `\r` as a line end while its offset-based ones do not; dittomark follows the latter.)
 //! - **Well-formedness.** `XmlDoc::errors` is nonzero when Xerces would reject the file; lint then
 //!   reports nothing in it (only a `ParserError` at the file), so the engine skips such files.
 //! - **Values.** `XmlFile::value`, `text_content`, `text_nodes`/`node_value`: entities and
@@ -76,7 +76,7 @@ pub enum XmlEncoding {
     Latin1,
     Ascii,
     Windows1252,
-    /// An encoding lintel does not decode (Shift_JIS, …): the bytes are taken as they are.
+    /// An encoding dittomark does not decode (Shift_JIS, …): the bytes are taken as they are.
     Other,
 }
 
@@ -315,7 +315,7 @@ impl XmlDoc {
                 self.errors += 1;
             } else {
                 // (`\W+` is greedy and `<` is a non-word character too: `#<<a/>` loses `#<`.
-                // lintel drops up to the first `<` only.)
+                // dittomark drops up to the first `<` only.)
                 self.text_start = first_lt as u32;
             }
         }
@@ -754,7 +754,7 @@ enum Charset {
     Other,
 }
 
-/// Java's charset for a name, for the ones lintel decodes.
+/// Java's charset for a name, for the ones dittomark decodes.
 fn charset_named(name: &[u8]) -> Charset {
     let Ok(s) = std::str::from_utf8(name) else { return Charset::Other };
     let s = s.to_ascii_lowercase();
@@ -1103,7 +1103,7 @@ impl<'a> XmlFile<'a> {
         }
     }
 
-    /// Whether an attribute is in the Android namespace. lintel goes by the conventional prefix
+    /// Whether an attribute is in the Android namespace. dittomark goes by the conventional prefix
     /// (`android:`), which is what `xmlns:android` is bound to in practice; `attr_uri` goes by
     /// the namespace itself.
     #[inline]
@@ -1855,7 +1855,7 @@ mod tests {
         let d = doc(s);
         assert_eq!(d.line_of(5), 2);
         // Lines end at `\n` only, as in lint's `Location.create(file, contents, offset)` (the
-        // DOM's own positions count a lone `\r` too, which lintel does not reproduce).
+        // DOM's own positions count a lone `\r` too, which dittomark does not reproduce).
         assert_eq!(d.line_of(10), 2);
         assert_eq!(d.line_col(s, 10), (2, 6));
     }

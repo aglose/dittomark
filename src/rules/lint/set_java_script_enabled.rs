@@ -6,14 +6,14 @@
 //!
 //! lint reports every resolved call of a method named `setJavaScriptEnabled` (of any class) with
 //! one argument whose constant value (lint's `ConstantEvaluator`) is known and is not `false`.
-//! Ported for Kotlin; Java sources are not parsed by lintel.
+//! Ported for Kotlin; Java sources are not parsed by dittomark.
 //!
 //! - The call form `x.setJavaScriptEnabled(v)` / `setJavaScriptEnabled(v)`: lint needs no class,
 //!   only a call that resolves; code that compiles resolves, so every such call is a candidate
 //!   (except where the name is a local of function type, which is an `invoke`).
 //! - The property form `x.javaScriptEnabled = v`: Kotlin UAST visits an assignment to a Java
 //!   setter's synthetic property as a call of the setter, but not an assignment to a Kotlin
-//!   property of that name. lintel reports it only where the source says the receiver is an
+//!   property of that name. dittomark reports it only where the source says the receiver is an
 //!   `android.webkit.WebSettings`: a receiver whose declared type or cast says so (also through
 //!   an untyped property's initializer, or the parameter of `x.let { }` / `x.also { }`);
 //!   `w.settings` / `w.getSettings()` of a `WebView` said so the same way, or of `WebView(…)`;
@@ -29,7 +29,7 @@
 //!   default value; a top-level or member `val` with an initializer and no accessor or
 //!   delegate, and `this.name` of such a member.
 //!
-//! Not decided (lint reports, lintel does not): receivers of the property form whose type only
+//! Not decided (lint reports, dittomark does not): receivers of the property form whose type only
 //! resolution knows (an inferred type from a call's return value, `it` of `forEach`, a scope
 //! function other than those above, a class extending `WebView` indirectly), and values lint
 //! follows further: names declared in other files or in companion objects and supertypes,
@@ -53,7 +53,7 @@ pub static SET_JAVA_SCRIPT_ENABLED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SET_JAVA_SCRIPT_ENABLED];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Using `setJavaScriptEnabled` can introduce XSS vulnerabilities into your application, review carefully";

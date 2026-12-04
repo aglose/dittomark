@@ -9,7 +9,7 @@
 //! `test…` in a class that is a `junit.framework.TestCase`; a class that is a `TestCase` or has a
 //! method annotated `@Test`. It reports at the annotation, naming the annotated declaration.
 //!
-//! What lintel decides from source:
+//! What dittomark decides from source:
 //! - the annotations by the file's imports (or written in full);
 //! - "public": no `private`, `protected` or `internal` modifier (lint asks the light class, where
 //!   `internal` is not public);
@@ -22,12 +22,12 @@
 //! - constructors and property accessors are methods to lint too, but never qualify: their names
 //!   never start with `test` (except a constructor of a class so named) and `@Test` cannot be put
 //!   on them; they are skipped.
-//! - Test sources: lint knows them from the build; lintel goes by the same paths it uses for
+//! - Test sources: lint knows them from the build; dittomark goes by the same paths it uses for
 //!   `checkTestSources` (`config::LINT_TEST_SOURCES`). Note the engine runs lint checks on test
 //!   sources only when `check-test-sources` is on, while lint runs this issue (its scope includes
 //!   TEST_SOURCES) on them always.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -45,7 +45,7 @@ pub static USE_SDK_SUPPRESS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&USE_SDK_SUPPRESS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const TEST: &str = "org.junit.Test";

@@ -38,7 +38,7 @@ pub static REMOTE_VIEW_LAYOUT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REMOTE_VIEW_LAYOUT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `RemoteViews` constructor call: `a` the layout's name.
@@ -239,7 +239,7 @@ pub(super) fn r_reference(f: &KtFile, expr: u32) -> Option<RRef> {
         return None;
     }
     // `R` imported from `android`: lint takes the package from what the field resolves to, which
-    // is `android` only for a resource the platform has; lintel does not know which it has.
+    // is `android` only for a resource the platform has; dittomark does not know which it has.
     let android = if k == 3 && refers_to(f, b"R", "android.R") { None } else { Some(parts[..k - 3] == [b"android".as_slice()]) };
     Some(RRef { android, ty: ty.to_vec(), name: parts[k - 1].to_vec() })
 }

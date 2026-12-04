@@ -12,7 +12,7 @@
 //! 2 standard library, so nothing resolves to it) it checks the annotated declaration's
 //! `kotlin.annotation.Retention`: Kotlin source must say `BINARY` (the default is `RUNTIME`). On
 //! `androidx.annotation.RequiresOptIn` in Kotlin it also reports WrongRequiresOptIn. Both at the
-//! annotated declaration's name. Java sources are not parsed by lintel; this is the Kotlin half.
+//! annotated declaration's name. Java sources are not parsed by dittomark; this is the Kotlin half.
 
 use crate::rules::prelude::*;
 
@@ -40,7 +40,7 @@ pub static WRONG_REQUIRES_OPT_IN: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&RETENTION, &WRONG_REQUIRES_OPT_IN];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "UnsafeOptInUsageError",

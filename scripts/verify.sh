@@ -19,7 +19,7 @@ cargo test --release -q --test parser 2>&1 | grep -E 'test result|FAILED|panicke
 cargo test --release -q --test fixtures -- --nocapture > "$OUT/fixtures.txt" 2>&1 || fail=1
 grep -oE '(detekt|lint|custom) fixtures: .*' "$OUT/fixtures.txt" | sed 's/^/fixtures: /'
 [ "${1:-}" = quick ] && exit $fail
-L=./target/release/lintel
+L=./target/release/dittomark
 $L parity "$H" --config scripts/no-config.toml --all-rules --include '*/src/**/*.kt,features/*/src/**/*.kt' --detekt-report $S/oracle/homesafe-detekt-all.xml --examples > "$OUT/hs-detekt.txt" 2>&1 || fail=1
 # The Element X detekt oracle was made with every *.kts excluded; HomeSafe's included only *.kt.
 $L parity "$E" --all-rules --exclude 'tools/**,**/build/**,**/*.kts' --detekt-report $S/oracle/elementx-detekt-all.xml --examples > "$OUT/ex-detekt.txt" 2>&1 || fail=1

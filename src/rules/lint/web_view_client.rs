@@ -4,19 +4,19 @@
 //! Issues:
 //! - WebViewClientOnReceivedSslError: Proceeds with the HTTPS connection despite SSL errors (kotlin-syntactic)
 //!
-//! Ported for Kotlin (lintel does not parse Java). lint visits every class (anonymous ones
+//! Ported for Kotlin (dittomark does not parse Java). lint visits every class (anonymous ones
 //! included) that extends `android.webkit.WebViewClient`, and in each of its non-abstract methods
 //! named `onReceivedSslError` (any parameters) walks the whole body, nested lambdas, local
 //! functions and classes included, reporting every method call `proceed` whose receiver's type is
 //! exactly `android.webkit.SslErrorHandler`, at the call with its receiver.
 //!
-//! What lintel decides from source:
+//! What dittomark decides from source:
 //! - the class extends `WebViewClient`: a supertype written as that class (by import or in
 //!   full), or a class declared in this file that does, at any depth;
 //! - the receiver's type: a cast, or a name whose declaration (parameter, property, local
 //!   variable) declares `SslErrorHandler`, or `x!!` / `x?.` of one.
 //!
-//! Not decided (lint reports, lintel does not): a superclass declared in another file, a receiver
+//! Not decided (lint reports, dittomark does not): a superclass declared in another file, a receiver
 //! whose type is inferred (`handler.let { it.proceed() }`, `val h = handler`).
 
 use crate::rules::lint::bidirectional_text::uast_visits;
@@ -37,7 +37,7 @@ pub static WEB_VIEW_CLIENT_ON_RECEIVED_SSL_ERROR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEB_VIEW_CLIENT_ON_RECEIVED_SSL_ERROR];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const WEB_VIEW_CLIENT: &str = "android.webkit.WebViewClient";

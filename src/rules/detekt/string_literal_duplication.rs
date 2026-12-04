@@ -25,7 +25,7 @@ pub struct Rule {
     ignore_annotation: bool,
     allowed_with_length_less_than: i64,
     /// `ignoreStringsRegex`. `None` when it is detekt's default, `$^`, which matches the empty
-    /// string and nothing else; `Some(Err)` when it is a pattern lintel's matcher cannot read.
+    /// string and nothing else; `Some(Err)` when it is a pattern dittomark's matcher cannot read.
     ignore_strings: Option<Result<Regex, ()>>,
 }
 

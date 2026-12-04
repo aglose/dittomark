@@ -25,7 +25,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "CoilErrorFunction",
     "needs resolved calls: whether error(…) is kotlin.error is overload resolution against ImageRequest.Builder's members, imported coil3.request.error extensions and inherited members of enclosing receivers by the argument's type, and the enclosing lambda is recognized by its call's receiver type (ImageView, ImageRequest.Builder) or the resolved callee's parameter and return types",

@@ -22,7 +22,7 @@
 //!   a manifest with constructs whose effect was not measured, or with a `tools:node` on a child
 //!   of the root (which could change the ordinals), is not decided.
 //! - a Gradle build: the build's merged manifest is the app's manifests, its modules' and its
-//!   libraries'. lintel takes the project's own (`merged_groups`) and reports at the attribute's
+//!   libraries'. dittomark takes the project's own (`merged_groups`) and reports at the attribute's
 //!   value where the merger's choice cannot matter: a permission declared once, without `tools:`
 //!   attributes. Not seen: libraries' (AARs') manifests; a module whose kind is unknown (a
 //!   convention plugin) is not decided (lint skips libraries).
@@ -46,7 +46,7 @@ pub static SELECTED_PHOTO_ACCESS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SELECTED_PHOTO_ACCESS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `<uses-permission>` child of the root, noted at its `<`. `a`: the permission's name. `b`:

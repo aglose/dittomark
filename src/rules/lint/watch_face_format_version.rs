@@ -8,7 +8,7 @@
 //! In each manifest, a `<property android:name="com.google.wear.watchface.format.version">` whose
 //! parent is an `<application>` must have an `android:value` (else MissingVersion at its name) that
 //! `toIntOrNull` reads (else InvalidVersion at the attribute). A value with a manifest placeholder
-//! (`${…}`) is resolved first, against the build variant's `manifestPlaceholders`: lintel has none,
+//! (`${…}`) is resolved first, against the build variant's `manifestPlaceholders`: dittomark has none,
 //! as lint's command line has none, so a terminated placeholder makes lint return without a report;
 //! an unterminated one leaves the value as it is (invalid).
 //!
@@ -48,7 +48,7 @@ pub static WATCH_FACE_FORMAT_MISSING_VERSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WATCH_FACE_FORMAT_INVALID_VERSION, &WATCH_FACE_FORMAT_MISSING_VERSION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PROPERTY: &[u8] = b"com.google.wear.watchface.format.version";

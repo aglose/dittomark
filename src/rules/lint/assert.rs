@@ -5,15 +5,15 @@
 //! - ExpensiveAssertion: Expensive Assertions (off by default)
 //! - AssertionSideEffect: Assertions with Side Effects
 //!
-//! Kotlin only: the detector's Java branch (`assert` statements) is not ported because lintel
+//! Kotlin only: the detector's Java branch (`assert` statements) is not ported because dittomark
 //! does not parse Java. In Kotlin it visits calls of the standard library's `assert` and
 //! inspects the condition (the first argument; the last one when the first is a lambda).
 //!
-//! **What lint resolves, and how lintel decides it.** Both issues walk the condition's syntax,
-//! which lintel has, except at a call: lint resolves the call and either reads the called
+//! **What lint resolves, and how dittomark decides it.** Both issues walk the condition's syntax,
+//! which dittomark has, except at a call: lint resolves the call and either reads the called
 //! function's body (a function declared in the project's Kotlin sources) or goes by the
 //! function's name (and, for `AssertionSideEffect`, its package) when it comes from a library.
-//! lintel cannot resolve, so it decides a call only where its name settles it:
+//! dittomark cannot resolve, so it decides a call only where its name settles it:
 //!
 //! - A call whose name nothing in the project declares (no function, class, object, type alias,
 //!   property or parameter of that name in any analysed Kotlin file) cannot reach a source
@@ -26,7 +26,7 @@
 //!   `remove`, `put`, `delete`, `mkdir`, `mkdirs` or `setX` *and* its package is not `kotlin…`.
 //!   The package needs the receiver's type, so a call with one of those names is undecided.
 //!
-//! A finding that depends on a call lintel cannot decide is not reported (a missed finding,
+//! A finding that depends on a call dittomark cannot decide is not reported (a missed finding,
 //! never a wrong one); see `known gaps` in the port report. The call `assert` itself is the
 //! standard library's when the file does not import another `assert` and nothing in the project
 //! declares one (or it is written `kotlin.assert`).
@@ -63,7 +63,7 @@ pub static ASSERTION_SIDE_EFFECT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXPENSIVE_ASSERTION, &ASSERTION_SIDE_EFFECT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A finding that holds unless one of the call names it went by is declared in the project:
@@ -201,7 +201,7 @@ fn check_assert(f: &KtFile, call: u32, out: &mut Sink) {
             match imported(f, b"assert") {
                 Some(b"kotlin.assert") => false,
                 // Another `assert` imported by name: not the standard library's (or, when that
-                // one does not apply, a fallback lintel cannot tell).
+                // one does not apply, a fallback dittomark cannot tell).
                 Some(_) => return,
                 None => true,
             }
@@ -279,7 +279,7 @@ fn contained(f: &KtFile, container: Option<u32>) -> Option<u32> {
 enum Ev {
     True,
     False,
-    /// lint's answer needs what lintel does not know.
+    /// lint's answer needs what dittomark does not know.
     Unknown,
 }
 
@@ -463,7 +463,7 @@ fn side_effect<'a>(f: &KtFile<'a>, n: u32, depth: u32, names: &mut Names<'a>) ->
             names.push(name);
             Se::None
         }
-        // A UCallExpression whose resolution lintel cannot follow.
+        // A UCallExpression whose resolution dittomark cannot follow.
         K::ObjectLiteral => Se::Unknown,
         K::Return => match f.tree.children(n).find(|&c| f.tree.k(c) != K::LabelQualifier) {
             Some(e) => side_effect(f, e, depth + 1, names),

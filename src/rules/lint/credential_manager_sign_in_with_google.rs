@@ -15,15 +15,15 @@
 //! and a constructor reference (`::GetGoogleIdOption`) are not references to UAST. An import
 //! alias of either class counts too: lint matches the alias against the original name.
 //!
-//! What lintel decides from source: a simple name refers to the class by the file's imports
+//! What dittomark decides from source: a simple name refers to the class by the file's imports
 //! (`refers_to`); a qualified one by being spelled out from the package. `createFrom` is the one
 //! of `GoogleIdTokenCredential` when its receiver names that class (or its `Companion`) the same
 //! way, or, called without a receiver, when the file imports the function itself or imports
 //! `GoogleIdTokenCredential` (the implicit receiver of `with(GoogleIdTokenCredential) { … }`;
-//! lint resolves it, lintel takes the import as the sign, which can only make it report less).
+//! lint resolves it, dittomark takes the import as the sign, which can only make it report less).
 //!
-//! lint skips the report when the project it checks is a library module; lintel has no build
-//! model to tell, and reports. Java sources are not parsed by lintel, so a `createFrom` call
+//! lint skips the report when the project it checks is a library module; dittomark has no build
+//! model to tell, and reports. Java sources are not parsed by dittomark, so a `createFrom` call
 //! made only from Java is not seen: this port is for Kotlin.
 
 use crate::rules::prelude::*;
@@ -42,7 +42,7 @@ pub static CREDENTIAL_MANAGER_SIGN_IN_WITH_GOOGLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CREDENTIAL_MANAGER_SIGN_IN_WITH_GOOGLE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PACKAGE: [&[u8]; 6] = [b"com", b"google", b"android", b"libraries", b"identity", b"googleid"];

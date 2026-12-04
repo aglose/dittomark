@@ -10,7 +10,7 @@
 //!
 //! Ported: ComposableNaming, ComposableLambdaParameterNaming, ComposableLambdaParameterPosition,
 //! CompositionLocalNaming, AutoboxingStateCreation, RememberReturnType (runtime) and
-//! RetainUnitType (retain); the others are in `UNPORTED`. Kotlin only (lintel does not read Java).
+//! RetainUnitType (retain); the others are in `UNPORTED`. Kotlin only (dittomark does not read Java).
 //!
 //! The four naming issues are about declarations, and names and imports decide them:
 //!
@@ -22,7 +22,7 @@
 //! - `CompositionLocalNamingDetector` visits every `UVariable` that is neither a parameter nor a
 //!   local property, which leaves the fields: the properties that have a backing field.
 //!
-//! What they need from the compiler, and lintel does not have:
+//! What they need from the compiler, and dittomark does not have:
 //!
 //! - the return type of a function whose body is an expression and whose return type is not
 //!   written (`@Composable fun Foo() = Column { … }`), and of a getter of a property whose type
@@ -131,7 +131,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &RETAIN_UNIT_TYPE,
 ];
 
-/// Issues of these registries that lintel does not report, with the reason for each.
+/// Issues of these registries that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AutoboxingStateValueProperty", "needs the resolved property: `value` read on a state whose declaration carries @AutoboxingStateValueProperty"),
     ("CoroutineCreationDuringComposition", "needs resolved calls: whether the enclosing lambda's parameter is @Composable, and whether enclosing calls are inline"),
@@ -811,7 +811,7 @@ fn has_backing_field(f: &KtFile, prop: u32) -> bool {
 //
 // `mutableStateOf(value, policy)` is reported when the policy is the default or a call of
 // `structuralEqualityPolicy()`, and the `T` the compiler infers is non-null `Int`, `Long`, `Float`
-// or `Double`. lintel knows `T` in two cases:
+// or `Double`. dittomark knows `T` in two cases:
 //
 // - a type argument is written: `mutableStateOf<Int>(…)` (`Int?`, an alias of `Int`, `Number`
 //   are not reported; an alias is the gap);
@@ -1059,7 +1059,7 @@ fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
 
 // --- RememberReturnType, RetainUnitType ---------------------------------------------------------
 //
-// Both report a call whose type is `Unit` when `isReallyRememberingUnit` agrees. lintel knows the
+// Both report a call whose type is `Unit` when `isReallyRememberingUnit` agrees. dittomark knows the
 // type is `Unit` when the type argument is (`remember<Unit> { … }`), or when the calculation is a
 // lambda whose result is a statement or of type `Unit` as written: no statement, an assignment,
 // a loop, a declaration, an `if` without `else`, an `if` or `when` whose branches all are such, `Unit`.

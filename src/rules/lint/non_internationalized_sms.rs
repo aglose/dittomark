@@ -4,7 +4,7 @@
 //! Issues:
 //! - UnlocalizedSms: SMS phone number missing country code (kotlin-syntactic)
 //!
-//! Ported for Kotlin (lintel does not parse Java), where lint never reports it. The detector
+//! Ported for Kotlin (dittomark does not parse Java), where lint never reports it. The detector
 //! looks at `sendTextMessage` / `sendMultipartTextMessage` calls with a receiver and five
 //! arguments, and reports only when the first argument is a `ULiteralExpression` whose value is
 //! a `String`. Kotlin UAST makes every string template, a plain `"123"`, `""` and `"""123"""`
@@ -28,7 +28,7 @@ pub static UNLOCALIZED_SMS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNLOCALIZED_SMS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

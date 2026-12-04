@@ -49,7 +49,7 @@ pub static TILE_PREVIEW_IMAGE_FORMAT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TILE_PROVIDER_PERMISSIONS, &TILE_PREVIEWS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "TilePreviewImageFormat",
     "needs the pixel dimensions of the preview images (`ImageIO` over every image reader for the file's suffix), which project checks cannot read: they are given no way to locate a binary resource's bytes",

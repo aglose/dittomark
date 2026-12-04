@@ -9,7 +9,7 @@
 //! views and providers, analytics strings) with `evaluator.findClass`, which sees the module's
 //! sources and everything on its classpath, and reports the names it cannot find.
 //!
-//! lintel sees the project's Kotlin classes but not the libraries, so it reports a name only when
+//! dittomark sees the project's Kotlin classes but not the libraries, so it reports a name only when
 //! no library can declare it: the name is not one of the project's classes visible from the file's
 //! module (the module itself and the modules it depends on, directly or not; test sources not
 //! counted; a project path that names no module directory is placed by its last part, see
@@ -17,12 +17,12 @@
 //! script, any module's), and its package is
 //! a package in which the project's own Kotlin code declares classes
 //! (a library does not put classes into the app's packages). A typo in a library class name, or a
-//! name in a package the project does not use, is therefore not reported. lintel does not read
+//! name in a package the project does not use, is therefore not reported. dittomark does not read
 //! Java: a class in a package (or nested under one) where the project has Java sources is not
 //! reported, since Java code may declare it (`Project::java_may_declare`). A relative name
-//! (`.Main`) needs the manifest's `package` attribute; with a Gradle namespace instead, lintel does
+//! (`.Main`) needs the manifest's `package` attribute; with a Gradle namespace instead, dittomark does
 //! not know the package and does not report it. Names with manifest placeholders (`${…}`) are
-//! skipped (lint resolves them from the build). Besides the classes, lintel counts each Kotlin
+//! skipped (lint resolves them from the build). Besides the classes, dittomark counts each Kotlin
 //! file's facade class (`UtilsKt`, or its `@file:JvmName`) and takes `Outer$Companion` to be
 //! there when `Outer` is the project's.
 
@@ -42,7 +42,7 @@ pub static MISSING: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "Instantiatable",
@@ -134,7 +134,7 @@ impl LintCheck for Check {
                     return;
                 }
                 if pkg.is_none() && value.iter().position(|&b| b == b'.').is_none_or(|i| i == 0) {
-                    // A relative name and the Gradle namespace: not known to lintel.
+                    // A relative name and the Gradle namespace: not known to dittomark.
                     return;
                 }
                 note(f, e, Some(a), pkg.as_deref(), &value, out);
@@ -257,7 +257,7 @@ impl LintCheck for Check {
             if !packages.contains(package_of(lookup)) {
                 continue;
             }
-            // lintel does not read Java: where Java code may declare the class, say nothing.
+            // dittomark does not read Java: where Java code may declare the class, say nothing.
             if p.java_may_declare(lookup) {
                 continue;
             }
@@ -338,10 +338,10 @@ fn visible_modules(p: &Project, module: usize, n: usize) -> (Vec<bool>, bool) {
     (seen, unsure)
 }
 
-/// A module and the modules it depends on, directly or not, as far as the build scripts lintel
+/// A module and the modules it depends on, directly or not, as far as the build scripts dittomark
 /// reads say; and whether the scripts may hide some (`true`): a module of the set has no
-/// `build.gradle.kts` (a Groovy script lintel does not read), or depends on a project path that
-/// lintel cannot place. A path that names no module directory (`settings.gradle.kts` can move a
+/// `build.gradle.kts` (a Groovy script dittomark does not read), or depends on a project path that
+/// dittomark cannot place. A path that names no module directory (`settings.gradle.kts` can move a
 /// project with `projectDir`, and a type-safe accessor's name need not be the directory's) is
 /// taken to be the one module whose directory's last part is the path's last part (compared
 /// without case, `-` and `_`), if there is exactly one.

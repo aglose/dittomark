@@ -4,17 +4,17 @@
 //! Issues:
 //! - InvalidAnalyticsName: Invalid Analytics Name (kotlin-syntactic)
 //!
-//! Ported for Kotlin (lintel does not parse Java). lint checks calls that resolve to
-//! `FirebaseAnalytics.logEvent(name, bundle)`; lintel takes those whose receiver the source
+//! Ported for Kotlin (dittomark does not parse Java). lint checks calls that resolve to
+//! `FirebaseAnalytics.logEvent(name, bundle)`; dittomark takes those whose receiver the source
 //! shows to be a `FirebaseAnalytics`: a cast to it, a parameter, property or local variable
 //! declared with that type, or `FirebaseAnalytics.getInstance(…)`. The event name must be a
 //! string the source spells out (literals, `+`, templates of literals): lint also evaluates
-//! constants (`FirebaseAnalytics.Event.LOGIN`, a `const val`), whose values lintel does not
+//! constants (`FirebaseAnalytics.Event.LOGIN`, a `const val`), whose values dittomark does not
 //! know, so it checks neither the name nor the bundle then.
 //!
 //! The bundle: a reference to a `Bundle` whose `putString` / `putLong` / `putDouble` calls in the
 //! same function have constant keys; lint also follows a local variable initialized by a call
-//! into the function called and its last returned reference: lintel does so for a function of
+//! into the function called and its last returned reference: dittomark does so for a function of
 //! this file with that name (the only one), not for one elsewhere.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
@@ -35,7 +35,7 @@ pub static INVALID_ANALYTICS_NAME: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_ANALYTICS_NAME];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FIREBASE_ANALYTICS: &str = "com.google.firebase.analytics.FirebaseAnalytics";

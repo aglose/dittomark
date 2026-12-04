@@ -1,5 +1,5 @@
-//! The `lintel` command line: `crate::cli::run` is what the `lintel` binary runs, and
-//! `crate::cli::run_with` is how a crate builds a `lintel` that also runs its own rules.
+//! The `dittomark` command line: `crate::cli::run` is what the `dittomark` binary runs, and
+//! `crate::cli::run_with` is how a crate builds a `dittomark` that also runs its own rules.
 
 use crate::baseline::Baseline;
 use crate::config::Config;
@@ -13,26 +13,26 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 const USAGE: &str = "\
-lintel: detekt's and Android lint's rules as one fast check.
+dittomark: detekt's and Android lint's rules as one fast check.
 
 Usage:
-  lintel check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
-  lintel baseline [ROOT] [options]   Write the baseline from the current findings
-  lintel rules [--unported]          List every rule, and whether it is implemented (or only those
+  dittomark check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
+  dittomark baseline [ROOT] [options]   Write the baseline from the current findings
+  dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
                                      that are not, with the reason)
-  lintel parity [ROOT] [options]     Compare with detekt's / lint's own reports
-  lintel dump FILE                   Print a Kotlin file's syntax tree
-  lintel parse-check PATH...         Parse Kotlin files and report syntax errors
-  lintel test-rules PACK...          Run the examples in custom rule packs
+  dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
+  dittomark dump FILE                   Print a Kotlin file's syntax tree
+  dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
+  dittomark test-rules PACK...          Run the examples in custom rule packs
 
 Options:
-  --config FILE          lintel.toml (default: ROOT/lintel.toml, if there is one)
+  --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
   --detekt-config FILE   A detekt configuration file to read rules' settings from
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
   --no-default-config    Only rules the detekt configuration turns on are active
   --include GLOB         Check only files matching (may repeat)
   --exclude GLOB         Skip files matching (may repeat)
-  --baseline FILE        The baseline file (default: from lintel.toml)
+  --baseline FILE        The baseline file (default: from dittomark.toml)
   --no-baseline          Report every finding
   --strict               Also fail if the baseline holds findings that are gone
   --only RULE[,RULE]     Run only these rules
@@ -53,7 +53,7 @@ Parity options:
   --detekt-report FILE   detekt's checkstyle (XML) report
   --lint-report FILE     A lint XML report or lint baseline
   --lint-base DIR        The module the lint report's relative paths start from
-  --all                  List rules lintel doesn't implement too
+  --all                  List rules dittomark doesn't implement too
   --examples             Show a few of the findings that differ
 ";
 
@@ -183,7 +183,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
 fn build_config(a: &Args) -> Result<Config, String> {
     let root = a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?;
     let toml = a.config.clone().or_else(|| {
-        let p = root.join("lintel.toml");
+        let p = root.join("dittomark.toml");
         p.exists().then_some(p)
     });
     let mut cfg = match toml {
@@ -279,7 +279,7 @@ fn split_globs(s: &str) -> Vec<String> {
 fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration) {
     let s = run.stats;
     eprintln!(
-        "lintel: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
+        "dittomark: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
         s.kotlin_files,
         s.xml_files,
         s.gradle_files,
@@ -291,7 +291,7 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         run.findings.len(),
     );
     if s.syntax_errors > 0 {
-        eprintln!("lintel: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
+        eprintln!("dittomark: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
     }
 }
 
@@ -303,7 +303,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
         for e in &engine.config_errors {
-            eprintln!("lintel: invalid configuration: {e}");
+            eprintln!("dittomark: invalid configuration: {e}");
         }
         return Ok(2);
     }
@@ -314,7 +314,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         print_stats(&run, &engine, t1 - t0, t2 - t0);
     }
     for w in &engine.cfg.warnings {
-        eprintln!("lintel: warning: {w}");
+        eprintln!("dittomark: warning: {w}");
     }
     // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
     let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
@@ -324,15 +324,15 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, "")? };
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
-                eprintln!("lintel: {n} findings taken from {}", p.display());
+                eprintln!("dittomark: {n} findings taken from {}", p.display());
             }
         }
     }
     if write_baseline {
-        let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in lintel.toml")?;
+        let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
         let n = Baseline::write(&run, &path).map_err(|e| format!("{}: {e}", path.display()))?;
         if !a.quiet {
-            eprintln!("lintel: wrote {} findings to {}", n, path.display());
+            eprintln!("dittomark: wrote {} findings to {}", n, path.display());
         }
         return Ok(0);
     }
@@ -350,13 +350,13 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     if !a.quiet {
         let held = run.findings.len() - fresh.len();
         eprintln!(
-            "lintel: {} new finding{} ({} error{}), {} in the baseline{}",
+            "dittomark: {} new finding{} ({} error{}), {} in the baseline{}",
             fresh.len(),
             if fresh.len() == 1 { "" } else { "s" },
             errors,
             if errors == 1 { "" } else { "s" },
             held,
-            if stale > 0 { format!(", {stale} baseline entries no longer found (run `lintel baseline` to drop them)") } else { String::new() },
+            if stale > 0 { format!(", {stale} baseline entries no longer found (run `dittomark baseline` to drop them)") } else { String::new() },
         );
     }
     if errors > 0 || (a.strict && stale > 0) {
@@ -390,7 +390,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
     };
     let mut out = String::new();
     if a.unported {
-        // Every known rule lintel does not run natively, with the reason where the port gives one.
+        // Every known rule dittomark does not run natively, with the reason where the port gives one.
         let reasons = crate::rules::lint::unported();
         let mut n = 0;
         for (m, imp) in &known {
@@ -408,7 +408,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
             n += 1;
             out.push_str(&format!("{:<8} {:<16} {:<44} {}\n", origin(*o), set, id, reason));
         }
-        out.push_str(&format!("{n} rules not run natively (import the original tool's report for them: [import] in lintel.toml)\n"));
+        out.push_str(&format!("{n} rules not run natively (import the original tool's report for them: [import] in dittomark.toml)\n"));
         print!("{out}");
         return Ok(0);
     }
@@ -464,7 +464,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     let root = cfg.root.clone();
     let engine = Engine::new(cfg);
     for e in &engine.config_errors {
-        eprintln!("lintel: invalid configuration: {e}");
+        eprintln!("dittomark: invalid configuration: {e}");
     }
     let run = engine.run();
     let mut expected = Vec::new();
@@ -656,7 +656,7 @@ fn cmd_parse_check(a: &Args) -> Result<i32, String> {
     Ok(if bad > 0 { 1 } else { 0 })
 }
 
-/// Run the `lintel` command with these arguments (the program name first, as `std::env::args`
+/// Run the `dittomark` command with these arguments (the program name first, as `std::env::args`
 /// gives them), and return its exit code.
 pub fn run(argv: Vec<String>) -> i32 {
     let args: Vec<String> = argv.into_iter().skip(1).collect();
@@ -667,7 +667,7 @@ pub fn run(argv: Vec<String>) -> i32 {
     let parsed = match parse_args(&args[1..]) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("lintel: {e}");
+            eprintln!("dittomark: {e}");
             return 2;
         }
     };
@@ -683,21 +683,21 @@ pub fn run(argv: Vec<String>) -> i32 {
             print!("{USAGE}");
             Ok(0)
         }
-        other => Err(format!("unknown command `{other}`; try `lintel help`")),
+        other => Err(format!("unknown command `{other}`; try `dittomark help`")),
     };
     match result {
         Ok(code) => code,
         Err(e) => {
-            eprintln!("lintel: {e}");
+            eprintln!("dittomark: {e}");
             2
         }
     }
 }
 
-/// Run the `lintel` command with rules of your own added to the built-in ones: `extend` is
-/// called with the registry every time lintel builds one, and adds to it
+/// Run the `dittomark` command with rules of your own added to the built-in ones: `extend` is
+/// called with the registry every time dittomark builds one, and adds to it
 /// (`registry.kt.push(Box::new(MyRule::default()))`, `registry.checks.push(…)`). Your rules then
-/// run in the same pass as lintel's own, with the same configuration, suppression, baseline and
+/// run in the same pass as dittomark's own, with the same configuration, suppression, baseline and
 /// reports. See docs/CUSTOM-RULES.md.
 pub fn run_with(argv: Vec<String>, extend: impl Fn(&mut crate::rules::Registry) + Send + Sync + 'static) -> i32 {
     crate::rules::extend_registry(extend);

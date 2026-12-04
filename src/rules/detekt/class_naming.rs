@@ -34,7 +34,7 @@ enum Matcher {
     /// `[first][rest]*`: one bit per ASCII character.
     Sets { first: u128, rest: u128 },
     Regex(Regex),
-    /// A pattern that does not compile: detekt fails the run, and so does lintel (the option is
+    /// A pattern that does not compile: detekt fails the run, and so does dittomark (the option is
     /// reported invalid); the rule reports nothing.
     Unsupported,
 }

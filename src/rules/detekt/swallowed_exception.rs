@@ -19,7 +19,7 @@ pub static META: RuleMeta = RuleMeta {
 
 pub struct Rule {
     ignored_exception_types: Vec<String>,
-    /// `None` when the pattern uses syntax lintel's matcher does not have: no name is allowed then.
+    /// `None` when the pattern uses syntax dittomark's matcher does not have: no name is allowed then.
     allowed_exception_name: Option<Regex>,
 }
 

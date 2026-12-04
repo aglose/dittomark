@@ -16,14 +16,14 @@
 //! where `p` is the literal's implicit `it` or its first declared parameter, it reports at the
 //! literal: "The lambda argument (`<its text>`) is unnecessary".
 //!
-//! What lintel decides from source:
+//! What dittomark decides from source:
 //!
 //! - the callee is `kotlin.text.trim`: written `trim`, with no explicit import of another `trim`
 //!   and no aliased import of `kotlin.text.trim` (an alias takes the simple name away), or the
 //!   alias of `kotlin.text.trim`; and the project declares no function `trim` of one parameter
 //!   that could take a lambda (its type not a basic one such as `Int`, `Char` or `String`).
 //!   Which `trim` a call picks when the project does declare one depends on the receiver's
-//!   type, so lintel then reports no `trim` call;
+//!   type, so dittomark then reports no `trim` call;
 //! - `isWhitespace` likewise: written so, not imported from elsewhere nor aliased away, or the
 //!   alias of `kotlin.text.isWhitespace`; and the project declares no `isWhitespace` extension
 //!   (one could shadow the library's, depending on packages and imports), else that branch is
@@ -31,9 +31,9 @@
 //! - `it` names the literal's implicit parameter when the literal declares none. When it does
 //!   declare parameters, `it` would be an enclosing lambda's implicit parameter, which lint also
 //!   accepts (`isImplicitLambdaParameter`); whether the enclosing lambda has one depends on its
-//!   expected type, so lintel does not report that case.
+//!   expected type, so dittomark does not report that case.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin (the detector only looks at
+//! Java sources are not parsed by dittomark; this port is for Kotlin (the detector only looks at
 //! Kotlin lambdas anyway).
 
 use crate::rules::prelude::*;
@@ -52,7 +52,7 @@ pub static TRIM_LAMBDA: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TRIM_LAMBDA];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 // Facts.

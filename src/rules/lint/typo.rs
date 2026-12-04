@@ -40,7 +40,7 @@
 //!   that arithmetic puts it.
 //!
 //! Not the same as lint: lint carries its state through one run, which under Gradle is one
-//! module, its source sets in the build's order. lintel takes a module's `res` folders with
+//! module, its source sets in the build's order. dittomark takes a module's `res` folders with
 //! `src/main/res` first and the others by path.
 
 use super::typography::{decode, is_digit, is_kotlin_space, is_letter, is_lower, is_plain, is_upper, nodes, text_offset, to_string, Node, NodeKind, Seq};
@@ -61,7 +61,7 @@ pub static TYPOS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TYPOS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A values file went by: `a` the language it states (its folder's, else `tools:locale`), in

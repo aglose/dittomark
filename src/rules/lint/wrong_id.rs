@@ -35,7 +35,7 @@
 //!
 //! Where lint itself is of two minds:
 //! - lint's command line reads the id `@*android:id/x` as `@android:id/x`; lint under Gradle
-//!   (`LintClient.isGradle()`) does not, and reports it as an invalid id. lintel does the first
+//!   (`LintClient.isGradle()`) does not, and reports it as an invalid id. dittomark does the first
 //!   for a file outside any Gradle module (lint's command-line layout, as the fixtures are) and
 //!   the second for a file in one;
 //! - which of the four issues are enabled changes what lint reports for the others (with
@@ -92,7 +92,7 @@ pub static UNKNOWN_ID_IN_LAYOUT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_ID, &NOT_SIBLING, &UNKNOWN_ID, &UNKNOWN_ID_IN_LAYOUT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An id some layout gives a view (`a` the value of `android:id`, as written), or, with `n` = 1,

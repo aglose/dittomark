@@ -1,8 +1,8 @@
 //! A plugin built as a shared library (examples/example_plugin.rs, which `cargo test` builds) is
 //! loaded at run time and its rule runs like any other: findings, options, `@Suppress`.
 
-use lintel::config::Config;
-use lintel::engine::Engine;
+use dittomark::config::Config;
+use dittomark::engine::Engine;
 use std::path::PathBuf;
 
 fn plugin_path() -> Option<PathBuf> {
@@ -18,7 +18,7 @@ fn a_plugin_runs_in_the_same_pass() {
         eprintln!("example plugin not built (cargo test builds examples; skipping)");
         return;
     };
-    let dir = std::env::temp_dir().join(format!("lintel-plugin-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("dittomark-plugin-test-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(
         dir.join("src/Jobs.kt"),

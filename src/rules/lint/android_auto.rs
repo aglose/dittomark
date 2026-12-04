@@ -22,7 +22,7 @@
 //! last `<application>` element met. The elements are looked for in `res/xml` files too, as lint
 //! does. lint's state is per lint run: one Gradle module, or lint's command-line project.
 //!
-//! Known gap: a Gradle module whose kind lintel cannot tell (convention plugins) is taken to be a
+//! Known gap: a Gradle module whose kind dittomark cannot tell (convention plugins) is taken to be a
 //! library: nothing is reported there.
 
 use crate::rules::prelude::*;
@@ -61,7 +61,7 @@ pub static MISSING_MEDIA_BROWSER_SERVICE_INTENT_FILTER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_USES_TAG_ATTRIBUTE, &MISSING_INTENT_FILTER_FOR_MEDIA_SEARCH, &MISSING_MEDIA_BROWSER_SERVICE_INTENT_FILTER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "MissingOnPlayFromSearch",
     "needs resolved supertypes (classes extending android.media.session.MediaSession.Callback or MediaSessionCompat.Callback, directly or through library classes) and resolved parameter types (String, android.os.Bundle) of onPlayFromSearch overrides",

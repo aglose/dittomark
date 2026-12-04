@@ -1,24 +1,24 @@
 # Known gaps
 
-What lintel does not yet do as detekt 2.0.0-alpha.7 and lint 9.6 do, kept current as work lands.
-`lintel rules --unported` lists the issues that are not ported at all (they need types or the
+What dittomark does not yet do as detekt 2.0.0-alpha.7 and lint 9.6 do, kept current as work lands.
+`dittomark rules --unported` lists the issues that are not ported at all (they need types or the
 compiled classes) with the reason for each; this file is about the ones that are.
 
-The risks come first. An over-report (lintel reports something the real tool does not) breaks
+The risks come first. An over-report (dittomark reports something the real tool does not) breaks
 a pull request for no reason; a miss only lets something through that the deep tier (the real
 tools, run off the pull request path) still catches.
 
 ## Over-report risks
 
-- **Java sources.** lintel does not parse Java. Three lint checks can report where a Java file
+- **Java sources.** dittomark does not parse Java. Three lint checks can report where a Java file
   holds the answer: DefaultUncaughtExceptionDelegation (`uncaught_exception_handler.rs`),
   CredentialManagerMisuse (`credential_manager_misuse.rs`) and MissingClass for classes
   declared only in Java (`missing_class.rs`). Fix: list `.java` files as project facts (path,
   module, declared classes) and have project checks stay silent where Java may decide.
-- **Command-line layout manifests.** Outside Gradle, lintel checks manifests below the root with
+- **Command-line layout manifests.** Outside Gradle, dittomark checks manifests below the root with
   the root's SDK levels; lint checks only the root project, or each top-level subproject with
   its own levels (12 extra findings in one probe). Gradle builds are not affected.
-- **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by lintel and not by lint.
+- **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by dittomark and not by lint.
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
 - **ExifInterface** (lint-kt-08): 12 known differences from lint on adversarial input, not yet
@@ -38,7 +38,7 @@ lint-androidx-misc; lint-layout-a11y-text; lint-layout-perf; lint-layout-structu
 lint-typography-encoding; lint-drawables-misc; and the three library batches
 (lifecycle/activity/fragment, other androidx, third-party).
 
-Fixtures named `gap-*` record inputs where lintel is known to miss findings (never to add
+Fixtures named `gap-*` record inputs where dittomark is known to miss findings (never to add
 them); the fixture test allows misses there and nothing else.
 
 ## Engine
@@ -52,7 +52,7 @@ them); the fixture test allows misses there and nothing else.
   need the latter, like LogNotTimber, gate on it privately); no version-catalog API;
   `in_test_sources` is wrong in the command-line layout; lint.xml `<option>`s are not read.
 - `XmlFile::stem()` cuts at the first dot.
-- `@SuppressLint` without its import suppresses in lintel and not in lint 9.6.
+- `@SuppressLint` without its import suppresses in dittomark and not in lint 9.6.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
   layouts); it was checked against `./gradlew lint` on HomeSafe only.
 - MergeMarker scans manifest and resource XML; lint also scans Gradle scripts and .properties.

@@ -13,7 +13,7 @@
 //! (`PendingIntent` imported), `android.app.PendingIntent.getActivity`, or an imported method
 //! (`import android.app.PendingIntent.getBroadcast`).
 //!
-//! lintel evaluates the flags exactly for: `Int` literals (decimal, hex, binary; a `Long` is not
+//! dittomark evaluates the flags exactly for: `Int` literals (decimal, hex, binary; a `Long` is not
 //! an `Int` and is not reported, as for lint), unary minus, parentheses, `or`, `and`, `xor`,
 //! `shl`, `shr`, `ushr`, `+`, `-`, `*`, `.inv()`, `PendingIntent`'s `FLAG_` constants (qualified
 //! or imported), and names resolved in this file to a `val` (see `power_manager::resolve_value`).
@@ -21,11 +21,11 @@
 //! other files) is not evaluated, so not reported: a known gap.
 //!
 //! lint drops the finding when the module's `targetSdkVersion` is below 23 and lowers it to a
-//! warning below 31 (`filterIncident`). lintel is told the minimum SDK level, not the target, and
+//! warning below 31 (`filterIncident`). dittomark is told the minimum SDK level, not the target, and
 //! uses it as the target, as lint does for a module that declares none (see `autofill.rs`); a
 //! finding cannot carry its own severity, so it is always the issue's (fatal, an error here).
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::lint::power_manager::resolve_value;
 use crate::rules::prelude::*;
@@ -44,7 +44,7 @@ pub static UNSPECIFIED_IMMUTABLE_FLAG: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNSPECIFIED_IMMUTABLE_FLAG];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PENDING_INTENT: &str = "android.app.PendingIntent";
@@ -64,7 +64,7 @@ const FLAGS: &[(&[u8], i32)] = &[
 const FLAG_MASK: i32 = (1 << 26) | (1 << 25) | (1 << 27);
 
 pub struct Check {
-    /// What lintel takes for the target SDK level: the minimum it is told.
+    /// What dittomark takes for the target SDK level: the minimum it is told.
     target_sdk: u32,
 }
 
@@ -128,7 +128,7 @@ fn is_class(f: &KtFile, r: u32) -> bool {
     }
 }
 
-/// The `Int` constant an expression evaluates to, for the subset lintel evaluates exactly.
+/// The `Int` constant an expression evaluates to, for the subset dittomark evaluates exactly.
 fn eval(f: &KtFile, e: u32, depth: u32) -> Option<i32> {
     if depth > 16 {
         return None;

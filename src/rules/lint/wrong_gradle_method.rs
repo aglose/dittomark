@@ -15,7 +15,7 @@
 //!   `buildTypes` or `productFlavors`.
 //!
 //! The IDE path (`checkIde`, resolving receiver types) is not what lint runs from Gradle or the
-//! command line. lintel reads `*.gradle.kts` only (Groovy build scripts are not parsed).
+//! command line. dittomark reads `*.gradle.kts` only (Groovy build scripts are not parsed).
 //!
 //! The `dsl` module below emulates `UastGradleVisitor`, lint's visitor of Kotlin build scripts,
 //! for the Gradle checks of this batch (`checkMethodCall` and `checkDslPropertyAssignment` with
@@ -37,7 +37,7 @@ pub static WRONG_GRADLE_METHOD: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WRONG_GRADLE_METHOD];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A finding in a build script, decided once the module is known (`n` = 0 firebase, 1 build
@@ -139,7 +139,7 @@ enum Container {
     /// `getContainerName()` is null: no enclosing call, or a container argument that is not a
     /// constant.
     None,
-    /// An argument whose constant value lintel cannot work out (a name it cannot resolve to a
+    /// An argument whose constant value dittomark cannot work out (a name it cannot resolve to a
     /// local `val`, a call, a qualified name): the finding is left out.
     Unknown,
 }
@@ -166,7 +166,7 @@ fn container_name(f: &KtFile, call: u32) -> Container {
     }
 }
 
-/// The string `ConstantEvaluator` computes for an expression, where lintel can follow it: a
+/// The string `ConstantEvaluator` computes for an expression, where dittomark can follow it: a
 /// string literal, `+` of such, and a name that refers to a local (or script-level) `val`
 /// declared before it in an enclosing block with such an initializer (lint resolves the name
 /// and evaluates the initializer). None for anything else.
@@ -211,7 +211,7 @@ fn contains(hay: &[u8], needle: &[u8]) -> bool {
     hay.windows(needle.len()).any(|w| w == needle)
 }
 
-/// lint's visitor of Kotlin build scripts (`UastGradleVisitor`), on lintel's tree.
+/// lint's visitor of Kotlin build scripts (`UastGradleVisitor`), on dittomark's tree.
 ///
 /// lint walks the script's UAST and, for each call, calls `checkMethodCall(statement, parent,
 /// parentParent, namedArguments, unnamedArguments, cookie)`, and for each assignment (`=`, `+=`,
@@ -251,7 +251,7 @@ pub(crate) mod dsl {
     }
 
     /// `project.isLibrary` is false: the module applies the application plugin. A module whose
-    /// kind lintel does not know (a convention plugin) is left out.
+    /// kind dittomark does not know (a convention plugin) is left out.
     pub(crate) fn is_application(p: &Project, file: u32) -> bool {
         scanned_by_lint(p, file) && p.module_info(file).map(|m| m.kind) == Some(ModuleKind::Application)
     }

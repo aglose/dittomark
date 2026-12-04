@@ -9,7 +9,7 @@
 //! Ported: `ExactAlarm`, the manifest half. lint reports a `<uses-permission>` of
 //! `USE_EXACT_ALARM` under the constraint `targetSdkLessThan(33)`, which it evaluates against the
 //! main project's `targetSdkVersion`; the place is noted as a fact and `finish` decides with
-//! `security::main_target_sdk` (where lintel cannot tell the level, a module whose levels come
+//! `security::main_target_sdk` (where dittomark cannot tell the level, a module whose levels come
 //! from a convention plugin, nothing is reported).
 
 use super::security::main_target_sdk;
@@ -49,7 +49,7 @@ pub static SHORT_ALARM: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXACT_ALARM];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "ScheduleExactAlarm",

@@ -4,7 +4,7 @@
 //! Issues:
 //! - NotConstructor: Not a Constructor (kotlin-syntactic)
 //!
-//! Ported for Kotlin (lintel does not parse Java). lint visits every `UMethod` whose UAST parent
+//! Ported for Kotlin (dittomark does not parse Java). lint visits every `UMethod` whose UAST parent
 //! is a class (not an object, not the file facade of top-level functions) and reports one whose
 //! name starts with an upper-case letter and equals the class's name. The method's name is its
 //! JVM name, as the light class gives it:
@@ -37,7 +37,7 @@ pub static NOT_CONSTRUCTOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NOT_CONSTRUCTOR];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

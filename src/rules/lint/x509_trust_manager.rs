@@ -21,7 +21,7 @@
 //! - members a class gets by delegation (`X509TrustManager by x`) are light methods with no
 //!   source: lint reports them at the file, without a line. An object literal has none.
 //!
-//! What lintel decides from source: a supertype is `X509TrustManager` (or the JDK's
+//! What dittomark decides from source: a supertype is `X509TrustManager` (or the JDK's
 //! `X509ExtendedTrustManager`, which implements it) by the file's imports or spelled out in full,
 //! or it is a class of the project that is one, transitively. That needs every file, so the
 //! classes, their supertypes as written, and their candidate methods are noted as facts and the
@@ -32,7 +32,7 @@
 //! local class (declared in a function) used as a supertype.
 //!
 //! The bytecode branch (`checkClass`, for library classes) needs class files and is not ported.
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -60,7 +60,7 @@ pub static TRUST_ALL_X509_TRUST_MANAGER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CUSTOM_X509_TRUST_MANAGER, &TRUST_ALL_X509_TRUST_MANAGER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const TRUST_MANAGER: &str = "javax.net.ssl.X509TrustManager";

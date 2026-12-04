@@ -15,7 +15,7 @@
 //! - a Gradle build analyses each module on its own (partial analysis): only the module's own
 //!   resources are looked in, and a graph that is not there ends the check without a finding.
 //!
-//! lintel reads the included graphs from `navigation` folders: an include of another resource
+//! dittomark reads the included graphs from `navigation` folders: an include of another resource
 //! type (`@layout/x`, which no navigation graph is) is not decided. Libraries' (AARs') graphs are
 //! not seen.
 
@@ -35,7 +35,7 @@ pub static INVALID_NAVIGATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_NAVIGATION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `<navigation>` whose start destination none of its own children has, but an included graph
@@ -104,7 +104,7 @@ impl LintCheck for Check {
                 let graph = f.attr_uri(child, AUTO_URI, b"graph").map(|a| f.value(a)).unwrap_or_default();
                 let Some(included) = parse_ref(&graph) else { continue };
                 if included.ty != b"navigation" {
-                    // A graph lintel does not read: not decided.
+                    // A graph dittomark does not read: not decided.
                     return;
                 }
                 graphs.extend_from_slice(included.name);

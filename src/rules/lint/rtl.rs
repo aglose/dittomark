@@ -26,12 +26,12 @@
 //! - The levels are lint's `Project.getMinSdk()` / `getTargetSdk()`: in the command-line layout
 //!   the configured ones or the root manifest's `<uses-sdk>` (the target falls back to the
 //!   minimum, and is -1 when neither is stated); in a Gradle build the main module's build script
-//!   (`security::main_target_sdk`). A target lintel cannot read there (a version catalog lintel
+//!   (`security::main_target_sdk`). A target dittomark cannot read there (a version catalog dittomark
 //!   does not resolve, a convention plugin) is taken to be at least 17, which every build of the
 //!   last decade is; the "Redundant attribute … targetSdkVersion N" message then prints the
 //!   `minSdkVersion`. The lint command line refuses Gradle projects, so that part has no
 //!   fixture.
-//! - lint filters by the manifest of the app being analysed, merged with its libraries'. lintel
+//! - lint filters by the manifest of the app being analysed, merged with its libraries'. dittomark
 //!   takes the main manifests of the whole tree together (the first `<application>` that sets
 //!   `android:supportsRtl` decides).
 //! - A folder's API level is its configuration's version qualifier, as sdk-common's
@@ -120,7 +120,7 @@ pub static RTL_HARDCODED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&RTL_COMPAT, &RTL_ENABLED, &RTL_SYMMETRY, &RTL_HARDCODED];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// API level in which right-to-left support was added.
@@ -420,11 +420,11 @@ impl LintCheck for Check {
                 None => modules.push((module, rank, m)),
             }
         }
-        // The app's merged manifest, as far as lintel can tell: any manifest at all, and the
+        // The app's merged manifest, as far as dittomark can tell: any manifest at all, and the
         // first `<application>` that says something about `supportsRtl`.
         let any_manifest = !modules.is_empty();
         let says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
-        // `mainProject.targetSdk >= 17`; a level lintel cannot read is taken to be (see the head
+        // `mainProject.targetSdk >= 17`; a level dittomark cannot read is taken to be (see the head
         // of the file).
         let target_17 = |file: u32| main_target_sdk(p, file).map_or(true, |t| t >= RTL_API as i64);
         let rtl = |file: u32| any_manifest && !says_false && target_17(file);
@@ -542,7 +542,7 @@ impl LintCheck for Check {
 }
 
 /// lint's `context.project.targetSdk` for a file, as the "Redundant attribute" message prints
-/// it: the module's own level (not the main project's), with lint's fallbacks; where lintel
+/// it: the module's own level (not the main project's), with lint's fallbacks; where dittomark
 /// cannot read it, the configured `minSdkVersion`.
 fn own_target(p: &Project, file: u32) -> i64 {
     let run = p.target_sdk.or(if p.min_sdk_known { Some(p.min_sdk) } else { None });

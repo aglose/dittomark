@@ -154,7 +154,7 @@ pub fn is_expression(k: K) -> bool {
 }
 
 /// The number of children the compiler's tree would have for this node
-/// (`PsiElement.children.size`): lintel's `Name` nodes are leaves there, so they don't count; a
+/// (`PsiElement.children.size`): dittomark's `Name` nodes are leaves there, so they don't count; a
 /// doc comment is an element there, so one bound to a child declaration is inside that child and
 /// a free-standing one counts (see [`free_kdocs`]).
 pub fn psi_child_count(f: &KtFile, n: u32) -> usize {
@@ -238,7 +238,7 @@ pub fn deparenthesize(f: &KtFile, mut n: u32) -> u32 {
 
 // --- Comments and the declarations they belong to ---------------------------------------------
 //
-// Comments are not in lintel's tree; in the compiler's they are leaves, and its parser decides
+// Comments are not in dittomark's tree; in the compiler's they are leaves, and its parser decides
 // which element each lies in with its edge binders (`closeDeclarationWithCommentBinders`): a
 // declaration takes the comments before it (`PrecedingCommentsBinder`, or for parameters and local
 // variables `PrecedingDocCommentsBinder`) and the plain comments after it on its last line

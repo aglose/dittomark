@@ -1,8 +1,8 @@
-//! Parity: how lintel's findings compare with what detekt and Android lint themselves reported.
+//! Parity: how dittomark's findings compare with what detekt and Android lint themselves reported.
 //!
-//! lintel's claim is that a rule here reports what the rule of the same id reports there. This is
+//! dittomark's claim is that a rule here reports what the rule of the same id reports there. This is
 //! the check of that claim: read the other tool's report, and for every rule count the findings
-//! both made, the ones only it made (missed) and the ones only lintel made (extra).
+//! both made, the ones only it made (missed) and the ones only dittomark made (extra).
 
 use crate::engine::Run;
 use crate::rules::Severity;
@@ -186,7 +186,7 @@ impl RuleParity {
 }
 
 /// A severity as a report writes it: lint's `Fatal`/`Error`/`Warning`/`Information`, detekt's
-/// checkstyle `error`/`warning`/`info`. lintel has no fatal level: lint's `Fatal` is `Error`.
+/// checkstyle `error`/`warning`/`info`. dittomark has no fatal level: lint's `Fatal` is `Error`.
 fn report_severity(s: &str) -> Option<Severity> {
     match s.to_ascii_lowercase().as_str() {
         "fatal" | "error" => Some(Severity::Error),
@@ -196,7 +196,7 @@ fn report_severity(s: &str) -> Option<Severity> {
     }
 }
 
-/// Compare a run with what the other tool reported. Only rules lintel implements and had switched
+/// Compare a run with what the other tool reported. Only rules dittomark implements and had switched
 /// on are compared, unless `all` is set, in which case every rule in the report is listed.
 ///
 /// Findings are matched per (rule, file, line); a finding without a line (a whole file or folder)
@@ -205,7 +205,7 @@ fn report_severity(s: &str) -> Option<Severity> {
 /// then the rest in order; so one wrong message among many findings at one place shows as one.
 pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, all: bool) -> BTreeMap<String, RuleParity> {
     let mut table: BTreeMap<String, RuleParity> = BTreeMap::new();
-    // (rule, file, line) -> (expected (col, msg), lintel's (col, msg))
+    // (rule, file, line) -> (expected (col, msg), dittomark's (col, msg))
     type Side<'a> = Vec<(u32, &'a str, Option<Severity>)>;
     let mut at: HashMap<(&str, &str, u32), (Side, Side)> = HashMap::new();
     for e in expected {

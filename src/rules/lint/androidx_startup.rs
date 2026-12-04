@@ -6,7 +6,7 @@
 //! Issues: EnsureInitializerNoArgConstr, EnsureInitializerMetadata.
 //!
 //! Both detectors visit the classes that implement `androidx.startup.Initializer`
-//! (`applicableSuperClasses`). lintel takes those that list it among their direct supertypes (by
+//! (`applicableSuperClasses`). dittomark takes those that list it among their direct supertypes (by
 //! the file's imports, alias included, or fully qualified); a class that implements it through
 //! another class (the project's or a library's) is not seen, so not reported. The library's own
 //! presence is implied: such a class names it.
@@ -20,13 +20,13 @@
 //! - EnsureInitializerMetadata: per module (lint's `afterCheckRootProject` in each module's
 //!   analysis), every such class or object (interfaces aside) that no `<meta-data>` of the
 //!   module's manifests names with the value `androidx.startup` or `@string/androidx_startup`
-//!   and no class literal in an initializer's `dependencies()` refers to. lintel counts a class
+//!   and no class literal in an initializer's `dependencies()` refers to. dittomark counts a class
 //!   literal by its simple name in every class's own parameterless `dependencies()` (a superset of
 //!   lint's, so it never reports what lint does not; a clash of simple names hides a finding).
 //!
 //! lint's `EnsureInitializerMetadataDetector.visitClass` throws when an Initializer class does
 //! not declare `dependencies()` itself (`methods.first { … }`: an interface, an abstract class
-//! that leaves it out); lint then abandons the file. lintel reports neither issue in such a file,
+//! that leaves it out); lint then abandons the file. dittomark reports neither issue in such a file,
 //! nor EnsureInitializerMetadata in its module.
 //!
 //! Java sources are not parsed.
@@ -59,7 +59,7 @@ pub static ENSURE_INITIALIZER_NO_ARG_CONSTR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ENSURE_INITIALIZER_METADATA, &ENSURE_INITIALIZER_NO_ARG_CONSTR];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const INITIALIZER: &[&str] = &["androidx.startup.Initializer"];
@@ -208,7 +208,7 @@ fn implements_initializer(f: &KtFile, n: u32) -> bool {
     f.tree.children(list).any(|e| f.tree.child(e, K::TypeReference).is_some_and(|t| type_is_one_of(f, t, INITIALIZER)))
 }
 
-/// Whether the class has a constructor without parameters on the JVM; `None` where lintel does
+/// Whether the class has a constructor without parameters on the JVM; `None` where dittomark does
 /// not know (a private primary constructor whose parameters all have defaults).
 fn has_no_arg_constructor(f: &KtFile, class: u32) -> Option<bool> {
     let primary = f.tree.child(class, K::PrimaryConstructor);

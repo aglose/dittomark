@@ -9,7 +9,7 @@
 //! of its constructors takes `(Context)`, `(Context, AttributeSet)` or `(Context, AttributeSet,
 //! int)`.
 //!
-//! Kotlin only (lintel does not read Java). The constructors are those of the Kotlin light class:
+//! Kotlin only (dittomark does not read Java). The constructors are those of the Kotlin light class:
 //! the primary constructor (or the implicit no-argument one), the secondary ones, and with
 //! `@JvmOverloads` the overloads that drop trailing parameters with defaults; a parameter matches
 //! by its declared type as the file names it (`Context` meaning `android.content.Context` by the
@@ -17,13 +17,13 @@
 //! lint (it is not private in the JVM); a nested one is. An `object` has only its private
 //! no-argument constructor; a class local to a function is visited too.
 //!
-//! "Extends View" needs the class hierarchy. lintel follows supertypes through the project's own
+//! "Extends View" needs the class hierarchy. dittomark follows supertypes through the project's own
 //! classes (resolving each name as the compiler would: enclosing classes, explicit imports, the
 //! package, star imports) until it reaches `android.view.View` or one of the platform's public
 //! `View` subclasses (android.jar, API 35, listed below). A class whose chain leaves the project
 //! for anything else (an androidx or other library view) is not reported: that needs the
 //! classpath. Nor is one whose supertype's name may mean a Java class of the project (a Java file
-//! of that name in the package the name would resolve to), which lintel does not read.
+//! of that name in the package the name would resolve to), which dittomark does not read.
 //!
 //! lint compares a parameter's type after expanding type aliases. A parameter whose type is a
 //! simple name that may be an alias (not a standard-library class, not imported by name from
@@ -47,7 +47,7 @@ pub static VIEW_CONSTRUCTOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VIEW_CONSTRUCTOR];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A class lint would visit that lacks the constructors, at its name: `a` its fully qualified
@@ -245,7 +245,7 @@ impl<'p> Hierarchy<'p> {
             return false;
         }
         supers.split(|&b| b == b';').filter(|e| !e.is_empty()).any(|entry| {
-            // The first candidate that names a class lintel knows is the one the name means.
+            // The first candidate that names a class dittomark knows is the one the name means.
             for cand in entry.split(|&b| b == b',') {
                 if PLATFORM_VIEWS.iter().any(|v| v.as_bytes() == cand) {
                     return true;
@@ -256,7 +256,7 @@ impl<'p> Hierarchy<'p> {
                 if self.known.contains(cand) {
                     return false;
                 }
-                // A Java class (lintel does not read Java) may be the one the name means.
+                // A Java class (dittomark does not read Java) may be the one the name means.
                 if java_file_declares(self.p, cand) {
                     return false;
                 }

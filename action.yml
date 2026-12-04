@@ -1,4 +1,4 @@
-name: lintel
+name: dittomark
 description: detekt's and Android lint's rules as one fast check, with one baseline.
 branding:
   icon: zap
@@ -6,50 +6,50 @@ branding:
 
 inputs:
   version:
-    description: The lintel release to run (a tag of the lintel repository, such as v0.1.0).
+    description: The dittomark release to run (a tag of the dittomark repository, such as v0.1.0).
     required: true
   args:
-    description: Arguments for `lintel` (default `check`).
+    description: Arguments for `dittomark` (default `check`).
     default: check
   working-directory:
     description: Where to run (the project root).
     default: .
   token:
     description: >
-      A token that can read the lintel repository's releases. The lintel repository is private,
+      A token that can read the dittomark repository's releases. The dittomark repository is private,
       so the calling workflow's own GITHUB_TOKEN cannot: pass a fine-grained personal access token
-      with read access to its contents (for example `secrets.LINTEL_TOKEN`).
+      with read access to its contents (for example `secrets.DITTOMARK_TOKEN`).
     required: true
   repository:
-    description: The repository lintel is released from.
-    default: aglose/lintel
+    description: The repository dittomark is released from.
+    default: aglose/dittomark
 
 runs:
   using: composite
   steps:
-    - name: Fetch lintel
+    - name: Fetch dittomark
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
-        LINTEL_VERSION: ${{ inputs.version }}
-        LINTEL_REPO: ${{ inputs.repository }}
+        DITTOMARK_VERSION: ${{ inputs.version }}
+        DITTOMARK_REPO: ${{ inputs.repository }}
       run: |
         set -euo pipefail
         case "$(uname -s)-$(uname -m)" in
           Linux-x86_64) target=x86_64-unknown-linux-gnu ;;
           Darwin-arm64) target=aarch64-apple-darwin ;;
           Darwin-x86_64) target=x86_64-apple-darwin ;;
-          *) echo "lintel has no binary for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+          *) echo "dittomark has no binary for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
         esac
-        dir="${RUNNER_TEMP}/lintel-${LINTEL_VERSION}"
+        dir="${RUNNER_TEMP}/dittomark-${DITTOMARK_VERSION}"
         mkdir -p "$dir"
-        gh release download "$LINTEL_VERSION" --repo "$LINTEL_REPO" --dir "$dir" --clobber \
-          --pattern "lintel-${target}.tar.gz" --pattern checksums.txt
-        (cd "$dir" && grep " lintel-${target}.tar.gz\$" checksums.txt | sha256sum -c - 2>/dev/null \
-          || grep " lintel-${target}.tar.gz\$" checksums.txt | shasum -a 256 -c -)
-        tar -xzf "$dir/lintel-${target}.tar.gz" -C "$dir"
+        gh release download "$DITTOMARK_VERSION" --repo "$DITTOMARK_REPO" --dir "$dir" --clobber \
+          --pattern "dittomark-${target}.tar.gz" --pattern checksums.txt
+        (cd "$dir" && grep " dittomark-${target}.tar.gz\$" checksums.txt | sha256sum -c - 2>/dev/null \
+          || grep " dittomark-${target}.tar.gz\$" checksums.txt | shasum -a 256 -c -)
+        tar -xzf "$dir/dittomark-${target}.tar.gz" -C "$dir"
         echo "$dir" >> "$GITHUB_PATH"
-    - name: Run lintel
+    - name: Run dittomark
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: lintel ${{ inputs.args }}
+      run: dittomark ${{ inputs.args }}

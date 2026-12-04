@@ -9,7 +9,7 @@
 //! Not ported: the detekt flavour declares this rule `RequiresAnalysisApi`, so detekt runs it only in
 //! `--analysis-mode full`, where what it reports depends on symbol resolution against the
 //! classpath (resolved call targets, expression types). In detekt's default light mode, the mode
-//! of lintel's oracles, it never runs and reports nothing, which is what lintel does with the
+//! of dittomark's oracles, it never runs and reports nothing, which is what dittomark does with the
 //! rule off. Measured with detekt 2.0.0-alpha.6 and the plugin: no finding in light mode, findings
 //! in full mode.
 

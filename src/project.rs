@@ -21,7 +21,7 @@ pub mod core {
     /// A class, interface or object is declared: `a` its fully qualified name, `b` its simple
     /// name, `c` the simple names of its supertypes, comma-separated; `n` is `ClassFlags`.
     pub const CLASS: u16 = 3;
-    /// A Java source file: `a` the package it declares, `b` its name without `.java`. lintel does
+    /// A Java source file: `a` the package it declares, `b` its name without `.java`. dittomark does
     /// not read Java; this says only that Java code is there (see `Project::java_may_declare`).
     pub const JAVA_FILE: u16 = 7;
     /// A Gradle build script applies a plugin: `a` its id (`com.android.application`), or, for
@@ -251,7 +251,7 @@ impl<'a> Project<'a> {
 
     /// Whether Java code may declare the class with this fully qualified name (`a.b.C`, or a
     /// nested `a.b.C.D`): some Java file is in its package, or in a package it could be nested
-    /// under. lintel does not read Java, so this is the conservative answer: a project check that
+    /// under. dittomark does not read Java, so this is the conservative answer: a project check that
     /// would report a class as missing, or conclude that nothing handles something, stays silent
     /// where it says yes. Never wrong when it says no.
     pub fn java_may_declare(&self, fq: &[u8]) -> bool {
@@ -372,7 +372,7 @@ impl<'a> Project<'a> {
     }
 }
 
-/// What a module's Gradle build script says, as far as lintel reads it (literal values in
+/// What a module's Gradle build script says, as far as dittomark reads it (literal values in
 /// `build.gradle.kts`: no convention plugins, no Groovy scripts).
 #[derive(Clone, Debug, Default)]
 pub struct ModuleInfo {
@@ -521,7 +521,7 @@ fn project_dir_remaps(settings: &str) -> Vec<(String, String)> {
 impl Project<'_> {
     /// The module a Gradle project path (`:core:ui`) names: a literal `projectDir` remap in
     /// `settings.gradle.kts`, else the directory `core/ui`, else the one module directory named
-    /// like the path's last part (a remap lintel cannot evaluate, such as
+    /// like the path's last part (a remap dittomark cannot evaluate, such as
     /// `project(":$feature").projectDir = file("features/$feature")` in a loop).
     fn module_of_project_path(&self, path: &str, remaps: &[(String, String)]) -> Option<u32> {
         let find = |dir: &str| self.modules.binary_search_by(|x| x.as_str().cmp(dir)).ok().map(|d| d as u32);

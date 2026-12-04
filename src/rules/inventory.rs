@@ -1,10 +1,10 @@
-//! Every rule of the original tools that lintel has no port for at all (not even a stub), with
+//! Every rule of the original tools that dittomark has no port for at all (not even a stub), with
 //! the reason: generated from the tools' own inventories (detekt 2.0.0-alpha.7, lint 9.6). These
 //! are the deep tier: run the original tool for them and import its report (`[import]`).
 
 use crate::rules::Origin;
 
-/// (origin, rule set or category, id, on by default, why lintel does not run it).
+/// (origin, rule set or category, id, on by default, why dittomark does not run it).
 pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "complexity", "LongParameterList", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "complexity", "NamedArguments", false, "needs type resolution (detekt runs it only with a classpath)"),

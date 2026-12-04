@@ -14,7 +14,7 @@
 //!   is not walked again from `onResume`); at the call, receiver included: "Wrong usage of
 //!   repeatOnLifecycle from {class}.{onStart|onResume}." (`null` for an anonymous class).
 //!
-//! lintel follows the calls it can resolve from the source: an unqualified (or `this.`) call of a
+//! dittomark follows the calls it can resolve from the source: an unqualified (or `this.`) call of a
 //! function the class itself declares once by that name, with no local function of that name in
 //! scope. Calls lint resolves elsewhere (other classes, other files, top-level and extension
 //! functions, overloads) are not followed: a `repeatOnLifecycle` only reachable through them is not
@@ -39,7 +39,7 @@ pub static REPEAT_ON_LIFECYCLE_WRONG_USAGE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REPEAT_ON_LIFECYCLE_WRONG_USAGE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("UnsafeLifecycleWhenUsage", "needs resolved calls: whether a call is suspend, whether a receiver's type extends android.view.View, and recursion into resolved methods"),
     ("LifecycleCurrentStateInComposition", "needs the receiver's type (Lifecycle.currentState) and whether an enclosing lambda is @Composable (the parameter type of the library function it is passed to)"),

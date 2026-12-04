@@ -15,7 +15,7 @@
 //! the fields ends with `return` where `continue` was meant: at the first field that is properly
 //! labelled (exactly one of hint and label, and for a label alone, minSdk >= 17) it stops looking
 //! at the fields after it. So a file's unlabelled fields are reported only up to its first
-//! well-labelled one. lintel does the same.
+//! well-labelled one. dittomark does the same.
 //!
 //! Which message, and whether any, depends on minSdk (`labelFor` does nothing before 17).
 
@@ -35,7 +35,7 @@ pub static LABEL_FOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&LABEL_FOR];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const HINT: &str = "Missing accessibility label: where minSdk < 17, you should provide an `android:hint`";

@@ -4,7 +4,7 @@
 //! Issues:
 //! - AlwaysShowAction: Usage of showAsAction=always (kotlin-syntactic)
 //!
-//! Two halves, both ported (the source half for Kotlin only: lintel does not parse Java).
+//! Two halves, both ported (the source half for Kotlin only: dittomark does not parse Java).
 //!
 //! Menu XML: every `showAsAction` attribute of a menu file (any namespace, or none), in lint's
 //! visiting order (document order; an element's attributes by qualified name). A value counts as
@@ -22,9 +22,9 @@
 //! A reference counts as `MenuItem`'s field when written `MenuItem.X` (by import, alias, or fully
 //! qualified), or as a bare name (or an alias) imported from `android.view.MenuItem` and not
 //! shadowed by a local declaration; lint follows an aliased import to the field's own name too.
-//! A bare `SHOW_AS_ACTION_IF_ROOM` lintel cannot resolve (inherited in a `MenuItem` implementation)
+//! A bare `SHOW_AS_ACTION_IF_ROOM` dittomark cannot resolve (inherited in a `MenuItem` implementation)
 //! is taken as one, so that no `ALWAYS` is reported where lint might see an `IF_ROOM`; a bare
-//! `SHOW_AS_ACTION_ALWAYS` lintel cannot resolve is not reported.
+//! `SHOW_AS_ACTION_ALWAYS` dittomark cannot resolve is not reported.
 
 use crate::rules::lint::chrome_os_source::{names_one_of, resolve_local, visit_count};
 use crate::rules::prelude::*;
@@ -43,7 +43,7 @@ pub static ALWAYS_SHOW_ACTION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ALWAYS_SHOW_ACTION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A menu file whose `showAsAction` attributes call for a finding, at the first `always`.

@@ -1,6 +1,6 @@
-//! Configuration: `lintel.toml`, and through it the project's existing detekt and lint settings.
+//! Configuration: `dittomark.toml`, and through it the project's existing detekt and lint settings.
 //!
-//! lintel reads a detekt configuration file as it is, so a project that has one keeps it. The
+//! dittomark reads a detekt configuration file as it is, so a project that has one keeps it. The
 //! rest (which files, where the baseline is, lint's options) is a few lines of TOML.
 
 use crate::rules::{Origin, RuleMeta, Severity};
@@ -39,12 +39,12 @@ pub struct Config {
     pub import_detekt: Vec<PathBuf>,
     /// Custom rule packs (YAML), loaded on every run.
     pub rule_packs: Vec<PathBuf>,
-    /// Plugins (shared libraries exporting `lintel_plugin_v1`), loaded on every run.
+    /// Plugins (shared libraries exporting `dittomark_plugin_v1`), loaded on every run.
     pub plugins: Vec<PathBuf>,
-    /// The detekt configuration's text, as read (plugins parse it with their own lintel).
+    /// The detekt configuration's text, as read (plugins parse it with their own dittomark).
     pub detekt_text: String,
     pub import_lint: Vec<PathBuf>,
-    /// Things in the configuration lintel read but cannot honour, to be shown to the user.
+    /// Things in the configuration dittomark read but cannot honour, to be shown to the user.
     pub warnings: Vec<String>,
     /// lint's minSdkVersion: from the configuration or `--min-sdk`, else the project's
     /// `AndroidManifest.xml` (`<uses-sdk>`), else 1 with `min_sdk_known` false.
@@ -95,7 +95,7 @@ impl Config {
         }
     }
 
-    /// Load `lintel.toml` from `path`, resolving the files it names against the root.
+    /// Load `dittomark.toml` from `path`, resolving the files it names against the root.
     pub fn load(root: PathBuf, path: &Path) -> Result<Config, String> {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut cfg = Config::new(root);
@@ -273,7 +273,7 @@ impl Config {
                 let set = self.detekt.get(meta.set);
                 let rule = set.and_then(|s| s.get(meta.id));
                 // compose-rules is a detekt plugin: detekt runs its rules only where the plugin is
-                // loaded, which a project says by configuring it. lintel runs them only when the
+                // loaded, which a project says by configuring it. dittomark runs them only when the
                 // configuration has a `Compose:` section (or `--only` names them).
                 if meta.set == "Compose" && set.is_none() && self.only.is_empty() {
                     st.active = false;
@@ -563,7 +563,7 @@ impl<'a> RuleConfig<'a> {
     }
 
     /// Say that an option's value is invalid. detekt fails the run on such a configuration
-    /// (a value of the wrong type, a pattern that does not compile); so does lintel.
+    /// (a value of the wrong type, a pattern that does not compile); so does dittomark.
     pub fn invalid(&self, key: &str, why: impl std::fmt::Display) {
         self.errors.borrow_mut().push(format!("{}: option `{key}`: {why}", self.id));
     }

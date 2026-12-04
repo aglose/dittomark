@@ -18,7 +18,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("EnqueueWork", "needs resolved calls: the receiver's type (WorkManager/WorkContinuation), inferred return types for DataFlowAnalyzer's returnsSelf, and whether calls resolve on the classpath (its failedResolve fallback)"),
 ];

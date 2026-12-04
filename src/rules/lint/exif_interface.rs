@@ -21,16 +21,16 @@
 //! (qualified expressions and callable references), as lint's `replace` does; only the start of
 //! that range is reported, and it moves only when the reference is a selector.
 //!
-//! What lintel decides from names: a simple name refers to `android.media.ExifInterface` by the
+//! What dittomark decides from names: a simple name refers to `android.media.ExifInterface` by the
 //! file's imports (`refers_to`); a qualified one by being spelled out from `android.media`. An
 //! imported member (`import android.media.ExifInterface.TAG_MAKE`) is taken to exist, as it does
 //! in code that compiles (lint reports only members it resolves).
 //!
 //! The message names the replacement class: `android.support.media.ExifInterface` when the old
-//! support library is on the classpath, else `androidx.exifinterface.media.ExifInterface`. lintel
+//! support library is on the classpath, else `androidx.exifinterface.media.ExifInterface`. dittomark
 //! cannot see the classpath and gives the AndroidX name (the support library is long retired).
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -48,7 +48,7 @@ pub static EXIF_INTERFACE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXIF_INTERFACE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead";

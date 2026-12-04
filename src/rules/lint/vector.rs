@@ -18,7 +18,7 @@
 //!   rasterizes up to 24. The message names the threshold, 21 or 24.
 //!
 //! The module's minSdk is the literal its build script states (`ModuleInfo::min_sdk`): a module
-//! whose minSdk lintel cannot read (a convention plugin, a catalog entry it cannot resolve) gets
+//! whose minSdk dittomark cannot read (a convention plugin, a catalog entry it cannot resolve) gets
 //! none of the conditional findings. `useSupportLibrary` is read from `defaultConfig` (not from
 //! product flavors). The main project is the module itself, as when each module's own lint task
 //! reports.
@@ -39,7 +39,7 @@ pub static VECTOR_RASTER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VECTOR_RASTER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A conditional incident. `n`: bits 0-1 the message (0 tag, 1 attribute, 2 reference), bit 2
@@ -134,7 +134,7 @@ impl LintCheck for Check {
             if m == u32::MAX {
                 continue;
             }
-            // `project.isGradleProject()`, with a minSdk lintel can read.
+            // `project.isGradleProject()`, with a minSdk dittomark can read.
             let dir = p.modules[m as usize].as_str();
             let Some(script) = scripts.iter().find(|s| script_dir(p.path(s.file)) == dir) else { continue };
             let Some(min_sdk) = p.module_info[m as usize].min_sdk else { continue };

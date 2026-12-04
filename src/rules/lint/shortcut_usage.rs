@@ -10,7 +10,7 @@
 //! `pushDynamicShortcut` nor `reportShortcutUsed`, every set/add call is reported; nothing is
 //! reported for a library (`mainProject.isLibrary`).
 //!
-//! lintel (Kotlin only) takes a set/add call as `ShortcutManager`'s where the file shows it: a
+//! dittomark (Kotlin only) takes a set/add call as `ShortcutManager`'s where the file shows it: a
 //! `ShortcutManagerCompat.x(…)` call (by the file's imports, or fully qualified), or a receiver
 //! the file shows to be a `ShortcutManager` (`getSystemService(ShortcutManager::class.java)`, a
 //! declared type, a cast). A call it cannot place is not reported. The other way round it must
@@ -18,10 +18,10 @@
 //! receiver, counts as tracking shortcut usage, so a project that may track usage gets nothing.
 //!
 //! The analysed app: lint runs per application module over its dependencies (`checkDependencies`,
-//! the partial results of every module merged). lintel takes each application module of the
+//! the partial results of every module merged). dittomark takes each application module of the
 //! Gradle build with the modules it depends on, directly or not; in lint's command-line layout
 //! (no Gradle build) the project itself, unless `project.properties` makes it a library. Java code
-//! (not read by lintel) may track usage: an analysed module with Java sources reports nothing;
+//! (not read by dittomark) may track usage: an analysed module with Java sources reports nothing;
 //! so does an app whose dependencies the build scripts may hide (`module_closure`: a Groovy
 //! script, a project path that names no module directory) if any module tracks usage or has
 //! Java sources.
@@ -43,7 +43,7 @@ pub static REPORT_SHORTCUT_USAGE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REPORT_SHORTCUT_USAGE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `setDynamicShortcuts` / `addDynamicShortcuts` call of a shortcut manager, at the call
@@ -118,7 +118,7 @@ impl LintCheck for Check {
             "Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see {URL}"
         );
         if p.modules.is_empty() || p.module_info.is_empty() {
-            // lint's command-line layout: one project. lintel does not read Java: Java code may
+            // lint's command-line layout: one project. dittomark does not read Java: Java code may
             // track usage.
             if p.android_library || !tracks.is_empty() || p.has_java() {
                 return;
@@ -133,7 +133,7 @@ impl LintCheck for Check {
         for app in apps {
             let (analysed, unsure) = super::missing_class::module_closure(p, app);
             // Where the build may hide a dependency, any module may be analysed with the app; and
-            // Java code (which lintel does not read) may track usage.
+            // Java code (which dittomark does not read) may track usage.
             let maybe = |m: u32| unsure || analysed.get(m as usize).copied().unwrap_or(false);
             if tracks.iter().any(|t| maybe(p.module(t.file))) || (0..p.modules.len() as u32).any(|m| maybe(m) && p.has_java_in_module(m)) {
                 continue;

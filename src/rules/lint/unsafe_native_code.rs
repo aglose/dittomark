@@ -5,10 +5,10 @@
 //! - UnsafeDynamicallyLoadedCode: load used to dynamically load code (kotlin-syntactic)
 //! - UnsafeNativeCodeLocation: Native code outside library directory (unported)
 //!
-//! Kotlin only (lintel does not parse Java).
+//! Kotlin only (dittomark does not parse Java).
 //!
 //! UnsafeDynamicallyLoadedCode: a call of `load` that resolves to `java.lang.System.load` or
-//! `java.lang.Runtime.load`, reported at the call (receiver included). lintel decides the method
+//! `java.lang.Runtime.load`, reported at the call (receiver included). dittomark decides the method
 //! where the source spells out the class: `System.load(x)` (and `java.lang.System.load(x)`),
 //! `Runtime.getRuntime().load(x)`, `r.load(x)` for a parameter or local variable declared as
 //! `Runtime`, and `load(x)` imported from `java.lang.System`. `System` and `Runtime` are Kotlin's
@@ -35,13 +35,13 @@ pub static UNSAFE_DYNAMICALLY_LOADED_CODE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNSAFE_DYNAMICALLY_LOADED_CODE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "UnsafeNativeCodeLocation",
-    "reads the first bytes of every file under res/raw* and assets for the ELF magic number; lintel's checks see no binary file contents",
+    "reads the first bytes of every file under res/raw* and assets for the ELF magic number; dittomark's checks see no binary file contents",
 )];
 
-/// A `load` call lintel resolved; `a` lists the classes (`pkg.System`, …) that would shadow the
+/// A `load` call dittomark resolved; `a` lists the classes (`pkg.System`, …) that would shadow the
 /// `java.lang` class it relies on, one per line.
 const CANDIDATE: u16 = 1;
 

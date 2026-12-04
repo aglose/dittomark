@@ -4,7 +4,7 @@
 //! Issues:
 //! - Autofill: Use Autofill (xml-local)
 //!
-//! The check applies when the module's `targetSdkVersion` is at least 26. lintel is told the
+//! The check applies when the module's `targetSdkVersion` is at least 26. dittomark is told the
 //! minimum SDK level but not the target one, so it uses what lint itself falls back on when a
 //! module declares no target: the minimum (`Project.getTargetSdkVersion`). A module that declares
 //! a target of 26 or more with a lower minimum is therefore not checked: see `target_sdk`.
@@ -25,7 +25,7 @@ pub static AUTOFILL: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&AUTOFILL];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 pub struct Check {

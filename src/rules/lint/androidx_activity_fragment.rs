@@ -29,12 +29,12 @@
 //!   call has a receiver and the text of its outermost enclosing expression says
 //!   `viewLifecycleOwner` (any case).
 //!
-//! Kotlin only (lintel does not parse Java). Calls are taken to resolve (the code compiles): lint
+//! Kotlin only (dittomark does not parse Java). Calls are taken to resolve (the code compiles): lint
 //! drops calls it cannot resolve, and a call of a variable of function type is an `invoke`, which
-//! lintel recognises when the variable is declared in scope in the file. Not decided (lint
-//! reports, lintel does not): an `onBack` lambda whose `it` is named only inside nested lambdas
+//! dittomark recognises when the variable is declared in scope in the file. Not decided (lint
+//! reports, dittomark does not): an `onBack` lambda whose `it` is named only inside nested lambdas
 //! without declared parameters (whether those have an implicit `it` depends on their callee's
-//! type), and superclass chains through library classes outside `supers::LIBRARY`. lintel reports
+//! type), and superclass chains through library classes outside `supers::LIBRARY`. dittomark reports
 //! where lint does not only for code that does not compile, and for `x.onBackPressed()` inside a
 //! `handledOnBackPressed` when `onBackPressed` is a property of function type of `x`'s type.
 //! NoCollectCallFound's scope includes `Scope.TEST_SOURCES` (lint runs it on test sources too).
@@ -121,7 +121,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &UNSAFE_REPEAT_ON_LIFECYCLE_DETECTOR,
 ];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("InvalidFragmentVersionForActivityResult", "needs the build variant's resolved dependencies (the Gradle model's fragment version)"),
     ("LaunchDuringComposition", "needs to know whether a lambda is @Composable: the parameter type of the library function it is passed to, and inline/noinline resolution"),
@@ -472,7 +472,7 @@ enum Unref<'a> {
 /// counts as referenced anywhere in the lambda, except inside a nested lambda that declares a
 /// parameter of that name, or, for `it`, a nested lambda with an implicit `it`. Whether a nested
 /// lambda without declared parameters has an implicit `it` depends on the function it is passed
-/// to: when that decides the answer, lintel does not report.
+/// to: when that decides the answer, dittomark does not report.
 fn unreferenced_parameter<'a>(f: &KtFile<'a>, lit: u32) -> Unref<'a> {
     let Some(list) = f.tree.child(lit, K::ValueParameterList) else {
         return match referenced(f, lit, b"it") {
@@ -815,14 +815,14 @@ pub(super) mod supers {
 
         /// Walk the superclass chain from an encoded superclass, asking `stop` about each class
         /// met; its first answer is the result. `None` when the chain ends (`Any`) without an
-        /// answer or leaves what lintel knows.
+        /// answer or leaves what dittomark knows.
         pub fn walk(&self, enc: &'p [u8], ambiguous: bool, stop: impl Fn(&[u8]) -> Option<bool>) -> Option<bool> {
             let mut enc = enc;
             let mut ambiguous = ambiguous;
             for _ in 0..64 {
                 let fq = if ambiguous {
                     // A class has one superclass: an entry known to be a class is it (the others
-                    // are interfaces, whether lintel knows them or not).
+                    // are interfaces, whether dittomark knows them or not).
                     let mut found = None;
                     for entry in enc.split(|&b| b == b'\n') {
                         if let Step::Class(fq) = self.resolve(entry, 0) {

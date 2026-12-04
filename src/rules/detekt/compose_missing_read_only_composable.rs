@@ -9,13 +9,13 @@
 //! decisions come from the Analysis API (resolved calls, their annotations, return types and
 //! argument mappings). detekt's command line runs in `--analysis-mode light` unless told
 //! otherwise, and in light mode it does not run rules that require the Analysis API at all, so
-//! the rule reports nothing; that is what lintel reproduces (measured: the upstream test cases
+//! the rule reports nothing; that is what dittomark reproduces (measured: the upstream test cases
 //! report under `--analysis-mode full` and not under the default).
 
 use crate::rules::prelude::*;
 
 /// Off: detekt runs this rule only in full analysis mode (it needs the Analysis API to resolve
-/// calls); in the default light mode it reports nothing. Its logic is kept for when lintel can.
+/// calls); in the default light mode it reports nothing. Its logic is kept for when dittomark can.
 pub const IMPLEMENTED: bool = false;
 
 pub static META: RuleMeta = RuleMeta {
@@ -35,5 +35,5 @@ impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
     }
-    // Runs only under `--analysis-mode full`, which lintel does not model: nothing to report.
+    // Runs only under `--analysis-mode full`, which dittomark does not model: nothing to report.
 }

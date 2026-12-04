@@ -7,9 +7,9 @@
 //! lint reports a call of `PackageManager.checkPermission(String, String)` (or an override)
 //! whose second argument (in source order) evaluates (UAST's `evaluate()`) to a string starting
 //! with `android.permission.`, at that argument. Ported for Kotlin; Java sources are not parsed
-//! by lintel.
+//! by dittomark.
 //!
-//! - The receiver: lintel decides it where the source says it is an
+//! - The receiver: dittomark decides it where the source says it is an
 //!   `android.content.pm.PackageManager`: a declared type or a cast (also through an untyped
 //!   property's initializer, or `x.let { it… }`); `c.packageManager` / `c.getPackageManager()`
 //!   of a `c` said to be a `Context` (or one of the framework and AndroidX classes below, which
@@ -24,7 +24,7 @@
 //!   accessor or delegate) evaluated the same way. Not `var`s, parameters (nor their default
 //!   values), `this.name`, or casts.
 //!
-//! Not decided (lint reports, lintel does not): receivers whose type only resolution knows (a
+//! Not decided (lint reports, dittomark does not): receivers whose type only resolution knows (a
 //! `Context` subclass other than those listed, an inferred type from a call's return value), and
 //! constants declared in other files or in companion objects.
 
@@ -47,7 +47,7 @@ pub static PACKAGE_MANAGER_CHECK_PERMISSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PACKAGE_MANAGER_CHECK_PERMISSION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PACKAGE_MANAGER: &str = "android.content.pm.PackageManager";

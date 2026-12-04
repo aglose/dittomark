@@ -6,7 +6,7 @@
 //! - WifiManagerLeak: WifiManager Leak (kotlin-semantic)
 //! - WifiManagerPotentialLeak: WifiManager Potential Leak (kotlin-semantic)
 //!
-//! Ported for Kotlin (lintel does not parse Java). lint looks at every one-argument call named
+//! Ported for Kotlin (dittomark does not parse Java). lint looks at every one-argument call named
 //! `getSystemService` whose argument is a reference to a field, and goes by the field's name.
 //!
 //! ServiceCast: the argument is `Context.X`, `X` imported from `android.content.Context`, or a
@@ -64,7 +64,7 @@ pub static WIFI_MANAGER_POTENTIAL_LEAK: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SERVICE_CAST, &WIFI_MANAGER_LEAK, &WIFI_MANAGER_POTENTIAL_LEAK];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const CONTEXT: &str = "android.content.Context";

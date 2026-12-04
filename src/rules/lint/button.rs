@@ -64,7 +64,7 @@ pub static BUTTON_STYLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BACK_BUTTON, &BUTTON_CASE, &BUTTON_ORDER, &BUTTON_STYLE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A child of the element around a string that says OK, Cancel or Back (lint records them all

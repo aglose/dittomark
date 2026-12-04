@@ -9,7 +9,7 @@
 //! - UniqueConstants: Overlapping Enumeration Constants (kotlin-syntactic)
 //! - UseRequiresApi: Use @RequiresApi instead of @TargetApi (kotlin-syntactic)
 //!
-//! Kotlin only (lintel does not parse Java). The detector visits every `UAnnotation`; lintel walks
+//! Kotlin only (dittomark does not parse Java). The detector visits every `UAnnotation`; dittomark walks
 //! the file's annotation entries once (`kt_file`) and, for the few whose name can be one of the
 //! annotations the detector knows, works out from the tree what UAST would hand the detector:
 //!
@@ -98,7 +98,7 @@ pub static USE_REQUIRES_API: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SUPPORT_ANNOTATION_USAGE, &SHIFT_FLAGS, &LOCAL_SUPPRESS, &UNIQUE_CONSTANTS, &USE_REQUIRES_API];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "SwitchIntDef",
     "needs the type of the `when` subject (int) and resolving it to a declaration whose @IntDef typedef annotation lists the constants",

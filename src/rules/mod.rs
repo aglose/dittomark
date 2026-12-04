@@ -291,7 +291,7 @@ impl std::hash::Hasher for IdHasher {
     }
 }
 
-/// FNV-1a, 64 bits: the hash of a name wherever lintel compares names across files.
+/// FNV-1a, 64 bits: the hash of a name wherever dittomark compares names across files.
 #[inline]
 pub fn name_hash(s: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf29ce484222325;
@@ -480,7 +480,7 @@ type Extension = Box<dyn Fn(&mut Registry) + Send + Sync>;
 
 static EXTENSION: std::sync::OnceLock<Extension> = std::sync::OnceLock::new();
 
-/// Add rules of your own to every registry lintel builds (`lintel::cli::run_with` calls this).
+/// Add rules of your own to every registry dittomark builds (`dittomark::cli::run_with` calls this).
 /// Only the first call counts.
 pub fn extend_registry(extend: impl Fn(&mut Registry) + Send + Sync + 'static) {
     let _ = EXTENSION.set(Box::new(extend));

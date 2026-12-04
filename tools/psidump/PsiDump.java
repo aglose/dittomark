@@ -16,7 +16,7 @@ import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
-/** Dump the Kotlin compiler's PSI for files in lintel's `dump` format (raw PSI names with -raw). */
+/** Dump the Kotlin compiler's PSI for files in dittomark's `dump` format (raw PSI names with -raw). */
 public class PsiDump {
     static boolean raw = false;
     static String text;
@@ -178,7 +178,7 @@ public class PsiDump {
         };
         for (int i = 0; i < m.length; i += 2) MAP.put(m[i], m[i + 1]);
     }
-    // Wrappers lintel leaves out: their children go to the parent.
+    // Wrappers dittomark leaves out: their children go to the parent.
     static final Set<String> FLATTEN = new HashSet<>(Arrays.asList(
         "CONSTRUCTOR_CALLEE", "INITIALIZER_LIST", "CONTEXT_RECEIVER", "LABEL", "ANNOTATION_TARGET", "IMPORT_ALIAS",
         "CONSTRUCTOR_DELEGATION_REFERENCE", "STRING_INTERPOLATION_PREFIX"));
@@ -193,7 +193,7 @@ public class PsiDump {
         if (n.getPsi() instanceof PsiErrorElement) type = "ERROR_ELEMENT";
         if (trivia(n)) return;
         if (n.getFirstChildNode() == null && !(n.getPsi() instanceof PsiErrorElement) && !(n.getPsi() instanceof KtElement)) {
-            // a leaf token; a declaration's name is a node in lintel
+            // a leaf token; a declaration's name is a node in dittomark
             PsiElement parent = n.getTreeParent() == null ? null : n.getTreeParent().getPsi();
             if (!raw && parent instanceof PsiNameIdentifierOwner && ((PsiNameIdentifierOwner) parent).getNameIdentifier() == n.getPsi()) {
                 int[] sp = span(n);
@@ -224,7 +224,7 @@ public class PsiDump {
         int[] sp = span(n);
         line(kind, sp[0], sp[1], depth, sb);
         if (!raw && (type.equals("PACKAGE_DIRECTIVE"))) {
-            // lintel reads the name from the text; only a modifier list and errors are nodes
+            // dittomark reads the name from the text; only a modifier list and errors are nodes
             for (ASTNode c = n.getFirstChildNode(); c != null; c = c.getTreeNext()) {
                 if (c.getElementType().toString().equals("MODIFIER_LIST")) dump(c, depth + 1, sb);
                 else dumpErrors(c, depth + 1, sb);

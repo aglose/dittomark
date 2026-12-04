@@ -7,7 +7,7 @@
 //! The detector looks inside the trailing lambda of every `onView`, `onViews` or `onViewOrNull`
 //! call for a `text` property read whose receiver, explicit or the lambda's implicit `this`, has
 //! the type `AccessibilityNodeInfo`. Both depend on resolved types (the receiver type a library
-//! function gives its lambda, the type of any expression), which lintel does not have.
+//! function gives its lambda, the type of any expression), which dittomark does not have.
 
 use crate::rules::prelude::*;
 
@@ -15,7 +15,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "DontUseAccessibilityNodeInfoGetText",
     "needs the type of the onView/onViews/onViewOrNull lambda's implicit receiver and of arbitrary expressions (AccessibilityNodeInfo)",

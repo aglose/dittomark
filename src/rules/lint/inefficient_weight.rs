@@ -13,7 +13,7 @@
 //! style of the one weighted child gives it. Those two are noted as facts, every `<style>` of the
 //! project is noted too, and `finish` walks the styles the way lint's `getStyleAttributes` does.
 //!
-//! lint looks styles up in the project's resources and those of its dependencies. lintel has the
+//! lint looks styles up in the project's resources and those of its dependencies. dittomark has the
 //! project's sources only, so a style that comes from a library is, to it, a style that does not
 //! exist: lint's answer for a style it cannot find. That is what lint itself says unless the
 //! library's style sets the very attribute asked for (see the notes on `style_values`).
@@ -74,7 +74,7 @@ pub static SUSPICIOUS0DP: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DISABLE_BASELINE_ALIGNMENT, &INEFFICIENT_WEIGHT, &NESTED_WEIGHTS, &ORIENTATION, &SUSPICIOUS0DP];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `<style>` in a values file: `a` its name, `b` its `parent` attribute, `c` what it sets

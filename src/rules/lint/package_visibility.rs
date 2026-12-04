@@ -26,7 +26,7 @@ pub static QUERY_ALL_PACKAGES_PERMISSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&QUERY_ALL_PACKAGES_PERMISSION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "QueryPermissionsNeeded",
     "needs the resolved owner of the call (a member of android.content.pm.PackageManager or android.content.Intent, or of a subclass; the receiver is usually `packageManager` or an implicit `this`) and the merged manifest, library manifests included, to see whether it has `<queries>`",

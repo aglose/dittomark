@@ -872,7 +872,7 @@ fn indirect_ui_emitter_count(f: &KtFile, emitters: &Emitters, fun: u32, mapping:
 
 /// `refineComposableToEmissionCountMapping`: each pass replaces every count with the function's
 /// `indirectUiEmitterCount`, until nothing changes. Where the counts cycle the original never
-/// stops; a cap keeps lintel from hanging where detekt would.
+/// stops; a cap keeps dittomark from hanging where detekt would.
 pub(crate) fn refine_emission_counts(f: &KtFile, emitters: &Emitters, mapping: &mut Vec<(u32, i64)>) {
     for _ in 0..10_000 {
         let next: Vec<(u32, i64)> = mapping.iter().map(|&(g, _)| (g, indirect_ui_emitter_count(f, emitters, g, mapping))).collect();

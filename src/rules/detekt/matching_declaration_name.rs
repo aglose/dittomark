@@ -74,7 +74,7 @@ impl KtRule for Rule {
 
         // `file.declarations`, and the classes and objects among them that are not `private`:
         // there must be exactly one. (A statement at the top level is not Kotlin; the compiler,
-        // and lintel's parser, read it token by token, so an `object`, a `fun` or a `{` in it
+        // and dittomark's parser, read it token by token, so an `object`, a `fun` or a `{` in it
         // starts a top-level declaration: `init { }` above the class is a headerless function.)
         let mut first_declaration = None;
         let mut only = None;
@@ -143,7 +143,7 @@ mod tests {
         out.raw.iter().map(|r| ws.lexed.line_col(src.as_bytes(), r.off)).collect()
     }
 
-    // The engine does not run detekt rules on scripts yet, so `lintel parity` cannot show this:
+    // The engine does not run detekt rules on scripts yet, so `dittomark parity` cannot show this:
     // detekt reports nothing on the script fixture (its expected.xml).
     #[test]
     fn a_script_has_no_classes_of_its_own() {

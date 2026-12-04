@@ -1,8 +1,8 @@
 //! What Android means by a resource, a folder configuration and a reference; what a Kotlin file
 //! imports; and the facts every project check shares.
 //!
-//! lintel has no compiler and no classpath. Where lint resolves a call to its declaration, a
-//! lintel check goes by what the file itself says: its package, its imports, the names it uses.
+//! dittomark has no compiler and no classpath. Where lint resolves a call to its declaration, a
+//! dittomark check goes by what the file itself says: its package, its imports, the names it uses.
 //! `refers_to` is that question; a check built on it is right wherever the code is written the
 //! usual way (imported, unqualified or fully qualified), and says so in its notes where it is not.
 
@@ -377,7 +377,7 @@ fn split_fq(fq: &[u8]) -> (&[u8], &[u8]) {
 /// then the default imports; for a type, built-in classifiers come before star imports. An
 /// aliased import of a declaration hides its own simple name from everything but explicit imports
 /// (`import a.Foo as Bar`: `Foo` is no longer `a.Foo`, not even in package `a` or through
-/// `import a.*`). lintel cannot know what other packages declare, so a star import of another
+/// `import a.*`). dittomark cannot know what other packages declare, so a star import of another
 /// package, or the file's package, is taken not to declare the name.
 fn resolves_to(f: &KtFile, simple: &[u8], fq: &str, as_type: bool) -> bool {
     let fq = fq.as_bytes();

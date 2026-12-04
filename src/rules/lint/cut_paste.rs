@@ -11,8 +11,8 @@
 //! same, lint's `ReachabilityVisitor` finds it reachable from the first one, and both calls are
 //! assigned to variables (`getVariableElement`). The detector's state is reset whenever the
 //! method changes (quirk: so a call in an object literal's method between two calls of one
-//! method makes lint forget the first). This port follows each step on lintel's tree, in source
-//! order; Kotlin only (lintel does not parse Java).
+//! method makes lint forget the first). This port follows each step on dittomark's tree, in source
+//! order; Kotlin only (dittomark does not parse Java).
 //!
 //! What is left out, without reporting:
 //! - calls inside a lambda, a local function or an anonymous function (all lambdas to UAST). For
@@ -20,14 +20,14 @@
 //!   ones depends on the types of the lambda's receiver and parameters (seen: lambdas of `run`,
 //!   `let`, `also`, `apply`, `with(this)` and of a `forEach` over a list of the activity, but not
 //!   of `kotlin.run`, `map` over a list of ints or a `() -> Unit` parameter). After such a call
-//!   lintel reports nothing more in that method;
+//!   dittomark reports nothing more in that method;
 //! - calls in an init block of a class with a secondary constructor or with several init blocks,
 //!   and in a secondary constructor of a class with an init block (UAST copies init blocks into
 //!   the constructors; lint then reports one finding twice);
-//! - a left-hand side lintel cannot name: a destructuring declaration (UAST's temporary variable),
+//! - a left-hand side dittomark cannot name: a destructuring declaration (UAST's temporary variable),
 //!   a property of a local or anonymous class; the method is likewise given up;
 //! - an assignment to anything but a local variable: lint resolves it (a member property is not a
-//!   variable to it, a top-level one may be); lintel reports only assignments to locals.
+//!   variable to it, a top-level one may be); dittomark reports only assignments to locals.
 
 use crate::rules::prelude::*;
 
@@ -45,7 +45,7 @@ pub static CUT_PASTE_ID: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CUT_PASTE_ID];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -77,7 +77,7 @@ impl LintCheck for Check {
 /// The detector's fields between calls of one file.
 struct State<'a> {
     last_method: Option<u32>,
-    /// lintel cannot tell what lint's state is for the rest of this method.
+    /// dittomark cannot tell what lint's state is for the rest of this method.
     poisoned: bool,
     /// id → (first call, its left-hand side, its receiver's text).
     ids: Vec<(&'a [u8], u32, Lhs<'a>, &'a [u8])>,
@@ -285,8 +285,8 @@ fn method_of(f: &KtFile, call: u32) -> Option<(u32, bool)> {
     None
 }
 
-/// `getVariableElement(call, allowChainedCalls = true, allowFields = true) != null`, where lintel
-/// can tell: an assignment counts only to a local variable lintel finds declared before it.
+/// `getVariableElement(call, allowChainedCalls = true, allowFields = true) != null`, where dittomark
+/// can tell: an assignment counts only to a local variable dittomark finds declared before it.
 fn is_variable(f: &KtFile, call: u32) -> bool {
     let tree = f.tree;
     let mut from = qualified_parent(f, call).unwrap_or(call);

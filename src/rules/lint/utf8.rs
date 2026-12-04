@@ -31,7 +31,7 @@ pub static ENFORCE_UTF8: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ENFORCE_UTF8];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -79,7 +79,7 @@ impl LintCheck for Check {
             i += 1;
         }
         let Some(from) = src[..line_end].windows(8).rposition(|w| w == b"encoding") else { return };
-        // Of the folders lintel has no kind for, `interpolator` is the one lint knows; and lint
+        // Of the folders dittomark has no kind for, `interpolator` is the one lint knows; and lint
         // does not check a file it finds no root element in.
         if f.kind == XmlKind::Other && split_folder(f.folder()).0 != "interpolator" {
             return;
@@ -87,7 +87,7 @@ impl LintCheck for Check {
         let Some(root) = f.root() else { return };
         // lint reads the file in the encoding its declaration names. If that is one in which
         // these bytes are not this text (the file is not in the encoding it says: UTF-16, say,
-        // when lintel could read it), lint finds no XML in it and so nothing to report.
+        // when dittomark could read it), lint finds no XML in it and so nothing to report.
         if bom == 0 && declared_charset(src).is_some_and(garbles_ascii) {
             return;
         }

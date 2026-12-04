@@ -4,7 +4,7 @@
 //! Issues:
 //! - SuspiciousIndentation: Suspicious indentation (kotlin-syntactic)
 //!
-//! Kotlin only (lintel does not parse Java). lint visits every `UBlockExpression` and compares
+//! Kotlin only (dittomark does not parse Java). lint visits every `UBlockExpression` and compares
 //! each statement's indentation with the one before it. What Kotlin UAST makes of the tree, as
 //! measured against lint 9.6:
 //! - the braces of a `when` entry are not a `UBlockExpression` (the entry's body is an
@@ -16,7 +16,7 @@
 //!   bound doc or plain comment for a local function or class;
 //! - `getExpressionType()` of a statement is null for declarations and loops, and a type
 //!   (`kotlin.Unit` is not `void`) for every other statement of code that compiles. The error
-//!   type of a call lint cannot resolve is not modelled: lintel takes the code to compile.
+//!   type of a call lint cannot resolve is not modelled: dittomark takes the code to compile.
 //!
 //! - an annotated expression statement (`@Suppress("X") call()`) is the expression after the
 //!   annotations: that is where the statement starts;
@@ -43,7 +43,7 @@ pub static SUSPICIOUS_INDENTATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SUSPICIOUS_INDENTATION];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -220,8 +220,8 @@ fn line_begin_backwards(src: &[u8], offset: usize) -> Option<usize> {
     Some(0)
 }
 
-/// White space as `Char.isWhitespace` answers, for the bytes lintel measures indentation in.
-/// A non-ASCII byte ends it (lintel's lexer makes such characters identifiers).
+/// White space as `Char.isWhitespace` answers, for the bytes dittomark measures indentation in.
+/// A non-ASCII byte ends it (dittomark's lexer makes such characters identifiers).
 fn is_ws(c: u8) -> bool {
     matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0B | 0x0C | 0x1C..=0x1F)
 }

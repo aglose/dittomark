@@ -30,12 +30,12 @@ pub enum FileKind {
     /// detekt rules as a script (detekt analyses every `.kts` under its input).
     Gradle,
     Xml(XmlKind),
-    /// A resource that is not XML (an image, a font): it exists, and that is all lintel reads.
+    /// A resource that is not XML (an image, a font): it exists, and that is all dittomark reads.
     Asset,
     /// A resource folder (`res/values-fr`), empty or not, as lint's resource-folder scanners see
     /// it; listed only when a project check runs. Findings about it have no line.
     Dir,
-    /// A Java source file. lintel does not check Java, but lint does, and a project check must
+    /// A Java source file. dittomark does not check Java, but lint does, and a project check must
     /// not conclude something Java code may contradict: Java files are listed (when a project
     /// check runs) with their package, as `core::JAVA_FILE` facts.
     Java,
@@ -195,14 +195,14 @@ pub struct Engine {
     /// not against each rule's globs.
     scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)>,
     rule_scope: Vec<u16>,
-    /// `LINTEL_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
+    /// `DITTOMARK_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
     /// The root as text, for `KtFile::root`.
     root_str: String,
     /// Per rule: whether it is on in this run (what `is_enabled` answers).
     enabled: Vec<bool>,
     /// Options the rules found invalid while reading their configuration. detekt fails the run
-    /// on such a configuration; `lintel check` does too.
+    /// on such a configuration; `dittomark check` does too.
     pub config_errors: Vec<String>,
 }
 
@@ -368,7 +368,7 @@ impl Engine {
             any_gradle,
             scopes,
             rule_scope,
-            slow_ms: std::env::var("LINTEL_SLOW_MS").ok().and_then(|v| v.parse().ok()),
+            slow_ms: std::env::var("DITTOMARK_SLOW_MS").ok().and_then(|v| v.parse().ok()),
             root_str,
             enabled,
             config_errors,
@@ -617,7 +617,7 @@ impl Engine {
             project.root = self.cfg.root.clone();
             project.target_sdk = self.cfg.target_sdk;
             project.read_gradle_model(&self.cfg.root);
-            if std::env::var_os("LINTEL_DEBUG_MODULES").is_some() {
+            if std::env::var_os("DITTOMARK_DEBUG_MODULES").is_some() {
                 for (i, m) in project.modules.iter().enumerate() {
                     let mi = &project.module_info[i];
                     eprintln!("{m:?} {:?} deps={:?} min={:?} target={:?} plugins={:?}", mi.kind, mi.dependencies.iter().map(|&d| &project.modules[d as usize]).collect::<Vec<_>>(), mi.min_sdk, mi.target_sdk, mi.plugins);
@@ -799,7 +799,7 @@ impl<'e> Worker<'e> {
                 self.check_file(id, file);
                 let ms = t.elapsed().as_millis();
                 if ms >= limit {
-                    eprintln!("lintel: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
+                    eprintln!("dittomark: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
                 }
             }
         }
@@ -1439,7 +1439,7 @@ fn comment_offsets(f: &KtFile, n: u32) -> [Option<u32>; 2] {
 }
 
 /// Whether a `noinspection` comment silences a lint finding about `node`: lint asks at the node
-/// and at every element around it (`LintDriver.isSuppressed`). lintel asks at every node of the
+/// and at every element around it (`LintDriver.isSuppressed`). dittomark asks at every node of the
 /// tree around it, a superset of UAST's elements, so it may stay quiet where lint reports but
 /// never reports where lint is quiet.
 fn kt_comment_suppressed(f: &KtFile, node: u32, meta: &RuleMeta) -> bool {

@@ -36,7 +36,7 @@ pub static NEGATIVE_MARGIN: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NEGATIVE_MARGIN];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A margin given as `@dimen/NAME`: `a` the name.

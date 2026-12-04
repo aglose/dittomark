@@ -23,7 +23,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "GestureBackNavigation",
     "needs resolved supertypes (is the class an Activity, Dialog or DialogInterface.OnKeyListener through library classes such as AppCompatActivity), the resolved KeyEvent.KEYCODE_BACK field and onBackPressed's resolved return type",

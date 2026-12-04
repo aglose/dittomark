@@ -1,4 +1,4 @@
-//! lintel: detekt's and Android lint's rules as one fast check.
+//! dittomark: detekt's and Android lint's rules as one fast check.
 //!
 //! One library, no dependencies. `kotlin` and `xml` turn files into flat syntax trees; `rules` are
 //! the checks, each reporting what the detekt rule or lint issue of the same id reports; `engine`

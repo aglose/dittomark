@@ -21,13 +21,13 @@
 //! walked by both, and its calls are reported twice; a local function is not a method and is
 //! not looked at.
 //!
-//! What lintel decides from source: the parameter types by their names and the file's imports;
+//! What dittomark decides from source: the parameter types by their names and the file's imports;
 //! a receiver is there when the call is qualified (`a.inflate(…)`, `a?.inflate(…)`). An
 //! unqualified `inflate(…)` has a receiver when it is a member or extension called on an
-//! implicit `this`, and none when it is a top-level function: that needs resolution, so lintel
+//! implicit `this`, and none when it is a top-level function: that needs resolution, so dittomark
 //! reports nothing for a `getView` that contains one.
 //!
-//! Java sources are not parsed by lintel; this port is for Kotlin.
+//! Java sources are not parsed by dittomark; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -45,7 +45,7 @@ pub static VIEW_HOLDER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VIEW_HOLDER];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling";

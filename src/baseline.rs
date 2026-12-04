@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub const HEADER: &str = "# lintel baseline v1";
+pub const HEADER: &str = "# dittomark baseline v1";
 
 #[derive(Default)]
 pub struct Baseline {

@@ -17,7 +17,7 @@ macro_rules! checks {
             )*
         }
 
-        /// Every lint issue lintel knows of, and whether its check is implemented.
+        /// Every lint issue dittomark knows of, and whether its check is implemented.
         pub fn known() -> Vec<(&'static RuleMeta, bool)> {
             let mut v = Vec::new();
             $(
@@ -33,7 +33,7 @@ macro_rules! checks {
             vec![$((stringify!($m), $m::ISSUES, $m::IMPLEMENTED)),*]
         }
 
-        /// Issues lintel knows it does not report, as (issue id, reason), from implemented checks.
+        /// Issues dittomark knows it does not report, as (issue id, reason), from implemented checks.
         pub fn unported() -> Vec<(&'static str, &'static str)> {
             let mut v = Vec::new();
             $(

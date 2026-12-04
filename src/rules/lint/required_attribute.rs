@@ -24,7 +24,7 @@
 //!
 //! Kotlin: `inflate(R.layout.x, null)` (any function called `inflate`: lint asks no more than
 //! that the call resolves) counts as an include that gives both sizes. lint also follows a
-//! layout id through local variables and annotations to the call; lintel sees only an
+//! layout id through local variables and annotations to the call; dittomark sees only an
 //! `R.layout.x` written in the argument list. Java sources are not read.
 
 use crate::rules::prelude::*;
@@ -43,7 +43,7 @@ pub static REQUIRED_SIZE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REQUIRED_SIZE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `<style name="a" parent="b">`.

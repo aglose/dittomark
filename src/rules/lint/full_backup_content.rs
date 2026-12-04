@@ -26,7 +26,7 @@ pub static FULL_BACKUP_CONTENT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&FULL_BACKUP_CONTENT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const VALID_DOMAINS: &str = "file, database, sharedpref, external, root, device_file, device_database, device_sharedpref, device_root";

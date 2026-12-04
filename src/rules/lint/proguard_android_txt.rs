@@ -9,7 +9,7 @@
 //! that is not a library. Reported at the call. lint 9.6 runs inside AGP 9.6, so the downgrade
 //! to a warning (`gradleModelVersion.major < 9`) never applies: the issue's own severity.
 //!
-//! Not a library: lintel takes the module's kind from the plugins its `build.gradle.kts` applies;
+//! Not a library: dittomark takes the module's kind from the plugins its `build.gradle.kts` applies;
 //! a module whose plugins come from a convention plugin (kind unknown) is left out.
 
 use crate::rules::prelude::*;
@@ -28,7 +28,7 @@ pub static PROGUARD_ANDROID_TXT_USAGE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PROGUARD_ANDROID_TXT_USAGE];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `getDefaultProguardFile(…"proguard-android.txt"…)` call, at the call.

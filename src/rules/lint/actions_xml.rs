@@ -41,7 +41,7 @@ pub static VALID_ACTIONS_XML: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VALID_ACTIONS_XML];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An `<actions>` file, at `getElementLocation(root)`: `a` its base name; `n` 1 when the file had a

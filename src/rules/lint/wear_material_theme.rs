@@ -17,7 +17,7 @@
 //!   manifests and those of the modules it depends on. A `<uses-feature>` the merger could drop
 //!   (one with `tools:node`) is not decided; libraries' (AARs') manifests are not seen.
 //!
-//! Java sources are not parsed by lintel: their imports are not checked.
+//! Java sources are not parsed by dittomark: their imports are not checked.
 
 use crate::rules::prelude::*;
 
@@ -37,7 +37,7 @@ pub static WEAR_MATERIAL_THEME: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEAR_MATERIAL_THEME];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An import of a non-Wear `MaterialTheme`: `a` the imported reference's text.

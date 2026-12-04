@@ -4,7 +4,7 @@
 //! Issues:
 //! - HardwareIds: Hardware Id Usage (kotlin-syntactic)
 //!
-//! Ported for Kotlin (lintel does not parse Java). lint resolves each call; lintel decides the
+//! Ported for Kotlin (dittomark does not parse Java). lint resolves each call; dittomark decides the
 //! cases the source spells out:
 //! - `Settings.Secure.getString(resolver, Settings.Secure.ANDROID_ID)`: a static call, its class
 //!   named by the imports; the key a literal (or literals joined by `+` or templates), or the
@@ -20,7 +20,7 @@
 //!   `invoke(…, "ro.serialno")` chain in one function, and calls of that function passing
 //!   `"ro.serialno"` when the key is its parameter.
 //!
-//! Not decided (lint reports, lintel does not): receivers whose type only resolution knows (a
+//! Not decided (lint reports, dittomark does not): receivers whose type only resolution knows (a
 //! call's return type such as `BluetoothAdapter.getDefaultAdapter()`, an inferred local, an
 //! implicit `this`), keys held in constants other than the SDK's `ANDROID_ID`, and
 //! `ClassLoader.loadClass(…)` (its receiver is a `ClassLoader` instance).
@@ -42,7 +42,7 @@ pub static HARDWARE_IDS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&HARDWARE_IDS];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PLAY_SERVICES_NOT_AVAILABLE_EXCEPTION: &str = "com.google.android.gms.common.GooglePlayServicesNotAvailableException";

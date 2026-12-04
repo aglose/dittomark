@@ -9,16 +9,16 @@
 //! reference to `android.os.Build.VERSION.SDK_INT` (by the file's imports, or written out) in a
 //! comparison with an API level (`>=`, `>`, `<`, `<=`, `==`, `!=`, `in a..b`) is reported at the
 //! comparison when, given the module's minSdkVersion and the version checks around it (enclosing
-//! `if`, `when`, `&&`, `||`), it is always or never true. lintel follows lint's `VersionChecks`
+//! `if`, `when`, `&&`, `||`), it is always or never true. dittomark follows lint's `VersionChecks`
 //! walk step by step (conditions, `when` cases one after another, operands of `&&`/`||`, the
 //! negation of a condition in an `else`) and lint's interval arithmetic, quirks included (a
 //! constraint from `a && b` cannot be negated; `max` of two constraints makes a negatable one; a
 //! comparison with `0` or with a `Long` literal is no version check; a name that matches a build
 //! code ignoring case, such as a variable `q`, is that API level).
 //!
-//! Where that walk needs what another file says, lintel looks only as far as it can be sure:
+//! Where that walk needs what another file says, dittomark looks only as far as it can be sure:
 //! - a condition that calls a function or reads a property declared elsewhere: lint resolves it
-//!   and may find `@ChecksSdkIntAtLeast` or a one-line `SDK_INT` check in its body. lintel notes
+//!   and may find `@ChecksSdkIntAtLeast` or a one-line `SDK_INT` check in its body. dittomark notes
 //!   the name and drops the finding in `finish` if the project declares a function (property) by
 //!   that name; a library one is taken to say nothing (one carrying `@ChecksSdkIntAtLeast` is
 //!   the known gap). A call whose name lint reads as a version check (`isAtLeastQ()`) is not
@@ -38,7 +38,7 @@
 //!
 //! Not ported: the XML side (`-vNN` folders and `tools:targetApi` made obsolete by minSdkVersion):
 //! `ObsoleteSdkInt`'s scope is Java/Kotlin only, so lint reports those only while one of the
-//! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which lintel does
+//! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which dittomark does
 //! not port; and redundant `@RequiresApi` annotations (`visitAnnotationUsage`).
 
 use crate::rules::prelude::*;
@@ -57,7 +57,7 @@ pub static OBSOLETE_SDK_INT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("InlinedApi", "needs the API database (the level each constant was added in) and resolved field references"),
     ("NioDesugaring", "needs resolved calls and the desugaring library's API list"),
@@ -197,7 +197,7 @@ fn is_sdk_int(f: &KtFile, n: u32) -> bool {
 
 /// `getTargetApiAnnotation(evaluator, binary, ::isTargetAnnotation)`: the level the first
 /// `@RequiresApi` / `@TargetApi` around the comparison (or on the file) states. `Err` for the
-/// annotations lintel does not read (`@SdkSuppress`, Robolectric's `@Config`, `@RequiresExtension`,
+/// annotations dittomark does not read (`@SdkSuppress`, Robolectric's `@Config`, `@RequiresExtension`,
 /// one on an expression) or a level it cannot evaluate.
 fn target_annotation(cx: &mut Cx, n: u32) -> Result<Option<u32>, ()> {
     let f = cx.f;
@@ -231,7 +231,7 @@ enum Kind {
     None,
     /// `@RequiresApi` / `@TargetApi`: the first argument is the level.
     Level,
-    /// An API-level annotation lintel does not read.
+    /// An API-level annotation dittomark does not read.
     Other,
 }
 
@@ -497,7 +497,7 @@ fn api_by_build_code(name: &str) -> Option<u32> {
     name.eq_ignore_ascii_case("L").then_some(21)
 }
 
-/// What a step of the walk can say: a constraint, none, or "lintel cannot tell" (`Err`).
+/// What a step of the walk can say: a constraint, none, or "dittomark cannot tell" (`Err`).
 type R = Result<Option<C>, ()>;
 
 /// lint's `getSdkVersionLookup`: whether an operand is SDK_INT.
@@ -632,7 +632,7 @@ impl<'f, 'a> Cx<'f, 'a> {
                     K::NameRef => e,
                     _ => match qualified_parts(f, e) {
                         Some((_, s)) if tree.k(s) == K::NameRef => s,
-                        // A call: no reference's resolved name, no constant lintel can evaluate.
+                        // A call: no reference's resolved name, no constant dittomark can evaluate.
                         _ => return Err(()),
                     },
                 };
@@ -649,7 +649,7 @@ impl<'f, 'a> Cx<'f, 'a> {
                     }
                 }
                 if let Some(l) = api_by_build_code(name) {
-                    // Codes past the platform lintel compiles against may not resolve.
+                    // Codes past the platform dittomark compiles against may not resolve.
                     return if l > 35 { Err(()) } else { Ok(Some(l)) };
                 }
                 self.constant(e, name_node, depth)
@@ -823,7 +823,7 @@ impl<'f, 'a> Cx<'f, 'a> {
         let f = self.f;
         let Some(name) = callee_name(f, call) else { return Ok(None) };
         if min_sdk_from_method_name(std::str::from_utf8(name).unwrap_or("")).is_some() {
-            // lint's answer depends on the method's annotations, which lintel cannot see.
+            // lint's answer depends on the method's annotations, which dittomark cannot see.
             return Err(());
         }
         // A function of this file: its annotations and one-line body would be read.

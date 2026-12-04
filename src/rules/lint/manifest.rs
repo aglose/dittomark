@@ -16,12 +16,12 @@
 //! - *Is this a Gradle project?* `MissingVersion` is only for projects that are not; the package
 //!   an activity's relative name is completed with, and the value of `${applicationId}` in a
 //!   permission's name, come from the manifest's `package` attribute outside Gradle and from the
-//!   build inside it (the namespace, the application id), which lintel does not know: those names
+//!   build inside it (the namespace, the application id), which dittomark does not know: those names
 //!   are left out, and a permission whose name has a placeholder makes the next one of its base
 //!   name undecided. A manifest is in a Gradle project when a directory above it has a build file.
 //! - *Library or application?* `MissingVersion`, `DataExtractionRules` and `MissingApplicationIcon`
 //!   are not for libraries. Outside Gradle `project.properties` says (`android.library=true`); in
-//!   a Gradle project the module's plugins do, and a module whose kind lintel cannot tell (a
+//!   a Gradle project the module's plugins do, and a module whose kind dittomark cannot tell (a
 //!   convention plugin) is not decided.
 //! - *The merged manifest.* `DataExtractionRules`, `MissingApplicationIcon` and `UniquePermission`
 //!   read the manifest merged from the module's manifests and its dependencies'. For an
@@ -40,7 +40,7 @@
 //!   two issues. In a Gradle build the build's merger records are used and the findings go to
 //!   the attribute.
 //! - *minSdkVersion and targetSdkVersion.* Outside Gradle lint reads them from the manifest's
-//!   `<uses-sdk>` (lintel's `min-sdk` / `target-sdk`, else the root manifest); an unknown minimum
+//!   `<uses-sdk>` (dittomark's `min-sdk` / `target-sdk`, else the root manifest); an unknown minimum
 //!   is -1 (and shows as such in a message). In a Gradle module the build's literal levels.
 
 use crate::rules::prelude::*;
@@ -185,7 +185,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &WRONG_MANIFEST_PARENT,
 ];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AppIndexingService", "only for Gradle projects (lint's command line cannot produce a reference), and the target SDK comes from the Gradle model"),
     ("GradleOverrides", "needs the Gradle model: whether the build sets minSdk/targetSdk and the values it gives them"),
@@ -489,7 +489,7 @@ fn duplicate_activities<'p>(p: &'p Project, out: &mut ProjectSink, manifest_of: 
         let file = group[0].file;
         // The manifest's `package` attribute; without one, the project's package, which outside
         // Gradle is null (and the name is completed with the text "null"), and inside it the
-        // build's namespace, which lintel does not know.
+        // build's namespace, which dittomark does not know.
         let package: Option<&[u8]> = match manifest_of(file) {
             Some(m) if m.n & M_HAS_PACKAGE != 0 => Some(p.s(m.a)),
             _ if p.module(file) == u32::MAX => Some(b"null"),
@@ -524,7 +524,7 @@ fn duplicate_activities<'p>(p: &'p Project, out: &mut ProjectSink, manifest_of: 
 /// `lookForNonUniqueNames`: permissions (and permission groups) whose names end alike but differ.
 fn unique_permissions<'p>(p: &'p Project, out: &mut ProjectSink, manifest_of: &dyn Fn(u32) -> Option<&'p Fact>) {
     const PLACEHOLDER: &[u8] = b"${applicationId}";
-    // Per base name: the full name last seen, `None` when it is one lintel cannot know.
+    // Per base name: the full name last seen, `None` when it is one dittomark cannot know.
     let mut names: Vec<(&[u8], Option<Cow<[u8]>>)> = Vec::new();
     let mut ordered: Vec<&Fact> = Vec::new();
     for group in p.own(PERMISSION).chunk_by(|a, b| a.file == b.file) {

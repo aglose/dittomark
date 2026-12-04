@@ -24,7 +24,7 @@
 //!
 //! When a style of the chain is nowhere to be found, lint gives up on the whole chain and warns,
 //! even if a style before it set `fitsSystemWindows`. lint reads the module's libraries too,
-//! which lintel cannot: in a Gradle module a style that is not in the sources is taken to be a
+//! which dittomark cannot: in a Gradle module a style that is not in the sources is taken to be a
 //! library's, setting nothing, and the chain ends there quietly, which is what lint does when it
 //! finds the style in a library whose parent is written as a plain name. Only where there is no
 //! build file, hence no dependency a style could come from, is a missing style missing for lint
@@ -46,7 +46,7 @@ pub static MERGE_ROOT_FRAME: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MERGE_ROOT_FRAME];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A layout that may be a `<merge>`: `a` the layout's name, `b` the root's `style` (`n` is 1 if

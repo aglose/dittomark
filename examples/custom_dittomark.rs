@@ -1,11 +1,11 @@
-//! A `lintel` with a rule of its own, written in Rust against the same API as lintel's built-in
-//! rules. Build and run it as you would `lintel`:
+//! A `dittomark` with a rule of its own, written in Rust against the same API as dittomark's built-in
+//! rules. Build and run it as you would `dittomark`:
 //!
-//!     cargo run --release --example custom_lintel -- check PROJECT_DIR
+//!     cargo run --release --example custom_dittomark -- check PROJECT_DIR
 //!
-//! In your own crate this is `src/main.rs`, with `lintel` as a dependency.
+//! In your own crate this is `src/main.rs`, with `dittomark` as a dependency.
 
-use lintel::rules::prelude::*;
+use dittomark::rules::prelude::*;
 
 /// Forbids `GlobalScope.launch { … }` and `GlobalScope.async { … }`: coroutines that outlive
 /// whatever started them.
@@ -45,7 +45,7 @@ impl KtRule for NoGlobalScopeLaunch {
 }
 
 fn main() {
-    std::process::exit(lintel::cli::run_with(std::env::args().collect(), |registry| {
+    std::process::exit(dittomark::cli::run_with(std::env::args().collect(), |registry| {
         registry.kt.push(Box::new(NoGlobalScopeLaunch));
     }));
 }

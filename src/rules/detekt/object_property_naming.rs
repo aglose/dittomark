@@ -161,7 +161,7 @@ mod tests {
         out.raw.iter().map(|r| ws.lexed.line_col(src.as_bytes(), r.off)).collect()
     }
 
-    // The engine does not run detekt rules on scripts yet, so `lintel parity` cannot show this:
+    // The engine does not run detekt rules on scripts yet, so `dittomark parity` cannot show this:
     // what detekt reports on the script fixture (its expected.xml).
     #[test]
     fn in_a_script() {

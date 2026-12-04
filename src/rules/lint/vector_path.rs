@@ -19,12 +19,12 @@
 //! end.
 //!
 //! Known gap: when a long path's value starts with a line break (`android:pathData="⏎M0,0…"`),
-//! lint's value location has a line and no column (-1); a lintel finding always has a column, so
+//! lint's value location has a line and no column (-1); a dittomark finding always has a column, so
 //! that one finding differs in its column.
 //!
 //! Not ported: a `pathData` that is a resource reference (`@string/path`). lint checks the value
 //! the resource repository gives for it (the first item among all configurations, as aapt
-//! unescapes it), which lintel does not have; such an attribute is not checked.
+//! unescapes it), which dittomark does not have; such an attribute is not checked.
 //!
 //! lint's suggestion for a number in scientific notation is Java's `DecimalFormat` of the parsed
 //! double; here it is the shortest decimal that reads back as that double (see `plain_decimal`),
@@ -57,7 +57,7 @@ pub static INVALID_VECTOR_PATH: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VECTOR_PATH, &INVALID_VECTOR_PATH];
 
-/// Issues of this detector that lintel does not report, with the reason for each.
+/// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MAX_PATH_DATA_LENGTH: u64 = 3000;
