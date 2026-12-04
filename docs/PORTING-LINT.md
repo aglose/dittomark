@@ -315,7 +315,9 @@ keep its report next to the fixture:
 source; `cmdline-tools/latest/bin/lint` is 9.4 and differs (fonts in `checkResourceFolder`, for
 one). kotlin-stdlib must be on `--libraries`: without it lint resolves no standard-library call and
 silently reports nothing for checks that need one. lint's command line refuses a directory with a
-Gradle build file, so Gradle-only code paths cannot get an `expected.xml` this way.
+Gradle build file: for a check of the build scripts, write a small Android project and run
+`./gradlew lint` on it (`checkOnly` the issues, `xmlReport = true`), and merge the modules'
+reports into `expected.xml` with paths relative to the project.
 
 A case whose lint run needed options keeps them in its own `dittomark.toml` beside `expected.xml`
 (`[lint] check-test-sources = true`, `config = "lint.xml"`, `min-sdk`, `target-sdk`); the fixture
