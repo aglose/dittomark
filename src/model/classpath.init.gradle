@@ -1,0 +1,116 @@
+// What `dittomark model` runs the build with (it is embedded in the binary and written to a
+// temporary file). It adds a `dittomarkModel` task to every project; each appends what Gradle
+// resolved for that project to the file `-Ddittomark.out` names, as tab-separated lines that
+// `src/model/gradle.rs` reads:
+//
+//   jdk      <java.home of the Gradle daemon>
+//   module   <project path> <project directory>
+//   boot     <project path> <jar of AGP's bootClasspath: android.jar>
+//   config   <project path> <configuration>
+//   artifact <project path> <configuration> <group:name:version> <file>
+//   error    <project path> <what> <message>
+//
+// Only external artifacts are asked for, so no project code is compiled.
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.api.attributes.Attribute
+
+def outFile = new File(System.getProperty("dittomark.out"))
+// Projects run in parallel, and one project's lines are appended in one piece.
+def lock = new Object()
+
+allprojects { p ->
+    p.tasks.register("dittomarkModel") {
+        doLast {
+            def artifactType = Attribute.of("artifactType", String)
+            def lines = new ArrayList<String>()
+            def clean = { Object s -> String.valueOf(s).replaceAll("[\t\r\n]+", " ").trim() }
+            def emit = { Object... fields -> lines.add(fields.collect { clean(it) }.join("\t")) }
+            def attributeOf = { c, String name ->
+                def key = c.attributes.keySet().find { it.name == name }
+                key == null ? null : String.valueOf(c.attributes.getAttribute(key))
+            }
+
+            // A copy: resolving a configuration may add configurations.
+            def wanted = new ArrayList(p.configurations).findAll { c ->
+                c.name.endsWith("CompileClasspath") && c.canBeResolved && !c.name.toLowerCase().contains("metadata") &&
+                    // Kotlin Multiplatform's other targets compile against klibs, not jars.
+                    !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"])
+            }.sort { it.name }
+
+            if (!wanted.isEmpty()) {
+                emit("jdk", System.getProperty("java.home"))
+                emit("module", p.path, p.projectDir.absolutePath)
+            }
+
+            // android.jar of the compile SDK is on none of these classpaths.
+            def components = p.extensions.findByName("androidComponents")
+            def android = p.extensions.findByName("android")
+            if (!wanted.isEmpty() && (components != null || android != null)) {
+                def boot = null
+                def why = "no Android extension gave a bootClasspath"
+                try {
+                    boot = components.sdkComponents.bootClasspath.get().collect { it.asFile }
+                } catch (Throwable t) {
+                    why = t.message
+                }
+                if (boot == null) {
+                    try {
+                        boot = android.bootClasspath.collect { it }
+                    } catch (Throwable t) {
+                        why = t.message
+                    }
+                }
+                if (boot == null || boot.isEmpty()) {
+                    emit("error", p.path, "android.jar", why)
+                } else {
+                    boot.each { emit("boot", p.path, it.absolutePath) }
+                }
+            }
+
+            wanted.each { c ->
+                def n = c.name
+                try {
+                    emit("config", p.path, n)
+                    c.incoming.resolutionResult.allDependencies.each { d ->
+                        if (d instanceof UnresolvedDependencyResult) {
+                            emit("error", p.path, n + ": " + d.attempted.displayName, d.failure.message)
+                        }
+                    }
+                    def view = { String type ->
+                        c.incoming.artifactView { v ->
+                            v.lenient(true)
+                            v.attributes { a -> a.attribute(artifactType, type) }
+                            v.componentFilter { id -> !(id instanceof ProjectComponentIdentifier) }
+                        }.artifacts
+                    }
+                    // AGP's transforms give a jar for every library, AARs included, as
+                    // `android-classes-jar`; a JVM classpath has no such transform.
+                    def found = view("android-classes-jar")
+                    def artifacts = found.artifacts
+                    if (artifacts.isEmpty()) {
+                        found = view("jar")
+                        artifacts = found.artifacts
+                    }
+                    artifacts.each { art ->
+                        def id = art.id.componentIdentifier
+                        def name = id instanceof ModuleComponentIdentifier ? "${id.group}:${id.module}:${id.version}" : "file:${art.file.name}"
+                        if (art.file.isFile()) {
+                            emit("artifact", p.path, n, name, art.file.absolutePath)
+                        }
+                    }
+                    found.failures.each { f -> emit("error", p.path, n, f.cause == null ? f.message : "${f.message}: ${f.cause.message}") }
+                } catch (Throwable t) {
+                    emit("error", p.path, n, t.message)
+                }
+            }
+
+            if (!lines.isEmpty()) {
+                synchronized (lock) {
+                    outFile.append(lines.join("\n") + "\n", "UTF-8")
+                }
+            }
+        }
+    }
+}
