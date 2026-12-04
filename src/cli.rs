@@ -468,6 +468,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     for e in &engine.config_errors {
         eprintln!("dittomark: invalid configuration: {e}");
     }
+    for w in &engine.cfg.warnings {
+        eprintln!("dittomark: warning: {w}");
+    }
     let run = engine.run();
     let mut expected = Vec::new();
     if let Some(p) = &a.detekt_report {

@@ -41,6 +41,7 @@ rules = ["dittomark/rules.yml"]          # custom rule packs
 config = "config/detekt/detekt.yml"   # the project's existing detekt configuration, read as is
 # config = ["../detekt.yml", "detekt.yml"]   # or several, merged in order: later files win
 build-upon-default-config = true
+config-version = "2.0.0-alpha.7"      # or "2.0.0-alpha.5": the detekt release the config is for
 
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml
