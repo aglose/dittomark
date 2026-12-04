@@ -22,6 +22,7 @@ use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 pub mod inventory;
 mod naming_util;
 pub mod util;
+mod imports;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
 macro_rules! ported {
@@ -46,7 +47,10 @@ ported! {
     filename,
     final_newline,
     function_naming,
+    import_ordering,
     keyword_spacing,
+    max_line_length,
+    modifier_order,
     no_blank_line_before_rbrace,
     no_blank_lines_in_chained_method_calls,
     no_consecutive_blank_lines,
@@ -59,7 +63,10 @@ ported! {
     no_multi_spaces,
     no_semi,
     no_trailing_spaces,
+    no_unit_return,
+    no_wildcard_imports,
     op_spacing,
+    package_name,
     property_naming,
     range_spacing,
     square_brackets_spacing,

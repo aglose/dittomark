@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="A.kt">
+        <error line="1" column="1" severity="error" message="File &apos;A.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="9" severity="error" message="Package name must not contain underscore" source="standard:package-name" />
+    </file>
+    <file name="B.kt">
+        <error line="1" column="9" severity="error" message="Package name contains a disallowed character" source="standard:package-name" />
+    </file>
+    <file name="C.kt">
+        <error line="1" column="1" severity="error" message="File &apos;C.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="D.kt">
+        <error line="1" column="1" severity="error" message="File &apos;D.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="9" severity="error" message="Package name contains a disallowed character" source="standard:package-name" />
+    </file>
+    <file name="E.kt">
+        <error line="2" column="11" severity="error" message="Not a valid Kotlin file (2:11 Expecting a top level declaration)" source="" />
+    </file>
+    <file name="F.kt">
+        <error line="1" column="1" severity="error" message="File &apos;F.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="9" severity="error" message="Package name contains a disallowed character" source="standard:package-name" />
+        <error line="1" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="1" column="20" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+    </file>
+    <file name="G.kt">
+        <error line="3" column="9" severity="error" message="Package name contains a disallowed character" source="standard:package-name" />
+    </file>
+    <file name="H.kt">
+        <error line="1" column="1" severity="error" message="File &apos;H.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="9" severity="error" message="Package name contains a disallowed character" source="standard:package-name" />
+    </file>
+    <file name="I.kt">
+        <error line="1" column="1" severity="error" message="File &apos;I.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="9" severity="error" message="Package name must not contain underscore" source="standard:package-name" />
+    </file>
+    <file name="K.kts">
+        <error line="1" column="1" severity="error" message="File &apos;K.kts&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+    </file>
+</checkstyle>

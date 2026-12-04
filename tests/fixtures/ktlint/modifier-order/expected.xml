@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="4" column="5" severity="error" message="Incorrect modifier order (should be &quot;protected abstract&quot;)" source="standard:modifier-order" />
+        <error line="10" column="5" severity="error" message="Incorrect modifier order (should be &quot;internal abstract&quot;)" source="standard:modifier-order" />
+        <error line="12" column="5" severity="error" message="Incorrect modifier order (should be &quot;@Annotation... public lateinit&quot;)" source="standard:modifier-order" />
+        <error line="12" column="21" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="14" column="5" severity="error" message="Incorrect modifier order (should be &quot;@Annotation... public open&quot;)" source="standard:modifier-order" />
+        <error line="14" column="11" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="14" column="28" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="16" column="5" severity="error" message="Incorrect modifier order (should be &quot;@Annotation... public override&quot;)" source="standard:modifier-order" />
+        <error line="16" column="13" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="16" column="23" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="16" column="40" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="22" column="5" severity="error" message="Incorrect modifier order (should be &quot;public suspend&quot;)" source="standard:modifier-order" />
+        <error line="31" column="1" severity="error" message="Incorrect modifier order (should be &quot;internal data&quot;)" source="standard:modifier-order" />
+        <error line="31" column="23" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="31" column="33" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="33" column="23" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="33" column="33" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="35" column="1" severity="error" message="Incorrect modifier order (should be &quot;private enum&quot;)" source="standard:modifier-order" />
+        <error line="37" column="1" severity="error" message="Incorrect modifier order (should be &quot;public sealed&quot;)" source="standard:modifier-order" />
+        <error line="39" column="1" severity="error" message="Incorrect modifier order (should be &quot;public inline&quot;)" source="standard:modifier-order" />
+        <error line="43" column="1" severity="error" message="Incorrect modifier order (should be &quot;internal expect&quot;)" source="standard:modifier-order" />
+        <error line="45" column="26" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="45" column="36" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="47" column="1" severity="error" message="Incorrect modifier order (should be &quot;public annotation&quot;)" source="standard:modifier-order" />
+        <error line="49" column="1" severity="error" message="Incorrect modifier order (should be &quot;inline infix&quot;)" source="standard:modifier-order" />
+        <error line="51" column="1" severity="error" message="Incorrect modifier order (should be &quot;suspend operator&quot;)" source="standard:modifier-order" />
+        <error line="53" column="1" severity="error" message="Incorrect modifier order (should be &quot;private tailrec&quot;)" source="standard:modifier-order" />
+        <error line="55" column="1" severity="error" message="Incorrect modifier order (should be &quot;private const&quot;)" source="standard:modifier-order" />
+        <error line="57" column="1" severity="error" message="Incorrect modifier order (should be &quot;private external&quot;)" source="standard:modifier-order" />
+        <error line="60" column="5" severity="error" message="Incorrect modifier order (should be &quot;private inner&quot;)" source="standard:modifier-order" />
+        <error line="62" column="5" severity="error" message="Incorrect modifier order (should be &quot;protected open&quot;)" source="standard:modifier-order" />
+        <error line="64" column="5" severity="error" message="Incorrect modifier order (should be &quot;public override&quot;)" source="standard:modifier-order" />
+        <error line="66" column="5" severity="error" message="Incorrect modifier order (should be &quot;public final&quot;)" source="standard:modifier-order" />
+        <error line="69" column="1" severity="error" message="Incorrect modifier order (should be &quot;@Annotation... private&quot;)" source="standard:modifier-order" />
+        <error line="69" column="8" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="70" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="71" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="73" column="1" severity="error" message="Incorrect modifier order (should be &quot;public private&quot;)" source="standard:modifier-order" />
+        <error line="73" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+    </file>
+    <file name="Context.kt">
+        <error line="6" column="1" severity="error" message="Incorrect modifier order (should be &quot;context(String) private&quot;)" source="standard:modifier-order" />
+        <error line="6" column="24" severity="error" message="Single newline expected after context receiver list" source="standard:modifier-list-spacing" />
+        <error line="6" column="25" severity="error" message="Expected a newline after the context receiver" source="standard:context-receiver-wrapping" />
+    </file>
+</checkstyle>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="T.kt">
+        <error line="2" column="9" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="2" column="58" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="4" column="9" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="4" column="54" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="4" column="62" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="4" column="68" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="4" column="72" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="4" column="75" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="4" column="79" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="6" column="23" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="6" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="6" column="45" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="6" column="70" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+    </file>
+</checkstyle>
