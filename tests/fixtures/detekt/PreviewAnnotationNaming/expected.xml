@@ -1,5 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial.kt">
+	<error line="93" column="5" severity="error" message="Composable functions that return Unit should start with an uppercase letter.
+They are considered declarative entities that can be either present or absent in a composition and therefore follow the naming rules for classes.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-composable-functions-properly for more information." source="detekt.ComposableNaming" />
+	<error line="4" column="25" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="10" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="16" column="5" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="21" column="9" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="38" column="34" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="42" column="37" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="45" column="34" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="51" column="34" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="53" column="30" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="57" column="30" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="84" column="12" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="85" column="5" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="93" column="5" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="96" column="5" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="98" column="42" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="100" column="62" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="104" column="27" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+</file>
+<file name="Adversarial.kts">
+	<error line="3" column="27" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />
+	<error line="1" column="26" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+	<error line="2" column="36" severity="error" message="Composables annotated with @Preview that are used only for previewing the UI should not be public.
+See https://mrmans0n.github.io/compose-rules/rules/#preview-composables-should-not-be-public for more information." source="detekt.PreviewPublic" />
+</file>
 <file name="Cases.kt">
 	<error line="17" column="18" severity="error" message="MultiPreview annotations should start with `Preview` as prefix.
 See https://mrmans0n.github.io/compose-rules/rules/#naming-multipreview-annotations-properly for more information." source="detekt.PreviewAnnotationNaming" />

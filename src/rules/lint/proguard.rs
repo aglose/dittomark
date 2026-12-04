@@ -5,17 +5,16 @@
 //! - ProguardSplit: Proguard.cfg file contains generic Android rules (gradle)
 //! - Proguard: Using obsolete ProGuard configuration (gradle)
 //!
-//! Not wired up: lint runs this detector on the project's ProGuard files (`Scope.PROGUARD_FILE`),
-//! which lintel's engine does not list. What the check does with such a file is written below
-//! (`check`) and tested against lint's own reports (`tests/fixtures/lint/proguard/*`), ready for
-//! the engine to call. What the engine must list, as a `FileKind` of its own whose text a check
-//! gets whole (like `xml_file` with `reads_raw_text`):
-//! - lint's command-line layout: the files `project.properties`' `proguard.config` names
-//!   (split at `:` and `;`, entries containing `${` skipped, relative to the project directory,
-//!   existing ones), else `proguard.cfg` and `proguard-project.txt` in the project directory;
-//! - a Gradle module: the analysed variant's ProGuard files (the existing files the build
-//!   script's `proguardFiles(…)` / `consumerProguardFiles(…)` name, `proguard-rules.pro` by
-//!   convention).
+//! lint runs this detector on the project's ProGuard files (`Scope.PROGUARD_FILE`). The engine
+//! lists possible ProGuard files (`FileKind::Text`) and `finish` reads the ones lint analyses:
+//! - a Gradle module: the debug variant's (what `./gradlew lint` checks): the files the build
+//!   script names with `proguardFiles(…)` in `defaultConfig { }` or the `debug` build type, and a
+//!   library's `consumerProguardFiles(…)` (`ModuleInfo::proguard_files`; checked against
+//!   `./gradlew lint` on a two-module project: release-only files are not analysed);
+//! - lint's command-line layout (no Gradle module): the files `project.properties`'
+//!   `proguard.config` names (split at `:` and `;`, entries containing `${` skipped, relative to
+//!   the project directory), else `proguard.cfg` and `proguard-project.txt` in the project
+//!   directory.
 //!
 //! The checks, on the file's text:
 //! - `Proguard`: the ADT-era rule `-keepclasseswithmembernames class * {\n    public
@@ -26,7 +25,7 @@
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static PROGUARD_SPLIT: RuleMeta = RuleMeta {
     id: "ProguardSplit",
@@ -60,10 +59,69 @@ impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
+
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        let (wrong_keep, split) = (out.is_enabled(&PROGUARD), out.is_enabled(&PROGUARD_SPLIT));
+        // The command-line layout's list, read once: `project.properties` at the root.
+        let root_props = std::fs::read(p.root.join("project.properties")).ok();
+        let cli_list = root_props.as_deref().and_then(proguard_config);
+        for (file, sf) in p.files.iter().enumerate() {
+            if sf.kind != FileKind::Text {
+                continue;
+            }
+            let rel = sf.rel.as_str();
+            let (dir, name) = rel.rsplit_once('/').unwrap_or(("", rel));
+            let analysed = match p.module(file as u32) {
+                u32::MAX => {
+                    dir.is_empty()
+                        && match &cli_list {
+                            Some(list) => list.iter().any(|e| e.trim_start_matches("./") == name),
+                            None => name == "proguard.cfg" || name == "proguard-project.txt",
+                        }
+                }
+                m => p.module_info.get(m as usize).is_some_and(|mi| mi.proguard_files.iter().any(|f| f == rel)),
+            };
+            if !analysed {
+                continue;
+            }
+            let path = p.root.join(rel);
+            let Ok(contents) = std::fs::read(&path) else { continue };
+            let props = std::fs::read(path.with_file_name("project.properties")).ok();
+            for found in check(name, &contents, props.as_deref(), wrong_keep, split) {
+                let (line, col) = line_col(&contents, found.off);
+                out.report_at(found.issue, file as u32, line, col, found.msg);
+            }
+        }
+    }
+}
+
+/// The entries of `proguard.config` in a `project.properties`, as lint's command-line project
+/// reads them; `None` when the property is not there.
+fn proguard_config(props: &[u8]) -> Option<Vec<String>> {
+    let text = String::from_utf8_lossy(props);
+    for line in text.lines() {
+        let line = line.trim_start();
+        let Some(rest) = line.strip_prefix("proguard.config") else { continue };
+        let rest = rest.trim_start();
+        let Some(value) = rest.strip_prefix('=').or_else(|| rest.strip_prefix(':')) else { continue };
+        return Some(value.trim().split([':', ';']).filter(|e| !e.contains("${") && !e.is_empty()).map(|e| e.trim().to_string()).collect());
+    }
+    None
+}
+
+/// Line and column (1-based, UTF-16 columns) of a byte offset, as `Location.create(file,
+/// contents, offset, offset)`.
+pub(crate) fn line_col(text: &[u8], off: usize) -> (u32, u32) {
+    let line = text[..off].iter().filter(|&&c| c == b'\n').count() as u32 + 1;
+    let start = text[..off].iter().rposition(|&c| c == b'\n').map_or(0, |n| n + 1);
+    (line, String::from_utf8_lossy(&text[start..off]).encode_utf16().count() as u32 + 1)
 }
 
 /// A finding in a ProGuard file: the issue, the byte offset in the file's text, the message.
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) struct Found {
     pub issue: &'static RuleMeta,
     pub off: usize,
@@ -73,7 +131,6 @@ pub(crate) struct Found {
 /// `ProguardDetector.run` on one ProGuard file: `file_name` its name, `contents` its text,
 /// `project_properties` the text of the `project.properties` in the same directory, if there is
 /// one; `wrong_keep` / `split` whether each issue is enabled (`context.isEnabled`).
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn check(file_name: &str, contents: &[u8], project_properties: Option<&[u8]>, wrong_keep: bool, split: bool) -> Vec<Found> {
     let mut out = Vec::new();
     if wrong_keep {
@@ -103,7 +160,6 @@ pub(crate) fn check(file_name: &str, contents: &[u8], project_properties: Option
     out
 }
 
-#[cfg_attr(not(test), allow(dead_code))]
 fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
     hay.windows(needle.len()).position(|w| w == needle)
 }

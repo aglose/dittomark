@@ -33,6 +33,10 @@ pub mod core {
     /// A Gradle build script states an SDK level with a literal: `a` is `minSdk`, `targetSdk` or
     /// `compileSdk`, `n` the level.
     pub const GRADLE_SDK: u16 = 6;
+    /// A Gradle build script names a ProGuard file for the variant lint analyses by default
+    /// (debug): in `defaultConfig { }` or the `debug` build type. `a` the path as written
+    /// (relative to the module), `b` `consumer` for `consumerProguardFiles`, else empty.
+    pub const GRADLE_PROGUARD: u16 = 8;
 }
 
 /// Salt of `FactBuf::declared` entries for functions (`Project::declares_function`).
@@ -204,6 +208,20 @@ impl<'a> Project<'a> {
                 _ => {}
             }
         }
+        for f in self.core(core::GRADLE_PROGUARD) {
+            let m = self.module(f.file);
+            if m == u32::MAX || !self.path(f.file).ends_with("build.gradle.kts") {
+                continue;
+            }
+            let mi = &mut info[m as usize];
+            if self.str(f.b) == "consumer" && mi.kind != ModuleKind::Library {
+                continue;
+            }
+            let path = join_rel(&self.modules[m as usize], self.str(f.a));
+            if !mi.proguard_files.contains(&path) {
+                mi.proguard_files.push(path);
+            }
+        }
         self.module_info = info;
         // A project without Gradle says what it is in `project.properties` (Eclipse/ADT style).
         if let Ok(props) = std::fs::read_to_string(root.join("project.properties")) {
@@ -368,6 +386,10 @@ pub struct ModuleInfo {
     pub min_sdk: Option<u32>,
     pub target_sdk: Option<u32>,
     pub compile_sdk: Option<u32>,
+    /// The ProGuard files of the debug variant (what `./gradlew lint` analyses), as paths
+    /// relative to the project root: `proguardFiles(…)` in `defaultConfig` or the `debug` build
+    /// type, and a library's `consumerProguardFiles(…)`.
+    pub proguard_files: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -477,6 +499,21 @@ fn cmp_components(a: &str, b: &str) -> std::cmp::Ordering {
 }
 
 /// The index of the deepest module directory that is a prefix of a path.
+/// `dir/path` with `.` and `..` segments resolved, as a path relative to the project root.
+fn join_rel(dir: &str, path: &str) -> String {
+    let mut parts: Vec<&str> = dir.split('/').filter(|s| !s.is_empty()).collect();
+    for seg in path.split('/') {
+        match seg {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            s => parts.push(s),
+        }
+    }
+    parts.join("/")
+}
+
 fn module_of(modules: &[String], rel: &str) -> u32 {
     let mut dir = rel;
     loop {

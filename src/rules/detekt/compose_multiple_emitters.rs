@@ -45,34 +45,21 @@ impl KtRule for Rule {
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
         let tree = f.tree;
-        if !(0..tree.len()).any(|n| tree.k(n) == K::Fun && cx::is_composable(f, n)) {
-            return;
-        }
         // The file's named functions in breadth-first order (`findAllChildrenByClass`): the
         // order decides which of two composables with one name the refinement passes use.
-        let mut composables: Vec<u32> = Vec::new();
-        let mut level: Vec<u32> = vec![0];
-        let mut next: Vec<u32> = Vec::new();
-        while !level.is_empty() {
-            for &n in &level {
-                for c in tree.children(n) {
-                    if tree.k(c) == K::Fun
-                        && cx::is_composable(f, c)
-                        // `hasBlockBody()`: no `=` (a function without a body counts too).
-                        && f.own_token(c, T::Eq).is_none()
-                        && !cx::has_any_context_arguments(f, c)
-                        && receiver_type(f, c).is_none()
-                    {
-                        composables.push(c);
-                    }
-                    if tree.first_child(c).is_some() {
-                        next.push(c);
-                    }
-                }
-            }
-            std::mem::swap(&mut level, &mut next);
-            next.clear();
-        }
+        let mut keyed: Vec<(u32, u32)> = (0..tree.len())
+            .filter(|&c| {
+                tree.k(c) == K::Fun
+                    && cx::is_composable(f, c)
+                    // `hasBlockBody()`: no `=` (a function without a body counts too).
+                    && f.own_token(c, T::Eq).is_none()
+                    && !cx::has_any_context_arguments(f, c)
+                    && receiver_type(f, c).is_none()
+            })
+            .map(|c| cx::bfs_key(f, c))
+            .collect();
+        keyed.sort_unstable();
+        let composables: Vec<u32> = keyed.into_iter().map(|(_, c)| c).collect();
         if composables.is_empty() {
             return;
         }

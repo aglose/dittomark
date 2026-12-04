@@ -1,5 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2Locality.kt">
+	<error line="19" column="13" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="73" column="13" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="79" column="15" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="85" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="88" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+</file>
+<file name="Adversarial2Suppress.kt">
+	<error line="33" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="37" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="21" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+</file>
+<file name="Adversarial2Unnamed.kt">
+	<error line="51" column="14" severity="error" message="Using composed for modifiers is not recommended anymore, due to the performance issues it creates.
+You should consider migrating this modifier to be based on Modifier.Node instead.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-modifier-extension-factory-functions for more information." source="detekt.ModifierComposed" />
+	<error line="53" column="9" severity="error" message="Using composed for modifiers is not recommended anymore, due to the performance issues it creates.
+You should consider migrating this modifier to be based on Modifier.Node instead.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-modifier-extension-factory-functions for more information." source="detekt.ModifierComposed" />
+	<error line="55" column="9" severity="error" message="Using composed for modifiers is not recommended anymore, due to the performance issues it creates.
+You should consider migrating this modifier to be based on Modifier.Node instead.
+See https://mrmans0n.github.io/compose-rules/rules/#avoid-modifier-extension-factory-functions for more information." source="detekt.ModifierComposed" />
+	<error line="7" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="14" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="25" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="46" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="46" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="39" column="9" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="26" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="32" column="13" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="60" column="13" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
 <file name="Case01.kt">
 	<error line="4" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
 See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />

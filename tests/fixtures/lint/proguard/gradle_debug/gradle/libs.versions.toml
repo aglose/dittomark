@@ -1,0 +1,10 @@
+[versions]
+agp = "9.6.0-alpha02"
+core = "1.19.1"
+
+[libraries]
+androidx-core = { module = "androidx.core:core", version.ref = "core" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }

@@ -39,6 +39,10 @@ pub enum FileKind {
     /// not conclude something Java code may contradict: Java files are listed (when a project
     /// check runs) with their package, as `core::JAVA_FILE` facts.
     Java,
+    /// A text file lint reads whole: the build's `.properties` files and possible ProGuard files
+    /// (`*.pro`, `*.txt`, `*.cfg`). Listed only when a project check runs; the checks read the
+    /// ones lint analyses in `finish`.
+    Text,
 }
 
 pub struct SourceFile {
@@ -396,7 +400,7 @@ impl Engine {
                     d.modules.push(rel[..len].to_string());
                 }
                 if let Some(kind) = classify(rel, name) {
-                    if (!matches!(kind, FileKind::Asset | FileKind::Java) || want_assets) && self.wanted(rel) {
+                    if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text) || want_assets) && self.wanted(rel) {
                         d.files.push(SourceFile { rel: rel.clone(), kind });
                     }
                 }
@@ -534,7 +538,7 @@ impl Engine {
                 modules.push(dir.to_string());
             }
             if let Some(kind) = classify(&rel, name) {
-                if (!matches!(kind, FileKind::Asset | FileKind::Java) || want_assets) && self.wanted(&rel) {
+                if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text) || want_assets) && self.wanted(&rel) {
                     batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel, kind }));
                     if batch.len() == BATCH {
                         found.push(Task::Files(std::mem::take(&mut batch)));
@@ -678,6 +682,17 @@ fn is_res_folder(rel: &str) -> bool {
     parts.next() == Some("res")
 }
 
+/// A file lint reads as text that is neither Kotlin nor XML: the build's `.properties` files at
+/// the root, and what may be a ProGuard file (outside resource folders). The checks decide which
+/// of them lint actually analyses.
+fn is_text_file(rel: &str, name: &str) -> bool {
+    if matches!(rel, "local.properties" | "gradle.properties" | "gradle/wrapper/gradle-wrapper.properties") {
+        return true;
+    }
+    let proguard = name == "proguard.cfg" || name.ends_with(".pro") || name.ends_with(".txt") || name.ends_with(".cfg");
+    proguard && rel.rsplit('/').nth(2) != Some("res")
+}
+
 fn classify(rel: &str, name: &str) -> Option<FileKind> {
     if name.ends_with(".kt") {
         return Some(FileKind::Kotlin);
@@ -693,6 +708,9 @@ fn classify(rel: &str, name: &str) -> Option<FileKind> {
     }
     if name.ends_with(".java") {
         return Some(FileKind::Java);
+    }
+    if is_text_file(rel, name) {
+        return Some(FileKind::Text);
     }
     // res/<type>[-qualifiers]/<file>
     let mut parts = rel.rsplit('/');
@@ -764,7 +782,7 @@ impl<'e> Worker<'e> {
         let e = self.engine;
         let collect = !e.project_checks.is_empty();
         match file.kind {
-            FileKind::Dir => return,
+            FileKind::Dir | FileKind::Text => return,
             FileKind::Asset => {
                 if collect {
                     let mut parts = file.rel.rsplit('/');
@@ -1056,7 +1074,7 @@ impl<'e> Worker<'e> {
                     f.ignore = ignore;
                 }
             }
-            FileKind::Asset | FileKind::Dir | FileKind::Java => {}
+            FileKind::Asset | FileKind::Dir | FileKind::Java | FileKind::Text => {}
         }
     }
 }

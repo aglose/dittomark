@@ -102,14 +102,15 @@ fn scope_of<'a>(f: &KtFile<'a>, call: u32) -> (Option<&'a [u8]>, bool) {
 }
 
 pub struct Rule {
-    extra_state_holder_names: Option<Regex>,
+    /// The whole state holder alternation, when names are configured.
+    state_holder_names: Option<Regex>,
     allowed_forwarding: Option<Regex>,
     allowed_forwarding_of_types: Option<Regex>,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { extra_state_holder_names: None, allowed_forwarding: None, allowed_forwarding_of_types: None };
+        let mut r = Rule { state_holder_names: None, allowed_forwarding: None, allowed_forwarding_of_types: None };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -119,8 +120,11 @@ impl Rule {
     /// The type's text matches `(…allowedStateHolderNames…|.*ViewModel|.*Presenter)` and not
     /// `allowedForwardingOfTypes`.
     fn is_state_holder_type(&self, text: &[u8]) -> bool {
-        let default = (text.ends_with(b"ViewModel") || text.ends_with(b"Presenter")) && no_line_terminator(text);
-        (default || regex_matches(&self.extra_state_holder_names, text)) && !regex_matches(&self.allowed_forwarding_of_types, text)
+        let holder = match &self.state_holder_names {
+            Some(_) => regex_matches(&self.state_holder_names, text),
+            None => (text.ends_with(b"ViewModel") || text.ends_with(b"Presenter")) && no_line_terminator(text),
+        };
+        holder && !regex_matches(&self.allowed_forwarding_of_types, text)
     }
 
     /// How many value arguments of `call` forward a state holder parameter of `fun`.
@@ -179,10 +183,18 @@ impl KtRule for Rule {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        // The original joins the configured names with its defaults into one alternation; a
-        // full match of the alternation is a full match of one of its parts, so the defaults
-        // are tested by hand and only the configured names need the engine.
-        self.extra_state_holder_names = join_to_regex(&cfg_set(cfg, "allowedStateHolderNames"));
+        // The original joins the configured names and its defaults (a set: a default already
+        // configured keeps its configured place) into one alternation, and the whole of it has
+        // to go through the engine: an inline flag such as `(?i)` in a configured name lasts to
+        // the end of the group, so it applies to the defaults after it too. Without configured
+        // names the defaults alone are tested by hand.
+        let mut names = Vec::new();
+        for n in cfg_set(cfg, "allowedStateHolderNames").into_iter().chain([".*ViewModel".to_string(), ".*Presenter".to_string()]) {
+            if !names.contains(&n) {
+                names.push(n);
+            }
+        }
+        self.state_holder_names = if names.len() > 2 { join_to_regex(&names) } else { None };
         self.allowed_forwarding = join_to_regex(&cfg_set(cfg, "allowedForwarding"));
         self.allowed_forwarding_of_types = join_to_regex(&cfg_set(cfg, "allowedForwardingOfTypes"));
     }

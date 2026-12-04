@@ -27,7 +27,9 @@ pub static META: RuleMeta = RuleMeta {
 fn capitalized(s: &str) -> String {
     let mut chars = s.chars();
     let Some(c) = chars.next() else { return String::new() };
-    if !java::is_lower_case(c) {
+    // `replaceFirstChar` sees one UTF-16 unit: of a supplementary letter, a high surrogate, which
+    // is not lower case.
+    if (c as u32) > 0xFFFF || !java::is_lower_case(c) {
         return s.to_string();
     }
     let mut out = String::with_capacity(s.len() + 2);
@@ -37,6 +39,8 @@ fn capitalized(s: &str) -> String {
         '\u{1CA}'..='\u{1CC}' => out.push('\u{1CB}'),
         '\u{1F1}'..='\u{1F3}' => out.push('\u{1F2}'),
         '\u{10D0}'..='\u{10FA}' | '\u{10FD}'..='\u{10FF}' => out.push(c),
+        // Kotlin keeps the whole upper case of `ŉ` (`ʼN`), unlike every other one-to-many one.
+        '\u{149}' => out.push_str("\u{2BC}N"),
         _ => {
             let mut up = c.to_uppercase();
             if let Some(first) = up.next() {

@@ -2096,11 +2096,10 @@ impl<'a> Parser<'a> {
         }
         match self.kind() {
             T::LBrace => true,
-            T::Ident => self.nth(1) == T::At && self.adjacent(self.pos + 1) && self.nth(2) == T::LBrace && !self.nl(),
+            // No newline check: `parseCallWithClosure` takes an annotated or labelled lambda on
+            // the next line as well (the caller checks the newline before a call's first suffix).
+            T::Ident => self.nth(1) == T::At && self.adjacent(self.pos + 1) && self.nth(2) == T::LBrace,
             T::At => {
-                if self.nl() {
-                    return false;
-                }
                 let mut i = self.pos;
                 while self.kind_at(i) == T::At {
                     let j = self.skip_annotation(i);

@@ -32,11 +32,13 @@ impl KtRule for Rule {
     }
 
     fn kinds(&self) -> &'static [K] {
-        &[K::Class]
+        // `KtEnumEntry` is a `KtClass`: `visitEnumEntry` defaults to `visitClass`, so an entry with
+        // an `annotation` modifier is one too.
+        &[K::Class, K::EnumEntry]
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        // `visitClass`: an `annotation class` carrying a preview annotation.
+        // `visitClass`: an `annotation class` (or enum entry) carrying a preview annotation.
         if !f.has_modifier(n, Soft::Annotation) || !is_preview(f, n) {
             return;
         }

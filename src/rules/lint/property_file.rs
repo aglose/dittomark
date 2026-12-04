@@ -6,15 +6,10 @@
 //! - UsingHttp: Using HTTP instead of HTTPS (gradle)
 //! - ProxyPassword: Proxy Password in Cleartext (gradle)
 //!
-//! Not wired up: lint runs this detector on `.properties` files (`Scope.PROPERTY_FILE`), which
-//! lintel's engine does not list. What the check does with such a file is written below (`check`)
-//! and tested against lint's own reports (`tests/fixtures/lint/property_file/*`), ready for the
-//! engine to call. What the engine must list, as a `FileKind` of its own whose text a check gets
-//! whole (like `xml_file` with `reads_raw_text`), per `Project.getPropertyFiles`:
-//! - lint's command-line layout: `local.properties`, `gradle.properties` and
-//!   `gradle/wrapper/gradle-wrapper.properties` in the project directory;
-//! - a Gradle build: the same three files of the root directory, once (lint analyses them as part
-//!   of the first module `settings.gradle` includes), and none in module directories.
+//! lint runs this detector on `.properties` files (`Scope.PROPERTY_FILE`), per
+//! `Project.getPropertyFiles`: `local.properties`, `gradle.properties` and
+//! `gradle/wrapper/gradle-wrapper.properties` of the project directory (in a Gradle build, the
+//! root's, once). The engine lists them (`FileKind::Text`) and `finish` reads them.
 //!
 //! Line by line (split at `\n`; lines starting with `#` or a space, and lines without `=`,
 //! skipped):
@@ -32,7 +27,7 @@
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
 pub static PROPERTY_ESCAPE: RuleMeta = RuleMeta {
     id: "PropertyEscape",
@@ -76,10 +71,31 @@ impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
+
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        for (file, sf) in p.files.iter().enumerate() {
+            if sf.kind != FileKind::Text || !matches!(sf.rel.as_str(), "local.properties" | "gradle.properties" | "gradle/wrapper/gradle-wrapper.properties") {
+                continue;
+            }
+            let path = p.root.join(&sf.rel);
+            let Ok(bytes) = std::fs::read(&path) else { continue };
+            let contents = String::from_utf8_lossy(&bytes);
+            for found in check(&contents, &mut || is_git_ignored(&path)) {
+                if !out.is_enabled(found.issue) {
+                    continue;
+                }
+                let (line, col) = crate::rules::lint::proguard::line_col(contents.as_bytes(), found.off);
+                out.report_at(found.issue, file as u32, line, col, found.msg);
+            }
+        }
+    }
 }
 
 /// A finding in a properties file: the issue, the byte offset in the file's text, the message.
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) struct Found {
     pub issue: &'static RuleMeta,
     pub off: usize,
@@ -88,7 +104,6 @@ pub(crate) struct Found {
 
 /// `PropertyFileDetector.run` on one file's text. `git_ignored` answers `isGitIgnored` for the
 /// file (see `is_git_ignored`); it is asked only for a proxy password line.
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn check(contents: &str, git_ignored: &mut dyn FnMut() -> bool) -> Vec<Found> {
     let mut out = Vec::new();
     let mut offset = 0;
@@ -242,7 +257,6 @@ fn escape_property_value(s: &str) -> String {
 
 /// `isGitIgnored`: a `.gitignore` in the file's directory or any above it whose text contains
 /// the file's name.
-#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn is_git_ignored(file: &std::path::Path) -> bool {
     let Some(name) = file.file_name().map(|n| n.to_string_lossy().into_owned()) else { return false };
     let mut dir = file.parent();

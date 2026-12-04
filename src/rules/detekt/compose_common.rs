@@ -230,9 +230,12 @@ pub(crate) fn callee_text<'a>(f: &KtFile<'a>, call: u32) -> Option<&'a [u8]> {
     callee(f, call).map(|c| f.text(c))
 }
 
-/// Whether the first character of the callee text is upper case (`Char.isUpperCase`).
+/// `calleeExpression?.text?.first()?.isUpperCase()`: whether the first UTF-16 unit of the callee
+/// text is upper case. A character outside the Basic Multilingual Plane (`𝐀`) starts with a high
+/// surrogate, which never is.
 pub(crate) fn callee_starts_upper(f: &KtFile, call: u32) -> bool {
-    callee_text(f, call).and_then(|t| std::str::from_utf8(t).ok()).and_then(|s| s.chars().next()).map_or(false, java::is_upper_case)
+    let first = callee_text(f, call).and_then(|t| std::str::from_utf8(t).ok()).and_then(|s| s.chars().next());
+    first.map_or(false, |c| c.len_utf16() == 1 && java::is_upper_case(c))
 }
 
 /// `KtCallExpression.valueArguments`: the arguments in parentheses, then the trailing lambdas.
@@ -354,12 +357,14 @@ pub(crate) fn is_shadowed(f: &KtFile, call: u32, name: &[u8], stop: u32) -> bool
     }
 }
 
-/// The breadth-first order of `findAllChildrenByClass`: by depth, then by position.
+/// The breadth-first order of `findAllChildrenByClass`: by depth in the compiler's tree, then by
+/// position. An enum entry's arguments sit two levels deeper there than here
+/// (`KtInitializerList > KtSuperTypeCallEntry > KtValueArgumentList`).
 pub(crate) fn bfs_key(f: &KtFile, n: u32) -> (u32, u32) {
     let mut d = 0;
     let mut cur = n;
     while let Some(p) = f.tree.parent_of(cur) {
-        d += 1;
+        d += if f.tree.k(cur) == K::ValueArgumentList && f.tree.k(p) == K::EnumEntry { 3 } else { 1 };
         cur = p;
     }
     (d, n)
@@ -1032,7 +1037,8 @@ pub(crate) fn is_local_declaration(f: &KtFile, decl: u32) -> bool {
             return false;
         }
         match tree.k(c) {
-            K::ClassInitializer => return true,
+            // `KtAnonymousInitializer`: a class's `init` block, or a script's top-level statement.
+            K::ClassInitializer | K::ScriptInitializer => return true,
             K::Property | K::Fun | K::PrimaryConstructor | K::SecondaryConstructor | K::FunctionLiteral => {
                 if pk == Some(K::File) || (pk == Some(K::ClassBody) && !member_of_object_expression(c)) {
                     return true;
@@ -1044,6 +1050,9 @@ pub(crate) fn is_local_declaration(f: &KtFile, decl: u32) -> bool {
             K::ValueParameter => return true,
             K::ValueArgument | K::LambdaArgument if !non_local_callable => return true,
             K::Block if !non_local_callable || pk != Some(K::FunctionLiteral) => return true,
+            // An enum entry's arguments: in PSI they sit in `KtInitializerList > KtSuperTypeCallEntry`,
+            // whose grandparent is the entry (a `KtClassOrObject`, never in an object literal).
+            K::ValueArgumentList if pk == Some(K::EnumEntry) => return true,
             K::DelegatedSuperTypeEntry | K::SuperTypeCallEntry => {
                 if let Some(grand) = parent.and_then(|p| tree.parent_of(p)) {
                     if matches!(tree.k(grand), K::Class | K::ObjectDeclaration | K::EnumEntry) && parent_kind(grand) != Some(K::ObjectLiteral) {

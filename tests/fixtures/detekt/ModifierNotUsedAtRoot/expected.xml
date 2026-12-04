@@ -1,5 +1,171 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2Suppress.kt">
+	<error line="33" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="37" column="5" severity="error" message="This @Composable function emits content but doesn&apos;t have a modifier parameter.
+See https://mrmans0n.github.io/compose-rules/rules/#when-should-i-expose-modifier-parameters for more information." source="detekt.ModifierMissing" />
+	<error line="21" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+</file>
+<file name="Adversarial2Upper.kt">
+	<error line="10" column="11" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="10" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="9" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+</file>
+<file name="Adversarial2Usage.kt">
+	<error line="75" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="76" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="78" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="80" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="83" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="84" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="87" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="88" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="90" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="93" column="18" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="94" column="48" severity="error" message="This order of modifiers is likely to cause visual issues. You should have your clickable modifiers after modifiers that use shapes, so that the clickable selected area takes into account the change in shape as well.
+See https://mrmans0n.github.io/compose-rules/rules/#modifier-order-matters for more information." source="detekt.ModifierClickableOrder" />
+	<error line="141" column="49" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="12" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="14" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="22" column="13" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="23" column="23" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="54" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="55" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="56" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="57" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="67" column="14" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="68" column="14" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="69" column="14" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="131" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="145" column="19" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="156" column="39" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="164" column="23" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="165" column="23" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="14" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="12" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="23" column="13" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="22" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="55" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="54" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="56" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="57" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="68" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="67" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="69" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="113" column="40" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="113" column="19" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="131" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="130" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="145" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="142" column="5" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="144" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="143" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="145" column="9" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="165" column="13" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="164" column="13" severity="error" message="Modifiers should only be used once and by the root level layout of a Composable. This is true even if appended to or with other modifiers e.g. &apos;modifier.fillMaxWidth()&apos;.
+Use Modifier (with a capital &apos;M&apos;) to construct a new Modifier that you can pass to other composables.
+See https://mrmans0n.github.io/compose-rules/rules/#dont-re-use-modifiers for more information." source="detekt.ModifierReused" />
+	<error line="45" column="19" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="74" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+	<error line="105" column="5" severity="error" message="Composable functions should only be emitting content into the composition from one source at their top level.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-emit-multiple-pieces-of-content for more information." source="detekt.MultipleEmitters" />
+</file>
 <file name="Case01.kt">
 	<error line="6" column="20" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
 You should move the modifier usage to the appropriate parent Composable.

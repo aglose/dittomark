@@ -1,5 +1,110 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial2.kt">
+	<error line="96" column="5" severity="error" message="Parameters in a composable function should be ordered following this pattern: params without defaults, modifiers, params with defaults and optionally, a trailing function that might not have a default param.
+Current params are: [a: HashMap&lt;String, Int&gt;, b: SparseBooleanArray?, c: SparseIntArray??, d: MutableIntState, e: MutableFloatFloatMap?, f: MutableState&lt;*&gt;, g: kotlin.collections.MutableList&lt;Int&gt;, h: MutableList&lt;Int&gt;? = null, i: () -&gt; MutableList&lt;Int&gt;, j: ArrayList&lt;Int&gt;, k: MutableStateFlow&lt;Int&gt;, l: MutableStateList&lt;Int&gt;] but could be [a: HashMap&lt;String, Int&gt;, b: SparseBooleanArray?, c: SparseIntArray??, d: MutableIntState, e: MutableFloatFloatMap?, f: MutableState&lt;*&gt;, g: kotlin.collections.MutableList&lt;Int&gt;, i: () -&gt; MutableList&lt;Int&gt;, j: ArrayList&lt;Int&gt;, k: MutableStateFlow&lt;Int&gt;, l: MutableStateList&lt;Int&gt;, h: MutableList&lt;Int&gt;? = null].
+See https://mrmans0n.github.io/compose-rules/rules/#ordering-composable-parameters-properly for more information." source="detekt.ComposableParamOrder" />
+	<error line="8" column="5" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="9" column="5" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="14" column="9" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="19" column="5" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="20" column="5" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="31" column="21" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="36" column="27" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="39" column="19" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="42" column="24" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="46" column="21" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="49" column="19" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="52" column="23" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="55" column="30" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="58" column="14" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="61" column="79" severity="error" message="Modifier parameters should be called `modifier` or end in `Modifier` if there are more than one in the same @Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="79" column="13" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="82" column="12" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="88" column="13" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="92" column="32" severity="error" message="Modifier parameters should be called `modifier`.
+See https://mrmans0n.github.io/compose-rules/rules/#naming-modifiers-properly for more information." source="detekt.ModifierNaming" />
+	<error line="8" column="5" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="14" column="9" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="19" column="5" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="20" column="5" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="42" column="24" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="46" column="21" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="58" column="14" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="58" column="34" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="61" column="10" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="61" column="30" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="61" column="57" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="64" column="19" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="79" column="13" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="82" column="12" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="88" column="13" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="92" column="32" severity="error" message="This @Composable function has a modifier parameter but it doesn&apos;t have a default value.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-have-default-parameters for more information." source="detekt.ModifierWithoutDefault" />
+	<error line="21" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="97" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="98" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="104" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="106" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="107" column="5" severity="error" message="Using mutable objects as state in Compose will cause your users to see incorrect or stale data in your app.
+Mutable objects that are not observable, such as ArrayList&lt;T&gt; or a mutable data class, cannot be observed by Compose to trigger recomposition when they change.
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-inherently-mutable-types-as-parameters for more information." source="detekt.MutableParams" />
+	<error line="22" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="100" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="101" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+	<error line="102" column="5" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
+If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-use-mutablestate-as-a-parameter for more information." source="detekt.MutableStateParam" />
+</file>
 <file name="Case01.kt">
 	<error line="4" column="15" severity="error" message="MutableState shouldn&apos;t be used as a parameter in a @Composable function, as it promotes joint ownership over a state between a component and its user.
 If possible, consider making the component stateless and concede the state change to the caller. If mutation of the parent&#x2019;s owned property is required in the component, consider creating a ComponentState class with the domain specific meaningful field that is backed by mutableStateOf().

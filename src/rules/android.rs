@@ -598,6 +598,21 @@ pub(crate) fn collect_gradle(f: &KtFile, out: &mut Sink) {
                             }
                         }
                     }
+                    b"proguardFiles" | b"proguardFile" | b"setProguardFiles" | b"consumerProguardFiles" | b"consumerProguardFile" | b"setConsumerProguardFiles" => {
+                        if !in_debug_variant(f, n) {
+                            continue;
+                        }
+                        let flag: &[u8] = if name.starts_with(b"consumer") || name == b"setConsumerProguardFiles" { b"consumer" } else { b"" };
+                        let mut paths = Vec::new();
+                        for arg in crate::rules::psi::value_args(f, n) {
+                            if let Some(e) = crate::rules::psi::arg_expression(f, arg) {
+                                proguard_paths(f, e, &mut paths);
+                            }
+                        }
+                        for p in paths {
+                            out.fact_as(CORE, core::GRADLE_PROGUARD, n, f.span(n).0, p, flag, b"", 0);
+                        }
+                    }
                     b"project" => {
                         // configuration(project(":x")) inside `dependencies { }`.
                         let Some(path) = first_string(n) else { continue };
@@ -662,6 +677,53 @@ pub(crate) fn collect_gradle(f: &KtFile, out: &mut Sink) {
             }
             _ => {}
         }
+    }
+}
+
+/// Whether a call in a build script configures the debug variant: its nearest enclosing
+/// configuration block (a call with a trailing lambda) is `defaultConfig { }` or the `debug`
+/// build type (`debug { }`, `getByName("debug") { }`, `named("debug") { }`).
+fn in_debug_variant(f: &KtFile, call: u32) -> bool {
+    let tree = f.tree;
+    let mut p = tree.parent_of(call);
+    while let Some(a) = p {
+        if tree.k(a) == K::Call && tree.child(a, K::LambdaArgument).is_some() {
+            return match crate::rules::psi::callee_name(f, a) {
+                Some(b"defaultConfig" | b"debug") => true,
+                Some(b"getByName" | b"named" | b"maybeCreate" | b"create" | b"register") => crate::rules::psi::value_args(f, a)
+                    .next()
+                    .and_then(|arg| crate::rules::psi::arg_expression(f, arg))
+                    .and_then(|e| crate::rules::psi::plain_string(f, e))
+                    == Some(b"debug".as_slice()),
+                _ => false,
+            };
+        }
+        p = tree.parent_of(a);
+    }
+    false
+}
+
+/// The literal paths an argument of `proguardFiles(…)` names: `"x.pro"`, `file("x.pro")`, and
+/// those inside `listOf(…)` / `arrayOf(…)` / `setOf(…)`. `getDefaultProguardFile(…)` names a
+/// file of the SDK, not of the project.
+fn proguard_paths<'a>(f: &KtFile<'a>, e: u32, out: &mut Vec<&'a [u8]>) {
+    let e = crate::rules::psi::deparenthesize(f, e);
+    if let Some(s) = crate::rules::psi::plain_string(f, e) {
+        out.push(s);
+        return;
+    }
+    if f.tree.k(e) != K::Call {
+        return;
+    }
+    match crate::rules::psi::callee_name(f, e) {
+        Some(b"file" | b"listOf" | b"arrayOf" | b"setOf" | b"mutableListOf") => {
+            for arg in crate::rules::psi::value_args(f, e) {
+                if let Some(x) = crate::rules::psi::arg_expression(f, arg) {
+                    proguard_paths(f, x, out);
+                }
+            }
+        }
+        _ => {}
     }
 }
 
