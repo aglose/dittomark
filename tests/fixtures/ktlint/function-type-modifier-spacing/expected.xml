@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="4" column="21" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="5" column="23" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="5" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="5" column="25" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="6" column="21" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="7" column="1" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="8" column="22" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="9" column="26" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="9" column="33" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="11" column="27" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="11" column="28" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="11" column="29" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="12" column="23" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="12" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="12" column="25" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="13" column="27" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="13" column="28" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="18" column="23" severity="error" message="Single whitespace or newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="18" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="18" column="25" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="20" column="11" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="20" column="25" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="20" column="26" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="20" column="27" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="20" column="39" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="20" column="53" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="20" column="62" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="22" column="23" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="22" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="22" column="25" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="24" column="31" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="24" column="32" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="24" column="33" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="26" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="26" column="23" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="26" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="26" column="25" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+        <error line="26" column="35" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="28" column="28" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="28" column="29" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="28" column="30" severity="error" message="Expected a single space between the modifier list and the function type" source="standard:function-type-modifier-spacing" />
+    </file>
+</checkstyle>

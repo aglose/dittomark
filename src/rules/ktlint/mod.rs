@@ -19,10 +19,11 @@ use crate::kotlin::{KtFile, K, T};
 use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
+mod imports;
 pub mod inventory;
 mod naming_util;
+mod spacing2_util;
 pub mod util;
-mod imports;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
 macro_rules! ported {
@@ -46,10 +47,16 @@ ported! {
     enum_entry_name_case,
     filename,
     final_newline,
+    fun_keyword_spacing,
     function_naming,
+    function_return_type_spacing,
+    function_start_of_body_spacing,
+    function_type_modifier_spacing,
+    function_type_reference_spacing,
     import_ordering,
     keyword_spacing,
     max_line_length,
+    modifier_list_spacing,
     modifier_order,
     no_blank_line_before_rbrace,
     no_blank_lines_in_chained_method_calls,
@@ -65,11 +72,18 @@ ported! {
     no_trailing_spaces,
     no_unit_return,
     no_wildcard_imports,
+    nullable_type_spacing,
     op_spacing,
     package_name,
+    parameter_list_spacing,
+    paren_spacing,
     property_naming,
     range_spacing,
+    spacing_around_angle_brackets,
+    spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
+    type_argument_list_spacing,
+    type_parameter_list_spacing,
     unary_op_spacing,
 }
 

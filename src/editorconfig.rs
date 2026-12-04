@@ -12,7 +12,6 @@
 //! Each `.editorconfig` is parsed once per run and kept; the properties of a file are resolved
 //! when the file is checked.
 
-use crate::regex::Regex;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -24,8 +23,8 @@ pub struct EcFile {
 }
 
 struct Section {
-    /// `None`: a glob dittomark could not translate; it matches nothing.
-    glob: Option<Regex>,
+    /// `None`: a glob dittomark could not read; it matches nothing.
+    glob: Option<Glob>,
     props: Vec<(String, String)>,
 }
 
@@ -65,7 +64,7 @@ impl EcFile {
             }
             if line.starts_with('[') && line.ends_with(']') {
                 let glob = &line[1..line.len() - 1];
-                f.sections.push(Section { glob: glob_regex(glob), props: Vec::new() });
+                f.sections.push(Section { glob: Glob::new(glob), props: Vec::new() });
                 continue;
             }
             let Some(eq) = line.find('=') else { continue };
@@ -95,10 +94,14 @@ impl EcFile {
     }
 }
 
+type Chain = Vec<(PathBuf, Arc<EcFile>)>;
+
 /// The `.editorconfig` files of a run, each read once.
 #[derive(Default)]
 pub struct EditorConfigs {
     files: Mutex<HashMap<PathBuf, Option<Arc<EcFile>>>>,
+    /// For each directory, the `.editorconfig` files that apply to what is in it, nearest first.
+    chains: Mutex<HashMap<PathBuf, Arc<Chain>>>,
     /// Resolved properties, shared between files that get the same.
     interned: Mutex<Vec<Arc<Props>>>,
 }
@@ -113,11 +116,13 @@ impl EditorConfigs {
         parsed
     }
 
-    /// The properties in effect for the file at `path` (absolute).
-    pub fn props_for(&self, path: &Path) -> Arc<Props> {
-        let mut chain: Vec<(PathBuf, Arc<EcFile>)> = Vec::new();
-        let mut dir = path.parent();
-        while let Some(d) = dir {
+    fn chain(&self, dir: &Path) -> Arc<Chain> {
+        if let Some(c) = self.chains.lock().unwrap().get(dir) {
+            return c.clone();
+        }
+        let mut chain: Chain = Vec::new();
+        let mut at = Some(dir);
+        while let Some(d) = at {
             if let Some(f) = self.file_in(d) {
                 let root = f.root;
                 chain.push((d.to_path_buf(), f));
@@ -125,8 +130,19 @@ impl EditorConfigs {
                     break;
                 }
             }
-            dir = d.parent();
+            at = d.parent();
         }
+        let chain = Arc::new(chain);
+        self.chains.lock().unwrap().insert(dir.to_path_buf(), chain.clone());
+        chain
+    }
+
+    /// The properties in effect for the file at `path` (absolute).
+    pub fn props_for(&self, path: &Path) -> Arc<Props> {
+        let chain = match path.parent() {
+            Some(d) => self.chain(d),
+            None => Arc::new(Vec::new()),
+        };
         let mut props = Props::default();
         for (d, f) in chain.iter().rev() {
             let Ok(rel) = path.strip_prefix(d) else { continue };
@@ -143,137 +159,201 @@ impl EditorConfigs {
     }
 }
 
-/// An EditorConfig glob as a regular expression over the path from the `.editorconfig`'s
-/// directory.
-pub fn glob_regex(glob: &str) -> Option<Regex> {
-    let anchored = glob.contains('/');
-    let body = glob.strip_prefix('/').unwrap_or(glob);
-    let mut re = String::from(if anchored { "^" } else { "^(?:.*/)?" });
-    let chars: Vec<char> = body.chars().collect();
+/// An EditorConfig glob, its `{…}` groups expanded into alternatives once, matched without a
+/// regular expression: a glob without `/` against the file's name (equivalent to matching it in
+/// any directory), one with `/` against the whole path from the `.editorconfig`'s directory.
+pub struct Glob {
+    anchored: bool,
+    alts: Vec<Vec<Pat>>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Pat {
+    Lit(char),
+    /// `*`: any characters but `/`.
+    Star,
+    /// `**`: any characters.
+    StarStar,
+    /// `?`: one character but `/`.
+    Any,
+    /// `[…]`: (negated, ranges).
+    Class(bool, Vec<(char, char)>),
+}
+
+impl Glob {
+    pub fn new(glob: &str) -> Option<Glob> {
+        let anchored = glob.contains('/');
+        let body = glob.strip_prefix('/').unwrap_or(glob);
+        let chars: Vec<char> = body.chars().collect();
+        let mut alts = Vec::new();
+        expand(&chars, &mut Vec::new(), &mut alts, 0)?;
+        Some(Glob { anchored, alts })
+    }
+
+    /// Whether the path (relative to the `.editorconfig`'s directory, with `/`) matches.
+    pub fn matches(&self, rel: &str) -> bool {
+        let target = if self.anchored { rel } else { rel.rsplit('/').next().unwrap_or(rel) };
+        let t: Vec<char> = target.chars().collect();
+        self.alts.iter().any(|p| match_at(p, &t))
+    }
+}
+
+/// Expand `chars` (with `{a,b}` and `{n1..n2}` groups) into plain patterns, appending each to
+/// `out` after `prefix`. `None` when a group never closes or there are too many alternatives.
+fn expand(chars: &[char], prefix: &mut Vec<Pat>, out: &mut Vec<Vec<Pat>>, depth: usize) -> Option<()> {
+    if depth > 16 || out.len() > 10_000 {
+        return None;
+    }
     let mut i = 0;
-    // Open `{` groups: whether each is an alternation (so `,` is `|`).
-    let mut braces: Vec<bool> = Vec::new();
+    let base = prefix.len();
     while i < chars.len() {
         let c = chars[i];
         match c {
             '\\' if i + 1 < chars.len() => {
-                push_literal(&mut re, chars[i + 1]);
+                prefix.push(Pat::Lit(chars[i + 1]));
                 i += 2;
                 continue;
             }
             '*' => {
                 if i + 1 < chars.len() && chars[i + 1] == '*' {
-                    re.push_str(".*");
+                    prefix.push(Pat::StarStar);
                     i += 2;
                     continue;
                 }
-                re.push_str("[^/]*");
+                prefix.push(Pat::Star);
             }
-            '?' => re.push_str("[^/]"),
+            '?' => prefix.push(Pat::Any),
             '[' => {
                 // A class runs to the next unescaped `]`; one that holds a `/` or never closes is
                 // literal text.
                 let mut j = i + 1;
-                let mut class = String::new();
-                if j < chars.len() && (chars[j] == '!' || chars[j] == '^') {
-                    class.push('^');
+                let neg = j < chars.len() && (chars[j] == '!' || chars[j] == '^');
+                if neg {
                     j += 1;
                 }
+                let mut items: Vec<char> = Vec::new();
                 let mut closed = false;
                 while j < chars.len() {
                     match chars[j] {
-                        ']' if !class.is_empty() && class != "^" => {
+                        ']' if !items.is_empty() => {
                             closed = true;
                             break;
                         }
-                        ']' => class.push_str("\\]"),
                         '/' => break,
                         '\\' if j + 1 < chars.len() => {
-                            class.push('\\');
-                            class.push(chars[j + 1]);
+                            items.push(chars[j + 1]);
                             j += 1;
                         }
-                        '[' => class.push_str("\\["),
-                        ch => class.push(ch),
+                        ch => items.push(ch),
                     }
                     j += 1;
                 }
                 if closed {
-                    re.push('[');
-                    re.push_str(&class);
-                    re.push(']');
+                    let mut ranges = Vec::new();
+                    let mut k = 0;
+                    while k < items.len() {
+                        if k + 2 < items.len() && items[k + 1] == '-' {
+                            ranges.push((items[k], items[k + 2]));
+                            k += 3;
+                        } else {
+                            ranges.push((items[k], items[k]));
+                            k += 1;
+                        }
+                    }
+                    prefix.push(Pat::Class(neg, ranges));
                     i = j + 1;
                     continue;
                 }
-                re.push_str("\\[");
+                prefix.push(Pat::Lit('['));
             }
             '{' => {
-                // `{n1..n2}`: an integer in the range.
-                if let Some(close) = chars[i..].iter().position(|&c| c == '}') {
-                    let inner: String = chars[i + 1..i + close].iter().collect();
-                    if let Some((a, b)) = inner.split_once("..") {
-                        if let (Ok(a), Ok(b)) = (a.parse::<i64>(), b.parse::<i64>()) {
-                            let (lo, hi) = (a.min(b), a.max(b));
-                            if hi - lo > 10_000 {
-                                return None;
-                            }
-                            re.push_str("(?:");
-                            for (k, n) in (lo..=hi).enumerate() {
-                                if k > 0 {
-                                    re.push('|');
-                                }
-                                re.push_str(&n.to_string());
-                            }
-                            re.push(')');
-                            i += close + 1;
-                            continue;
+                // The matching `}` at this level, and the top-level commas inside.
+                let mut d = 0;
+                let mut close = None;
+                let mut commas = Vec::new();
+                let mut k = i + 1;
+                while k < chars.len() {
+                    match chars[k] {
+                        '\\' => k += 1,
+                        '{' => d += 1,
+                        '}' if d == 0 => {
+                            close = Some(k);
+                            break;
                         }
+                        '}' => d -= 1,
+                        ',' if d == 0 => commas.push(k),
+                        _ => {}
                     }
-                    // A group without a comma at its own level is literal (`{single}`).
-                    let mut depth = 0;
-                    let mut comma = false;
-                    for &ch in &chars[i + 1..] {
-                        match ch {
-                            '{' => depth += 1,
-                            '}' if depth == 0 => break,
-                            '}' => depth -= 1,
-                            ',' if depth == 0 => comma = true,
-                            _ => {}
-                        }
-                    }
-                    if comma {
-                        braces.push(true);
-                        re.push_str("(?:");
-                    } else {
-                        braces.push(false);
-                        re.push_str("\\{");
-                    }
-                } else {
-                    re.push_str("\\{");
+                    k += 1;
                 }
+                let close = close?;
+                let inner: String = chars[i + 1..close].iter().collect();
+                let rest = &chars[close + 1..];
+                if let Some((a, b)) = inner.split_once("..") {
+                    if let (Ok(a), Ok(b)) = (a.parse::<i64>(), b.parse::<i64>()) {
+                        let (lo, hi) = (a.min(b), a.max(b));
+                        if hi - lo > 1000 {
+                            return None;
+                        }
+                        for n in lo..=hi {
+                            let mut p = prefix.clone();
+                            p.extend(n.to_string().chars().map(Pat::Lit));
+                            expand(rest, &mut p, out, depth + 1)?;
+                        }
+                        prefix.truncate(base);
+                        return Some(());
+                    }
+                }
+                if commas.is_empty() {
+                    // `{single}` is literal.
+                    prefix.push(Pat::Lit('{'));
+                    i += 1;
+                    continue;
+                }
+                let mut bounds = vec![i];
+                bounds.extend(&commas);
+                bounds.push(close);
+                for w in bounds.windows(2) {
+                    let mut alt: Vec<char> = chars[w[0] + 1..w[1]].to_vec();
+                    alt.extend_from_slice(rest);
+                    let mut p = prefix.clone();
+                    expand(&alt, &mut p, out, depth + 1)?;
+                }
+                prefix.truncate(base);
+                return Some(());
             }
-            '}' => match braces.pop() {
-                Some(true) => re.push(')'),
-                Some(false) => re.push_str("\\}"),
-                None => re.push_str("\\}"),
-            },
-            ',' if braces.last() == Some(&true) => re.push('|'),
-            c => push_literal(&mut re, c),
+            c => prefix.push(Pat::Lit(c)),
         }
         i += 1;
     }
-    if !braces.is_empty() {
-        return None;
-    }
-    re.push('$');
-    Regex::new(&re).ok()
+    out.push(prefix.clone());
+    prefix.truncate(base);
+    Some(())
 }
 
-fn push_literal(re: &mut String, c: char) {
-    if "\\^$.|?*+()[]{}".contains(c) {
-        re.push('\\');
+/// A plain pattern against the whole of `t`.
+fn match_at(p: &[Pat], t: &[char]) -> bool {
+    match p.first() {
+        None => t.is_empty(),
+        Some(Pat::Lit(c)) => t.first() == Some(c) && match_at(&p[1..], &t[1..]),
+        Some(Pat::Any) => t.first().is_some_and(|&c| c != '/') && match_at(&p[1..], &t[1..]),
+        Some(Pat::Class(neg, ranges)) => {
+            t.first().is_some_and(|&c| c != '/' && ranges.iter().any(|&(a, b)| a <= c && c <= b) != *neg) && match_at(&p[1..], &t[1..])
+        }
+        Some(Pat::Star) => {
+            let mut k = 0;
+            loop {
+                if match_at(&p[1..], &t[k..]) {
+                    return true;
+                }
+                if k == t.len() || t[k] == '/' {
+                    return false;
+                }
+                k += 1;
+            }
+        }
+        Some(Pat::StarStar) => (0..=t.len()).any(|k| match_at(&p[1..], &t[k..])),
     }
-    re.push(c);
 }
 
 #[cfg(test)]
@@ -281,7 +361,7 @@ mod tests {
     use super::*;
 
     fn m(glob: &str, path: &str) -> bool {
-        glob_regex(glob).is_some_and(|r| r.matches(path))
+        Glob::new(glob).is_some_and(|g| g.matches(path))
     }
 
     #[test]
@@ -300,6 +380,12 @@ mod tests {
         assert!(!m("file{1..3}.kt", "file4.kt"));
         assert!(m("{a,{b,c}}.kt", "c.kt"));
         assert!(m("{single}.kt", "{single}.kt"));
+        assert!(m("{*.gradle.kts,*.kt,*.kts,*.main.kts}", "app/build.gradle.kts"));
+        assert!(m("**/generated/**", "a/generated/b/C.kt"));
+        assert!(!m("**/generated/**", "a/gen/C.kt"));
+        assert!(m("{a,b}{1..2}.kt", "b2.kt"));
+        assert!(m("[a-c]?.kt", "bx.kt"));
+        assert!(!m("[a-c]?.kt", "dx.kt"));
     }
 
     #[test]
