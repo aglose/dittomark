@@ -7,7 +7,6 @@
 //! the KDoc reader: the compiler's `isPublic` / `isLocal` / `containingClassOrObject`, which
 //! these rules are written in terms of, and `Entity.atName`.
 
-use super::outdated_documentation::kdoc;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -73,12 +72,20 @@ fn is_class_or_object(k: K) -> bool {
 }
 
 /// `KtDeclaration.containingClassOrObject`: the class whose body, or whose primary constructor's
-/// parameter list, the declaration is directly in.
+/// parameter list, the declaration is directly in. A `companion { }` block's body counts as the
+/// body of the class the block is in.
 pub(super) fn containing_class_or_object(f: &KtFile, decl: u32) -> Option<u32> {
     let tree = f.tree;
     let p = tree.parent_of(decl)?;
     match tree.k(p) {
-        K::ClassBody => tree.parent_of(p).filter(|&c| is_class_or_object(tree.k(c))),
+        K::ClassBody => {
+            let owner = tree.parent_of(p)?;
+            match tree.k(owner) {
+                K::CompanionBlock => containing_class_or_object(f, owner),
+                k if is_class_or_object(k) => Some(owner),
+                _ => None,
+            }
+        }
         K::Class | K::ObjectDeclaration | K::EnumEntry => Some(p),
         K::ValueParameterList => {
             let ctor = tree.parent_of(p).filter(|&c| tree.k(c) == K::PrimaryConstructor)?;
@@ -157,10 +164,19 @@ pub(super) fn is_local(f: &KtFile, decl: u32) -> bool {
         }
         let parent = tree.parent_of(c);
         let pk = parent.map(|p| tree.k(p));
+        // A script's statements (its block) are not local, nor is anything they hold that the
+        // checks below have not already called local.
+        if pk == Some(K::Script) {
+            return false;
+        }
         match k {
             K::ClassInitializer => return true,
             K::Property | K::Fun | K::FunctionLiteral | K::PrimaryConstructor | K::SecondaryConstructor => {
                 if pk == Some(K::File) {
+                    return true;
+                }
+                // A declaration in a script's own function or property is local to the script.
+                if pk == Some(K::Block) && parent.and_then(|p| tree.parent_of(p)).map(|g| tree.k(g)) == Some(K::Script) {
                     return true;
                 }
                 if pk == Some(K::ClassBody) {
@@ -372,7 +388,7 @@ impl KtRule for Rule {
         } else if self.skips_object(f, n) {
             return;
         }
-        if kdoc::doc_comment(f, n).is_some() {
+        if doc_comment(f, n).is_some() {
             return;
         }
         if !is_public_inherited(f, n, self.search_in_protected_class) {

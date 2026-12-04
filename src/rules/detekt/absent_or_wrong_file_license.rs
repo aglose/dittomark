@@ -73,6 +73,17 @@ impl Rule {
     }
 }
 
+/// Where the compiler's empty package directive goes in a file without package, imports or file
+/// annotations: at the start, or, after a shebang (`#!` to the end of the first line), at the first
+/// thing after it that is not white space.
+fn after_shebang(src: &[u8]) -> u32 {
+    if !src.starts_with(b"#!") {
+        return 0;
+    }
+    let line = src.iter().position(|&b| b == b'\n').unwrap_or(src.len());
+    (line + src[line..].iter().take_while(|&&b| matches!(b, b' ' | b'\t' | b'\n' | 0x0c)).count()) as u32
+}
+
 impl KtRule for Rule {
     fn meta(&self) -> &'static RuleMeta {
         &META
@@ -105,9 +116,11 @@ impl KtRule for Rule {
         // one even when the file does not: an empty element right after the file annotations,
         // or at the very start of the file (before its comments) if there are none.
         let tree = f.tree;
+        // After a shebang line it is placed past the line break and white space that follow the
+        // shebang (but before any comment).
         let at = match tree.child(0, K::PackageDirective) {
             Some(p) => f.span(p).0,
-            None => tree.child(0, K::FileAnnotationList).map_or(0, |a| f.span(a).1),
+            None => tree.child(0, K::FileAnnotationList).map_or_else(|| after_shebang(&f.src[bom..]) + bom as u32, |a| f.span(a).1),
         };
         // (The engine does not count a byte-order mark as a column, as detekt does not.)
         let name = f.path.rsplit(['/', '\\']).next().unwrap_or(f.path);

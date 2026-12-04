@@ -3,7 +3,6 @@
 //! detekt source: detekt-rules-comments/src/main/kotlin/dev/detekt/rules/comments/UndocumentedPublicProperty.kt
 //! Default options: {"searchProtectedProperty": false, "ignoreEnumEntries": false}
 
-use super::outdated_documentation::kdoc;
 use super::undocumented_public_class::{containing_class_or_object, is_local, is_public, is_public_inherited, modifiers, report_at_name, safe_name, M_INTERNAL, M_OVERRIDE, M_PRIVATE, M_PROTECTED};
 use crate::rules::prelude::*;
 
@@ -61,8 +60,9 @@ fn referenced(comment: &[u8], name: &[u8]) -> bool {
 impl Rule {
     /// `isUndocumented(containingClassOrObject?.docComment?.text)`.
     fn undocumented(&self, f: &KtFile, class: Option<u32>, decl: u32) -> bool {
-        let Some(ci) = class.and_then(|c| kdoc::doc_comment(f, c)) else { return true };
-        !referenced(kdoc::text(f, ci), safe_name(f, decl).as_bytes())
+        let Some(ci) = class.and_then(|c| doc_comment(f, c)) else { return true };
+        let c = f.lexed.comments[ci];
+        !referenced(&f.src[c.start as usize..c.end as usize], safe_name(f, decl).as_bytes())
     }
 }
 
@@ -103,13 +103,13 @@ impl KtRule for Rule {
                         }
                         class_checked = true;
                     }
-                    if kdoc::doc_comment(f, p).is_none() && self.undocumented(f, tree.parent_of(n), p) {
+                    if doc_comment(f, p).is_none() && self.undocumented(f, tree.parent_of(n), p) {
                         report_at_name(f, p, out, format!("The property {} is missing documentation.", safe_name(f, p)));
                     }
                 }
             }
             K::EnumEntry => {
-                if !self.ignore_enum_entries && kdoc::doc_comment(f, n).is_none() && is_public_inherited(f, n, self.search_protected_property) {
+                if !self.ignore_enum_entries && doc_comment(f, n).is_none() && is_public_inherited(f, n, self.search_protected_property) {
                     report_at_name(f, n, out, format!("The property {} is missing documentation.", safe_name(f, n)));
                 }
             }
@@ -124,7 +124,7 @@ impl KtRule for Rule {
                 if m & (M_PRIVATE | M_INTERNAL | M_OVERRIDE) != 0 || (m & M_PROTECTED != 0 && !self.search_protected_property) {
                     return;
                 }
-                if kdoc::doc_comment(f, n).is_some() {
+                if doc_comment(f, n).is_some() {
                     return;
                 }
                 let class = containing_class_or_object(f, n);

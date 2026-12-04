@@ -4,7 +4,7 @@
 //! Default options: {}
 
 use super::end_of_sentence_format::DECLARATIONS;
-use super::outdated_documentation::kdoc;
+use crate::kotlin::kdoc;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -33,9 +33,10 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        let Some(doc) = kdoc::doc_comment(f, n) else { return };
+        let Some(doc) = doc_comment(f, n) else { return };
         // One finding per `@deprecated` tag, in whichever section.
-        let tags = kdoc::count_tags_named(f, doc, b"deprecated");
+        let c = f.lexed.comments[doc];
+        let tags = kdoc::count_tags_named(f.src, c.start, c.end, b"deprecated");
         if tags == 0 {
             return;
         }

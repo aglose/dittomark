@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Annotated.kts">
+	<error line="2" column="19" severity="error" message="Expected license not found or incorrect in the file: Annotated.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Blank.kts">
+	<error line="3" column="1" severity="error" message="Expected license not found or incorrect in the file: Blank.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Comment.kts">
+	<error line="3" column="1" severity="error" message="Expected license not found or incorrect in the file: Comment.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Docs.kts">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: Docs.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Import.kts">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: Import.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="InKt.kt">
+	<error line="3" column="3" severity="error" message="Expected license not found or incorrect in the file: InKt.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="LicenseAfter.kts">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: LicenseAfter.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="NoShebang.kt">
+	<error line="1" column="1" severity="error" message="Expected license not found or incorrect in the file: NoShebang.kt." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+<file name="Only.kts">
+	<error line="2" column="1" severity="error" message="Expected license not found or incorrect in the file: Only.kts." source="detekt.AbsentOrWrongFileLicense" />
+</file>
+</checkstyle>

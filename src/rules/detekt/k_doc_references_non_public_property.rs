@@ -3,7 +3,6 @@
 //! detekt source: detekt-rules-comments/src/main/kotlin/dev/detekt/rules/comments/KDocReferencesNonPublicProperty.kt
 //! Default options: {}
 
-use super::outdated_documentation::kdoc;
 use super::undocumented_public_class::{containing_class_or_object, contains, is_public, modifiers, report_at_name, safe_name, M_PROTECTED};
 use crate::rules::prelude::*;
 
@@ -80,8 +79,9 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
-        let Some(ci) = kdoc::doc_comment(f, n) else { return };
-        let comment = kdoc::text(f, ci);
+        let Some(ci) = doc_comment(f, n) else { return };
+        let c = f.lexed.comments[ci];
+        let comment = &f.src[c.start as usize..c.end as usize];
         if !comment.contains(&b'[') {
             return;
         }

@@ -3,7 +3,6 @@
 //! detekt source: detekt-rules-comments/src/main/kotlin/dev/detekt/rules/comments/UndocumentedPublicFunction.kt
 //! Default options: {"searchProtectedFunction": false}
 
-use super::outdated_documentation::kdoc;
 use super::undocumented_public_class::{is_local, modifiers, report_at_name, safe_name, M_INTERNAL, M_OVERRIDE, M_PRIVATE, M_PROTECTED};
 use crate::rules::prelude::*;
 
@@ -50,7 +49,7 @@ impl KtRule for Rule {
         if m & (M_PRIVATE | M_INTERNAL | M_OVERRIDE) != 0 || (m & M_PROTECTED != 0 && !self.search_protected_function) {
             return;
         }
-        if kdoc::doc_comment(f, n).is_some() {
+        if doc_comment(f, n).is_some() {
             return;
         }
         // Every class or object around it is public (or protected, if those are searched).

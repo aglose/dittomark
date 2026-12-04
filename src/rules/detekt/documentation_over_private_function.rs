@@ -3,7 +3,6 @@
 //! detekt source: detekt-rules-comments/src/main/kotlin/dev/detekt/rules/comments/DocumentationOverPrivateFunction.kt
 //! Default options: {}
 
-use super::outdated_documentation::kdoc;
 use super::undocumented_public_class::{modifiers, report_at_name, safe_name, M_PRIVATE};
 use crate::rules::prelude::*;
 
@@ -34,7 +33,7 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        if modifiers(f, n) & M_PRIVATE == 0 || kdoc::doc_comment(f, n).is_none() {
+        if modifiers(f, n) & M_PRIVATE == 0 || doc_comment(f, n).is_none() {
             return;
         }
         // detekt's `visitNamedFunction` does not call `super`, so nothing inside a function is

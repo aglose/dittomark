@@ -3,7 +3,7 @@
 //! detekt source: detekt-rules-comments/src/main/kotlin/dev/detekt/rules/comments/EndOfSentenceFormat.kt
 //! Default options: {"endOfSentenceFormat": "([.?!][ \t\n\r\f<])|([.?!:]$)"}
 
-use super::outdated_documentation::kdoc;
+use crate::kotlin::kdoc;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -374,8 +374,9 @@ impl KtRule for Rule {
         if let Format::Unsupported = format {
             return;
         }
-        let Some(doc) = kdoc::doc_comment(f, n) else { return };
-        let at = kdoc::with_default_section(f, doc, |start, text| {
+        let Some(doc) = doc_comment(f, n) else { return };
+        let c = f.lexed.comments[doc];
+        let at = kdoc::with_default_section(f.src, c.start, c.end, |start, text| {
             // `text.isEmpty()` is already ruled out: `with_default_section` does not call back.
             let matches = match format {
                 Format::Default => default_format_matches(text),
