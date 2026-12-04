@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="17" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="3" column="27" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="5" column="8" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="5" column="10" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="5" column="20" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="5" column="28" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="5" column="28" severity="error" message="No whitespace expected" source="standard:class-signature" />
+        <error line="10" column="11" severity="error" message="Unexpected spacing after &quot;get&quot;" source="standard:keyword-spacing" />
+        <error line="13" column="9" severity="error" message="Unexpected spacing after &quot;set&quot;" source="standard:keyword-spacing" />
+        <error line="16" column="28" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="16" column="30" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="16" column="40" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="18" column="17" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="19" column="10" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="19" column="10" severity="error" message="Unexpected whitespace" source="standard:spacing-between-function-name-and-opening-parenthesis" />
+        <error line="22" column="14" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="22" column="24" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="23" column="6" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="24" column="8" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="28" column="8" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="29" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="30" column="10" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="31" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="31" column="11" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="33" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="34" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="37" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="39" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="40" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="40" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="41" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="41" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="42" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="44" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="44" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="44" column="12" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="44" column="13" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="44" column="13" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="50" column="10" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="51" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="52" column="11" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="52" column="18" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="54" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="58" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="60" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="60" column="17" severity="error" message="A single line if-statement should be kept simple. The &apos;THEN&apos; may not be wrapped in a block." source="standard:if-else-wrapping" />
+        <error line="61" column="14" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="61" column="17" severity="error" message="A single line if-statement should be kept simple. The &apos;THEN&apos; may not be wrapped in a block." source="standard:if-else-wrapping" />
+        <error line="62" column="16" severity="error" message="A single line if-statement should be kept simple. The &apos;THEN&apos; may not be wrapped in a block." source="standard:if-else-wrapping" />
+        <error line="63" column="7" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="64" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="64" column="14" severity="error" message="Expected a newline" source="standard:if-else-wrapping" />
+        <error line="65" column="12" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="66" column="11" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="67" column="19" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="68" column="14" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="69" column="19" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="73" column="14" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="74" column="13" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="75" column="14" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="78" column="14" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="78" column="19" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="80" column="10" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="80" column="10" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="80" column="19" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="80" column="19" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="80" column="35" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="80" column="35" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="81" column="10" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="81" column="10" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="81" column="31" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="81" column="31" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="81" column="35" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="81" column="35" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="82" column="10" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="82" column="10" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="82" column="34" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="82" column="34" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="83" column="16" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="84" column="32" severity="error" message="Unexpected space after &quot;}&quot;" source="standard:curly-spacing" />
+        <error line="84" column="33" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="84" column="42" severity="error" message="Unexpected spacing around &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="84" column="44" severity="error" message="Unexpected space before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="84" column="53" severity="error" message="Unexpected space after &quot;}&quot;" source="standard:curly-spacing" />
+        <error line="84" column="54" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="87" column="13" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="88" column="19" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="96" column="11" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="96" column="11" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="97" column="14" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="97" column="14" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="98" column="10" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="100" column="22" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="100" column="35" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="102" column="5" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="105" column="6" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="109" column="26" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="111" column="33" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="114" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="114" column="20" severity="error" message="Unexpected spacing before &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="114" column="20" severity="error" message="Unexpected whitespace" source="standard:spacing-between-function-name-and-opening-parenthesis" />
+        <error line="116" column="14" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="117" column="13" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="117" column="13" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="117" column="18" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="117" column="19" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="117" column="19" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="117" column="19" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="121" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="121" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="121" column="11" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="121" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="123" column="11" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="123" column="11" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="123" column="11" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="124" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+    </file>
+</checkstyle>
