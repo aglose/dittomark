@@ -26,6 +26,25 @@ tools, run off the pull request path) still catches.
 - **lint-kt-05 suspects**: hardware_id, service_cast and firebase_analytics have suspected
   over-reports, unmeasured (their review is deferred).
 
+## Findings lost coming from an earlier alpha
+
+Some rules that an earlier 2.0 alpha runs without a classpath run only with type resolution in
+alpha.7, so dittomark does not port them. A project that moves its pull-request gate from such an
+alpha to dittomark loses their findings silently.
+
+- **UnusedParameter** (on by default). alpha.6 reports unused function parameters with no
+  classpath; alpha.7 reports none.
+
+This is the only such rule between alpha.6 and alpha.7: of the rules both releases have, it is the
+only one that gained detekt's `RequiresAnalysisApi` marker, and on dittomark's detekt fixtures
+alpha.6, with no classpath, reports no other rule that `dittomark rules --unported` lists as needing
+type resolution. Releases before alpha.6 were not checked.
+
+The deep tier covers it: import a real detekt report (`[import]` in `dittomark.toml`) made by a
+run that includes the rule, which for alpha.7 means one with type resolution. Following an earlier
+alpha's defaults is [issue #2](https://github.com/aglose/dittomark/issues/2); as decided there, it
+covers only the rules dittomark implements, so it does not bring these back.
+
 ## Reviews not done
 
 Every port is exact on its fixtures and on the HomeSafe and Element X oracles. On top of that,
