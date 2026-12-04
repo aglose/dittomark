@@ -43,6 +43,8 @@ ported! {
     function_type_modifier_spacing,
     function_type_reference_spacing,
     nullable_type_spacing,
+    spacing_around_angle_brackets,
+    type_argument_list_spacing,
     spacing_between_function_name_and_opening_parenthesis,
 }
 
