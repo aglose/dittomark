@@ -3,25 +3,25 @@
 //! Source: lint-checks `com/android/tools/lint/checks/SharedPrefsDetector.kt`.
 //! Issues:
 //! - MutatingSharedPrefs: Mutating an Immutable SharedPrefs Set (kotlin-syntactic)
+//!
+//! Not ported. lint reports `add*`, `remove*`, `retainAll` or `clear` called on the set a
+//! `getStringSet` call returns, when that call resolves to a member of
+//! `android.content.SharedPreferences`, following the value through the surrounding method with
+//! its `DataFlowAnalyzer` (variables, scope functions, chained calls). The receiver almost always
+//! comes from a call (`getSharedPreferences(…)`, `PreferenceManager.getDefaultSharedPreferences(…)`)
+//! whose return type needs resolution, and the data flow is lint's own analysis over resolved
+//! references.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static MUTATING_SHARED_PREFS: RuleMeta = RuleMeta {
-    id: "MutatingSharedPrefs",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&MUTATING_SHARED_PREFS];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("MutatingSharedPrefs", "needs the receiver's type (getStringSet as a member of android.content.SharedPreferences, usually from a call's return type) and lint's DataFlowAnalyzer over resolved references"),
+];
 
 #[derive(Default)]
 pub struct Check;

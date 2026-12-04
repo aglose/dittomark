@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="        pm.checkPermission(pkg, member)"
+        errorLine2="                                ~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="23"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="        pm.checkPermission(pkg, &quot;$member&quot;)"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="26"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;android.permission.CAMERA&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="32"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, Manifest.permission.CAMERA)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="34"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, android.Manifest.permission.READ_CONTACTS)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="35"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, CAMERA)"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="38"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, PERM)"
+        errorLine2="                            ~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="40"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, nonConstPerm)"
+        errorLine2="                            ~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="41"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, viaConst)"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="45"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, local)"
+        errorLine2="                            ~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="51"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;$base&quot;)"
+        errorLine2="                            ~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="55"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;${base}&quot;)"
+        errorLine2="                            ~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="56"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;$PREFIX&quot; + &quot;J&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="58"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;${PREFIX}K&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="59"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;android.permission.${&quot;J&quot;}&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="60"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;android.permission.&quot; + &quot;CAMERA&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="61"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;android.permission.M&quot; + 1)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="62"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;android.permission.&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="64"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;&quot;&quot;android.permission.RAW&quot;&quot;&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="66"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;android\u002Epermission.X&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="67"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, &quot;\u0061ndroid.permission.X&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="68"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="        pm.checkPermission(pkg, base)"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="71"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(pkg, (base))"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="73"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="PackageManagerCheckPermission"
+        severity="Error"
+        message="Argument is supposed to be a package name, not a permission"
+        category="Correctness"
+        priority="5"
+        summary="Using a permission instead of a package name"
+        explanation="The second argument to `PackageManager.checkPermission` is supposed to be a package name, not a permission."
+        errorLine1="    pm.checkPermission(packageName = pkg, permName = &quot;android.permission.CAMERA&quot;)"
+        errorLine2="                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/p/Values.kt"
+            line="75"
+            column="54"/>
+    </issue>
+
+</issues>

@@ -3,25 +3,23 @@
 //! Source: lint-checks `com/android/tools/lint/checks/InstantAppDetector.kt`.
 //! Issues:
 //! - InstantAppCall: Instant App call (kotlin-syntactic)
+//!
+//! Not ported. lint reports a call of `com.google.android.gms.instantapps.InstantApps
+//! .showInstallPrompt` unless the method is annotated `@Deprecated` in the version of
+//! `play-services-instantapps` on the classpath (the detector expects later versions to deprecate
+//! it, and stays silent then): that depends on the resolved library, not on the source. The call
+//! must also resolve to that library's class.
 
 use crate::rules::prelude::*;
 
-pub const IMPLEMENTED: bool = false;
+pub const IMPLEMENTED: bool = true;
 
-pub static INSTANT_APP_CALL: RuleMeta = RuleMeta {
-    id: "InstantAppCall",
-    origin: Origin::Lint,
-    set: "Correctness",
-    default_active: true,
-    severity: Severity::Warning,
-    default_excludes: &[],
-    aliases: &[],
-};
-
-pub static ISSUES: &[&RuleMeta] = &[&INSTANT_APP_CALL];
+pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that lintel does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[];
+pub static UNPORTED: &[(&str, &str)] = &[
+    ("InstantAppCall", "depends on whether the play-services-instantapps version on the classpath marks showInstallPrompt @Deprecated (lint is silent then); needs the classpath"),
+];
 
 #[derive(Default)]
 pub struct Check;
