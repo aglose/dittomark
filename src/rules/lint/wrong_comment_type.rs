@@ -17,10 +17,14 @@
 //! private property is not (its own modifiers say nothing): a quirk kept.
 //!
 //! Which comment: the first comment the compiler's tree binds to the declaration (its first
-//! child), else the nearest comment before it with only white space between. The binders: a
-//! doc comment binds (from the nearest one on), else plain comments on lines of their own with no
-//! blank line after them; value parameters and object literals bind only doc comments; a comment
-//! on the same line after the previous declaration belongs to that one.
+//! child), else the nearest comment before it with only white space between (`findComment`).
+//! The binding is the shared one (`psi_start`, `trailing_binder_at`): a doc comment binds (from
+//! the nearest one on), else plain comments on lines of their own with no blank line after them;
+//! value parameters bind only doc comments, and lint starts from a parameter's modifier list if
+//! it has one; object literals and primary constructors bind nothing; a comment on the same line
+//! after the previous declaration, import or `init` block belongs to that one. UAST shows some
+//! declarations twice (a `val` constructor parameter is a parameter and a field); lint's `seen`
+//! set reports each source element once.
 //!
 //! Where: at the tag's first line (or the link) as found by `indexOf` in the comment text, else
 //! the comment's start. The parse is emulated by `kdoc::decide`, checked against the compiler on
@@ -139,156 +143,36 @@ fn property_is_visited(f: &KtFile, p: u32) -> bool {
     !getter || (is_var && !setter)
 }
 
-#[derive(PartialEq)]
-enum Binds {
-    /// A doc comment, else plain comments (declarations).
-    All,
-    /// Only a doc comment (value parameters).
-    Doc,
-    /// Nothing (the object of an object literal, an expression).
-    Nothing,
-}
-
-fn binds(f: &KtFile, n: u32) -> Binds {
-    match f.tree.k(n) {
-        K::ValueParameter => Binds::Doc,
-        K::ObjectDeclaration if matches!(f.tree.parent_of(n).map(|p| f.tree.k(p)), Some(K::ObjectLiteral)) => Binds::Nothing,
-        _ => Binds::All,
-    }
-}
-
-fn is_declaration(k: K) -> bool {
-    matches!(
-        k,
-        K::Class
-            | K::ObjectDeclaration
-            | K::Fun
-            | K::Property
-            | K::TypeAlias
-            | K::SecondaryConstructor
-            | K::EnumEntry
-            | K::PropertyAccessor
-            | K::ValueParameter
-            | K::DestructuringDeclaration
-    )
-}
-
-/// Whether the token before `n` ends a declaration (whose trailing-comment binder takes the
-/// comments that follow it on the same line).
-fn prev_token_ends_declaration(f: &KtFile, n: u32) -> bool {
-    let first = f.tree.tok_start[n as usize];
-    if first == 0 {
-        return false;
-    }
-    // The compiler's declaration includes a `;` right after it, and so does lintel's tree; a
-    // declaration may also end right before a `;` that is a separate statement terminator.
-    let start = if f.tok(first - 1).kind == T::Semi { first - 1 } else { first };
-    let ends_here = |e: u32| e == first || e == start;
-    // The node before `n` that ends right where `n` starts.
-    let mut cur = n;
-    loop {
-        let Some(p) = f.tree.parent_of(cur) else { return false };
-        let mut prev = None;
-        for c in f.tree.children(p) {
-            if c == cur {
-                break;
-            }
-            prev = Some(c);
-        }
-        match prev {
-            Some(s) => {
-                if !ends_here(f.tree.tok_end[s as usize]) {
-                    return false;
-                }
-                // `s` or a last descendant of it ending at the same token.
-                let mut d = s;
-                loop {
-                    if is_declaration(f.tree.k(d)) {
-                        return true;
-                    }
-                    match f.tree.last_child(d) {
-                        Some(l) if ends_here(f.tree.tok_end[l as usize]) => d = l,
-                        _ => return false,
-                    }
-                }
-            }
-            None => {
-                if f.tree.tok_start[p as usize] != first {
-                    return false;
-                }
-                cur = p;
-            }
-        }
-    }
-}
-
-/// lint's `findComment`: the comment and whether the tree binds it to the declaration.
+/// lint's `findComment`: the comment and whether the compiler's tree binds it to the declaration
+/// (the shared binders: `psi_start`, `trailing_binder_at`).
+///
+/// A declaration's first child, if that is a comment (the first comment its binder takes); else
+/// the nearest comment before it with only white space between, at whatever level of the tree
+/// (`prev()` climbs to the parent's previous sibling but never descends into a previous
+/// sibling, so a comment the previous declaration's trailing binder took is not found). A
+/// value parameter starts from its modifier list if it has one (the last comment it binds, or
+/// failing that the one before it), else from itself (past the comments it binds).
 fn find_comment(f: &KtFile, n: u32) -> Option<((u32, u32), bool)> {
-    let start_tok = f.tree.tok_start[n as usize];
-    let first = f.tok(start_tok).start;
-    let prev_end = if start_tok == 0 { 0 } else { f.tok(start_tok - 1).end };
     let comments = &f.lexed.comments;
-    let hi = comments.partition_point(|c| c.start < first);
-    let lo_all = comments[..hi].partition_point(|c| c.start < prev_end);
-    let mut lo = lo_all;
-    if lo == hi {
-        return None;
-    }
-    // Comments on the previous declaration's last line belong to it (its trailing binder).
-    if start_tok > 0 && prev_token_ends_declaration(f, n) {
-        while lo < hi && !f.src[prev_end as usize..comments[lo].start as usize].contains(&b'\n') {
-            lo += 1;
+    let first = f.span(n).0;
+    let start = psi_start(f, n);
+    if start < first {
+        if f.tree.k(n) != K::ValueParameter {
+            let c = &comments[comments.partition_point(|c| c.start < start)];
+            return Some(((c.start, c.end), true));
         }
-    }
-    let between = &comments[lo..hi];
-    if between.is_empty() {
-        return None;
-    }
-    let binds = binds(f, n);
-    // A doc comment binds, from the nearest one on.
-    if binds != Binds::Nothing {
-        if let Some(k) = between.iter().rposition(|c| c.kind == CommentKind::KDoc) {
-            if binds == Binds::All {
-                // The declaration's first child: the doc comment (no finding).
-                return Some(((between[k].start, between[k].end), true));
-            }
-            // A parameter: lint starts from the parameter itself (it has no modifier list), so
-            // the doc comment inside it is passed over for the comment before it, if only white
-            // space separates them.
-            let c = between[..k].last()?;
-            return Some(((c.start, c.end), false));
-        }
-    }
-    if binds == Binds::All {
-        // `PrecedingCommentsBinder`, walking back over the comments and the white space between
-        // them: stop at white space with a blank line; a comment binds when it is the first
-        // token after the previous code or white space with a line break comes before it.
-        let mut bound = None;
-        let mut next = first;
-        for (i, c) in between.iter().enumerate().rev() {
-            if f.src[c.end as usize..next as usize].iter().filter(|&&b| b == b'\n').count() > 1 {
-                break;
-            }
-            let before_start = if i > 0 {
-                between[i - 1].end
-            } else if lo > lo_all {
-                comments[lo - 1].end
-            } else {
-                prev_end
-            };
-            let before = &f.src[before_start as usize..c.start as usize];
-            let first_token = i == 0 && lo == lo_all && before.is_empty();
-            if first_token || before.contains(&b'\n') {
-                bound = Some(c);
-            }
-            next = c.start;
-        }
-        if let Some(c) = bound {
+        if f.tree.child(n, K::ModifierList).is_some() {
+            let c = &comments[comments.partition_point(|c| c.start < first) - 1];
             return Some(((c.start, c.end), true));
         }
     }
-    // Not bound: the nearest comment, if only white space separates it from the declaration.
-    let c = between.last()?;
+    // Not bound: the nearest comment before what the node binds, unless the previous
+    // declaration's trailing binder took it.
+    let t = f.tree.tok_start[n as usize];
+    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
+    let from = if t > 0 && trailing_binder_at(f, t - 1).is_some() { trailing_end(f, prev_end, first) } else { prev_end };
+    let hi = comments.partition_point(|c| c.start < start);
+    let c = comments[..hi].last().filter(|c| c.start >= from)?;
     Some(((c.start, c.end), false))
 }
 

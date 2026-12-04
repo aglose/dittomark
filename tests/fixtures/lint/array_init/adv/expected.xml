@@ -1,0 +1,928 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adv&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adv"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="        val b = LongArray(n) { 0 }"
+        errorLine2="                             ~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="13"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0f }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="        val b = FloatArray(n) { 0f }"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="21"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val before = DoubleArray(n) { 0.0 }"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="31"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.0.compareTo(-0.0) - 1.0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val a = DoubleArray(n) { 0.0.compareTo(-0.0) - 1.0 }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="37"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (-0.0).compareTo(0.0) + 1 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val c = IntArray(n) { (-0.0).compareTo(0.0) + 1 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="39"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.toChar().code.toLong() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val h = LongArray(n) { 0.toChar().code.toLong() }"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="43"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.rem(1) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val i = IntArray(n) { 0.rem(1) }"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="44"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.mod(1) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val j = IntArray(n) { 0.mod(1) }"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="45"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.floorDiv(1) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val k = IntArray(n) { 0.floorDiv(1) }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="46"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.0.rem(1.0) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val l = DoubleArray(n) { 0.0.rem(1.0) }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="47"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (0).plus(0) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val m = IntArray(n) { (0).plus(0) }"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="48"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 .plus(0) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val o = IntArray(n) { 0 .plus(0) }"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="49"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0x0L.toInt() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val q = IntArray(n) { 0x0L.toInt() }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="51"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.0.toFloat() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val r = FloatArray(n) { 0.0.toFloat() }"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="52"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.0f.toInt() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val s = IntArray(n) { 0.0f.toInt() }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="53"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ -2147483648 + -2147483648 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val t = IntArray(n) { -2147483648 + -2147483648 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="54"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.toShort() + 0.toByte() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val u = IntArray(n) { 0.toShort() + 0.toByte() }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="55"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 1.0.toInt() - 1L.toInt() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val v = IntArray(n) { 1.0.toInt() - 1L.toInt() }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="56"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.minus(0) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val w = IntArray(n) { 0.minus(0) }"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="57"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0L }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val x = LongArray(n) { 0L }"
+        errorLine2="                         ~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="58"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.times(1).div(1) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val y = IntArray(n) { 0.times(1).div(1) }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="59"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0x0.inv().inv() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val z = IntArray(n) { 0x0.inv().inv() }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="60"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0b1.shl(31).ushr(31) - 1 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val b = IntArray(n) { 0b1.shl(31).ushr(31) - 1 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="65"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.and(1) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val c = IntArray(n) { 0.and(1) }"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="66"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 1e10.toInt() - 2147483647 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val e = IntArray(n) { 1e10.toInt() - 2147483647 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="67"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 1f - 1 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val f = FloatArray(n) { 1f - 1 }"
+        errorLine2="                          ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="68"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.5 - 0.25 - 0.25 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val h = DoubleArray(n) { 0.5 - 0.25 - 0.25 }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="70"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ &apos;a&apos; - &apos;a&apos; }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val i = IntArray(n) { &apos;a&apos; - &apos;a&apos; }"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="71"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 1_0 - 10 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val j = IntArray(n) { 1_0 - 10 }"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="72"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 1.0e-324 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val l = DoubleArray(n) { 1.0e-324 }"
+        errorLine2="                           ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="74"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 1e-46f }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val m = FloatArray(n) { 1e-46f }"
+        errorLine2="                          ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="75"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.0.unaryMinus() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val o = DoubleArray(n) { 0.0.unaryMinus() }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="76"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.unaryPlus() }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val p = IntArray(n) { 0.unaryPlus() }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="77"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (0 as Int) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val q = IntArray(n) { (0 as Int) }"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="78"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 /* comment */ }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val r = IntArray(n) { 0 /* comment */ }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="79"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{&#xA;        0&#xA;    }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val s = IntArray(n) {"
+        errorLine2="                        ^">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="80"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ -2147483649 + 2147483649 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val a = LongArray(n) { -2147483649 + 2147483649 }"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="86"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ -0x80000000 + -0x80000000 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val b = IntArray(n) { -0x80000000 + -0x80000000 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="87"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ -2147483648L.toInt() + -2147483648 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val c = IntArray(n) { -2147483648L.toInt() + -2147483648 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="88"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ &apos;\u0000&apos;.code }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val d = IntArray(n) { &apos;\u0000&apos;.code }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="89"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ &apos;\n&apos; - &apos;\n&apos; }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val e = IntArray(n) { &apos;\n&apos; - &apos;\n&apos; }"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="90"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (&apos;a&apos; + 1) - &apos;b&apos; }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val f = IntArray(n) { (&apos;a&apos; + 1) - &apos;b&apos; }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="91"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ &apos;b&apos;.compareTo(&apos;b&apos;) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val g = IntArray(n) { &apos;b&apos;.compareTo(&apos;b&apos;) }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="92"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0.mod(-3) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val i = IntArray(n) { 0.mod(-3) }"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="94"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (-3).mod(3) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val j = IntArray(n) { (-3).mod(3) }"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="95"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (-1).floorDiv(2) + 1 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val k = IntArray(n) { (-1).floorDiv(2) + 1 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="96"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 5L.mod(5) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val l = LongArray(n) { 5L.mod(5) }"
+        errorLine2="                         ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="97"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (-1.0).mod(1.0) }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val m = DoubleArray(n) { (-1.0).mod(1.0) }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="98"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ &apos;é&apos; - &apos;é&apos; }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val o = IntArray(n) { &apos;é&apos; - &apos;é&apos; }"
+        errorLine2="                        ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="99"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ (&apos;a&apos; - 1).code - 96 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val p = IntArray(n) { (&apos;a&apos; - 1).code - 96 }"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="100"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ &apos;a&apos; - &apos;a&apos; }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val r = CharArray(n) { &apos;a&apos; - &apos;a&apos; }"
+        errorLine2="                         ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="102"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val a = IntArray(n) @A { 0 }"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="108"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val b = IntArray(n, @A { 0 })"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="109"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`@A fun(_: Int) = 0`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val c = IntArray(n, @A fun(_: Int) = 0)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/fn/Fns.kt"
+            line="110"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val c = IntArray(n) { 0 }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/same/Use.kt"
+            line="5"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val a = ShortArray(n) { 0 }"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/app/pkg/star/Use.kt"
+            line="6"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryArrayInit"
+        severity="Hint"
+        message="This initialization lambda (`{ 0 }`) is unnecessary and is less efficient"
+        category="Performance"
+        priority="6"
+        summary="Unnecessary array initialization"
+        explanation="When constructing an array in Kotlin, you don&apos;t need to pass a lambda to set the initial value if it&apos;s identical to the default or if you&apos;re going to overwrite all the values without reading them anyway."
+        errorLine1="    val c = IntArray(n) { 0 }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/app/pkg/star/Use.kt"
+            line="7"
+            column="25"/>
+    </issue>
+
+</issues>

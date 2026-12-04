@@ -1,0 +1,14 @@
+--quiet
+--sdk-home
+/Users/aglose/Library/Android/sdk
+--compile-sdk-version
+35
+--libraries
+/Users/aglose/Library/Android/sdk/platforms/android-35/android.jar:/Users/aglose/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.4.21/c343e135bd1e7dd94b7ed76b4159068d888d09db/kotlin-stdlib-2.4.21.jar:/Users/aglose/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.11.0/3d57dc678bd8d72a60e7adf0eca5c54e3f4f4b79/kotlinx-coroutines-core-jvm-1.11.0.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/816246475dd0231f1074532b79151c54/transformed/runtime/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/e06335f66e574ffa064fdb32b17801b2/transformed/ui/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/74f2a37b9913f0ed0bdd241d5f81dcb9/transformed/ui-graphics/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/99156d385126e05fec357b34f80f0634/transformed/ui-text/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/38988723839cee8d02b9b42b020246fb/transformed/ui-geometry/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/6c118fa7df30270053af31aa419b4ef8/transformed/ui-unit/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/74f5eaa66c963616d38d8a06e363f28e/transformed/ui-util/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/f3a57dff0ff2c3feab811aa7ff775dd7/transformed/foundation/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/d5e0593e8d814990cfc098c74387b674/transformed/foundation-layout/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/174e4e814a3ec87172723843418eb68d/transformed/animation/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/9c948f80d91296122f69930c5e5e5898/transformed/animation-core/jars/classes.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/27f2d23f6b517d31c10c7df9955d5c05/transformed/ui-test-manifest-1.13.0/jars/classes.jar
+--lint-rule-jars
+/Users/aglose/.gradle/caches/9.1.0/transforms/e06335f66e574ffa064fdb32b17801b2/transformed/ui/jars/lint.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/74f2a37b9913f0ed0bdd241d5f81dcb9/transformed/ui-graphics/jars/lint.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/99156d385126e05fec357b34f80f0634/transformed/ui-text/jars/lint.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/f3a57dff0ff2c3feab811aa7ff775dd7/transformed/foundation/jars/lint.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/174e4e814a3ec87172723843418eb68d/transformed/animation/jars/lint.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/9c948f80d91296122f69930c5e5e5898/transformed/animation-core/jars/lint.jar:/Users/aglose/.gradle/caches/9.1.0/transforms/27f2d23f6b517d31c10c7df9955d5c05/transformed/ui-test-manifest-1.13.0/jars/lint.jar
+--check
+UseOfNonLambdaOffsetOverload
+--xml
+expected.xml
+.

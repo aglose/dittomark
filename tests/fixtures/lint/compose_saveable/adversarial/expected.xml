@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val a = rememberSaveable(autoSaver&lt;Int>(), key = key) { 1 }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="38"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val b = rememberSaveable((autoSaver&lt;Int>())) { 1 }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="39"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val c = rememberSaveable(@Suppress(&quot;x&quot;) autoSaver&lt;Int>()) { 1 }"
+        errorLine2="                                            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="40"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val d = rememberSaveable(androidx.compose.runtime.saveable.autoSaver&lt;Int>()) { 1 }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="41"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val e = rememberSaveable(autoSaver&lt;Int>()) { mutableStateOf(1) }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="42"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val h = rememberSaveable(Saver&lt;Int, Int>(save = { it }, restore = { it })) { 1 }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="45"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val i = rememberSaveable(mapSaver&lt;Int>(save = { mapOf() }, restore = { 1 })) { 1 }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="46"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val j = rememberSaveable(object : Saver&lt;Int, Int> {"
+        errorLine2="                             ^">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="47"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberSaveableSaverParameter"
+        severity="Error"
+        message="Passing `Saver` instance to vararg `inputs`"
+        category="Correctness"
+        priority="3"
+        summary="`Saver` objects should be passed to the saver parameter, not the vararg `inputs` parameter"
+        explanation="The first parameter to `rememberSaveable` is a vararg parameter for inputs that when changed will cause the state to reset. Passing a `Saver` object to this parameter is an error, as the intention is to pass the `Saver` object to the saver parameter. Since the saver parameter is not the first parameter, it must be explicitly named."
+        errorLine1="    val k = rememberSaveable(autoSaver&lt;Int>(), init = { 1 })"
+        errorLine2="                             ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/adv/AdvSavers.kt"
+            line="51"
+            column="30"/>
+    </issue>
+
+</issues>

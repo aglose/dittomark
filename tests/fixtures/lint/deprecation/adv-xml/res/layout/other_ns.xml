@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://example.com/not-android" xmlns:b="http://schemas.android.com/apk/res/android"
+    b:layout_width="match_parent" b:layout_height="match_parent">
+    <TextView android:editable="true" android:capitalize="words" b:layout_width="wrap_content" b:layout_height="wrap_content" />
+</LinearLayout>

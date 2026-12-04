@@ -37,7 +37,7 @@
 //! subclass: lint reports a companion `CREATOR` without `@JvmField` there, lintel does not.
 //! Java sources are not parsed by lintel; this port is for Kotlin.
 
-use super::handler::{class_offset, entry_type, names, supertype_entries, user_type_names, written_name, Hierarchy};
+use super::handler::{class_offset, entry_type, names, supertype_entries, user_type_names, written_name, supertype_import, lexical, Lexical, Hierarchy};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -115,6 +115,17 @@ impl LintCheck for Check {
         // The fields named CREATOR, and nested classes of that name.
         let mut flags = 0;
         let mut any_field = false;
+        // A constructor's `val` / `var` parameter is a property with a field (measured).
+        if let Some(params) = f.tree.child(n, K::PrimaryConstructor).and_then(|c| f.tree.child(c, K::ValueParameterList)) {
+            for p in f.tree.children(params).filter(|&p| f.tree.k(p) == K::ValueParameter) {
+                if f.name(p) == Some(b"CREATOR") && (f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()) {
+                    let jvm = f.annotations(p).any(|a| annotation_is(f, a, JVM_FIELD));
+                    let at = f.name_node(p).map(|x| f.span(x).0).unwrap_or(f.span(p).0);
+                    out.fact(FIELD, p, at, b"", if jvm { b"jvm" } else { b"" }, b"", off as u64);
+                    any_field = true;
+                }
+            }
+        }
         for m in members(f, n) {
             match f.tree.k(m) {
                 K::Property if !interface && !(object && is_companion(f, n)) => any_field |= field(f, m, off, false, out),
@@ -149,19 +160,22 @@ impl LintCheck for Check {
         }
         let secondary = members(f, n).any(|m| f.tree.k(m) == K::SecondaryConstructor) && f.tree.child(n, K::PrimaryConstructor).is_none();
         for e in supertype_entries(f, n) {
-            if names(f, e, PARCELABLE) {
+            let Some(ty) = entry_type(f, e) else { continue };
+            let Some((written, first)) = written_name(f, ty) else { continue };
+            // A class nested in a class around it, or a local one, comes before the imports.
+            let lex = lexical(f, n, first);
+            let shadowed = !matches!(lex, Lexical::None);
+            if !shadowed && names(f, e, PARCELABLE) {
                 flags |= F_DIRECT;
                 continue;
             }
-            if names(f, e, PARCELABLE_SPAN) {
+            if !shadowed && names(f, e, PARCELABLE_SPAN) {
                 flags |= F_SPAN;
                 continue;
             }
-            let Some(ty) = entry_type(f, e) else { continue };
-            let Some((written, first)) = written_name(f, ty) else { continue };
-            let import = imported(f, first).unwrap_or(b"");
+            let import = supertype_import(f, lex, first);
             let may_be_class = f.tree.k(e) == K::SuperTypeCallEntry || (secondary && f.tree.k(e) == K::SuperTypeEntry);
-            out.fact(SUPER, n, f.span(e).0, written, import, if may_be_class { b"class" } else { b"" }, off as u64);
+            out.fact(SUPER, n, f.span(e).0, written, &import, if may_be_class { b"class" } else { b"" }, off as u64);
         }
 
         let mut local = literal;

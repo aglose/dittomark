@@ -23,8 +23,7 @@
 //!
 //! lint reports the same incident twice, as a warning while the target SDK is below 34 and as an
 //! error from 34 on (`targetSdkLessThan` / `targetSdkAtLeast`): exactly one survives. lintel
-//! notes the finding and decides its severity in `finish`, from the main project's target SDK
-//! (`security::main_target_sdk`).
+//! notes the finding and decides its severity in `finish`, from the module's target SDK.
 
 use crate::rules::prelude::*;
 
@@ -117,8 +116,8 @@ impl LintCheck for Check {
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         for fact in p.own(CALL) {
-            // lint decides `targetSdkAtLeast` with the main project's target SDK (the app's, when
-            // a library is analysed as its dependency); unknown is below every level.
+            // lint reads the main project's targetSdk (the app the module is built into), as the
+            // Gradle run on HomeSafe shows; unknown is below every level.
             let target = super::security::main_target_sdk(p, fact.file);
             let severity = if target.is_some_and(|t| t >= i64::from(API_34)) { None } else { Some(Severity::Warning) };
             out.report_with(&START_ACTIVITY_AND_COLLAPSE_DEPRECATED, fact, severity, MESSAGE);
@@ -141,14 +140,38 @@ fn is_tile_service_call(f: &KtFile, call: u32) -> bool {
     in_tile_service(f, call)
 }
 
-/// Whether a node is written inside a class that is a `TileService`.
+/// Whether an unqualified `startActivityAndCollapse(…)` (or one on `this`) calls a method of a
+/// `TileService` that encloses it. The first enclosing class decides: a `TileService` (by the
+/// file), or one that declares or may inherit a method of that name, which would be called
+/// instead; only a class without supertypes (an inner, local or anonymous class of the
+/// service) lets the call reach the class around it. An extension function on `TileService`
+/// calls its receiver's. A local function of that name, a lambda that may have a receiver of its
+/// own, or any lambda where the file declares such a function, is not decided either.
 fn in_tile_service(f: &KtFile, n: u32) -> bool {
-    let mut cur = f.tree.parent_of(n);
+    let tree = f.tree;
+    let declares_one = || (0..tree.len()).any(|d| tree.k(d) == K::Fun && f.name(d) == Some(&b"startActivityAndCollapse"[..]));
+    let mut cur = tree.parent_of(n);
     while let Some(a) = cur {
-        if matches!(f.tree.k(a), K::Class | K::ObjectDeclaration) && types::extends(f, a, &TILE_SERVICE, 0) {
-            return true;
+        match tree.k(a) {
+            K::Class | K::ObjectDeclaration => {
+                if types::extends(f, a, &TILE_SERVICE, 0) {
+                    return true;
+                }
+                if tree.child(a, K::SuperTypeList).is_some() || members(f, a).any(|m| tree.k(m) == K::Fun && f.name(m) == Some(&b"startActivityAndCollapse"[..])) {
+                    return false;
+                }
+            }
+            K::Block if tree.children(a).any(|c| tree.k(c) == K::Fun && f.name(c) == Some(&b"startActivityAndCollapse"[..])) => return false,
+            // An extension function: its receiver comes first.
+            K::Fun => {
+                if let Some(t) = receiver_type(f, a) {
+                    return types::type_ref_is(f, t, &TILE_SERVICE);
+                }
+            }
+            K::FunctionLiteral if declares_one() || types::lambda_may_hide(f, a, b"startActivityAndCollapse") => return false,
+            _ => {}
         }
-        cur = f.tree.parent_of(a);
+        cur = tree.parent_of(a);
     }
     false
 }
@@ -210,21 +233,124 @@ pub(super) mod types {
         type_name(f, type_ref).is_some_and(|n| names(f, n, ty))
     }
 
+    /// What a name written at some place means, as far as the file can tell.
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    pub enum Found {
+        /// This declaration of the file, for certain.
+        Decl(u32),
+        /// The file declares nothing by that name that the place can see.
+        Nothing,
+        /// The file declares one, but something the file does not show may come first: a member
+        /// of an implicit receiver (a lambda's, an extension function's, or one a class inherits
+        /// from a supertype), an explicitly imported declaration.
+        Unsure,
+    }
+
+    /// Functions whose lambda has no receiver (or, called without one, `this` itself): a name in
+    /// such a lambda resolves as it would outside it. The coroutine builders' receiver is a
+    /// `CoroutineScope`, which brings only `coroutineContext` and `isActive`.
+    const NO_RECEIVER: &[&[u8]] = &[
+        b"let", b"also", b"takeIf", b"takeUnless", b"use", b"forEach", b"forEachIndexed", b"map", b"mapIndexed", b"mapNotNull",
+        b"mapIndexedNotNull", b"flatMap", b"filter", b"filterNot", b"filterIndexed", b"any", b"all", b"none", b"count", b"first",
+        b"firstOrNull", b"last", b"lastOrNull", b"find", b"findLast", b"single", b"singleOrNull", b"onEach", b"sortedBy",
+        b"sortedByDescending", b"sortBy", b"sortByDescending", b"groupBy", b"associate", b"associateBy", b"associateWith", b"sumOf",
+        b"maxByOrNull", b"minByOrNull", b"maxOf", b"minOf", b"fold", b"reduce", b"partition", b"distinctBy", b"indexOfFirst",
+        b"indexOfLast", b"takeWhile", b"dropWhile", b"repeat", b"lazy", b"getOrElse", b"getOrPut", b"ifEmpty", b"ifBlank", b"removeAll",
+        b"removeIf", b"retainAll", b"synchronized", b"thread", b"post", b"postDelayed", b"runOnUiThread", b"remember",
+    ];
+    const SCOPE_BUILDERS: &[&[u8]] = &[b"launch", b"async", b"withContext", b"coroutineScope", b"supervisorScope", b"runBlocking"];
+
+    /// Whether a lambda may have a receiver whose members could hide `name`: anything but a lambda
+    /// passed to one of the functions above (not redeclared by the file), or to `run`, `apply` or
+    /// `runCatching` called without a receiver, or a listener's `setOn…Listener`/`addOn…Listener`.
+    pub fn lambda_may_hide(f: &KtFile, literal: u32, name: &[u8]) -> bool {
+        let tree = f.tree;
+        let Some(lambda) = tree.parent_of(literal).filter(|&l| tree.k(l) == K::Lambda) else { return true };
+        let mut a = lambda;
+        let call = loop {
+            let Some(p) = tree.parent_of(a) else { return true };
+            match tree.k(p) {
+                K::LambdaArgument | K::ValueArgument | K::ValueArgumentList | K::Labeled | K::Annotated => a = p,
+                K::Call => break p,
+                _ => return true,
+            }
+        };
+        let Some(callee) = callee_name(f, call) else { return true };
+        let qualified = tree.parent_of(call).is_some_and(|q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(call));
+        let known = match callee {
+            b"run" | b"apply" | b"runCatching" => !qualified,
+            c if SCOPE_BUILDERS.contains(&c) => name != b"coroutineContext" && name != b"isActive",
+            c if NO_RECEIVER.contains(&c) => true,
+            c => c.len() > 13 && (c.starts_with(b"setOn") || c.starts_with(b"addOn")) && c.ends_with(b"Listener"),
+        };
+        !known || (0..tree.len()).any(|n| tree.k(n) == K::Fun && f.name(n) == Some(callee))
+    }
+
+    /// Whether a class or object brings members into scope that the file may not show: those it
+    /// inherits from a supertype.
+    fn inherits(f: &KtFile, class: u32) -> bool {
+        f.tree.child(class, K::SuperTypeList).is_some()
+    }
+
+    /// A class's companion object, if it declares one.
+    fn companion(f: &KtFile, class: u32) -> Option<u32> {
+        members(f, class).find(|&m| f.tree.k(m) == K::ObjectDeclaration && is_companion(f, m))
+    }
+
     /// Where the file declares the simple name used at `at`: the nearest local variable declared
     /// before it, parameter, property of an enclosing class, or top-level property. `None` when
-    /// the file does not declare it (an inherited member, another file's declaration, `it`).
-    /// The node is a `Property`, a `ValueParameter` or a `DestructuringEntry`.
+    /// the file does not declare it (an inherited member, another file's declaration, `it`), or
+    /// when lintel cannot be sure the declaration it finds is the one the compiler picks (see
+    /// `resolve_name_in`). The node is a `Property`, a `ValueParameter` or a `DestructuringEntry`.
     pub fn resolve_name(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
+        match resolve_name_in(f, at, name) {
+            Found::Decl(d) => Some(d),
+            _ => None,
+        }
+    }
+
+    /// `resolve_name`, telling "not declared in this file" from "not sure". The compiler looks at
+    /// every enclosing local scope first (blocks, parameters, `for` and `when` variables, lambda
+    /// parameters: "locals win"), then the members of the implicit receivers from the innermost
+    /// out (a lambda's receiver, an extension function's, each enclosing class with what it
+    /// inherits and its companion), then the explicit imports and the top level. The file does
+    /// not show what a lambda's receiver, an extension's receiver or a supertype declares, so a
+    /// member or top-level declaration found past one of those is `Unsure`.
+    pub fn resolve_name_in(f: &KtFile, at: u32, name: &[u8]) -> Found {
+        resolve_name_scoped(f, at, name).0
+    }
+
+    /// `resolve_name_in`, and whether an implicit receiver whose members the file does not show
+    /// (a lambda's, an extension's, a supertype's) lies between `at` and the file, so a name not
+    /// found in the file may still be such a member rather than an import.
+    pub fn resolve_name_scoped(f: &KtFile, at: u32, name: &[u8]) -> (Found, bool) {
         let tree = f.tree;
         let named = |d: u32| f.name(d) == Some(name);
+        let entry = |c: u32| tree.children(c).find(|&e| tree.k(e) == K::DestructuringEntry && named(e));
         let mut child = at;
         let mut cur = tree.parent_of(at);
         // A primary constructor's plain parameters are not visible in member functions.
         let mut in_member = false;
+        // An implicit receiver whose members the file does not show lies between `at` and the
+        // scope being looked at.
+        let mut hidden = false;
+        let mut scope_hidden = false;
+        // The first member or top-level declaration found: locals further out still win.
+        let mut member: Option<u32> = None;
+        // A local found further out than a member found first: which one wins is not certain.
+        let local = |d: u32, member: Option<u32>| if member.is_some() { Found::Unsure } else { Found::Decl(d) };
         while let Some(a) = cur {
             match tree.k(a) {
                 K::Block | K::File => {
                     let top = tree.k(a) == K::File;
+                    if top {
+                        scope_hidden = hidden;
+                    }
+                    if top && member.is_none() {
+                        if imports(f).any(|i| !i.star && i.local_name() == name) {
+                            hidden = true;
+                        }
+                    }
                     let mut found = None;
                     for c in tree.children(a) {
                         if c >= child && !top {
@@ -233,38 +359,87 @@ pub(super) mod types {
                         match tree.k(c) {
                             K::Property if named(c) => found = Some(c),
                             K::DestructuringDeclaration => {
-                                if let Some(e) = tree.children(c).find(|&e| tree.k(e) == K::DestructuringEntry && named(e)) {
+                                if let Some(e) = entry(c) {
                                     found = Some(e);
                                 }
                             }
                             _ => {}
                         }
                     }
-                    if found.is_some() {
-                        return found;
+                    if let Some(d) = found {
+                        if top {
+                            if member.is_none() {
+                                member = Some(d);
+                                if hidden {
+                                    return (Found::Unsure, true);
+                                }
+                            }
+                        } else {
+                            return (local(d, member), hidden);
+                        }
                     }
                 }
                 K::Fun | K::FunctionLiteral | K::SecondaryConstructor | K::PropertyAccessor | K::Catch => {
-                    if let Some(p) = value_params(f, a).find(|&p| named(p)) {
-                        return Some(p);
+                    for p in value_params(f, a) {
+                        if named(p) {
+                            return (local(p, member), hidden);
+                        }
+                        // A lambda's destructured parameter `{ (a, b) -> … }`.
+                        if let Some(e) = tree.child(p, K::DestructuringDeclaration).and_then(entry) {
+                            return (local(e, member), hidden);
+                        }
                     }
-                    if tree.k(a) != K::FunctionLiteral && tree.k(a) != K::Catch {
-                        in_member = true;
+                    match tree.k(a) {
+                        K::FunctionLiteral => hidden |= lambda_may_hide(f, a, name),
+                        K::Catch => {}
+                        _ => {
+                            in_member = true;
+                            if tree.k(a) == K::Fun && receiver_type(f, a).is_some() {
+                                hidden = true;
+                            }
+                        }
                     }
                 }
                 K::For => {
-                    if let Some(p) = tree.children(a).find(|&c| tree.k(c) == K::ValueParameter && named(c)) {
-                        return Some(p);
+                    for p in tree.children(a).filter(|&c| tree.k(c) == K::ValueParameter) {
+                        if named(p) {
+                            return (local(p, member), hidden);
+                        }
+                        if let Some(e) = tree.child(p, K::DestructuringDeclaration).and_then(entry) {
+                            return (local(e, member), hidden);
+                        }
+                    }
+                }
+                // `when (val x = …)`: visible in the entries.
+                K::When => {
+                    if let Some(s) = tree.child(a, K::Property).filter(|&s| named(s) && s != child) {
+                        return (local(s, member), hidden);
                     }
                 }
                 K::Class | K::ObjectDeclaration => {
-                    if let Some(m) = members(f, a).find(|&m| tree.k(m) == K::Property && named(m)) {
-                        return Some(m);
-                    }
-                    if let Some(ctor) = tree.child(a, K::PrimaryConstructor) {
-                        if let Some(p) = value_params(f, ctor).find(|&p| named(p)) {
-                            if !in_member || f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some() {
-                                return Some(p);
+                    if member.is_none() {
+                        let own = members(f, a).find(|&m| tree.k(m) == K::Property && named(m));
+                        let ctor = tree.child(a, K::PrimaryConstructor).and_then(|ctor| {
+                            value_params(f, ctor).find(|&p| named(p) && (!in_member || f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()))
+                        });
+                        if let Some(d) = ctor.or(own) {
+                            if hidden {
+                                return (Found::Unsure, true);
+                            }
+                            member = Some(d);
+                        } else {
+                            if inherits(f, a) {
+                                hidden = true;
+                            }
+                            if let Some(c) = companion(f, a).filter(|&c| c != child) {
+                                if let Some(d) = members(f, c).find(|&m| tree.k(m) == K::Property && named(m)) {
+                                    if hidden {
+                                        return (Found::Unsure, true);
+                                    }
+                                    member = Some(d);
+                                } else if inherits(f, c) {
+                                    hidden = true;
+                                }
                             }
                         }
                     }
@@ -275,29 +450,105 @@ pub(super) mod types {
             child = a;
             cur = tree.parent_of(a);
         }
-        None
+        let found = match member {
+            Some(d) => Found::Decl(d),
+            None => Found::Nothing,
+        };
+        (found, scope_hidden)
     }
 
-    /// The function of this file that an unqualified call at `at` names: a member of an enclosing
-    /// class or a top-level function. `None` if the file has none, or more than one, by that name.
-    pub fn resolve_fun(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
+    /// Where `this.name` leads at `at`: a property of the class `this` is, if the file shows
+    /// that class and declares it there. `None` when `this` may be a lambda's or an extension's
+    /// receiver, is labelled, or the property may be inherited.
+    pub fn resolve_this_member(f: &KtFile, this: u32, name: &[u8]) -> Option<u32> {
         let tree = f.tree;
-        let mut cur = tree.parent_of(at);
+        if tree.child(this, K::LabelQualifier).is_some() {
+            return None;
+        }
+        let mut cur = tree.parent_of(this);
         while let Some(a) = cur {
-            let scope = match tree.k(a) {
-                K::Class | K::ObjectDeclaration => tree.child(a, K::ClassBody),
-                K::File => Some(a),
-                _ => None,
-            };
-            if let Some(s) = scope {
-                let mut found = tree.children(s).filter(|&c| tree.k(c) == K::Fun && f.name(c) == Some(name));
-                if let Some(first) = found.next() {
-                    return if found.next().is_none() { Some(first) } else { None };
+            match tree.k(a) {
+                K::FunctionLiteral => return None,
+                K::Fun if receiver_type(f, a).is_some() => return None,
+                K::Class | K::ObjectDeclaration => {
+                    if let Some(p) = members(f, a).find(|&m| tree.k(m) == K::Property && f.name(m) == Some(name)) {
+                        return Some(p);
+                    }
+                    let ctor = tree.child(a, K::PrimaryConstructor)?;
+                    return value_params(f, ctor).find(|&p| f.name(p) == Some(name) && (f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()));
                 }
+                _ => {}
             }
             cur = tree.parent_of(a);
         }
         None
+    }
+
+    /// The function of this file that an unqualified call at `at` names: a member of an enclosing
+    /// class or a top-level function. `None` if the file has none, or more than one, by that name,
+    /// or lintel cannot be sure it is the one called (see `resolve_fun_in`).
+    pub fn resolve_fun(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
+        match resolve_fun_in(f, at, name) {
+            Found::Decl(d) => Some(d),
+            _ => None,
+        }
+    }
+
+    /// `resolve_fun`, telling "the file declares no such function" (`Nothing`: a library's or an
+    /// inherited one) from "not sure" (`Unsure`): a local function by that name, an overload, or a
+    /// member or top-level function past an implicit receiver the file does not show (see
+    /// `resolve_name_in`).
+    pub fn resolve_fun_in(f: &KtFile, at: u32, name: &[u8]) -> Found {
+        let tree = f.tree;
+        let mut cur = tree.parent_of(at);
+        let mut hidden = false;
+        while let Some(a) = cur {
+            let scope = match tree.k(a) {
+                K::Class | K::ObjectDeclaration => tree.child(a, K::ClassBody),
+                K::File => Some(a),
+                K::Block => {
+                    // A local function.
+                    if tree.children(a).any(|c| tree.k(c) == K::Fun && f.name(c) == Some(name)) {
+                        return Found::Unsure;
+                    }
+                    None
+                }
+                K::FunctionLiteral => {
+                    hidden |= lambda_may_hide(f, a, name);
+                    None
+                }
+                K::Fun if receiver_type(f, a).is_some() => {
+                    hidden = true;
+                    None
+                }
+                _ => None,
+            };
+            if let Some(s) = scope {
+                if tree.k(a) == K::File && imports(f).any(|i| !i.star && i.local_name() == name) {
+                    hidden = true;
+                }
+                let mut found = tree.children(s).filter(|&c| tree.k(c) == K::Fun && f.name(c) == Some(name));
+                if let Some(first) = found.next() {
+                    return if hidden || found.next().is_some() { Found::Unsure } else { Found::Decl(first) };
+                }
+                if tree.k(a) != K::File {
+                    if inherits(f, a) {
+                        hidden = true;
+                    }
+                    if let Some(c) = companion(f, a) {
+                        let mut found = members(f, c).filter(|&m| tree.k(m) == K::Fun && f.name(m) == Some(name));
+                        if let Some(first) = found.next() {
+                            return if hidden || found.next().is_some() { Found::Unsure } else { Found::Decl(first) };
+                        }
+                        if inherits(f, c) {
+                            hidden = true;
+                        }
+                    }
+                }
+            }
+            cur = tree.parent_of(a);
+        }
+        Found::Nothing
     }
 
     /// Whether the file itself shows that an expression is of the class.
@@ -329,9 +580,10 @@ pub(super) mod types {
                         return true;
                     }
                 }
-                match resolve_fun(f, e, callee) {
-                    Some(fun) => fun_returns(f, fun, ty, depth),
-                    None => returned_by(f, e, callee, ty),
+                match resolve_fun_in(f, e, callee) {
+                    Found::Decl(fun) => fun_returns(f, fun, ty, depth),
+                    Found::Nothing => returned_by(f, e, callee, ty),
+                    Found::Unsure => false,
                 }
             }
             K::DotQualified | K::SafeQualified => {
@@ -360,7 +612,8 @@ pub(super) mod types {
                             || ((callee == b"apply" || callee == b"also") && tree.child(sel, K::LambdaArgument).is_some() && value_args(f, sel).next().is_none());
                         keeps_receiver && has_type(f, recv, ty, depth + 1)
                     }
-                    K::NameRef if tree.k(recv) == K::This => name_has_type(f, sel, ty, depth),
+                    // `this.x`: a member, never a local.
+                    K::NameRef if tree.k(recv) == K::This => resolve_this_member(f, recv, f.text(sel)).is_some_and(|d| decl_has_type(f, d, ty, depth)),
                     _ => false,
                 }
             }

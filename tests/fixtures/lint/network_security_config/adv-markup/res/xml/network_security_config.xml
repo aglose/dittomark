@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config xmlns:x="urn:x" xmlns:android="http://schemas.android.com/apk/res/android">
+    <base-config cleartextTrafficPermitted="true" x:cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates android:src="user" />
+            <certificates src="user" x:src="system" />
+            <x:certificates src="user" />
+        </trust-anchors>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+        <x:trust-anchors>
+            <certificates src="user" />
+        </x:trust-anchors>
+        <pin-set>
+            <pin digest="SHA-256">AAAA<![CDATA[BBBB]]>CCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</pin>
+        </pin-set>
+    </base-config>
+    <domain-config cleartextTrafficPermited="false">
+        <domain includeSubdomains="true">Example.COM</domain>
+        <domain includesubdomains="true">a<![CDATA[b]]>c.com</domain>
+        <domain includeSubdomains="true">a<!-- x -->bc.com</domain>
+        <domain>a<?pi x?>bc.com</domain>
+        <domain includeSubdomains="false"><!-- only a comment --></domain>
+        <x:domain>q.com</x:domain>
+        <pin-set expiration="2099-01-01">
+            <pin digest="sha-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=<!-- c -->AAAA</pin>
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y<![CDATA[=]]></pin>
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y&#61;</pin>
+            <pin digest="SHA-256"><![CDATA[7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=]]></pin>
+            <pin digest="SHA-256">  <![CDATA[7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=]]></pin>
+            <pin digest="SHA-256"><?pi x?>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin digest="SHA-256"><b/>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=</pin>
+            <pin digest="SHA-256">7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=<b/></pin>
+            <pin digest="SHA-256"></pin>
+            <pin Digest="SHA-256">AAAA</pin>
+            <pin x:digest="SHA-256">AAAA</pin>
+            <pin digest="SHA-1" digets="x">AAAA</pin>
+            <x:pin digest="SHA-256">AAAA</x:pin>
+        </pin-set>
+        <domain-config>
+            <domain>example.com</domain>
+            <domain-config>
+                <domain>deep.com</domain>
+                <trust-anchors><certificates src="@raw/x"/><certificates src="@null"/><certificates src=""/><certificates/><cert src="x"/><certificate src="y"/></trust-anchors>
+            </domain-config>
+        </domain-config>
+        <pin-set expiration=" 2099-01-01"><pin>AAAA</pin><pin>AAAA</pin></pin-set>
+        <x:pin-set/>
+        <base-config/>
+        <pinset/>
+    </domain-config>
+    <domain-config>
+        <domain>ABC.com</domain>
+    </domain-config>
+    <x:base-config/>
+    <base-confg/>
+    <domain-confi/>
+    <x:debug-overrides/>
+    <foo/>
+    <debug-overrides cleartextTrafficPermitted="true">
+        <trust-anchors><certificates src="user"/></trust-anchors>
+        <domain>z.com</domain>
+    </debug-overrides>
+</network-security-config>

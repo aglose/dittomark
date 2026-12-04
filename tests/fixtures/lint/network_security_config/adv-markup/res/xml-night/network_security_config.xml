@@ -1,0 +1,4 @@
+<network-security-config>
+    <debug-overrides><trust-anchors><certificates src="bad"/></trust-anchors></debug-overrides>
+    <domain-config><domain>a.com</domain><domain>A.com</domain></domain-config>
+</network-security-config>

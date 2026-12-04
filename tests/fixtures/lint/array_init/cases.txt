@@ -1,1 +1,2 @@
 # expected.xml: lint 9.6 with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar.
+adv: adversarial cases of the attack (declarations of the callee's name in blocks, classes, companions and the package; constant folding of compareTo on floats, mod/floorDiv, Char arithmetic, signed integer literals, casts; annotated lambdas).

@@ -220,6 +220,7 @@ fn definitely_not_null(f: &KtFile, e: u32) -> bool {
     match tree.k(e) {
         K::StringTemplate | K::IntConst | K::FloatConst | K::BoolConst | K::CharConst => true,
         K::Postfix => f.op_kind(e) == T::ExclExcl,
+        K::This => this_not_null(f, e),
         K::Binary => {
             // `"a" + x` is a `String`.
             f.op_kind(e) == T::Plus && tree.first_child(e).is_some_and(|l| tree.k(deparenthesize(f, l)) == K::StringTemplate)
@@ -231,12 +232,12 @@ fn definitely_not_null(f: &KtFile, e: u32) -> bool {
             // A function of this file declared to return a non-null type.
             let Some(name) = callee_name(f, e) else { return false };
             let Some(fun) = types::resolve_fun(f, e, name) else { return false };
-            return_type(f, fun).is_some_and(|t| !tree.descendants(t).any(|d| tree.k(d) == K::NullableType) && tree.child(t, K::UserType).is_some())
+            return_type(f, fun).is_some_and(|t| non_null_type(f, t))
         }
         K::NameRef => {
             let Some(decl) = types::resolve_name(f, e, f.text(e)) else { return false };
             match declared_type(f, decl) {
-                Some(t) => !tree.descendants(t).any(|d| tree.k(d) == K::NullableType) && tree.child(t, K::UserType).is_some(),
+                Some(t) => non_null_type(f, t),
                 None => {
                     // `val s = "…"`: a local or property initialised with a literal.
                     tree.k(decl) == K::Property
@@ -247,6 +248,73 @@ fn definitely_not_null(f: &KtFile, e: u32) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether `this` is the instance of an enclosing class or the receiver of an enclosing extension
+/// function with a type that is not null (the file must show which: a lambda that may have a
+/// receiver of its own, or a label, is not decided).
+fn this_not_null(f: &KtFile, this: u32) -> bool {
+    let tree = f.tree;
+    if tree.child(this, K::LabelQualifier).is_some() {
+        return false;
+    }
+    let mut cur = tree.parent_of(this);
+    while let Some(a) = cur {
+        match tree.k(a) {
+            K::FunctionLiteral if types::lambda_may_hide(f, a, b"this") => return false,
+            K::Fun => {
+                if let Some(r) = receiver_type(f, a) {
+                    return non_null_type(f, r);
+                }
+            }
+            K::Property | K::PropertyAccessor if tree.k(a) == K::PropertyAccessor || !is_local(f, a) => {
+                let prop = if tree.k(a) == K::PropertyAccessor { tree.parent_of(a).unwrap_or(a) } else { a };
+                if receiver_type(f, prop).is_some() {
+                    return false;
+                }
+            }
+            K::Class | K::ObjectDeclaration => return true,
+            _ => {}
+        }
+        cur = tree.parent_of(a);
+    }
+    false
+}
+
+/// Whether a declared type is one the file shows to be not null: no `?`, and a class whose name
+/// cannot stand for a nullable type. A type parameter (`T : String?`) may be nullable, and so may
+/// a type alias (`typealias Url = String?`), here or in another file of the package: only the
+/// standard library's `String`, `CharSequence`, `Int` and `Long`, a class of this file, and a
+/// class imported by name from the platform, `java` or `androidx` are taken.
+fn non_null_type(f: &KtFile, t: u32) -> bool {
+    let tree = f.tree;
+    if tree.descendants(t).any(|d| tree.k(d) == K::NullableType) || tree.child(t, K::UserType).is_none() {
+        return false;
+    }
+    let Some(name) = super::view_constructor::written_type_name(f, t) else { return false };
+    if name.contains(&b'.') {
+        return name.starts_with(b"android.") || name.starts_with(b"java.") || name.starts_with(b"androidx.") || name.starts_with(b"kotlin.");
+    }
+    // A type parameter of an enclosing declaration.
+    let mut cur = tree.parent_of(t);
+    while let Some(a) = cur {
+        if let Some(list) = tree.child(a, K::TypeParameterList) {
+            if tree.children(list).any(|p| f.name(p) == Some(name)) {
+                return false;
+            }
+        }
+        cur = tree.parent_of(a);
+    }
+    if (0..tree.len()).any(|n| tree.k(n) == K::TypeAlias && f.name(n) == Some(name)) {
+        return false;
+    }
+    if ["kotlin.String", "kotlin.CharSequence", "kotlin.Int", "kotlin.Long"].iter().any(|fq| refers_to_type(f, name, fq)) {
+        return true;
+    }
+    if let Some(imp) = imported(f, name) {
+        return imp.starts_with(b"android.") || imp.starts_with(b"java.") || imp.starts_with(b"androidx.");
+    }
+    (0..tree.len()).any(|n| matches!(tree.k(n), K::Class | K::ObjectDeclaration) && f.name(n) == Some(name))
 }
 
 /// `definesConflictingSymbol`: an import of the same name from elsewhere, or a non-local function
@@ -394,8 +462,12 @@ fn check_edit(f: &KtFile, start: u32, out: &mut Sink) {
         }
     }
     let variable = tree.parent_of(top).filter(|&p| tree.k(p) == K::Property && is_local(f, p) && initializer(f, p) == Some(top));
-    // `getParentOfType<UBlockExpression>(true)`.
-    let Some(block) = tree.ancestor(start, &[K::Block]) else { return };
+    // `getParentOfType<UBlockExpression>(true)`: UAST gives a function with an expression body a
+    // block of its own (`{ return … }`).
+    let Some(block) = tree.ancestor(start, &[K::Block, K::Fun, K::PropertyAccessor]) else { return };
+    if tree.k(block) != K::Block && body_block(f, block).is_some() {
+        return;
+    }
     // `getParentOfType<UParenthesizedExpression>() != null`: anywhere up.
     if tree.ancestor(start, &[K::Parenthesized]).is_some() {
         return;

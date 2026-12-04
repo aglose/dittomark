@@ -28,6 +28,10 @@
 //! - `@RequiresApi` / `@TargetApi` around the comparison (or on the file) raise the level as in
 //!   lint; `@SdkSuppress`, `@RequiresExtension` and Robolectric's `@Config` are not read (the
 //!   finding is not reported).
+//! - a plain `SDK_INT` that the file declares (a local, parameter, member, `for` or lambda
+//!   variable) is not the field, as in Kotlin; past a receiver the file does not show (a
+//!   lambda's, an extension's, a supertype's) the finding is dropped if the project declares
+//!   something named `SDK_INT`.
 //! - a level written as a constant lint evaluates (`MY_LEVEL`): only a `const val`/`val` of this
 //!   file with an integer literal; `SDK_INT_FULL`, minor versions and codes newer than API 35 are
 //!   not decided.
@@ -95,6 +99,11 @@ impl LintCheck for Check {
         }
         let Some(binary) = b else { return };
         let mut cx = Cx { f, names: Vec::new() };
+        // A plain `SDK_INT` that is the file's own (lint resolves it to no field).
+        let plain = !tree.parent_of(n).is_some_and(|q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(n));
+        if plain && cx.unqualified_sdk_int(n) != Ok(true) {
+            return;
+        }
         let Ok(Some(constraint)) = cx.conditional(binary) else { return };
         let Ok(outer) = cx.within(binary) else { return };
         let Ok(target) = target_annotation(&mut cx, binary) else { return };
@@ -517,6 +526,24 @@ impl<'f, 'a> Cx<'f, 'a> {
         super::tile_service_activity::types::resolve_name(self.f, at, name)
     }
 
+    /// Whether a plain `SDK_INT` is the `Build.VERSION` field rather than something of the file
+    /// by that name (a local, a parameter, a member, a lambda's or a `for`'s variable), which
+    /// Kotlin prefers to the import. `Ok(false)` for one of the file's; `Err` when that is not
+    /// certain. Past a receiver the file does not show (a lambda's, an extension's, a
+    /// supertype's), the finding is dropped if the project declares something named `SDK_INT`.
+    fn unqualified_sdk_int(&mut self, e: u32) -> Result<bool, ()> {
+        match super::tile_service_activity::types::resolve_name_scoped(self.f, e, b"SDK_INT") {
+            (super::tile_service_activity::types::Found::Decl(_), _) => Ok(false),
+            (super::tile_service_activity::types::Found::Unsure, _) => Err(()),
+            (super::tile_service_activity::types::Found::Nothing, hidden) => {
+                if hidden {
+                    self.note(b'p', b"SDK_INT");
+                }
+                Ok(true)
+            }
+        }
+    }
+
     fn sdk_lookup(&mut self, e: u32, depth: u32) -> Result<Sdk, ()> {
         let f = self.f;
         let tree = f.tree;
@@ -531,7 +558,11 @@ impl<'f, 'a> Cx<'f, 'a> {
             K::NameRef => {
                 let t = f.text(e);
                 if t == b"SDK_INT" {
-                    return Ok(Sdk::Yes);
+                    match self.unqualified_sdk_int(e) {
+                        Ok(true) => return Ok(Sdk::Yes),
+                        Ok(false) => {}
+                        Err(()) => return Err(()),
+                    }
                 }
                 if t == b"SDK_INT_FULL" {
                     return Err(());

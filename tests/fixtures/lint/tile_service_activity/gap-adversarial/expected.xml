@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="        startActivityAndCollapse(member)"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="34"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="        run { startActivityAndCollapse(launch) }"
+        errorLine2="                                       ~~~~~~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="40"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="        startActivityAndCollapse(shared)"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="64"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="        startActivityAndCollapse(makeTop())"
+        errorLine2="                                 ~~~~~~~~~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="65"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="            startActivityAndCollapse(i)"
+        errorLine2="                                     ~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="77"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="                startActivityAndCollapse(i)"
+        errorLine2="                                         ~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="84"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="StartActivityAndCollapseDeprecated"
+        severity="Error"
+        message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead."
+        category="Correctness"
+        priority="6"
+        summary="TileService.startActivityAndCollapse(Intent) is deprecated"
+        explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent."
+        errorLine1="    startActivityAndCollapse(i)"
+        errorLine2="                             ~">
+        <location
+            file="src/com/example/Adversarial.kt"
+            line="110"
+            column="30"/>
+    </issue>
+
+</issues>

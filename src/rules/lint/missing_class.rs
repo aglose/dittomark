@@ -12,14 +12,19 @@
 //! lintel sees the project's Kotlin classes but not the libraries, so it reports a name only when
 //! no library can declare it: the name is not one of the project's classes visible from the file's
 //! module (the module itself and the modules it depends on, directly or not; test sources not
-//! counted), and its package is a package in which the project's own Kotlin code declares classes
+//! counted; a project path that names no module directory is placed by its last part, see
+//! `module_closure`; where the build scripts may still hide a dependency, such as a Groovy
+//! script, any module's), and its package is
+//! a package in which the project's own Kotlin code declares classes
 //! (a library does not put classes into the app's packages). A typo in a library class name, or a
 //! name in a package the project does not use, is therefore not reported. lintel does not read
 //! Java: a class in a package (or nested under one) where the project has Java sources is not
 //! reported, since Java code may declare it (`Project::java_may_declare`). A relative name
 //! (`.Main`) needs the manifest's `package` attribute; with a Gradle namespace instead, lintel does
 //! not know the package and does not report it. Names with manifest placeholders (`${…}`) are
-//! skipped (lint resolves them from the build).
+//! skipped (lint resolves them from the build). Besides the classes, lintel counts each Kotlin
+//! file's facade class (`UtilsKt`, or its `@file:JvmName`) and takes `Outer$Companion` to be
+//! there when `Outer` is the project's.
 
 use crate::rules::prelude::*;
 
@@ -53,12 +58,57 @@ pub static UNPORTED: &[(&str, &str)] = &[
 /// it, `b` the name looked up (`$` as `.`), `c` what the file is ("manifest", "layout file", …).
 const REF: u16 = 1;
 
+/// A Kotlin file's facade class (its top-level functions and properties): `a` the fully
+/// qualified name, `FileKt` or the `@file:JvmName` one.
+const FACADE: u16 = 2;
+
 #[derive(Default)]
 pub struct Check;
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
+    }
+
+    fn kinds(&self) -> &'static [K] {
+        &[K::File]
+    }
+
+    /// A file with top-level functions or properties compiles to a facade class that
+    /// `findClass` finds (`UtilsKt`, or the name `@file:JvmName` gives it).
+    fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        let tree = f.tree;
+        if f.script || !tree.children(n).any(|c| matches!(tree.k(c), K::Fun | K::Property)) {
+            return;
+        }
+        let jvm_name = tree.child(n, K::FileAnnotationList).and_then(|l| {
+            tree.children(l).filter(|&a| tree.k(a) == K::AnnotationEntry).find_map(|a| {
+                let ty = tree.child(a, K::TypeReference)?;
+                if !matches!(f.text(ty), b"JvmName" | b"kotlin.jvm.JvmName") {
+                    return None;
+                }
+                let arg = tree.descendants(a).find(|&d| tree.k(d) == K::LiteralStringEntry)?;
+                Some(f.text(arg))
+            })
+        });
+        let mut fq = super::super::android::package_name(f).to_vec();
+        if !fq.is_empty() {
+            fq.push(b'.');
+        }
+        match jvm_name {
+            Some(name) => fq.extend_from_slice(name),
+            None => {
+                let file = f.path.rsplit('/').next().unwrap_or(f.path);
+                let stem = file.strip_suffix(".kt").unwrap_or(file);
+                let mut chars = stem.chars();
+                if let Some(c) = chars.next() {
+                    fq.extend(c.to_uppercase().to_string().bytes());
+                }
+                fq.extend_from_slice(chars.as_str().as_bytes());
+                fq.extend_from_slice(b"Kt");
+            }
+        }
+        out.fact(FACADE, n, 0, &fq, b"", b"", 0);
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
@@ -181,11 +231,26 @@ impl LintCheck for Check {
             let m = (p.module(c.file) as usize).min(n - 1);
             by_module[m].insert(fq);
         }
+        for c in p.own(FACADE) {
+            if gradle && p.in_test_sources(c.file) {
+                continue;
+            }
+            let m = (p.module(c.file) as usize).min(n - 1);
+            by_module[m].insert(p.s(c.a));
+        }
         for r in refs {
             let lookup = p.s(r.b);
+            // `Outer$Companion`: an unnamed companion object, which the project's classes do not
+            // list; taken to be there when the outer class is the project's.
+            if let Some(outer) = lookup.strip_suffix(b".Companion") {
+                if by_module.iter().any(|classes| classes.contains(outer)) {
+                    continue;
+                }
+            }
             let module = (p.module(r.file) as usize).min(n - 1);
-            let visible = visible_modules(p, module, n);
-            if visible.iter().enumerate().any(|(m, &v)| v && by_module[m].contains(lookup)) {
+            let (visible, unsure) = if gradle { visible_modules(p, module, n) } else { (vec![true; n], false) };
+            // Where the build may hide a dependency, a class of any module may be the one found.
+            if by_module.iter().enumerate().any(|(m, classes)| (unsure || visible[m]) && classes.contains(lookup)) {
                 continue;
             }
             // Under a package of the project's own: no library declares it.
@@ -266,18 +331,61 @@ fn package_of(fq: &[u8]) -> &[u8] {
 }
 
 /// The modules whose classes a module's lint run finds: itself and its dependencies, directly or
-/// not.
-fn visible_modules(p: &Project, module: usize, n: usize) -> Vec<bool> {
+/// not; and whether that set may be incomplete (see `module_closure`).
+fn visible_modules(p: &Project, module: usize, n: usize) -> (Vec<bool>, bool) {
+    let (mut seen, unsure) = module_closure(p, module);
+    seen.resize(n.max(seen.len()), false);
+    (seen, unsure)
+}
+
+/// A module and the modules it depends on, directly or not, as far as the build scripts lintel
+/// reads say; and whether the scripts may hide some (`true`): a module of the set has no
+/// `build.gradle.kts` (a Groovy script lintel does not read), or depends on a project path that
+/// lintel cannot place. A path that names no module directory (`settings.gradle.kts` can move a
+/// project with `projectDir`, and a type-safe accessor's name need not be the directory's) is
+/// taken to be the one module whose directory's last part is the path's last part (compared
+/// without case, `-` and `_`), if there is exactly one.
+pub(super) fn module_closure(p: &Project, root: usize) -> (Vec<bool>, bool) {
+    let n = p.module_info.len().max(p.modules.len());
+    // Dependencies `Project::read_gradle_model` could not place, per module.
+    let mut extra: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut unplaced = vec![false; n];
+    let norm = |s: &str| -> String { s.chars().filter(|&c| c != '-' && c != '_').flat_map(|c| c.to_lowercase()).collect() };
+    for f in p.core(core::GRADLE_DEPENDENCY) {
+        let m = p.module(f.file) as usize;
+        if m >= n {
+            continue;
+        }
+        let dir = p.str(f.b).trim_start_matches(':').replace(':', "/");
+        if p.modules.binary_search_by(|x| x.as_str().cmp(dir.as_str())).is_ok() {
+            continue;
+        }
+        let last = norm(dir.rsplit('/').next().unwrap_or(""));
+        let mut candidates = p.modules.iter().enumerate().filter(|(_, d)| !d.is_empty() && norm(d.rsplit('/').next().unwrap_or("")) == last);
+        match (candidates.next(), candidates.next()) {
+            (Some((c, _)), None) => extra[m].push(c),
+            _ => unplaced[m] = true,
+        }
+    }
     let mut seen = vec![false; n];
-    let mut stack = vec![module];
+    let mut unsure = false;
+    let mut stack = vec![root];
     while let Some(m) = stack.pop() {
-        if m >= n || seen[m] {
+        if m >= seen.len() || seen[m] {
             continue;
         }
         seen[m] = true;
         if let Some(info) = p.module_info.get(m) {
             stack.extend(info.dependencies.iter().map(|&d| d as usize));
         }
+        stack.extend(extra[m].iter().copied());
+        unsure |= unplaced[m];
+        if let Some(dir) = p.modules.get(m) {
+            let script = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+            if p.files.binary_search_by(|f| f.rel.as_str().cmp(script.as_str())).is_err() {
+                unsure = true;
+            }
+        }
     }
-    seen
+    (seen, unsure)
 }

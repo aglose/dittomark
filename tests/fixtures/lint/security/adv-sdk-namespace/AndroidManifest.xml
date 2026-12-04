@@ -1,0 +1,12 @@
+<manifest xmlns:a="http://schemas.android.com/apk/res/android" package="p">
+    <uses-sdk a:minSdkVersion="21" a:targetSdkVersion="33"/>
+    <uses-permission a:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <application>
+        <service a:name=".S">
+            <intent-filter><action a:name="x.Y"/></intent-filter>
+        </service>
+        <receiver a:name=".R">
+            <intent-filter><action a:name="x.Y"/></intent-filter>
+        </receiver>
+    </application>
+</manifest>

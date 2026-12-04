@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="GrantAllUris"
+        severity="Warning"
+        message="Content provider shares everything; this is potentially dangerous"
+        category="Security"
+        priority="7"
+        summary="Content provider shares everything"
+        explanation="The `&lt;grant-uri-permission>` element allows specific paths to be shared. This detector checks for a path URL of just &apos;/&apos; (everything), which is probably not what you want; you should limit access to a subset."
+        url="https://goo.gle/GrantAllUris"
+        urls="https://goo.gle/GrantAllUris"
+        errorLine1="        &lt;grant-uri-permission android:path=&quot;/&quot; android:pathPrefix=&quot;/&quot; android:pathPattern=&quot;/&quot;/>"
+        errorLine2="                              ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="41"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="GrantAllUris"
+        severity="Warning"
+        message="Content provider shares everything; this is potentially dangerous"
+        category="Security"
+        priority="7"
+        summary="Content provider shares everything"
+        explanation="The `&lt;grant-uri-permission>` element allows specific paths to be shared. This detector checks for a path URL of just &apos;/&apos; (everything), which is probably not what you want; you should limit access to a subset."
+        url="https://goo.gle/GrantAllUris"
+        urls="https://goo.gle/GrantAllUris"
+        errorLine1="        &lt;grant-uri-permission android:path=&quot;/&quot; android:pathPrefix=&quot;/&quot; android:pathPattern=&quot;/&quot;/>"
+        errorLine2="                                               ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="41"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="GrantAllUris"
+        severity="Warning"
+        message="Content provider shares everything; this is potentially dangerous"
+        category="Security"
+        priority="7"
+        summary="Content provider shares everything"
+        explanation="The `&lt;grant-uri-permission>` element allows specific paths to be shared. This detector checks for a path URL of just &apos;/&apos; (everything), which is probably not what you want; you should limit access to a subset."
+        url="https://goo.gle/GrantAllUris"
+        urls="https://goo.gle/GrantAllUris"
+        errorLine1="        &lt;grant-uri-permission android:path=&quot;/&quot; android:pathPrefix=&quot;/&quot; android:pathPattern=&quot;/&quot;/>"
+        errorLine2="                                                                      ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="41"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="GrantAllUris"
+        severity="Warning"
+        message="Content provider shares everything; this is potentially dangerous"
+        category="Security"
+        priority="7"
+        summary="Content provider shares everything"
+        explanation="The `&lt;grant-uri-permission>` element allows specific paths to be shared. This detector checks for a path URL of just &apos;/&apos; (everything), which is probably not what you want; you should limit access to a subset."
+        url="https://goo.gle/GrantAllUris"
+        urls="https://goo.gle/GrantAllUris"
+        errorLine1="    &lt;grant-uri-permission android:path=&quot;/&quot;/>"
+        errorLine2="                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="46"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ExportedContentProvider"
+        severity="Warning"
+        message="Exported content providers can provide access to potentially sensitive data"
+        category="Security"
+        priority="5"
+        summary="Content provider does not require permission"
+        explanation="Content providers are exported by default and any application on the system can potentially use them to read and write data. If the content provider provides access to sensitive data, it should be protected by specifying `export=false` in the manifest or by protecting it with a permission that can be granted to other applications."
+        url="https://goo.gle/ExportedContentProvider"
+        urls="https://goo.gle/ExportedContentProvider"
+        errorLine1="        &lt;provider android:name=&quot;.PathPermLocal&quot; android:authorities=&quot;a4&quot;>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedContentProvider"
+        severity="Warning"
+        message="Exported content providers can provide access to potentially sensitive data"
+        category="Security"
+        priority="5"
+        summary="Content provider does not require permission"
+        explanation="Content providers are exported by default and any application on the system can potentially use them to read and write data. If the content provider provides access to sensitive data, it should be protected by specifying `export=false` in the manifest or by protecting it with a permission that can be granted to other applications."
+        url="https://goo.gle/ExportedContentProvider"
+        urls="https://goo.gle/ExportedContentProvider"
+        errorLine1="        &lt;provider android:name=&quot;.ToolsX&quot; android:authorities=&quot;a5&quot; x:node=&quot;remove&quot;/>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedContentProvider"
+        severity="Warning"
+        message="Exported content providers can provide access to potentially sensitive data"
+        category="Security"
+        priority="5"
+        summary="Content provider does not require permission"
+        explanation="Content providers are exported by default and any application on the system can potentially use them to read and write data. If the content provider provides access to sensitive data, it should be protected by specifying `export=false` in the manifest or by protecting it with a permission that can be granted to other applications."
+        url="https://goo.gle/ExportedContentProvider"
+        urls="https://goo.gle/ExportedContentProvider"
+        errorLine1="        &lt;provider android:name=&quot;.Exp&quot; android:authorities=&quot;a6&quot; android:exported=&quot;TRUE&quot;/>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="18"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedContentProvider"
+        severity="Warning"
+        message="Exported content providers can provide access to potentially sensitive data"
+        category="Security"
+        priority="5"
+        summary="Content provider does not require permission"
+        explanation="Content providers are exported by default and any application on the system can potentially use them to read and write data. If the content provider provides access to sensitive data, it should be protected by specifying `export=false` in the manifest or by protecting it with a permission that can be granted to other applications."
+        url="https://goo.gle/ExportedContentProvider"
+        urls="https://goo.gle/ExportedContentProvider"
+        errorLine1="        &lt;provider android:name=&quot;.Empty&quot; android:authorities=&quot;a8&quot; android:readPermission=&quot;&quot;/>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedContentProvider"
+        severity="Warning"
+        message="Exported content providers can provide access to potentially sensitive data"
+        category="Security"
+        priority="5"
+        summary="Content provider does not require permission"
+        explanation="Content providers are exported by default and any application on the system can potentially use them to read and write data. If the content provider provides access to sensitive data, it should be protected by specifying `export=false` in the manifest or by protecting it with a permission that can be granted to other applications."
+        url="https://goo.gle/ExportedContentProvider"
+        urls="https://goo.gle/ExportedContentProvider"
+        errorLine1="        &lt;provider android:name=&quot;.Remove&quot; android:authorities=&quot;a11&quot; tools:node=&quot;Remove&quot;/>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedContentProvider"
+        severity="Warning"
+        message="Exported content providers can provide access to potentially sensitive data"
+        category="Security"
+        priority="5"
+        summary="Content provider does not require permission"
+        explanation="Content providers are exported by default and any application on the system can potentially use them to read and write data. If the content provider provides access to sensitive data, it should be protected by specifying `export=false` in the manifest or by protecting it with a permission that can be granted to other applications."
+        url="https://goo.gle/ExportedContentProvider"
+        urls="https://goo.gle/ExportedContentProvider"
+        errorLine1="        &lt;provider android:name=&quot;.Hidden&quot; android:authorities=&quot;a12&quot; android:exported=&quot;&amp;#116;rue&quot;/>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedReceiver"
+        severity="Warning"
+        message="Exported receiver does not require permission"
+        category="Security"
+        priority="5"
+        summary="Receiver does not require permission"
+        explanation="Exported receivers (receivers which either set `exported=true` or contain an intent-filter and do not specify `exported=false`) should define a permission that an entity must have in order to launch the receiver or bind to it. Without this, any application can use this receiver."
+        url="https://goo.gle/ExportedReceiver"
+        urls="https://goo.gle/ExportedReceiver"
+        errorLine1="        &lt;receiver android:name=&quot;.R2&quot; android:exported=&quot;true&quot;>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="32"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedReceiver"
+        severity="Warning"
+        message="Exported receiver does not require permission"
+        category="Security"
+        priority="5"
+        summary="Receiver does not require permission"
+        explanation="Exported receivers (receivers which either set `exported=true` or contain an intent-filter and do not specify `exported=false`) should define a permission that an entity must have in order to launch the receiver or bind to it. Without this, any application can use this receiver."
+        url="https://goo.gle/ExportedReceiver"
+        urls="https://goo.gle/ExportedReceiver"
+        errorLine1="        &lt;receiver android:name=&quot;.R3&quot; android:exported=&quot;true&quot;>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="35"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedService"
+        severity="Warning"
+        message="Exported service does not require permission"
+        category="Security"
+        priority="5"
+        summary="Exported service does not require permission"
+        explanation="Exported services (services which either set `exported=true` or contain an intent-filter and do not specify `exported=false`) should define a permission that an entity must have in order to launch the service or bind to it. Without this, any application can use this service."
+        url="https://goo.gle/ExportedService"
+        urls="https://goo.gle/ExportedService"
+        errorLine1="        &lt;service android:name=&quot;.S1&quot; android:exported=&quot;&amp;#116;rue&quot;/>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedService"
+        severity="Warning"
+        message="Exported service does not require permission"
+        category="Security"
+        priority="5"
+        summary="Exported service does not require permission"
+        explanation="Exported services (services which either set `exported=true` or contain an intent-filter and do not specify `exported=false`) should define a permission that an entity must have in order to launch the service or bind to it. Without this, any application can use this service."
+        url="https://goo.gle/ExportedService"
+        urls="https://goo.gle/ExportedService"
+        errorLine1="        &lt;service android:name=&quot;.S2&quot; android:exported=&quot;true&quot; android:permission=&quot;TODO&quot;/>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedService"
+        severity="Warning"
+        message="Exported service does not require permission"
+        category="Security"
+        priority="5"
+        summary="Exported service does not require permission"
+        explanation="Exported services (services which either set `exported=true` or contain an intent-filter and do not specify `exported=false`) should define a permission that an entity must have in order to launch the service or bind to it. Without this, any application can use this service."
+        url="https://goo.gle/ExportedService"
+        urls="https://goo.gle/ExportedService"
+        errorLine1="        &lt;service android:name=&quot;.W1&quot; android:exported=&quot;true&quot;>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="38"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="ExportedService"
+        severity="Warning"
+        message="Exported service does not require permission"
+        category="Security"
+        priority="5"
+        summary="Exported service does not require permission"
+        explanation="Exported services (services which either set `exported=true` or contain an intent-filter and do not specify `exported=false`) should define a permission that an entity must have in order to launch the service or bind to it. Without this, any application can use this service."
+        url="https://goo.gle/ExportedService"
+        urls="https://goo.gle/ExportedService"
+        errorLine1="    &lt;service android:name=&quot;.Outside&quot; android:exported=&quot;true&quot; android:permission=&quot;TODO&quot;/>"
+        errorLine2="     ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="44"
+            column="6"/>
+    </issue>
+
+</issues>

@@ -20,6 +20,7 @@
 //! function type the nested lambda is expected to have. Where the only uses of `it` are inside such
 //! nested lambdas, lintel cannot tell and reports nothing.
 
+use super::compose_runtime::shadowed;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -147,6 +148,7 @@ impl LintCheck for Check {
                 let first = value_args(f, call)
                     .filter_map(|a| arg_expression(f, a))
                     .chain(f.tree.children(call).filter(|&c| f.tree.k(c) == K::LambdaArgument).filter_map(|a| f.tree.first_child(a)))
+                    .map(|e| unannotated(f, e))
                     .find(|&e| f.tree.k(e) == K::Lambda);
                 if let Some(lambda) = first {
                     report_unreferenced(f, call, lambda, &UNUSED_CROSSFADE, None, out);
@@ -469,7 +471,7 @@ fn is_call_to(f: &KtFile, call: u32, name: &[u8], package: &str, extension: bool
             return false;
         }
     }
-    refers_to(f, name, &format!("{package}.{}", String::from_utf8_lossy(name)))
+    refers_to(f, name, &format!("{package}.{}", String::from_utf8_lossy(name))) && !shadowed(f, call, name)
 }
 
 /// The name a value argument is passed by, if it is named.
@@ -504,5 +506,18 @@ fn lambda_for(f: &KtFile, call: u32, params: &[&[u8]], want: &[u8]) -> Option<u3
             _ => {}
         }
     }
-    found.filter(|&e| f.tree.k(e) == K::Lambda)
+    found.map(|e| unannotated(f, e)).filter(|&e| f.tree.k(e) == K::Lambda)
+}
+
+/// An expression without the annotations in front of it: UAST drops them, so `@Composable { … }`
+/// is a `ULambdaExpression` (measured: reported at the lambda, after the annotation). A label is
+/// kept (`l@{ … }` is a `ULabeledExpression`, and not reported).
+fn unannotated(f: &KtFile, mut e: u32) -> u32 {
+    while f.tree.k(e) == K::Annotated {
+        match f.tree.last_child(e) {
+            Some(c) => e = c,
+            None => break,
+        }
+    }
+    e
 }

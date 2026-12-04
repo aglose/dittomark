@@ -61,13 +61,7 @@ impl LintCheck for Check {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
-        types::record(f, n, out, CLASS, ALIAS, |f, class| {
-            if members(f, class).any(|m| f.tree.k(m) == K::Fun && f.name(m) == Some(b"onNewToken")) {
-                HAS_ON_NEW_TOKEN
-            } else {
-                0
-            }
-        });
+        types::record(f, n, out, CLASS, ALIAS, |f, class| if declares_on_new_token(f, class) { HAS_ON_NEW_TOKEN } else { 0 });
     }
 
     fn wants_project(&self) -> bool {
@@ -93,6 +87,56 @@ impl LintCheck for Check {
             }
         }
     }
+}
+
+/// Whether `UClass.getMethods()` has a method named `onNewToken`: the light class's methods go by
+/// their JVM names (measured with lint): a function's `@JvmName` (an `internal` one's name is
+/// mangled to `onNewToken$module` without it, unless it is `@PublishedApi`), a property accessor's `@JvmName` (on the accessor
+/// or as `@get:`/`@set:` on the property), and the static twins of a companion object's
+/// `@JvmStatic` members. A property named `onNewToken` (its getter is `getOnNewToken`) does not
+/// count.
+fn declares_on_new_token(f: &KtFile, class: u32) -> bool {
+    let has = |m: u32, statics_only: bool| -> bool {
+        match f.tree.k(m) {
+            K::Fun => {
+                if statics_only && !f.has_annotation(m, &[b"JvmStatic"]) {
+                    return false;
+                }
+                match jvm_name(f, m, None) {
+                    Some(name) => name == b"onNewToken",
+                    None => f.name(m) == Some(b"onNewToken") && (!f.has_modifier(m, Soft::Internal) || f.has_annotation(m, &[b"PublishedApi"])),
+                }
+            }
+            K::Property => {
+                if statics_only && !f.has_annotation(m, &[b"JvmStatic"]) {
+                    return false;
+                }
+                [b"get" as &[u8], b"set"].iter().any(|t| jvm_name(f, m, Some(t)) == Some(b"onNewToken"))
+                    || f.tree.children(m).any(|a| f.tree.k(a) == K::PropertyAccessor && jvm_name(f, a, None) == Some(b"onNewToken"))
+            }
+            _ => false,
+        }
+    };
+    members(f, class).any(|m| {
+        has(m, false) || (f.tree.k(m) == K::ObjectDeclaration && is_companion(f, m) && members(f, m).any(|c| has(c, true)))
+    })
+}
+
+/// The string a `@JvmName("…")` on a declaration gives, with the use-site target `target`
+/// (`@get:JvmName`) or none.
+fn jvm_name<'a>(f: &KtFile<'a>, decl: u32, target: Option<&[u8]>) -> Option<&'a [u8]> {
+    f.annotations(decl).find_map(|a| {
+        if f.annotation_name(a) != b"JvmName" {
+            return None;
+        }
+        let r = f.tok_range(a);
+        let site = (r.end > r.start + 2 && f.tok(r.start + 2).kind == T::Colon).then(|| f.tok_text(r.start + 1));
+        if site != target {
+            return None;
+        }
+        let arg = value_args(f, a).next().and_then(|v| arg_expression(f, v))?;
+        plain_string(f, arg)
+    })
 }
 
 /// Classes, their supertypes as the source names them, and inheritance across the project.
@@ -127,14 +171,23 @@ pub(crate) mod types {
             }
         }
         let bits = flags(f, n);
+        // lint's name location: the name, else (an anonymous object, a companion without a
+        // name) the `object` keyword, after any modifiers.
         let at = match f.name_node(n) {
             Some(name) => f.span(name).0,
-            None => f.span(n).0,
+            None => f.own_token(n, T::Object).map_or(f.span(n).0, |t| f.tok(t).start),
         };
         if !named {
             fq.clear();
         }
-        out.fact(class_tag, n, at, &fq, &sup, f.name(n).unwrap_or(b""), bits);
+        // The simple name (`nameFromSource`): `Companion` for a companion object without one,
+        // empty for an anonymous object.
+        let simple = match f.name(n) {
+            Some(name) => name,
+            None if f.tree.k(n) == K::ObjectDeclaration && is_companion(f, n) => b"Companion",
+            None => b"",
+        };
+        out.fact(class_tag, n, at, &fq, &sup, simple, bits);
     }
 
     /// The fully qualified name of a declaration: package, enclosing classes, name. False for an
@@ -201,7 +254,12 @@ pub(crate) mod types {
 
         /// A supertype as its candidate fully qualified names, best first, separated by spaces,
         /// each led by its kind: `D` definitive (an explicit import: it is that or nothing),
-        /// `C` a candidate (taken if the project declares it, or it is the class looked for).
+        /// `O` a class nested in an enclosing class, `C` a candidate from the package or a `*`
+        /// import (each taken if the project declares it, or it is the class looked for; a `C`
+        /// that Java code may declare stops the search, as lintel cannot tell). Backticks are
+        /// dropped from imports as from the written name. A candidate an aliased import names
+        /// is hidden (`import a.Foo as Bar`: `Foo` is no longer `a.Foo` through the package or
+        /// `import a.*`, measured with lint).
         fn encode(&self, f: &KtFile, user_type: u32, out: &mut Vec<u8>) {
             let mut path = Vec::new();
             user_type_path(f, user_type, &mut path);
@@ -222,10 +280,10 @@ pub(crate) mod types {
                 out.extend_from_slice(name);
             };
             for o in &self.outer {
-                put(b'C', o, &path, out);
+                put(b'O', o, &path, out);
             }
-            if let Some(i) = imports(f).find(|i| !i.star && i.local_name() == first) {
-                let mut full = i.path.to_vec();
+            if let Some(i) = imports(f).find(|i| !i.star && unquoted(i.local_name()) == first) {
+                let mut full = unquoted_path(i.path);
                 full.extend_from_slice(rest);
                 put(b'D', b"", &full, out);
                 return;
@@ -234,11 +292,39 @@ pub(crate) mod types {
                 // Written qualified: a fully qualified name, or one relative to the package.
                 put(b'C', b"", &path, out);
             }
-            put(b'C', package_name(f), &path, out);
+            let hidden = |prefix: &[u8]| {
+                imports(f).any(|i| {
+                    if i.star || i.alias.is_none() {
+                        return false;
+                    }
+                    let p = unquoted_path(i.path);
+                    p.len() == prefix.len() + 1 + first.len() && p.starts_with(prefix) && p[prefix.len()] == b'.' && p.ends_with(first)
+                })
+            };
+            let pkg = package_name(f);
+            if !hidden(pkg) {
+                put(b'C', pkg, &path, out);
+            }
             for i in imports(f).filter(|i| i.star) {
-                put(b'C', i.path, &path, out);
+                let star = unquoted_path(i.path);
+                if !hidden(&star) {
+                    put(b'C', &star, &path, out);
+                }
             }
         }
+    }
+
+    fn unquoted(t: &[u8]) -> &[u8] {
+        if t.len() >= 2 && t[0] == b'`' && t[t.len() - 1] == b'`' {
+            &t[1..t.len() - 1]
+        } else {
+            t
+        }
+    }
+
+    /// An import path with each segment's backticks dropped.
+    fn unquoted_path(p: &[u8]) -> Vec<u8> {
+        p.iter().copied().filter(|&b| b != b'`').collect()
     }
 
     /// The dotted name of a user type, without type arguments: `a.b.C` of `a.b.C<Int>`.
@@ -284,20 +370,30 @@ pub(crate) mod types {
             Hierarchy { p, classes: c, aliases: a }
         }
 
+        /// The project class with this fully qualified name (the first one noted).
+        pub fn class(&self, fq: &[u8]) -> Option<&'p Fact> {
+            self.classes.get(fq).copied()
+        }
+
         /// Whether a class inherits, through any number of project classes and typealiases,
         /// from the class `target` (lint's `inheritsFrom(…, strict = false)` on its supertypes).
         pub fn inherits(&self, class: &Fact, target: &[u8]) -> bool {
-            let mut seen = Vec::new();
-            self.supers_inherit(self.p.s(class.b), target, &mut seen, 0)
+            self.inherits_any(class, &[target])
         }
 
-        fn supers_inherit(&self, supers: &'p [u8], target: &[u8], seen: &mut Vec<&'p [u8]>, depth: u32) -> bool {
+        /// `inherits` for any of several classes.
+        pub fn inherits_any(&self, class: &Fact, targets: &[&[u8]]) -> bool {
+            let mut seen = Vec::new();
+            self.supers_inherit(self.p.s(class.b), targets, &mut seen, 0)
+        }
+
+        fn supers_inherit(&self, supers: &'p [u8], targets: &[&[u8]], seen: &mut Vec<&'p [u8]>, depth: u32) -> bool {
             if depth > 64 {
                 return false;
             }
             for sup in supers.split(|&b| b == b'\n') {
-                if let Some(fq) = self.resolve(sup, target, depth) {
-                    if fq == target {
+                if let Some(fq) = self.resolve(sup, targets, depth) {
+                    if targets.contains(&fq) {
                         return true;
                     }
                     if seen.contains(&fq) {
@@ -305,7 +401,7 @@ pub(crate) mod types {
                     }
                     seen.push(fq);
                     if let Some(c) = self.classes.get(fq) {
-                        if self.supers_inherit(self.p.s(c.b), target, seen, depth + 1) {
+                        if self.supers_inherit(self.p.s(c.b), targets, seen, depth + 1) {
                             return true;
                         }
                     }
@@ -315,20 +411,23 @@ pub(crate) mod types {
         }
 
         /// The class an encoded supertype names, following typealiases.
-        fn resolve(&self, sup: &'p [u8], target: &[u8], depth: u32) -> Option<&'p [u8]> {
+        fn resolve(&self, sup: &'p [u8], targets: &[&[u8]], depth: u32) -> Option<&'p [u8]> {
             if depth > 64 {
                 return None;
             }
             for cand in sup.split(|&b| b == b' ') {
                 let Some((&kind, fq)) = cand.split_first() else { continue };
                 if let Some(a) = self.aliases.get(fq) {
-                    return self.resolve(self.p.s(a.b), target, depth + 1);
+                    return self.resolve(self.p.s(a.b), targets, depth + 1);
                 }
-                if fq == target || self.classes.contains_key(fq) {
+                if targets.contains(&fq) || self.classes.contains_key(fq) {
                     return Some(fq);
                 }
                 if kind == b'D' {
                     return Some(fq);
+                }
+                if kind == b'C' && self.p.java_may_declare(fq) {
+                    return None;
                 }
             }
             None

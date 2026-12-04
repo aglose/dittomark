@@ -1,0 +1,926 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="MissingBackupPin"
+        severity="Warning"
+        message="A backup `&lt;pin>` declaration is highly recommended"
+        category="Correctness"
+        priority="6"
+        summary="Missing Backup Pin"
+        explanation="It is highly recommended to declare a backup `&lt;pin>` element. Not having a second pin defined can cause connection failures when the particular site certificate is rotated and the app has not yet been updated."
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="15"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Expecting at most 1 `&lt;debug-overrides>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;debug-overrides>&lt;trust-anchors>&lt;certificates src=&quot;bad&quot;/>&lt;/trust-anchors>&lt;/debug-overrides>"
+        errorLine2="     ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml-night/network_security_config.xml"
+            line="2"
+            column="6"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="61"
+            column="5"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;domain-config>&lt;domain>a.com&lt;/domain>&lt;domain>A.com&lt;/domain>&lt;/domain-config>"
+        errorLine2="                                                 ~~~~~">
+        <location
+            file="res/xml-night/network_security_config.xml"
+            line="3"
+            column="50"/>
+        <location
+            file="res/xml-night/network_security_config.xml"
+            line="3"
+            column="28"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;domain-config>&lt;domain>a.com&lt;/domain>&lt;domain>A.com&lt;/domain>&lt;/domain-config>"
+        errorLine2="                    ~~~~~~">
+        <location
+            file="res/xml-night/network_security_config.xml"
+            line="3"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;domain-config>&lt;domain>a.com&lt;/domain>&lt;domain>A.com&lt;/domain>&lt;/domain-config>"
+        errorLine2="                                          ~~~~~~">
+        <location
+            file="res/xml-night/network_security_config.xml"
+            line="3"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `src` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;certificates android:src=&quot;user&quot; />"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="5"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:certificates>`: Did you mean `certificates`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;x:certificates src=&quot;user&quot; />"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Multiple `&lt;trust-anchors>` elements are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;trust-anchors>"
+        errorLine2="         ~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="10"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="10"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:trust-anchors>`: Did you mean `trust-anchors`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;x:trust-anchors>"
+        errorLine2="         ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="12"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`pin-set` element not allowed in `base-config`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="15"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `3` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>AAAA&lt;![CDATA[BBBB]]&gt;CCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&lt;/pin>"
+        errorLine2="                                  ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="16"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `cleartextTrafficPermited`: Did you mean `cleartextTrafficPermitted`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;domain-config cleartextTrafficPermited=&quot;false&quot;>"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="19"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `includesubdomains`: Did you mean `includeSubdomains`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includesubdomains=&quot;true&quot;>a&lt;![CDATA[b]]&gt;c.com&lt;/domain>"
+        errorLine2="                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="21"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>a&lt;!-- x -->bc.com&lt;/domain>"
+        errorLine2="                                         ~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="22"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="21"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain>a&lt;?pi x?>bc.com&lt;/domain>"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="23"
+            column="17"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="21"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain>a&lt;?pi x?>bc.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="23"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:domain>`: Did you mean `domain`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;x:domain>q.com&lt;/x:domain>"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="25"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;![CDATA[7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=]]&gt;&lt;/pin>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="30"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>  &lt;![CDATA[7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=]]&gt;&lt;/pin>"
+        errorLine2="                                  ~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="31"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;b/>7HIpactkIAq2Y49orFOOQKurWxmmSFZhBCoQYcRhJ3Y=&lt;/pin>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;/pin>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="35"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `3` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin Digest=&quot;SHA-256&quot;>AAAA&lt;/pin>"
+        errorLine2="                                  ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="36"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `Digest`: Did you mean `digest`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin Digest=&quot;SHA-256&quot;>AAAA&lt;/pin>"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="36"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `3` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin x:digest=&quot;SHA-256&quot;>AAAA&lt;/pin>"
+        errorLine2="                                    ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="37"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled attribute `x:digest`: Did you mean `digest`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin x:digest=&quot;SHA-256&quot;>AAAA&lt;/pin>"
+        errorLine2="                 ~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="37"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `3` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-1&quot; digets=&quot;x&quot;>AAAA&lt;/pin>"
+        errorLine2="                                           ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="38"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid digest algorithm. Supported digests: `SHA-256`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-1&quot; digets=&quot;x&quot;>AAAA&lt;/pin>"
+        errorLine2="                         ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="38"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:pin>`: Did you mean `pin`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;x:pin digest=&quot;SHA-256&quot;>AAAA&lt;/x:pin>"
+        errorLine2="             ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="39"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;domain>example.com&lt;/domain>"
+        errorLine2="                    ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="42"
+            column="21"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="20"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;domain>example.com&lt;/domain>"
+        errorLine2="             ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="42"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;domain>deep.com&lt;/domain>"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="44"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `src` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;trust-anchors>&lt;certificates src=&quot;@raw/x&quot;/>&lt;certificates src=&quot;@null&quot;/>&lt;certificates src=&quot;&quot;/>&lt;certificates/>&lt;cert src=&quot;x&quot;/>&lt;certificate src=&quot;y&quot;/>&lt;/trust-anchors>"
+        errorLine2="                                                                                                             ~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="45"
+            column="110"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;certificate>`: Did you mean `certificates`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;trust-anchors>&lt;certificates src=&quot;@raw/x&quot;/>&lt;certificates src=&quot;@null&quot;/>&lt;certificates src=&quot;&quot;/>&lt;certificates/>&lt;cert src=&quot;x&quot;/>&lt;certificate src=&quot;y&quot;/>&lt;/trust-anchors>"
+        errorLine2="                                                                                                                                           ~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="45"
+            column="140"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;trust-anchors>&lt;certificates src=&quot;@raw/x&quot;/>&lt;certificates src=&quot;@null&quot;/>&lt;certificates src=&quot;&quot;/>&lt;certificates/>&lt;cert src=&quot;x&quot;/>&lt;certificate src=&quot;y&quot;/>&lt;/trust-anchors>"
+        errorLine2="                                                                              ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="45"
+            column="79"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unknown certificates `src` attribute. Expecting `system`, `user` or an @resource value"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;trust-anchors>&lt;certificates src=&quot;@raw/x&quot;/>&lt;certificates src=&quot;@null&quot;/>&lt;certificates src=&quot;&quot;/>&lt;certificates/>&lt;cert src=&quot;x&quot;/>&lt;certificate src=&quot;y&quot;/>&lt;/trust-anchors>"
+        errorLine2="                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="45"
+            column="106"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Multiple `&lt;pin-set>` elements are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pin-set expiration=&quot; 2099-01-01&quot;>&lt;pin>AAAA&lt;/pin>&lt;pin>AAAA&lt;/pin>&lt;/pin-set>"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="48"
+            column="10"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="26"
+            column="10"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:pin-set>`: Did you mean `pin-set`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;x:pin-set/>"
+        errorLine2="         ~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="49"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;pinset>`: Did you mean `pin-set`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;pinset/>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="51"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain>ABC.com&lt;/domain>"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="54"
+            column="17"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="21"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing `includeSubdomains` attribute"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain>ABC.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="54"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:base-config>`: Did you mean `base-config`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;x:base-config/>"
+        errorLine2="     ~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="56"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;base-confg>`: Did you mean `base-config`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;base-confg/>"
+        errorLine2="     ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="57"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;domain-confi>`: Did you mean `domain-config`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;domain-confi/>"
+        errorLine2="     ~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="58"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Misspelled tag `&lt;x:debug-overrides>`: Did you mean `debug-overrides`?"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;x:debug-overrides/>"
+        errorLine2="     ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="59"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Unexpected element `&lt;foo>`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;foo/>"
+        errorLine2="     ~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="60"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="`domain` element not allowed in `debug-overrides`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain>z.com&lt;/domain>"
+        errorLine2="         ~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="63"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="AcceptsUserCertificates"
+        severity="Warning"
+        message="The Network Security Configuration allows the use of user certificates in the release version of your app"
+        category="Security"
+        priority="5"
+        summary="Allowing User Certificates"
+        explanation="Allowing user certificates could allow eavesdroppers to intercept data sent by your app, which could impact the privacy of your users. Consider nesting your app&apos;s `trust-anchors` inside a `&lt;debug-overrides>` element to make sure they are only available when `android:debuggable` is set to `true`."
+        url="https://goo.gle/AcceptsUserCertificates"
+        urls="https://goo.gle/AcceptsUserCertificates,https://developer.android.com/training/articles/security-config#TrustingDebugCa"
+        errorLine1="            &lt;certificates src=&quot;user&quot; x:src=&quot;system&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="6"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AcceptsUserCertificates"
+        severity="Warning"
+        message="The Network Security Configuration allows the use of user certificates in the release version of your app"
+        category="Security"
+        priority="5"
+        summary="Allowing User Certificates"
+        explanation="Allowing user certificates could allow eavesdroppers to intercept data sent by your app, which could impact the privacy of your users. Consider nesting your app&apos;s `trust-anchors` inside a `&lt;debug-overrides>` element to make sure they are only available when `android:debuggable` is set to `true`."
+        url="https://goo.gle/AcceptsUserCertificates"
+        urls="https://goo.gle/AcceptsUserCertificates,https://developer.android.com/training/articles/security-config#TrustingDebugCa"
+        errorLine1="            &lt;certificates src=&quot;user&quot; />"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="10"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InsecureBaseConfiguration"
+        severity="Warning"
+        message="Insecure Base Configuration"
+        category="Security"
+        priority="5"
+        summary="Insecure Base Configuration"
+        explanation="Permitting cleartext traffic could allow eavesdroppers to intercept data sent by your app, which impacts the privacy of your users. Consider only allowing encrypted traffic by setting the `cleartextTrafficPermitted` tag to `false`."
+        url="https://goo.gle/InsecureBaseConfiguration"
+        urls="https://goo.gle/InsecureBaseConfiguration,https://developer.android.com/preview/features/security-config.html"
+        errorLine1="    &lt;base-config cleartextTrafficPermitted=&quot;true&quot; x:cleartextTrafficPermitted=&quot;false&quot;>"
+        errorLine2="                                            ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="3"
+            column="45"/>
+    </issue>
+
+</issues>

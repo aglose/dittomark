@@ -13,6 +13,9 @@
 //! into an `if`), it reports nothing for the method; otherwise it reports every such call, at
 //! the call with its receiver: "Unconditional layout inflation from view adapter: …".
 //!
+//! A function with context parameters (they are parameters of the JVM method), an `internal` member
+//! (its JVM name is mangled) or one with `@JvmName` is not `getView` to lint.
+//!
 //! Quirks kept: the walk goes up through all parents, so a `getView` declared inside an `if`
 //! sees every call as conditional; a `getView` of an object nested in another `getView` is
 //! walked by both, and its calls are reported twice; a local function is not a method and is
@@ -90,6 +93,11 @@ impl LintCheck for Check {
 /// `getView(int, View, ViewGroup)`, as a method (not a local function).
 fn is_view_adapter_method(f: &KtFile, fun: u32) -> bool {
     if f.tree.parent_of(fun).is_some_and(|p| f.tree.k(p) == K::Block) || receiver_type(f, fun).is_some() || f.has_modifier(fun, Soft::Suspend) {
+        return false;
+    }
+    // The light method lint sees: context parameters are parameters of it; an `internal`
+    // function's name is mangled; `@JvmName` renames it (each measured: not reported).
+    if f.tree.child(fun, K::ModifierList).is_some_and(|m| f.tree.child(m, K::ContextReceiverList).is_some()) || (f.has_modifier(fun, Soft::Internal) && f.tree.parent_of(fun).is_some_and(|p| f.tree.k(p) != K::File)) || f.has_annotation(fun, &[b"JvmName"]) {
         return false;
     }
     let mut params = value_params(f, fun);

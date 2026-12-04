@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adv&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adv"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        return inflater.inflate(R.layout.item, null)"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="34"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        return try { inflater.inflate(R.layout.item, null) } catch (e: Exception) { throw e }"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="46"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        val a = inflater?.inflate(R.layout.item, null)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="52"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        val b = (inflater)!!.inflate(R.layout.item, null)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="53"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        val c = inflater.let { it!!.inflate(R.layout.item, null) }"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="54"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        val ok = convertView == null &amp;&amp; inflater.inflate(R.layout.item, null) != null"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="61"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="        fun make() = inflater.inflate(R.layout.item, null)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="68"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="    fun getView(position: kotlin.Int, convertView: View, parent: ViewGroup): View = inflater.inflate(0, null)"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="81"
+            column="85"/>
+    </issue>
+
+    <issue
+        id="ViewHolder"
+        severity="Warning"
+        message="Unconditional layout inflation from view adapter: Should use View Holder pattern (use recycled view passed into this method as the second parameter) for smoother scrolling"
+        category="Performance"
+        priority="5"
+        summary="View Holder Candidates"
+        explanation="When implementing a view Adapter, you should avoid unconditionally inflating a new layout; if an available item is passed in for reuse, you should try to use that one instead. This helps make for example `ListView` scrolling much smoother."
+        url="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        urls="https://developer.android.com/guide/topics/ui/layout/recyclerview#ViewHolder"
+        errorLine1="internal fun getView(position: Int, convertView: View?, parent: ViewGroup?): View = LayoutInflater.from(null).inflate(0, null)"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="84"
+            column="85"/>
+    </issue>
+
+</issues>

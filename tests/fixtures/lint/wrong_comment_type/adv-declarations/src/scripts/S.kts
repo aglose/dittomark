@@ -1,0 +1,2 @@
+/* @see script */
+fun s() {}

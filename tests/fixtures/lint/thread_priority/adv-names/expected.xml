@@ -1,0 +1,672 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 26"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    P.setThreadPriority(26)"
+        errorLine2="                        ~~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="10"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    JT.currentThread().priority = 0"
+        errorLine2="                                  ~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="11"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Do not use `HandlerThread.MAX_PRIORITY`; `HandlerThread` uses `android.os.Process` thread priorities (such as `Process.THREAD_PRIORITY_DEFAULT`), but inherits `MAX_PRIORITY` (10) from `java.lang.Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    P.setThreadPriority(HT.MAX_PRIORITY)"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="12"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 27"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    HT(&quot;n&quot;, 27)"
+        errorLine2="            ~~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="13"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Passing `java.lang.Thread` priority constants to `Process.setThreadPriority()` is invalid"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    P.setThreadPriority(JT.MAX_PRIORITY)"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="14"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 28"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="class Sub : HT(&quot;x&quot;, 28) {"
+        errorLine2="                    ~~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="17"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Do not use `Sub.MAX_PRIORITY`; `HandlerThread` uses `android.os.Process` thread priorities (such as `Process.THREAD_PRIORITY_DEFAULT`), but inherits `MAX_PRIORITY` (10) from `java.lang.Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    val m = MAX_PRIORITY"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Alias.kt"
+            line="18"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 42"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Process.setThreadPriority(42)"
+        errorLine2="                              ~~">
+        <location
+            file="src/app/other/Local.kt"
+            line="12"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 30"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    if (b) Process.setThreadPriority(p)"
+        errorLine2="                                     ~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="7"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = q"
+        errorLine2="                                      ~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="10"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 30"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    HandlerThread(&quot;n&quot;, p)"
+        errorLine2="                       ~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="11"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 31"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    fun nested(r: Int = 31) = Process.setThreadPriority(r)"
+        errorLine2="                                                        ~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="13"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 32"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    fun nested2() = Process.setThreadPriority(outer)"
+        errorLine2="                                              ~~~~~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="15"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 33"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Process.setThreadPriority(typed)"
+        errorLine2="                              ~~~~~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="17"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 34"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Process.setThreadPriority(viaIf)"
+        errorLine2="                              ~~~~~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="19"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 36"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="fun exprBody(p: Int = 36) = Process.setThreadPriority(p)"
+        errorLine2="                                                      ~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="22"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 37"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="        Process.setThreadPriority(x)"
+        errorLine2="                                  ~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="26"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 38"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    isDaemon = run { Process.setThreadPriority(38); true }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="31"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 38"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    isDaemon = run { Process.setThreadPriority(38); true }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/app/pkg/Params.kt"
+            line="31"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = z"
+        errorLine2="                                      ~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="10"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = q"
+        errorLine2="                                      ~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="11"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = TOPZ"
+        errorLine2="                                      ~~~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="12"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = CTOP0"
+        errorLine2="                                      ~~~~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="13"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().setPriority(q)"
+        errorLine2="                                       ~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="14"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().setPriority(z)"
+        errorLine2="                                       ~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="15"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 0"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = (z)"
+        errorLine2="                                      ~~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="16"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Thread priority must be between 1 (`Thread.MIN_PRIORITY`) and 10 (`Thread.MAX_PRIORITY`); was 12"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().priority = r"
+        errorLine2="                                      ~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="17"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 50"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    name = run { Process.setThreadPriority(50); &quot;n&quot; }"
+        errorLine2="                                           ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="21"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 50"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    name = run { Process.setThreadPriority(50); &quot;n&quot; }"
+        errorLine2="                                           ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="21"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 51"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    priority = run { Process.setThreadPriority(51); 5 }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="22"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 51"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    priority = run { Process.setThreadPriority(51); 5 }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="22"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 52"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    isDaemon = run { Process.setThreadPriority(52); true }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="23"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 52"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    isDaemon = run { Process.setThreadPriority(52); true }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="23"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 53"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().isDaemon = run { Process.setThreadPriority(53); true }"
+        errorLine2="                                                                      ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="27"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 53"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().isDaemon = run { Process.setThreadPriority(53); true }"
+        errorLine2="                                                                      ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="27"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 54"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().contextClassLoader = run { Process.setThreadPriority(54); null }"
+        errorLine2="                                                                                ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="28"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 54"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="    Thread.currentThread().contextClassLoader = run { Process.setThreadPriority(54); null }"
+        errorLine2="                                                                                ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="28"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 55"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="        priority = run { Process.setThreadPriority(55); 5 }"
+        errorLine2="                                                   ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="33"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 55"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="        priority = run { Process.setThreadPriority(55); 5 }"
+        errorLine2="                                                   ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="33"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 56"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="        this.priority = run { Process.setThreadPriority(56); 5 }"
+        errorLine2="                                                        ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="34"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="ThreadPriorityConfusion"
+        severity="Error"
+        message="Process thread priority must be between -20 (highest) and 19 (lowest); was 56"
+        category="Correctness"
+        priority="6"
+        summary="Thread Priority Integer Confusion"
+        explanation="Different thread priority APIs use different integer scales.&#xA;&#xA;* `java.lang.Thread.setPriority(int)` expects values between 1 (MIN_PRIORITY) and 10 (MAX_PRIORITY). Higher values represent higher priority.&#xA;* `android.os.Process.setThreadPriority(int)` expects Linux priorities between -20 (highest) and 19 (lowest). Lower values represent higher priority.&#xA;&#xA;Confusing these scales can lead to bugs. For example, passing `Thread.MAX_PRIORITY` (10) to `Process.setThreadPriority` sets the priority to `THREAD_PRIORITY_BACKGROUND` (slow), which is the opposite of intended. Passing `Process.THREAD_PRIORITY_BACKGROUND` (10) to `Thread.setPriority` sets it to MAX priority. Passing negative values to `Thread.setPriority` causes a runtime exception.&#xA;&#xA;Similarly, `android.os.HandlerThread` inherits from `java.lang.Thread`, but its constructor and internal priority expect `android.os.Process` priorities (such as `Process.THREAD_PRIORITY_DEFAULT` or `Process.THREAD_PRIORITY_BACKGROUND`). Referencing inherited `Thread` priority constants via `HandlerThread` (such as `HandlerThread.MIN_PRIORITY`, `HandlerThread.NORM_PRIORITY`, or `HandlerThread.MAX_PRIORITY`) is misleading and causes incorrect thread priorities (e.g. `HandlerThread.MIN_PRIORITY` is `1`, which corresponds to Linux nice +1 instead of `Process.THREAD_PRIORITY_LOWEST` (19))."
+        errorLine1="        this.priority = run { Process.setThreadPriority(56); 5 }"
+        errorLine2="                                                        ~~">
+        <location
+            file="src/app/pkg/Setters.kt"
+            line="34"
+            column="57"/>
+    </issue>
+
+</issues>

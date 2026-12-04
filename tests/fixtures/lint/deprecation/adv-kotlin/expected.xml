@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val a = Fjd(c)"
+        errorLine2="            ~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="11"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val b = Gnm.getInstance(c)"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="12"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val d = gi(c)"
+        errorLine2="            ~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="13"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val e = `FirebaseJobDispatcher`(c)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="14"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val g = GcmNetworkManager.`getInstance`(c)"
+        errorLine2="                              ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="15"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val h = `GcmNetworkManager`.getInstance(c)"
+        errorLine2="                                ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="16"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        .getInstance(c)"
+        errorLine2="         ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="18"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val j = GcmNetworkManager.getInstance(c)?.hashCode()"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="19"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val k = listOf(1).map { FirebaseJobDispatcher(it) }"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="20"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val l = &quot;${GcmNetworkManager.getInstance(c)}&quot;"
+        errorLine2="                                 ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="21"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Defaults(val d: Any = FirebaseJobDispatcher(1), val e: Any = GcmNetworkManager.getInstance(null)) {"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="24"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Defaults(val d: Any = FirebaseJobDispatcher(1), val e: Any = GcmNetworkManager.getInstance(null)) {"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="24"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Defaults(val d: Any = FirebaseJobDispatcher(1), val e: Any = GcmNetworkManager.getInstance(null)) {"
+        errorLine2="                                                                                     ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="24"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `GcmNetworkManager` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Defaults(val d: Any = FirebaseJobDispatcher(1), val e: Any = GcmNetworkManager.getInstance(null)) {"
+        errorLine2="                                                                                     ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="24"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        FirebaseJobDispatcher(2)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        FirebaseJobDispatcher(2)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Plain(d: Any = FirebaseJobDispatcher(3)) {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="30"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    val x = FirebaseJobDispatcher(4)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    constructor(d: Any) : super(d)"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="35"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Sub2(x: Int = 0) : FirebaseJobDispatcher(x)"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="38"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="class Sub2(x: Int = 0) : FirebaseJobDispatcher(x)"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="38"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="val anon = object : FirebaseJobDispatcher(FirebaseJobDispatcher(5)) {}"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="40"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="val anon = object : FirebaseJobDispatcher(FirebaseJobDispatcher(5)) {}"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="40"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="Job scheduling with `FirebaseJobDispatcher` is deprecated: Use AndroidX `WorkManager` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="val anon = object : FirebaseJobDispatcher(FirebaseJobDispatcher(5)) {}"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/Calls.kt"
+            line="40"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`ViaAlias` extends the deprecated `ChooserTargetService`: Use the Share API instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="abstract class ViaAlias : Cts()"
+        errorLine2="               ~~~~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="7"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`Inner` extends the deprecated `ChooserTargetService`: Use the Share API instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    abstract class Inner : ChooserTargetService()"
+        errorLine2="                   ~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="10"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`Companion` extends the deprecated `WatchFaceService`: Use Watch Face Format instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    companion object : WatchFaceService()"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="11"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`Named` extends the deprecated `WatchFaceService`: Use Watch Face Format instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    companion object Named : WatchFaceService()"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="15"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`Spaced Chooser` extends the deprecated `ChooserTargetService`: Use the Share API instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="abstract class `Spaced Chooser` : ChooserTargetService()"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="18"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`Ticked` extends the deprecated `WatchFaceService`: Use Watch Face Format instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="abstract class Ticked : WatchFaceService()"
+        errorLine2="               ~~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="20"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`null` extends the deprecated `ChooserTargetService`: Use the Share API instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="fun f() = object : ChooserTargetService() {"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`Both` extends the deprecated `ChooserTargetService`: Use the Share API instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="abstract class Both : ChooserTargetService()"
+        errorLine2="               ~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="26"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`ViaTypeAlias` extends the deprecated `WatchFaceService`: Use Watch Face Format instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="abstract class ViaTypeAlias : W()"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/app/q/Classes.kt"
+            line="29"
+            column="16"/>
+    </issue>
+
+</issues>

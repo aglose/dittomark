@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="App actions via actions.xml is deprecated; Please migrate to shortcuts.xml. See https://developers.google.com/assistant/app/legacy/migration-guide."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        &lt;meta-data android:name=&quot;com.google.android.actions&quot; android:resource=&quot;@xml/actions&quot; />"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="6"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="App actions via actions.xml is deprecated; Please migrate to shortcuts.xml. See https://developers.google.com/assistant/app/legacy/migration-guide."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        &lt;meta-data a:name=&quot;com&amp;#46;google.android.actions&quot; />"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="ChooserTargetService` is deprecated: Please see https://developer.android.com/training/sharing/receive.html?source=studio#providing-direct-share-targets"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        &lt;service android:name=&quot;.S&quot; android:permission=&quot;android.permission&amp;#46;BIND_CHOOSER_TARGET_SERVICE&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="ChooserTargetService` is deprecated: Please see https://developer.android.com/training/sharing/receive.html?source=studio#providing-direct-share-targets"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="        &lt;service android:name=&quot;.T&quot; a:permission=&quot;android.permission.BIND_CHOOSER_TARGET_SERVICE&quot; />"
+        errorLine2="                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`app.pkg.MyCheck` inherits from `android.preference.Preference` which is now deprecated, it is recommended that you migrate to the AndroidX Preference library."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="&lt;app.pkg.MyCheck xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2=" ~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/app_pkg_mycheck.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`app.pkg.MyPref` inherits from `android.preference.Preference` which is now deprecated, it is recommended that you migrate to the AndroidX Preference library."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="&lt;app.pkg.MyPref xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2=" ~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/app_pkg_mypref.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`app.pkg.Outer.Nested` inherits from `android.preference.Preference` which is now deprecated, it is recommended that you migrate to the AndroidX Preference library."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="&lt;app.pkg.Outer.Nested xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/app_pkg_outer_nested.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`app.pkg.ViaAlias` inherits from `android.preference.Preference` which is now deprecated, it is recommended that you migrate to the AndroidX Preference library."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="&lt;app.pkg.ViaAlias xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; />"
+        errorLine2=" ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/app_pkg_viaalias.xml"
+            line="2"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`a:editable` is deprecated: Use an `&lt;EditText>` to make it editable"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    &lt;TextView a:editable=&quot;true&quot; a:password=&quot;true&quot; a:layout_width=&quot;wrap_content&quot; a:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/prefix.xml"
+            line="4"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`a:password` is deprecated: Use `inputType` instead"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    &lt;TextView a:editable=&quot;true&quot; a:password=&quot;true&quot; a:layout_width=&quot;wrap_content&quot; a:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/prefix.xml"
+            line="4"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="`a:editable` is deprecated: `&lt;EditText>` is already editable"
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    &lt;EditText a:editable=&quot;&amp;#116;rue&quot; a:layout_width=&quot;wrap_content&quot; a:layout_height=&quot;wrap_content&quot; />"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/prefix.xml"
+            line="5"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="Deprecated"
+        severity="Warning"
+        message="App actions via actions.xml is deprecated; Please migrate to shortcuts.xml. See https://developers.google.com/assistant/app/legacy/migration-guide."
+        category="Correctness"
+        priority="2"
+        summary="Using deprecated resources"
+        explanation="Deprecated views, attributes and so on are deprecated because there is a better way to do something. Do it that new way. You&apos;ve been warned."
+        errorLine1="    &lt;meta-data a:name=&quot;com.google.android.actions&quot; />"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/prefix.xml"
+            line="6"
+            column="16"/>
+    </issue>
+
+</issues>

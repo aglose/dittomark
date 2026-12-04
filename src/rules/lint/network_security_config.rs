@@ -233,18 +233,17 @@ impl<'a> Cx<'a, '_, '_> {
     }
 
     /// `context.getLocation(element.getFirstChild())` for an element that has a child node: a
-    /// text or CDATA node where lint puts text nodes; a comment, element or processing
-    /// instruction at its `<`.
+    /// text or CDATA node where lint puts text nodes; a comment or element at its `<`.
     fn first_child_at(&self, e: u32) -> (u32, u32) {
         let f = self.f;
-        let content = f.content(e);
-        if !content.starts_with(b"<") || content.starts_with(b"<![CDATA[") {
-            if let Some(n) = f.text_nodes(e).next() {
+        match first_child(f, e) {
+            Some(FirstChild::Text(n)) => {
                 let pos = f.text_location(&n);
-                return (pos.line, pos.col);
+                (pos.line, pos.col)
             }
+            Some(FirstChild::Markup(off)) => f.line_col(off),
+            None => f.line_col(f.elem(e).open_end),
         }
-        f.line_col(f.elem(e).open_end)
     }
 
     /// `handleConfigElement`: `<base-config>`, `<domain-config>` or `<debug-overrides>`. False
@@ -265,7 +264,7 @@ impl<'a> Cx<'a, '_, '_> {
                     }
                     self.misspelled_attribute(node, "includeSubdomains", true);
                     let name = domain_name(f, node);
-                    let has_child = !f.content(node).is_empty();
+                    let has_child = first_child(f, node).is_some();
                     match self.domains.iter().find(|(d, _)| *d == name) {
                         Some(&(_, first_had_child)) => {
                             // Quirk: `getLocation(null)` throws where either `<domain>` has no
@@ -373,8 +372,10 @@ impl<'a> Cx<'a, '_, '_> {
                 None => self.misspelled_attribute(child, "digest", true),
             }
             // The digest is the element's first child node, and only if that is a text node.
-            let content = f.content(child);
-            let digest = if content.is_empty() || content[0] == b'<' { None } else { f.text_nodes(child).next() };
+            let digest = match first_child(f, child) {
+                Some(FirstChild::Text(n)) if !n.cdata => Some(n),
+                _ => None,
+            };
             let Some(digest) = digest else {
                 let at = f.line_col(f.elem(child).start);
                 self.report(&NETWORK_SECURITY_CONFIG, child, at, "Missing pin digest");
@@ -469,6 +470,41 @@ impl<'a> Cx<'a, '_, '_> {
             self.at_name(node, format!("Missing `{name}` attribute"));
         }
     }
+}
+
+/// An element's first child node in lint's DOM.
+enum FirstChild {
+    /// A text node or a CDATA section (`cdata`).
+    Text(TextNode),
+    /// A comment or element, at its `<`.
+    Markup(u32),
+}
+
+/// `element.getFirstChild()`. lint's DOM has no processing-instruction nodes, so those are passed
+/// over: an element holding only processing instructions has no child at all (`<domain><?pi?>
+/// </domain>` makes a duplicate throw), and text after one is the first child (as is the comment
+/// after one).
+fn first_child(f: &XmlFile, e: u32) -> Option<FirstChild> {
+    let src = f.src;
+    let el = f.elem(e);
+    let (mut i, end) = (el.open_end as usize, el.content_end as usize);
+    while i < end && src[i..end].starts_with(b"<?") {
+        i = src[i + 2..end].windows(2).position(|w| w == b"?>").map_or(end, |p| i + 2 + p + 2);
+    }
+    if i >= end {
+        return None;
+    }
+    if src[i] != b'<' || src[i..end].starts_with(b"<![CDATA[") {
+        // `text_nodes` passes over processing instructions as lint's DOM does.
+        return f.text_nodes(e).next().map(FirstChild::Text);
+    }
+    if src[i..end].starts_with(b"<!--") {
+        // lint places a comment node at the last `<` before its end (`<!-- a < b -->` at the
+        // second).
+        let ce = src[i + 4..end].windows(3).position(|w| w == b"-->").map_or(end, |p| i + 4 + p + 3);
+        return Some(FirstChild::Markup(src[i..ce].iter().rposition(|&b| b == b'<').map_or(i, |p| i + p) as u32));
+    }
+    Some(FirstChild::Markup(i as u32))
 }
 
 /// `Lint.isEditableTo(s, t, 3)`: the Levenshtein distance of two strings, in UTF-16 units, is

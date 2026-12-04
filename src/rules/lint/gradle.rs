@@ -46,7 +46,8 @@
 //! - UseTomlInstead: Use TOML Version Catalog Instead (gradle)
 //! - OldTargetApi: Target SDK attribute is not targeting latest version (gradle)
 //!
-//! Ported: `UseTomlInstead` for Kotlin build scripts (Groovy scripts are not parsed), as lint's
+//! Ported: `UseTomlInstead` for Kotlin module build scripts (`build.gradle.kts`; Groovy scripts are
+//! not parsed, and lint does not visit other `*.gradle.kts` scripts), as lint's
 //! `UastGradleVisitor` feeds `checkDslPropertyAssignment`: a call with one unnamed, non-lambda
 //! argument that is a statement of a `dependencies { }` block (or `implementation(…)` one block
 //! deeper, `constraints { }`), outside `settings.gradle.kts`, in a project with a version catalog.
@@ -59,7 +60,8 @@
 //! and with no version variable named (`getVersionVariable`) and no `$` version (resolved through
 //! the build model): those get "Use version catalog instead". A literal coordinate
 //! (`"g:n:1.0"`) needs the catalog's contents and is not reported (lintel's `Project` does not
-//! expose the catalog's libraries).
+//! expose the catalog's libraries). A `// noinspection UseTomlInstead` comment right before the
+//! statement (or one around it) suppresses it, as lint's `isSuppressedWithComment` does.
 
 use crate::rules::prelude::*;
 
@@ -139,8 +141,10 @@ impl LintCheck for Check {
     }
 
     fn gradle_node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        // Lint visits a module's build script only: not `settings.gradle.kts`, nor another
+        // `*.gradle.kts` (one applied with `apply(from = …)`, or none at all).
         let name = f.path.rsplit('/').next().unwrap_or(f.path);
-        if name.starts_with("settings.gradle") {
+        if name != "build.gradle.kts" {
             return;
         }
         let tree = f.tree;
@@ -226,6 +230,9 @@ impl LintCheck for Check {
         if !(contains(group, b"${") || contains(name, b"${")) || version_variable(src) {
             return;
         }
+        if noinspection_before(f, n, USE_TOML_INSTEAD.id) {
+            return;
+        }
         out.fact(DEPENDENCY, n, f.span(at).0, b"", b"", b"", 0);
     }
 
@@ -241,6 +248,35 @@ impl LintCheck for Check {
             out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
         }
     }
+}
+
+/// Whether a `// noinspection <id>` comment comes right before the statement or one of the
+/// statements around it, which lint's `isSuppressedWithComment` takes as a suppression.
+fn noinspection_before(f: &KtFile, n: u32, id: &str) -> bool {
+    let tree = f.tree;
+    let src = f.src;
+    let mut cur = Some(n);
+    while let Some(a) = cur {
+        if tree.k(a) == K::File {
+            break;
+        }
+        let mut p = f.span(a).0 as usize;
+        while p > 0 && src[p - 1].is_ascii_whitespace() {
+            p -= 1;
+        }
+        let line_start = src[..p].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
+        let line = &src[line_start..p];
+        if let Some(c) = line.windows(2).position(|w| w == b"//") {
+            let comment = &line[c..];
+            if let Some(i) = comment.windows(13).position(|w| w == b"noinspection ") {
+                if comment[i..].windows(id.len()).any(|w| w == id.as_bytes()) {
+                    return true;
+                }
+            }
+        }
+        cur = tree.parent_of(a);
+    }
+    false
 }
 
 /// Whether lint's `getVersionVariable(value)` names a version variable (which it then looks up in

@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;gap-kotlin-annotations&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="gap-kotlin-annotations"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="@OnlyField(MODE_WORLD_READABLE) val top2 = 1"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="18"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="class Props(@Default(MODE_WORLD_READABLE) val ctorProp: Int, @OnlyField(MODE_WORLD_WRITEABLE) val ctorField: Int, @Default(MODE_WORLD_READABLE) plain: Int) {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="23"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="class Props(@Default(MODE_WORLD_READABLE) val ctorProp: Int, @OnlyField(MODE_WORLD_WRITEABLE) val ctorField: Int, @Default(MODE_WORLD_READABLE) plain: Int) {"
+        errorLine2="                                                                                                                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="23"
+            column="124"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @OnlyField(MODE_WORLD_READABLE) val p2 = 1"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="25"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @field:Default(MODE_WORLD_READABLE) val p5 = 1"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="28"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @get:Default(MODE_WORLD_READABLE) val p6 = 1"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="29"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @delegate:Default(MODE_WORLD_READABLE) val p10 by lazy { 1 }"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="33"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="        @Default(MODE_WORLD_READABLE) get"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="36"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @Default(MODE_WORLD_READABLE) fun f() {"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="37"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="        @Default(MODE_WORLD_READABLE) fun localFun() {}"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="40"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="@Default(MODE_WORLD_READABLE) class AnnotatedClass"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="44"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="@Default(MODE_WORLD_READABLE) object AnnotatedObject"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="45"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="enum class AE { @Default(MODE_WORLD_READABLE) X }"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="47"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="        val d = @TA(MODE_WORLD_READABLE) x"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/TypeAnnotations.kt"
+            line="24"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @TA(MODE_WORLD_READABLE) fun annotatedFun(@TA(MODE_WORLD_WRITEABLE) p: Int) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/TypeAnnotations.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="class U(@Unresolved(MODE_WORLD_READABLE) val a: Int, @Unresolved(MODE_WORLD_READABLE) b: Int, @PropOnly(MODE_WORLD_READABLE) val c: Int, @Dflt(MODE_WORLD_READABLE) var d: Int) {"
+        errorLine2="                                                                                                                                               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Unresolved.kt"
+            line="10"
+            column="144"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="        val (@Dflt(MODE_WORLD_READABLE) q, r) = Pair(1, 2)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Unresolved.kt"
+            line="14"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="        listOf(1).map { @Dflt(MODE_WORLD_READABLE) it }"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Unresolved.kt"
+            line="15"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="        val l = @Dflt(MODE_WORLD_READABLE) { 1 }"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Unresolved.kt"
+            line="16"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="WorldReadableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_READABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_READABLE`"
+        explanation="There are cases where it is appropriate for an application to write world readable files, but these should be reviewed carefully to ensure that they contain no private data that is leaked to other applications."
+        url="https://goo.gle/WorldReadableFiles"
+        urls="https://goo.gle/WorldReadableFiles"
+        errorLine1="    @Mode2(MODE_WORLD_READABLE) val annotatedLocal = 1"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/Unresolved.kt"
+            line="33"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="WorldWriteableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_WRITEABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_WRITEABLE`"
+        explanation="There are cases where it is appropriate for an application to write world writeable files, but these should be reviewed carefully to ensure that they contain no private data, and that if the file is modified by a malicious application it does not trick or compromise your application."
+        url="https://goo.gle/WorldWriteableFiles"
+        urls="https://goo.gle/WorldWriteableFiles"
+        errorLine1="class Props(@Default(MODE_WORLD_READABLE) val ctorProp: Int, @OnlyField(MODE_WORLD_WRITEABLE) val ctorField: Int, @Default(MODE_WORLD_READABLE) plain: Int) {"
+        errorLine2="                                                                        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="23"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="WorldWriteableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_WRITEABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_WRITEABLE`"
+        explanation="There are cases where it is appropriate for an application to write world writeable files, but these should be reviewed carefully to ensure that they contain no private data, and that if the file is modified by a malicious application it does not trick or compromise your application."
+        url="https://goo.gle/WorldWriteableFiles"
+        urls="https://goo.gle/WorldWriteableFiles"
+        errorLine1="        @Default(MODE_WORLD_WRITEABLE) val local = 1"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/PropertyAnnotations.kt"
+            line="38"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="WorldWriteableFiles"
+        severity="Warning"
+        message="Using `MODE_WORLD_WRITEABLE` when creating files can be risky, review carefully"
+        category="Security"
+        priority="4"
+        summary="`openFileOutput()` with `MODE_WORLD_WRITEABLE`"
+        explanation="There are cases where it is appropriate for an application to write world writeable files, but these should be reviewed carefully to ensure that they contain no private data, and that if the file is modified by a malicious application it does not trick or compromise your application."
+        url="https://goo.gle/WorldWriteableFiles"
+        urls="https://goo.gle/WorldWriteableFiles"
+        errorLine1="    @TA(MODE_WORLD_READABLE) fun annotatedFun(@TA(MODE_WORLD_WRITEABLE) p: Int) {}"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/com/example/TypeAnnotations.kt"
+            line="30"
+            column="51"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,47 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:x="urn:x" xmlns:tools="http://schemas.android.com/tools" package="p">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35"/>
+    <application>
+        <provider android:name=".SliceLocal" android:authorities="a1">
+            <x:intent-filter><x:category android:name="android.app.slice.category.SLICE"/></x:intent-filter>
+        </provider>
+        <provider android:name=".SliceMixed" android:authorities="a2">
+            <intent-filter><x:category android:name="android.app.slice.category.SLICE"/></intent-filter>
+        </provider>
+        <provider android:name=".SliceSecond" android:authorities="a3">
+            <intent-filter><category android:name="other"/></intent-filter>
+            <intent-filter><category android:name="other"/><category android:name="android.app.slice.category.SLICE"/></intent-filter>
+        </provider>
+        <provider android:name=".PathPermLocal" android:authorities="a4">
+            <x:path-permission android:path="/x"/>
+        </provider>
+        <provider android:name=".ToolsX" android:authorities="a5" x:node="remove"/>
+        <provider android:name=".Exp" android:authorities="a6" android:exported="TRUE"/>
+        <provider android:name=".Exp2" android:authorities="a7" android:exported=" true"/>
+        <provider android:name=".Empty" android:authorities="a8" android:readPermission=""/>
+        <provider android:name=".Sp" android:authorities="a9" android:permission=" "/>
+        <x:provider android:name=".XP" android:authorities="a10"/>
+        <provider android:name=".Remove" android:authorities="a11" tools:node="Remove"/>
+        <provider android:name=".Hidden" android:authorities="a12" android:exported="&#116;rue"/>
+        <service android:name=".S1" android:exported="&#116;rue"/>
+        <service android:name=".S2" android:exported="true" android:permission="TODO"/>
+        <service android:name=".S3" android:exported="true" android:permission="todo"/>
+        <receiver android:name=".R1" android:exported="true">
+            <intent-filter/>
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+        </receiver>
+        <receiver android:name=".R2" android:exported="true">
+            <intent-filter><x:action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+        </receiver>
+        <receiver android:name=".R3" android:exported="true">
+            <x:intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></x:intent-filter>
+        </receiver>
+        <service android:name=".W1" android:exported="true">
+            <intent-filter><x:action android:name="com.google.android.gms.wearable.BIND_LISTENER"/></intent-filter>
+        </service>
+        <grant-uri-permission android:path="/" android:pathPrefix="/" android:pathPattern="/"/>
+        <grant-uri-permission android:path=" /" android:pathPattern=".*"/>
+    </application>
+    <service android:name=".Outside" android:exported="true" android:permission="TODO"/>
+    <queries><provider android:name=".Q" android:authorities="q"/></queries>
+    <grant-uri-permission android:path="/"/>
+</manifest>

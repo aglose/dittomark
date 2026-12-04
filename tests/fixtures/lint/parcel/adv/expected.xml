@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adv&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adv"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="Field should be annotated with `@JvmField`"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="class Ctor(val CREATOR: C) : Parcelable {"
+        errorLine2="               ~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="11"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="enum class E : Parcelable {"
+        errorLine2="           ~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="16"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="value class V(val x: Int) : Parcelable {"
+        errorLine2="            ~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="data object D : Parcelable {"
+        errorLine2="            ~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="30"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="    inner class I : Nested(), Parcelable {"
+        errorLine2="                ~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="37"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="Field should be annotated with `@JvmField`"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="        private val CREATOR: C? = null"
+        errorLine2="                    ~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="55"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="Field should be annotated with `@JvmField`"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="        @JvmStatic val CREATOR: C? = null"
+        errorLine2="                       ~~~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="63"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="class Ctor3(CREATOR: C) : Parcelable {"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="72"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="    class Sub : Base(), Parcelable {"
+        errorLine2="          ~~~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="92"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ParcelCreator"
+        severity="Error"
+        message="This class implements `Parcelable` but does not provide a `CREATOR` field"
+        category="Correctness"
+        priority="3"
+        summary="Missing Parcelable `CREATOR` field"
+        explanation="According to the `Parcelable` interface documentation, &quot;Classes implementing the Parcelable interface must also have a static field called `CREATOR`, which is an object implementing the `Parcelable.Creator` interface.&quot;"
+        url="https://developer.android.com/reference/android/os/Parcelable.html"
+        urls="https://developer.android.com/reference/android/os/Parcelable.html"
+        errorLine1="    class L : Parcelable {"
+        errorLine2="          ~">
+        <location
+            file="src/app/pkg/Adversarial.kt"
+            line="99"
+            column="11"/>
+    </issue>
+
+</issues>

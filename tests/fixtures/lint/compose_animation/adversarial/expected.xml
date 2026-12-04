@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="    androidx.compose.animation.core.ArcAnimationSpec&lt;Float>()"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="56"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="    ArcAnimationSpec&lt;Int>()"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="59"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="    ArcAnimationSpec&lt;kotlin.Int>()"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="    ArcAnimationSpec&lt;androidx.compose.ui.unit.Dp>()"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="61"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ArcAnimationSpecTypeIssue"
+        severity="Hint"
+        message="Arc animation is intended for 2D values such as Offset, IntOffset or DpOffset.&#xA;Otherwise, the animation might not be what you expect."
+        category="Correctness"
+        priority="5"
+        summary="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset."
+        explanation="ArcAnimationSpec is designed for 2D values. Particularly, for positional values such as Offset.&#xA;Trying to use it for values of different dimensions (Float, Size, Color, etc.) will result in unpredictable animation behavior."
+        errorLine1="    ArcAnimationSpec&lt;String>(durationMillis = 1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="62"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state -> label@{ return@label } }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="35"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `_` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { _ -> BasicText(&quot;&quot;) }"
+        errorLine2="                        ~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="36"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state: Int -> BasicText(&quot;&quot;) }"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="37"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state -> /* state */ BasicText(&quot;&quot;) }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="38"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state -> BasicText(&quot;&quot;) /** [state] */ }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="39"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state -> object { val state = 1 } }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="41"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state -> class Local(val state: Int) }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="42"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) { state -> listOf(1).forEach { BasicText(&quot;$it&quot;) } }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="43"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target) @Composable { BasicText(&quot;&quot;) }"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="46"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target, content = { BasicText(&quot;&quot;) })"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="48"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnusedCrossfadeTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Crossfade calls should use the provided `T` parameter in the content lambda"
+        explanation="`content` lambda in Crossfade works as a lookup function that returns the corresponding content based on the parameter (a state of type `T`). It is important for this lambda to return content *specific* to the input parameter, so that the different contents can be properly crossfaded. Not using the input parameter to the content lambda will result in the same content for different input (i.e. target state) and therefore an erroneous crossfade between the exact same content.`"
+        errorLine1="    Crossfade(target, Modifier.Companion, content = { state -> BasicText(&quot;&quot;) })"
+        errorLine2="                                                      ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="49"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `state` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateFloat { state -> 1f }"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="50"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateFloat { 1f }"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="51"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `it` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateFloat({ androidx.compose.animation.core.spring() }) { 1f }"
+        errorLine2="                                                                 ~~~~~~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="53"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `s` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    t.animateDp(targetValueByState = { s -> androidx.compose.ui.unit.Dp(1f) })"
+        errorLine2="                                       ~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="54"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="UnusedTransitionTargetStateParameter"
+        severity="Error"
+        message="Target state parameter `s` is not used"
+        category="Correctness"
+        priority="3"
+        summary="Transition.animate* calls should use the provided targetState when defining values"
+        explanation="Transition.animate* functions provide a target state parameter in the lambda that will be used to calculate the value for a given state. This target state parameter in the lambda may or may not be the same as the actual state, as the animation system occasionally needs to look up target values for other states to do proper seeking/tooling preview. Relying on other state than the provided `targetState` could also result in unnecessary recompositions. Therefore, it is generally considered an error if this `targetState` parameter is not used."
+        errorLine1="    with(t) { animateFloat { s -> 1f } }"
+        errorLine2="                             ~">
+        <location
+            file="src/test/pkg/AdvAnim.kt"
+            line="55"
+            column="30"/>
+    </issue>
+
+</issues>

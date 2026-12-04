@@ -1,0 +1,2 @@
+# expected.xml: lint 9.6 with --libraries android-35/android.jar:kotlin-stdlib-2.4.21.jar:firebase-messaging-26.0.2 classes.jar
+# (~/.gradle/caches/*/transforms/*/transformed/firebase-messaging-26.0.2/jars/classes.jar); without it lint reports nothing.

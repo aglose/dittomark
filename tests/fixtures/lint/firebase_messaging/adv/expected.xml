@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class ViaAlias : Fms()"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/app/b/Hidden.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class Multi : I, FirebaseMessagingService()"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/app/c/Local.kt"
+            line="18"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class Renamed : FirebaseMessagingService() {"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="10"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class InternalToken : FirebaseMessagingService() {"
+        errorLine2="      ~~~~~~~~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="15"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class PropertyToken : FirebaseMessagingService() {"
+        errorLine2="      ~~~~~~~~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="27"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class `Spaced Service` : FirebaseMessagingService()"
+        errorLine2="      ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="46"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="    companion object : FirebaseMessagingService()"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="52"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="    object Named : FirebaseMessagingService()"
+        errorLine2="           ~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="53"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="    inner class InnerSvc : FirebaseMessagingService()"
+        errorLine2="                ~~~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="54"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="fun f() = listOf(object : FirebaseMessagingService() {}, 1)"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="63"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class Gen&lt;T> : FirebaseMessagingService()"
+        errorLine2="      ~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="65"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class Sub2 : Gen&lt;String>()"
+        errorLine2="      ~~~~">
+        <location
+            file="src/app/a/Names.kt"
+            line="67"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class TickImport : FirebaseMessagingService()"
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/app/b/Ticks.kt"
+            line="5"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingFirebaseInstanceTokenRefresh"
+        severity="Warning"
+        message="Apps that use Firebase Cloud Messaging should implement `onNewToken()` in order to observe token changes"
+        category="Correctness"
+        priority="6"
+        summary="Missing Firebase Messaging Callback"
+        explanation="Apps that use Firebase Cloud Messaging should implement the `FirebaseMessagingService#onNewToken()` callback in order to observe token changes."
+        url="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        urls="https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation"
+        errorLine1="class TickQualified : com.google.firebase.`messaging`.FirebaseMessagingService()"
+        errorLine2="      ~~~~~~~~~~~~~">
+        <location
+            file="src/app/b/Ticks.kt"
+            line="7"
+            column="7"/>
+    </issue>
+
+</issues>

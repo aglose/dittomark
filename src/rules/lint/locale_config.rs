@@ -13,7 +13,8 @@
 //! module's own (lint's `PROJECT_ONLY`, as in a Gradle build's analysis); in lint's command-line
 //! layout, the whole project's. A file that names no language is skipped, as lint does.
 
-use super::locale_folder::{folder_config, language_name, qualifier_config};
+use super::locale_folder::{folder_config, language_name, qualifier_config, Locale};
+use crate::rules::android::split_folder;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -145,18 +146,59 @@ impl LintCheck for Check {
 /// `values-ja` or a drawable in `drawable-ja` too.
 fn resource_locales(p: &Project, module: u32) -> Vec<(String, String)> {
     let mut locales: Vec<(String, String)> = Vec::new();
+    let mut add = |config: &str| {
+        let Some(locale) = qualifier_config(config).and_then(|c| c.locale) else { return };
+        let key = locale_key(config, &locale);
+        if !locales.iter().any(|(s, _)| *s == key) {
+            locales.push((key, locale.language.to_string()));
+        }
+    };
+    // The items of `values` folders.
     for def in p.core(core::RES_DEF) {
-        if p.module(def.file) != module {
+        if def.n & res_flags::FILE == 0 && p.files[def.file as usize].kind == FileKind::Xml(XmlKind::Values) && p.module(def.file) == module {
+            add(p.str(def.c));
+        }
+    }
+    // Files of the other resource folders, each a resource whatever it holds (an XML file that
+    // does not parse too): every file of a folder of a known type other than `values`, unless it
+    // is hidden (`.DS_Store`). A file in a `values` folder is not a resource.
+    for (file, sf) in p.files.iter().enumerate() {
+        let file = file as u32;
+        if !matches!(sf.kind, FileKind::Asset | FileKind::Xml(_)) || matches!(sf.kind, FileKind::Xml(XmlKind::Values | XmlKind::Manifest)) || p.module(file) != module {
             continue;
         }
-        let config = p.str(def.c);
-        let Some(locale) = qualifier_config(config).and_then(|c| c.locale) else { continue };
-        // `LocaleQualifier` equality is its folder segment's, which lint reads in lower case.
-        let segment = locale_of(config).unwrap_or(&locale.language).to_ascii_lowercase();
-        if !locales.iter().any(|(s, _)| *s == segment) {
-            locales.push((segment, locale.language.to_string()));
+        let Some(dir) = p.dir_of(file) else { continue };
+        let (name, folder) = (sf.rel.rsplit('/').next().unwrap_or(""), p.path(dir).rsplit('/').next().unwrap_or(""));
+        let (ty, config) = split_folder(folder);
+        if name.starts_with('.')
+            || !matches!(ty, "anim" | "animator" | "color" | "drawable" | "font" | "interpolator" | "layout" | "menu" | "mipmap" | "navigation" | "raw" | "transition" | "xml")
+        {
+            continue;
         }
+        add(config);
     }
     locales.sort();
     locales
+}
+
+/// What tells two folders' `LocaleQualifier`s apart: lint keeps them in a `TreeSet`, ordered by
+/// `toString()`, the normalised segment (`getFull()`). That is `language` or `language-rREGION`
+/// where the locale can be written so, whichever way it is (`en-rUS`, `en-rus` and `b+en+US` are
+/// one locale), else the `b+` segment with its case normalised (`b+es+419`, `b+sr+Latn`: compared
+/// here in lower case, which tells apart the same ones).
+fn locale_key(config: &str, locale: &Locale) -> String {
+    let bcp47 = config.split('-').find(|s| s.len() >= 2 && s.as_bytes()[1] == b'+' && s.as_bytes()[0].eq_ignore_ascii_case(&b'b'));
+    if let Some(segment) = bcp47 {
+        // `LocaleQualifier.parseBcp47`: a third part of one or two letters is a region (or
+        // nothing); a script, a three-character region, a variant or more parts keep the `b+` form.
+        let parts = segment.split('+').count();
+        let simple = parts == 2 || (parts == 3 && segment.rsplit('+').next().is_some_and(|last| last.len() <= 2));
+        if !simple {
+            return segment.to_ascii_lowercase();
+        }
+    }
+    match &locale.region {
+        Some(region) => format!("{}-r{}", locale.language, region).to_ascii_lowercase(),
+        None => locale.language.to_ascii_lowercase(),
+    }
 }

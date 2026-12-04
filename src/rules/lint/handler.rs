@@ -73,6 +73,8 @@ const F_INNER: u64 = 4;
 const F_ANONYMOUS: u64 = 8;
 /// The object literal's superclass call is `Handler(…)` itself.
 const F_BASE_DIRECT: u64 = 16;
+/// A type alias (of `Handler` itself with `F_DIRECT`).
+const F_ALIAS: u64 = 32;
 
 #[derive(Default)]
 pub struct Check;
@@ -95,10 +97,14 @@ impl LintCheck for Check {
     }
 
     fn kinds(&self) -> &'static [K] {
-        &[K::Class, K::ObjectDeclaration]
+        &[K::Class, K::ObjectDeclaration, K::TypeAlias]
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if f.tree.k(n) == K::TypeAlias {
+            type_alias(f, n, out);
+            return;
+        }
         let list = f.tree.child(n, K::SuperTypeList);
         if list.is_none() {
             return;
@@ -109,17 +115,25 @@ impl LintCheck for Check {
         let mut flags = 0;
         for e in supertype_entries(f, n) {
             let base = literal && f.tree.k(e) == K::SuperTypeCallEntry;
-            if names(f, e, HANDLER) {
-                flags |= F_DIRECT;
-                if base {
-                    flags |= F_BASE_DIRECT;
-                }
-                continue;
-            }
             let Some(ty) = entry_type(f, e) else { continue };
             let Some((written, first)) = written_name(f, ty) else { continue };
-            let import = imported(f, first).unwrap_or(b"");
-            out.fact(SUPER, n, f.span(e).0, written, import, if base { b"base" } else { b"" }, off as u64);
+            let import = match lexical(f, n, first) {
+                // A class of a block or of an anonymous object: lint never finds a `Handler`
+                // through one (measured).
+                Lexical::Local => continue,
+                Lexical::Nested(fq) => fq,
+                Lexical::None => {
+                    if names(f, e, HANDLER) {
+                        flags |= F_DIRECT;
+                        if base {
+                            flags |= F_BASE_DIRECT;
+                        }
+                        continue;
+                    }
+                    imported(f, first).unwrap_or(b"").to_vec()
+                }
+            };
+            out.fact(SUPER, n, f.span(e).0, written, &import, if base { b"base" } else { b"" }, off as u64);
         }
 
         // The name relative to the package, whether it can be named at all, and lint's
@@ -127,6 +141,7 @@ impl LintCheck for Check {
         let mut local = literal;
         let mut in_literal = None;
         let mut method_seen = false;
+        let mut in_enum_entry = false;
         let mut outer: Vec<&[u8]> = Vec::new();
         let mut p = f.tree.parent_of(n);
         while let Some(a) = p {
@@ -145,6 +160,9 @@ impl LintCheck for Check {
                     }
                 }
                 K::Lambda | K::Property | K::ClassInitializer => local = true,
+                // Only a class nested in the entry's body (through classes alone): one in an
+                // object literal or a function there is reported (measured).
+                K::EnumEntry if !local => in_enum_entry = true,
                 _ => {}
             }
             p = f.tree.parent_of(a);
@@ -155,13 +173,16 @@ impl LintCheck for Check {
 
         if literal {
             // An argument of the superclass call may be a `Looper`: that is the type of an
-            // expression, not decided here.
+            // expression, decided here only where no argument can be one (a function literal, a
+            // constant, a string, `null`).
             let call = supertype_entries(f, n).find(|&e| f.tree.k(e) == K::SuperTypeCallEntry);
-            let has_args = call.and_then(|c| f.tree.child(c, K::ValueArgumentList)).is_some_and(|l| f.tree.children(l).next().is_some());
-            if call.is_some() && !has_args {
-                flags |= F_ANONYMOUS;
+            if let Some(c) = call {
+                if value_args(f, c).all(|a| arg_expression(f, a).is_some_and(|e| never_looper(f, e))) {
+                    flags |= F_ANONYMOUS;
+                }
             }
-        } else if f.tree.k(n) == K::Class && f.has_modifier(n, Soft::Inner) && (in_literal.is_some() || !has_looper_parameter(f, n)) {
+        } else if f.tree.k(n) == K::Class && f.has_modifier(n, Soft::Inner) && !in_enum_entry && (in_literal.is_some() || !has_looper_parameter(f, n)) {
+            // Quirk: a class nested in an enum entry's body is not reported (measured).
             flags |= F_INNER;
         }
 
@@ -199,7 +220,15 @@ impl LintCheck for Check {
                 let base = if c.n & F_BASE_DIRECT != 0 {
                     HANDLER.to_string()
                 } else {
-                    match h.supers[i].iter().find(|(_, tag)| *tag == b"base").and_then(|(t, _)| *t).map(|b| &classes[b]) {
+                    let mut b = h.supers[i].iter().find(|(_, tag)| *tag == b"base").and_then(|(t, _)| *t);
+                    // Through type aliases to the class.
+                    let mut hops = 0;
+                    while let Some(a) = b.filter(|&a| classes[a].n & F_ALIAS != 0 && classes[a].n & F_DIRECT == 0 && hops < 16) {
+                        b = h.parents[a].first().copied();
+                        hops += 1;
+                    }
+                    match b.map(|b| &classes[b]) {
+                        Some(b) if b.n & F_ALIAS != 0 => HANDLER.to_string(),
                         Some(b) => String::from_utf8_lossy(&join(p.s(b.b), p.s(b.a))).into_owned(),
                         None => continue,
                     }
@@ -217,8 +246,8 @@ impl LintCheck for Check {
 
 /// The project's classes and the supertypes among them, resolved from the facts a check notes:
 /// classes (a = the name relative to the package, b = the package, n = flags with `local` set for
-/// one that cannot be named), supertypes as written (a = the name, b = what an explicit import
-/// makes of its first segment, c = a tag of the check's, n = the class's offset) and star imports
+/// one that cannot be named), supertypes as written (a = the name, b = what its first segment
+/// stands for in the file, by `supertype_import`, c = a tag of the check's, n = the class's offset) and star imports
 /// (a = the package or class). Shared by this file's, `parcel.rs`'s and `override_concrete.rs`'s
 /// checks.
 pub(crate) struct Hierarchy<'a, 'p> {
@@ -262,11 +291,8 @@ impl<'a, 'p> Hierarchy<'a, 'p> {
                 v.extend_from_slice(rest.unwrap_or(b""));
                 candidates.push(v);
             } else {
-                let mut scope = p.s(c.a);
-                while let Some(i) = scope.iter().rposition(|&b| b == b'.') {
-                    scope = &scope[..i];
-                    candidates.push(join(package, &join(scope, written)));
-                }
+                // Classes nested in the classes around it were looked up in the file (`lexical`)
+                // and came as `import`.
                 candidates.push(join(package, written));
                 for star in star_map.get(&s.file).map(|v| v.as_slice()).unwrap_or(&[]) {
                     candidates.push(join(star, written));
@@ -331,13 +357,123 @@ pub(crate) fn is_local_fun(f: &KtFile, fun: u32) -> bool {
     f.tree.parent_of(fun).is_some_and(|p| f.tree.k(p) == K::Block)
 }
 
+/// A top-level type alias: a class-like fact whose one supertype is the aliased type.
+fn type_alias(f: &KtFile, n: u32, out: &mut Sink) {
+    if f.tree.parent_of(n).is_some_and(|p| f.tree.k(p) != K::File) {
+        return;
+    }
+    let Some(name) = f.name(n) else { return };
+    let Some(ty) = f.tree.child(n, K::TypeReference).and_then(|t| f.tree.child(t, K::UserType)) else { return };
+    let Some((written, first)) = written_name(f, ty) else { return };
+    let off = class_offset(f, n);
+    let mut flags = F_ALIAS;
+    if user_type_names(f, ty, HANDLER) {
+        flags |= F_DIRECT;
+    } else {
+        out.fact(SUPER, n, f.span(ty).0, written, imported(f, first).unwrap_or(b""), b"", off as u64);
+    }
+    out.fact(CLASS, n, off, name, package_name(f), b"", flags);
+}
+
+/// An expression whose type is never `Looper`: a function literal, a constant, a string, `null`.
+fn never_looper(f: &KtFile, e: u32) -> bool {
+    matches!(f.tree.k(e), K::Lambda | K::StringTemplate | K::IntConst | K::FloatConst | K::BoolConst | K::CharConst | K::Null)
+}
+
+/// What the first segment of a supertype's name stands for where a class is declared, before
+/// the file's imports are consulted (Kotlin's lexical scopes): a class declared earlier in a
+/// block around it, or a class nested in a class or object around it (or in that one's companion
+/// object).
+/// What a supertype's first name segment stands for in the file (given what `lexical` found for
+/// it), for `Hierarchy`'s supertype facts: a class nested in a class around the declaration, else an explicit import, else
+/// nothing (empty: the package, then star imports decide). A local class gives a name no class
+/// has, so the supertype stays unresolved.
+pub(crate) fn supertype_import<'a>(f: &KtFile<'a>, lexical: Lexical, first: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
+    match lexical {
+        Lexical::Local => b"<local>"[..].into(),
+        Lexical::Nested(fq) => fq.into(),
+        Lexical::None => imported(f, first).unwrap_or(b"").into(),
+    }
+}
+
+pub(crate) enum Lexical {
+    None,
+    /// A local class, or one nested in a local class or an anonymous object.
+    Local,
+    /// A class nested in a class of the file: its fully qualified name.
+    Nested(Vec<u8>),
+}
+
+pub(crate) fn lexical(f: &KtFile, decl: u32, name: &[u8]) -> Lexical {
+    let is_class = |m: u32| matches!(f.tree.k(m), K::Class | K::ObjectDeclaration) && f.name(m) == Some(name);
+    let mut child = decl;
+    let mut p = f.tree.parent_of(decl);
+    while let Some(a) = p {
+        match f.tree.k(a) {
+            K::Block => {
+                for s in f.tree.children(a) {
+                    if s == child {
+                        break;
+                    }
+                    if is_class(s) {
+                        return Lexical::Local;
+                    }
+                }
+            }
+            K::Class | K::ObjectDeclaration => {
+                let mut found = members(f, a).find(|&m| is_class(m));
+                if found.is_none() {
+                    found = members(f, a)
+                        .filter(|&m| f.tree.k(m) == K::ObjectDeclaration && f.has_modifier(m, Soft::Companion))
+                        .find_map(|c| members(f, c).find(|&m| is_class(m)));
+                }
+                if let Some(m) = found {
+                    return match nested_name(f, m) {
+                        Some(relative) => Lexical::Nested(join(package_name(f), &relative)),
+                        None => Lexical::Local,
+                    };
+                }
+            }
+            _ => {}
+        }
+        child = a;
+        p = f.tree.parent_of(a);
+    }
+    Lexical::None
+}
+
+/// A class's name relative to the package, if it is not local (in a block, an anonymous object
+/// or an enum entry).
+fn nested_name(f: &KtFile, c: u32) -> Option<Vec<u8>> {
+    let mut names = vec![f.name(c).unwrap_or(b"Companion")];
+    let mut p = f.tree.parent_of(c);
+    while let Some(a) = p {
+        match f.tree.k(a) {
+            K::Class | K::ObjectDeclaration => names.push(f.name(a).unwrap_or(b"Companion")),
+            K::ClassBody => {}
+            K::File => break,
+            _ => return None,
+        }
+        p = f.tree.parent_of(a);
+    }
+    let mut v = Vec::new();
+    for (i, n) in names.iter().rev().enumerate() {
+        if i > 0 {
+            v.push(b'.');
+        }
+        v.extend_from_slice(n);
+    }
+    Some(v)
+}
+
 /// Whether a constructor of the class (primary or secondary) has a parameter of type `Looper`.
 fn has_looper_parameter(f: &KtFile, class: u32) -> bool {
     let primary = f.tree.child(class, K::PrimaryConstructor).into_iter();
     let secondary = members(f, class).filter(|&m| f.tree.k(m) == K::SecondaryConstructor);
     primary.chain(secondary).any(|ctor| {
         f.tree.child(ctor, K::ValueParameterList).is_some_and(|l| {
-            f.tree.children(l).filter(|&p| f.tree.k(p) == K::ValueParameter).any(|p| {
+            // A `vararg` parameter is an array of them.
+            f.tree.children(l).filter(|&p| f.tree.k(p) == K::ValueParameter && !f.has_modifier(p, Soft::Vararg)).any(|p| {
                 let Some(mut t) = declared_type(f, p) else { return false };
                 if let Some(n) = f.tree.child(t, K::NullableType) {
                     t = n;

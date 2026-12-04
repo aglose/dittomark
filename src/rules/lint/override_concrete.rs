@@ -33,7 +33,7 @@
 //! `NotificationListenerService` (its methods come from the classpath). Java sources are not
 //! parsed by lintel; this port is for Kotlin.
 
-use super::handler::{class_offset, entry_type, is_local_fun, names, supertype_entries, user_type_names, written_name, Hierarchy};
+use super::handler::{class_offset, entry_type, names, supertype_entries, user_type_names, written_name, supertype_import, lexical, Lexical, Hierarchy};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -114,6 +114,11 @@ impl LintCheck for Check {
             if !METHODS.contains(&name) || f.has_modifier(m, Soft::Abstract) {
                 continue;
             }
+            // Not the light method lint looks for: `suspend` and context parameters add
+            // parameters, an `internal` member's name is mangled, `@JvmName` renames it.
+            if f.has_modifier(m, Soft::Suspend) || f.has_modifier(m, Soft::Internal) || f.has_annotation(m, &[b"JvmName"]) || f.tree.child(m, K::ModifierList).is_some_and(|l| f.tree.child(l, K::ContextReceiverList).is_some()) {
+                continue;
+            }
             if interface && f.tree.child(m, K::Block).is_none() && body_expression(f, m).is_none() {
                 continue;
             }
@@ -151,15 +156,18 @@ impl LintCheck for Check {
         }
         let secondary = members(f, n).any(|m| f.tree.k(m) == K::SecondaryConstructor) && f.tree.child(n, K::PrimaryConstructor).is_none();
         for e in supertype_entries(f, n) {
-            if names(f, e, SERVICE) {
+            let Some(ty) = entry_type(f, e) else { continue };
+            let Some((written, first)) = written_name(f, ty) else { continue };
+            // A class nested in a class around it, or a local one, comes before the imports.
+            let lex = lexical(f, n, first);
+            let shadowed = !matches!(lex, Lexical::None);
+            if !shadowed && names(f, e, SERVICE) {
                 flags |= F_DIRECT;
                 continue;
             }
-            let Some(ty) = entry_type(f, e) else { continue };
-            let Some((written, first)) = written_name(f, ty) else { continue };
-            let import = imported(f, first).unwrap_or(b"");
+            let import = supertype_import(f, lex, first);
             let may_be_class = f.tree.k(e) == K::SuperTypeCallEntry || (secondary && f.tree.k(e) == K::SuperTypeEntry);
-            out.fact(SUPER, n, f.span(e).0, written, import, if may_be_class { b"class" } else { b"" }, off as u64);
+            out.fact(SUPER, n, f.span(e).0, written, &import, if may_be_class { b"class" } else { b"" }, off as u64);
         }
 
         // The name relative to the package; the nearest target-API annotation.
@@ -173,13 +181,22 @@ impl LintCheck for Check {
                 K::Fun | K::Lambda | K::PropertyAccessor | K::Property | K::ClassInitializer | K::SecondaryConstructor | K::ObjectLiteral => local = true,
                 _ => {}
             }
-            let annotated = match f.tree.k(a) {
-                K::Fun => !is_local_fun(f, a),
-                K::Class | K::ObjectDeclaration | K::Property | K::PropertyAccessor | K::SecondaryConstructor => true,
-                _ => false,
-            };
+            // Every `UAnnotated` around it: a local function too (a variable to UAST), a
+            // parameter (for a default value), an annotated expression (each measured).
+            let annotated = matches!(
+                f.tree.k(a),
+                K::Fun | K::Class | K::ObjectDeclaration | K::Property | K::PropertyAccessor | K::SecondaryConstructor | K::ValueParameter
+            );
             if target.is_none() && annotated {
                 target = target_api(f, a);
+            }
+            if target.is_none() && f.tree.k(a) == K::Annotated {
+                let entries = f.tree.children(a).flat_map(|e| match f.tree.k(e) {
+                    K::AnnotationEntry => vec![e],
+                    K::Annotation => f.tree.children(e).filter(|&x| f.tree.k(x) == K::AnnotationEntry).collect(),
+                    _ => Vec::new(),
+                });
+                target = combine(f, entries);
             }
             p = f.tree.parent_of(a);
         }

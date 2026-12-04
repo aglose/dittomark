@@ -22,7 +22,14 @@
 //! package, star imports) until it reaches `android.view.View` or one of the platform's public
 //! `View` subclasses (android.jar, API 35, listed below). A class whose chain leaves the project
 //! for anything else (an androidx or other library view) is not reported: that needs the
-//! classpath.
+//! classpath. Nor is one whose supertype's name may mean a Java class of the project (a Java file
+//! of that name in the package the name would resolve to), which lintel does not read.
+//!
+//! lint compares a parameter's type after expanding type aliases. A parameter whose type is a
+//! simple name that may be an alias (not a standard-library class, not imported by name from
+//! `android`, `java`, `kotlin` or `androidx`, not a class of the file, not a type parameter)
+//! counts as any type; if a constructor could then be an XML one, the class is reported only when
+//! the project declares no non-class by that name (no type alias of its own).
 
 use crate::rules::prelude::*;
 
@@ -170,11 +177,18 @@ impl LintCheck for Check {
         if member && f.has_modifier(c, Soft::Private) {
             return;
         }
-        if has_xml_constructor(f, c) {
+        let mut maybe = Vec::new();
+        if has_xml_constructor(f, c, &mut maybe) {
             return;
         }
         let at = f.name_node(c).map(|nn| f.span(nn).0).unwrap_or(f.span(c).0);
-        out.fact(CANDIDATE, c, at, &fq, &supers, name, 0);
+        // `c`: the class's name, then `|` and the type names that may be aliases.
+        let mut c_field = name.to_vec();
+        for m in maybe {
+            c_field.push(b'|');
+            c_field.extend_from_slice(m);
+        }
+        out.fact(CANDIDATE, c, at, &fq, &supers, &c_field, 0);
     }
 
     fn wants_project(&self) -> bool {
@@ -188,10 +202,17 @@ impl LintCheck for Check {
         }
         let hierarchy = Hierarchy::new(p, p.own(CLASS));
         for fact in candidates {
+            let mut parts = p.s(fact.c).split(|&b| b == b'|');
+            let name = parts.next().unwrap_or(b"");
+            // A type name the project declares but not as a class: a type alias, which may stand
+            // for `Context`, `AttributeSet` or `Int`.
+            if parts.any(|m| p.declares(m) && !p.core(core::CLASS).iter().any(|c| p.s(c.b) == m)) {
+                continue;
+            }
             if hierarchy.any_is_view(p.s(fact.b), 0) {
                 let msg = format!(
                     "Custom view `{}` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`",
-                    p.str(fact.c)
+                    String::from_utf8_lossy(name)
                 );
                 out.report(&VIEW_CONSTRUCTOR, fact, msg);
             }
@@ -201,6 +222,7 @@ impl LintCheck for Check {
 
 /// The project's classes and their supertypes, to follow a supertype up to `View`.
 pub(super) struct Hierarchy<'p> {
+    p: &'p Project<'p>,
     classes: std::collections::HashMap<&'p [u8], &'p [u8]>,
     known: std::collections::HashSet<&'p [u8]>,
 }
@@ -213,7 +235,7 @@ impl<'p> Hierarchy<'p> {
             classes.insert(p.s(f.a), p.s(f.b));
         }
         let known = p.core(core::CLASS).iter().map(|c| p.s(c.a)).collect();
-        Hierarchy { classes, known }
+        Hierarchy { p, classes, known }
     }
 
     /// Whether any of the supertypes (`;`-separated entries of `,`-separated candidate names, in
@@ -234,10 +256,37 @@ impl<'p> Hierarchy<'p> {
                 if self.known.contains(cand) {
                     return false;
                 }
+                // A Java class (lintel does not read Java) may be the one the name means.
+                if java_file_declares(self.p, cand) {
+                    return false;
+                }
             }
             false
         })
     }
+}
+
+/// Whether a Java source of the project is the file of the class a fully qualified name names (or
+/// of the class it is nested in): one in its package named after it. (A Java file may also hold
+/// package-private classes of other names; a platform view's name for one of those is not
+/// considered.)
+fn java_file_declares(p: &Project, fq: &[u8]) -> bool {
+    let files = p.core(core::JAVA_FILE);
+    if files.is_empty() {
+        return false;
+    }
+    let mut start = 0;
+    while let Some(dot) = fq[start..].iter().position(|&b| b == b'.').map(|i| start + i) {
+        let package = &fq[..dot];
+        let rest = &fq[dot + 1..];
+        let class = &rest[..rest.iter().position(|&b| b == b'.').unwrap_or(rest.len())];
+        if files.iter().any(|f| p.s(f.a) == package && p.s(f.b) == class) {
+            return true;
+        }
+        start = dot + 1;
+    }
+    let first = &fq[..fq.iter().position(|&b| b == b'.').unwrap_or(fq.len())];
+    files.iter().any(|f| f.a.len == 0 && p.s(f.b) == first)
 }
 
 /// The class's fully qualified name as lint's light classes name it (`pkg.Outer.Inner`); `true`
@@ -377,14 +426,18 @@ pub(super) fn written_type_name<'a>(f: &KtFile<'a>, type_ref: u32) -> Option<&'a
 
 /// What a constructor parameter is to `isXmlConstructor`.
 #[derive(Clone, Copy, PartialEq)]
-enum P {
+enum P<'a> {
     Context,
     AttributeSet,
     Int,
     Other,
+    /// A type name that may be a type alias of one of the above (lint compares the expanded
+    /// type): a simple name the file neither imports from the platform, `java`, `kotlin` or
+    /// `androidx` nor declares as a class. `finish` decides it from what the project declares.
+    Maybe(&'a [u8]),
 }
 
-fn param_kind(f: &KtFile, param: u32) -> P {
+fn param_kind<'a>(f: &KtFile<'a>, param: u32) -> P<'a> {
     if f.has_modifier(param, Soft::Vararg) {
         return P::Other;
     }
@@ -398,18 +451,71 @@ fn param_kind(f: &KtFile, param: u32) -> P {
         P::AttributeSet
     } else if !nullable && is("kotlin.Int") {
         P::Int
+    } else if !name.contains(&b'.') && !is_type_parameter(f, param, name) && could_be_alias(f, name) {
+        P::Maybe(name)
     } else {
         P::Other
     }
 }
 
-fn is_xml_signature(params: &[P]) -> bool {
-    matches!(params, [P::Context] | [P::Context, P::AttributeSet] | [P::Context, P::AttributeSet, P::Int])
+/// Whether a name is a type parameter of a declaration around a node (lint compares a type
+/// parameter's own name, never its bound).
+fn is_type_parameter(f: &KtFile, at: u32, name: &[u8]) -> bool {
+    let tree = f.tree;
+    let mut cur = tree.parent_of(at);
+    while let Some(a) = cur {
+        if let Some(list) = tree.child(a, K::TypeParameterList) {
+            if tree.children(list).any(|p| f.name(p) == Some(name)) {
+                return true;
+            }
+        }
+        cur = tree.parent_of(a);
+    }
+    false
+}
+
+/// Whether a simple type name may stand for a type alias: not a standard-library class, not
+/// imported by name from a package without such aliases, not a class of this file.
+fn could_be_alias(f: &KtFile, name: &[u8]) -> bool {
+    const STDLIB: &[&str] = &["kotlin.Any", "kotlin.String", "kotlin.Boolean", "kotlin.Long", "kotlin.Float", "kotlin.Double", "kotlin.Short", "kotlin.Byte", "kotlin.Char", "kotlin.Unit", "kotlin.Int"];
+    if STDLIB.iter().any(|fq| refers_to_type(f, name, fq)) {
+        return false;
+    }
+    if let Some(imp) = imported(f, name) {
+        if [&b"android."[..], b"java.", b"javax.", b"kotlin.", b"androidx."].iter().any(|p| imp.starts_with(p)) {
+            return false;
+        }
+    }
+    let tree = f.tree;
+    !(0..tree.len()).any(|n| matches!(tree.k(n), K::Class | K::ObjectDeclaration) && f.name(n) == Some(name))
+}
+
+/// Whether a signature is `(Context)`, `(Context, AttributeSet)` or `(Context, AttributeSet,
+/// int)`; `Maybe` parameters count as any kind, and the names they need are added to `maybe`.
+fn is_xml_signature<'a>(params: &[P<'a>], maybe: &mut Vec<&'a [u8]>) -> bool {
+    const WANT: [P; 3] = [P::Context, P::AttributeSet, P::Int];
+    if params.is_empty() || params.len() > 3 {
+        return false;
+    }
+    let mut names = Vec::new();
+    for (p, w) in params.iter().zip(WANT) {
+        match p {
+            P::Maybe(n) => names.push(*n),
+            p if *p == w => {}
+            _ => return false,
+        }
+    }
+    if names.is_empty() {
+        return true;
+    }
+    maybe.extend(names);
+    false
 }
 
 /// Whether any JVM constructor of the class takes `(Context)`, `(Context, AttributeSet)` or
-/// `(Context, AttributeSet, int)`.
-fn has_xml_constructor(f: &KtFile, c: u32) -> bool {
+/// `(Context, AttributeSet, int)`; where that depends on what a type name stands for, the names
+/// are added to `maybe`.
+fn has_xml_constructor<'a>(f: &KtFile<'a>, c: u32, maybe: &mut Vec<&'a [u8]>) -> bool {
     let tree = f.tree;
     if tree.k(c) == K::ObjectDeclaration {
         return false;
@@ -424,7 +530,7 @@ fn has_xml_constructor(f: &KtFile, c: u32) -> bool {
     for ctor in ctors {
         let params: Vec<u32> = value_params(f, ctor).collect();
         let kinds: Vec<P> = params.iter().map(|&p| param_kind(f, p)).collect();
-        if is_xml_signature(&kinds) {
+        if is_xml_signature(&kinds, maybe) {
             return true;
         }
         if f.has_annotation(ctor, &[b"JvmOverloads"]) {
@@ -434,7 +540,7 @@ fn has_xml_constructor(f: &KtFile, c: u32) -> bool {
             for &d in defaulted.iter().rev() {
                 keep[d] = false;
                 let sig: Vec<P> = kinds.iter().zip(&keep).filter(|(_, &k)| k).map(|(&p, _)| p).collect();
-                if is_xml_signature(&sig) {
+                if is_xml_signature(&sig, maybe) {
                     return true;
                 }
             }

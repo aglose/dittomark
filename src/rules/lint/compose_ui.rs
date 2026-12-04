@@ -16,6 +16,7 @@
 //! source does not spell out, lintel reports nothing (a miss, never a guess); each issue's notes
 //! say which branches those are.
 
+use super::compose_runtime::{shadowed, times};
 use crate::rules::lint::chrome_os_source::{resolve_local, type_name};
 use crate::rules::prelude::*;
 
@@ -253,10 +254,12 @@ fn is_composable(f: &KtFile, decl: u32) -> bool {
 /// whose type is a `Modifier`.
 ///
 /// lint takes the first parameter whose type *inherits from* `Modifier`; lintel knows a
-/// parameter's type is a `Modifier` when it is written `Modifier` (or `Modifier?`), and takes
-/// every other parameter type not to be one (a parameter of a subtype such as `Modifier.Element`
-/// before it is a miss). The return type is `Unit` when declared so or when the body is a block
-/// without a declared type; an expression body without a declared type needs inference (left out).
+/// parameter's type is a `Modifier` when it is written `Modifier` (or `Modifier?`). A parameter
+/// before it whose type could be a subtype (`Modifier.Element`, `LayoutModifier`, an alias or a
+/// class of this file that could be one, a bounded type parameter: see `may_be_modifier`) would
+/// be the one lint looks at, so then nothing is reported (a miss, where lint reports about that
+/// parameter). The return type is `Unit` when declared so or when the body is a block without a
+/// declared type; an expression body without a declared type needs inference (left out).
 fn modifier_parameter(f: &KtFile, fun: u32, out: &mut Sink) {
     if !returns_unit(f, fun) || !is_composable(f, fun) {
         return;
@@ -271,22 +274,65 @@ fn modifier_parameter(f: &KtFile, fun: u32, out: &mut Sink) {
         return;
     };
     let Some(name_node) = f.name_node(param) else { return };
-    let at = f.span(name_node).0;
+    let mut messages: [Option<&str>; 3] = [None; 3];
     if f.name(param) != Some(b"modifier") {
-        out.report(&MODIFIER_PARAMETER, param, at, "Modifier parameter should be named modifier");
+        messages[0] = Some("Modifier parameter should be named modifier");
     }
     // "should have a type of Modifier": never, as only a parameter written `Modifier` is taken
     // (`Modifier?` is the same class to lint).
     if let Some(default) = default_value(f, param) {
-        // `defaultValue as? KtNameReferenceExpression` named `Modifier`: not parenthesized.
-        if !(f.tree.k(default) == K::NameRef && f.text(default) == b"Modifier") {
-            out.report(&MODIFIER_PARAMETER, param, at, "Optional Modifier parameter should have a default value of `Modifier`");
+        // `defaultValue as? KtNameReferenceExpression` whose `getReferencedName()` is `Modifier`
+        // (backticks are not part of the name): not parenthesized, not qualified.
+        if !(f.tree.k(default) == K::NameRef && matches!(f.text(default), b"Modifier" | b"`Modifier`")) {
+            messages[1] = Some("Optional Modifier parameter should have a default value of `Modifier`");
         }
         let first_optional = params().position(|p| default_value(f, p).is_some());
         if first_optional != Some(index) {
-            out.report(&MODIFIER_PARAMETER, param, at, "Modifier parameter should be the first optional parameter");
+            messages[2] = Some("Modifier parameter should be the first optional parameter");
         }
     }
+    if messages.iter().all(Option::is_none) {
+        return;
+    }
+    if params().take(index).any(|p| !f.has_modifier(p, Soft::Vararg) && declared_type(f, p).is_some_and(|t| may_be_modifier(f, fun, t))) {
+        return;
+    }
+    let at = f.span(name_node).0;
+    // A `@JvmStatic` member of a companion is two methods to lint, and each is reported.
+    let times = f.tree.child(fun, K::ModifierList).map_or(1, |l| times(f, fun, l));
+    for msg in messages.into_iter().flatten() {
+        for _ in 0..times {
+            out.report(&MODIFIER_PARAMETER, param, at, msg);
+        }
+    }
+}
+
+/// Whether a parameter's written type could be a subtype of `Modifier` (`inheritsFrom`), as far
+/// as the name and this file tell: a function type cannot; a name that says `Modifier` anywhere
+/// (`Modifier.Element`, `LayoutModifier`, an import from inside `Modifier`), a type alias or a
+/// class with supertypes declared in this file, or a type parameter with a bound can. Any other
+/// name is taken not to be one: a class of another file implementing `Modifier`, or a library
+/// subtype whose name does not say so, is the gap.
+fn may_be_modifier(f: &KtFile, fun: u32, typeref: u32) -> bool {
+    let Some(name) = type_name(f, typeref) else { return false };
+    if name.windows(8).any(|w| w == b"Modifier") {
+        return true;
+    }
+    if name.contains(&b'.') {
+        return false;
+    }
+    if imported(f, name).is_some_and(|path| path.windows(8).any(|w| w == b"Modifier")) {
+        return true;
+    }
+    let type_parameter = f.tree.child(fun, K::TypeParameterList).and_then(|l| f.tree.children(l).find(|&tp| f.name(tp) == Some(name)));
+    if let Some(tp) = type_parameter {
+        return f.tree.child(tp, K::TypeReference).is_some() || f.tree.child(fun, K::TypeConstraintList).is_some();
+    }
+    f.tree.descendants(0).any(|d| match f.tree.k(d) {
+        K::TypeAlias => f.name(d) == Some(name),
+        K::Class | K::ObjectDeclaration => f.name(d) == Some(name) && f.tree.child(d, K::SuperTypeList).is_some(),
+        _ => false,
+    })
 }
 
 /// A parameter's default value: the expression after its `=`.
@@ -360,7 +406,11 @@ fn check_receiver(f: &KtFile, decl: u32, report_on: u32, out: &mut Sink) {
         }
     };
     if report {
-        out.report(&MODIFIER_FACTORY_EXTENSION_FUNCTION, report_on, f.span(name_node).0, "Modifier factory functions should be extensions on Modifier");
+        // A `@JvmStatic` function of a companion is two methods to lint, and each is reported.
+        let times = if f.tree.k(decl) == K::Fun { f.tree.child(decl, K::ModifierList).map_or(1, |l| times(f, decl, l)) } else { 1 };
+        for _ in 0..times {
+            out.report(&MODIFIER_FACTORY_EXTENSION_FUNCTION, report_on, f.span(name_node).0, "Modifier factory functions should be extensions on Modifier");
+        }
     }
 }
 
@@ -512,7 +562,7 @@ fn matches_platform_path(f: &KtFile, n: u32, path: &[&[u8]]) -> bool {
 /// variable or parameter declared around it in this file (a parameter's initializer is its
 /// default value).
 fn variable_initializer(f: &KtFile, name_ref: u32) -> Option<u32> {
-    let decl = resolve_local(f, name_ref, f.text(name_ref))?;
+    let decl = resolve_local_exact(f, name_ref, f.text(name_ref))?;
     match f.tree.k(decl) {
         K::Property | K::ValueParameter => initializer(f, decl),
         _ => None,
@@ -618,6 +668,43 @@ fn local_context_reads(f: &KtFile, out: &mut Sink) {
     }
 }
 
+/// `resolve_local`, except where it finds a declaration that a closer one hides from the name:
+/// the subject variable of a `when` around it (`when (val c = …) { else -> c }`), which
+/// `resolve_local` does not see, and a primary-constructor parameter (not a property) seen from
+/// inside a function or accessor of the class, where it is not in scope. `None` then: what the
+/// name is, lintel does not know.
+pub(super) fn resolve_local_exact(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
+    let decl = resolve_local(f, at, name)?;
+    let decl_end = f.tree.end[decl as usize];
+    let mut child = at;
+    while let Some(p) = f.tree.parent_of(child) {
+        // Past the scope the declaration was found in: nothing closer hid it.
+        if p <= decl && decl_end <= f.tree.end[p as usize] {
+            break;
+        }
+        match f.tree.k(p) {
+            K::When => {
+                let subject = f.tree.children(p).find(|&c| f.tree.k(c) == K::Property);
+                if subject.is_some_and(|s| s != child && f.name(s) == Some(name)) {
+                    return None;
+                }
+            }
+            K::Fun | K::PropertyAccessor if f.tree.k(decl) == K::ValueParameter => {
+                // A member function or accessor of the class whose constructor declares it.
+                let ctor = f.tree.parent_of(decl).and_then(|l| f.tree.parent_of(l)).filter(|&c| f.tree.k(c) == K::PrimaryConstructor);
+                let member_of = if f.tree.k(p) == K::Fun { f.tree.parent_of(p) } else { f.tree.parent_of(p).and_then(|prop| f.tree.parent_of(prop)) };
+                let class_body = ctor.and_then(|c| f.tree.parent_of(c)).and_then(|class| f.tree.child(class, K::ClassBody));
+                if class_body.is_some() && member_of == class_body && f.own_token(decl, T::Val).is_none() && f.own_token(decl, T::Var).is_none() {
+                    return None;
+                }
+            }
+            _ => {}
+        }
+        child = p;
+    }
+    Some(decl)
+}
+
 // --- calls -------------------------------------------------------------------------------------
 
 /// Whether a call of `name` is a call of the top-level function (or constructor) `package.name`:
@@ -631,11 +718,11 @@ fn is_call_to(f: &KtFile, call: u32, name: &[u8], package: &str, extension: bool
             }
             // An extension called on a receiver is resolved by the imports; for anything else the
             // qualifier is another package or class.
-            extension && refers_to(f, name, &format!("{package}.{}", String::from_utf8_lossy(name)))
+            extension && refers_to(f, name, &format!("{package}.{}", String::from_utf8_lossy(name))) && !shadowed(f, call, name)
         }
         _ => {
             let fq = format!("{package}.{}", String::from_utf8_lossy(name));
-            refers_to(f, name, &fq)
+            refers_to(f, name, &fq) && !shadowed(f, call, name)
         }
     }
 }
@@ -674,7 +761,9 @@ fn return_from_await(f: &KtFile, call: u32, out: &mut Sink) {
         Some(p) => p,
         None => return,
     };
-    while f.tree.k(parent) == K::Parenthesized {
+    // UAST drops an expression's annotations: `val x = @A awaitPointerEventScope { }` is the
+    // variable's initializer (measured).
+    while matches!(f.tree.k(parent), K::Parenthesized | K::Annotated) {
         child = parent;
         parent = match f.tree.parent_of(parent) {
             Some(p) => p,
@@ -713,6 +802,11 @@ fn return_from_await(f: &KtFile, call: u32, out: &mut Sink) {
             // Valid, or it depends on a type lintel cannot read.
             _ => return,
         }
+    }
+    // A declaration of this file by that name is what the call is (lint resolves it to
+    // `PointerInputScope`'s member, or reports nothing).
+    if shadowed(f, call, b"awaitPointerEventScope") {
+        return;
     }
     out.report(&RETURN_FROM_AWAIT_POINTER_EVENT_SCOPE, call, f.span(call).0, "Returning from awaitPointerEventScope may cause some input events to be dropped");
 }

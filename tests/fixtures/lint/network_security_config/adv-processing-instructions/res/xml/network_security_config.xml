@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config>
+        <domain includeSubdomains="true">a.com</domain>
+        <domain includeSubdomains="true"><?pi x?>a.com</domain>
+        <domain includeSubdomains="true"><?pi x?><?pi y?>  A.com</domain>
+        <domain includeSubdomains="true"><!-- c --><?pi x?>a.com</domain>
+        <domain includeSubdomains="true"><?pi x?><!-- c -->a.com</domain>
+        <domain includeSubdomains="true">a<?pi x?>.com</domain>
+        <domain includeSubdomains="true"><!-- x < y -->a.com</domain>
+        <domain includeSubdomains="true"><?pi x?><!-- x < y --><!-- z -->a.com</domain>
+        <domain includeSubdomains="true"><?pi x?><b/>a.com</domain>
+        <domain includeSubdomains="true"><?pi x?><![CDATA[  a.com]]></domain>
+        <pin-set>
+            <pin digest="SHA-256">AAAA<?pi x?>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</pin>
+            <pin digest="SHA-256"><?pi x?></pin>
+            <pin digest="SHA-256"><?pi x?>  </pin>
+            <pin digest="SHA-256"><?pi x?><!-- c -->AAAA</pin>
+            <pin digest="SHA-256"><?pi x?><![CDATA[AAAA]]></pin>
+            <pin digest="SHA-256"><?pi x?>AA<![CDATA[AA]]></pin>
+            <pin digest="SHA-256">
+                <?pi x?>AAAA</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>

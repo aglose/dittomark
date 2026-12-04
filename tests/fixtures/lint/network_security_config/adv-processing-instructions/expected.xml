@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;?pi x?>a.com&lt;/domain>"
+        errorLine2="                                         ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="5"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;?pi x?>&lt;?pi y?>  A.com&lt;/domain>"
+        errorLine2="                                           ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="6"
+            column="44"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;!-- c -->&lt;?pi x?>a.com&lt;/domain>"
+        errorLine2="                                         ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="7"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;?pi x?>&lt;!-- c -->a.com&lt;/domain>"
+        errorLine2="                                                 ~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="8"
+            column="50"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>a&lt;?pi x?>.com&lt;/domain>"
+        errorLine2="                                         ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="9"
+            column="42"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;!-- x &lt; y -->a.com&lt;/domain>"
+        errorLine2="                                                ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="10"
+            column="49"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;?pi x?>&lt;!-- x &lt; y -->&lt;!-- z -->a.com&lt;/domain>"
+        errorLine2="                                                        ~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="11"
+            column="57"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;?pi x?>&lt;b/>a.com&lt;/domain>"
+        errorLine2="                                                 ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="12"
+            column="50"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Duplicate domain names are not allowed"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="        &lt;domain includeSubdomains=&quot;true&quot;>&lt;?pi x?>&lt;![CDATA[  a.com]]&gt;&lt;/domain>"
+        errorLine2="                                           ~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="13"
+            column="44"/>
+        <location
+            file="res/xml/network_security_config.xml"
+            line="4"
+            column="42"
+            message="Already declared here"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `33` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>AAAA&lt;?pi x?>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&lt;/pin>"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="15"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;?pi x?>&lt;/pin>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;?pi x?>  &lt;/pin>"
+        errorLine2="                                  ~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="17"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;?pi x?>&lt;!-- c -->AAAA&lt;/pin>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="18"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Missing pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;?pi x?>&lt;![CDATA[AAAA]]&gt;&lt;/pin>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Decoded digest length `1` does not match expected length for `SHA-256` of `32`"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="            &lt;pin digest=&quot;SHA-256&quot;>&lt;?pi x?>AA&lt;![CDATA[AA]]&gt;&lt;/pin>"
+        errorLine2="                                  ~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="20"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NetworkSecurityConfig"
+        severity="Fatal"
+        message="Invalid pin digest"
+        category="Correctness"
+        priority="5"
+        summary="Valid Network Security Config File"
+        explanation="Ensures that a `&lt;network-security-config>` file, which is pointed to by an `android:networkSecurityConfig` attribute in the manifest file, is valid"
+        url="https://developer.android.com/preview/features/security-config.html"
+        urls="https://developer.android.com/preview/features/security-config.html"
+        errorLine1="                &lt;?pi x?>AAAA&lt;/pin>"
+        errorLine2="                ~~~~">
+        <location
+            file="res/xml/network_security_config.xml"
+            line="22"
+            column="17"/>
+    </issue>
+
+</issues>

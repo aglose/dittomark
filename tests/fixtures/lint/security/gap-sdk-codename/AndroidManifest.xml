@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="p">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="Tiramisu"/>
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <application>
+        <service android:name=".S"><intent-filter><action android:name="x.Y"/></intent-filter></service>
+        <receiver android:name=".R"><intent-filter><action android:name="x.Y"/></intent-filter></receiver>
+    </application>
+</manifest>

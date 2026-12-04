@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="    run { java.util.Locale.getDefault() }"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="55"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(NON_CONST)"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="43"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(Tags.IN_OBJECT)"
+        errorLine2="           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="44"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(local)"
+        errorLine2="           ~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="46"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;en_&quot; + 1)"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="47"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;en&quot; + &apos;_&apos;)"
+        errorLine2="           ~~~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="48"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;en_US&quot; as String)"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="49"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="val inferred get() = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="33"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun SubtypeFirst(element: Modifier.Element, mod: Modifier = Modifier) {}"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="15"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should have a type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun SubtypeFirst(element: Modifier.Element, mod: Modifier = Modifier) {}"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="15"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun CustomFirst(custom: MyModifier, mod: Modifier = Modifier) {}"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="18"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should have a type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun CustomFirst(custom: MyModifier, mod: Modifier = Modifier) {}"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="18"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun AliasFirst(m: M, mod: Modifier = Modifier) {}"
+        errorLine2="               ~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="21"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun AliasOnly(mod: M = Modifier) {}"
+        errorLine2="              ~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="24"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun NullableSubtype(element: Modifier.Element?, mod: Modifier = Modifier) {}"
+        errorLine2="                    ~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="27"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should have a type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun NullableSubtype(element: Modifier.Element?, mod: Modifier = Modifier) {}"
+        errorLine2="                    ~~~~~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="27"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun ExprBody(mod: Modifier) = Unit"
+        errorLine2="             ~~~">
+        <location
+            file="src/test/gaps/Gaps.kt"
+            line="31"
+            column="14"/>
+    </issue>
+
+</issues>

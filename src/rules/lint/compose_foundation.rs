@@ -11,7 +11,9 @@
 //! a known return type produces them (see `UseOfNonLambdaOffsetOverload` below), and leaves the
 //! rest out (a miss, never a guess).
 
-use crate::rules::lint::chrome_os_source::{resolve_local, type_name};
+use super::compose_runtime::shadowed;
+use super::compose_ui::resolve_local_exact as resolve_local;
+use crate::rules::lint::chrome_os_source::type_name;
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -86,10 +88,78 @@ fn non_lambda_offset(f: &KtFile, call: u32, name: &[u8], out: &mut Sink) {
     if !state_backed {
         return;
     }
-    if !is_call_to(f, call, name, LAYOUT) {
+    if !is_call_to(f, call, name, LAYOUT) || !on_modifier(f, call) {
         return;
     }
     out.report(&USE_OF_NON_LAMBDA_OFFSET_OVERLOAD, call, f.span(call).0, "State backed values should use the lambda overload of Modifier.offset");
+}
+
+/// Whether the receiver of `offset(…)` is a `Modifier`, which lint asks of the function it
+/// resolves to. On a receiver of another type the call is that type's member (`Rect.offset(dx,
+/// dy)`, measured: not reported), so the receiver must be known to be a `Modifier`: the `Modifier`
+/// companion, a name declared `Modifier` (a parameter or variable around), or a chain of calls
+/// starting from one of those (`Modifier.padding(…).offset(…)`: what a modifier's factory or
+/// member returns is a `Modifier`). Without a receiver, the implicit one is taken to be (a member
+/// `offset` of this file is ruled out by `shadowed`).
+fn on_modifier(f: &KtFile, call: u32) -> bool {
+    let Some(parent) = f.tree.parent_of(call).filter(|&p| matches!(f.tree.k(p), K::DotQualified | K::SafeQualified)) else { return true };
+    let Some((mut recv, sel)) = qualified_parts(f, parent) else { return false };
+    if sel != call {
+        return true;
+    }
+    if f.text(recv) == LAYOUT.as_bytes() {
+        return true;
+    }
+    loop {
+        recv = deparenthesize_only(f, recv);
+        match f.tree.k(recv) {
+            K::DotQualified | K::SafeQualified => {
+                let Some((r, s)) = qualified_parts(f, recv) else { return false };
+                if f.tree.k(s) != K::Call {
+                    // `Modifier.Companion`, `androidx.compose.ui.Modifier`
+                    return is_modifier_name(f, recv);
+                }
+                recv = r;
+            }
+            K::Call => return false,
+            K::NameRef => return is_modifier_name(f, recv),
+            _ => return false,
+        }
+    }
+}
+
+/// `Modifier` (the companion, as the file's imports make it compose's), written out in full, or a
+/// variable or parameter declared with the type `Modifier`.
+fn is_modifier_name(f: &KtFile, e: u32) -> bool {
+    const MODIFIER: &str = "androidx.compose.ui.Modifier";
+    let text = f.text(e);
+    if text == MODIFIER.as_bytes() || text == b"androidx.compose.ui.Modifier.Companion" {
+        return true;
+    }
+    if f.tree.k(e) == K::DotQualified {
+        // `Modifier.Companion`
+        let Some((r, s)) = qualified_parts(f, e) else { return false };
+        return f.text(s) == b"Companion" && f.tree.k(r) == K::NameRef && is_modifier_name(f, r);
+    }
+    if f.tree.k(e) != K::NameRef {
+        return false;
+    }
+    match resolve_local(f, e, text) {
+        Some(d) => matches!(f.tree.k(d), K::Property | K::ValueParameter)
+            && declared_type(f, d).and_then(|t| type_name(f, t)).is_some_and(|n| n == MODIFIER.as_bytes() || (n == b"Modifier" && refers_to_type(f, n, MODIFIER))),
+        None => text == b"Modifier" && refers_to_type(f, text, MODIFIER),
+    }
+}
+
+/// `skipParenthesizedExprDown`: parentheses only.
+fn deparenthesize_only(f: &KtFile, mut e: u32) -> u32 {
+    while f.tree.k(e) == K::Parenthesized {
+        match f.tree.last_child(e) {
+            Some(c) => e = c,
+            None => break,
+        }
+    }
+    e
 }
 
 /// Whether a call of `name` is the top-level (extension) function `package.name`: by the file's
@@ -102,7 +172,7 @@ fn is_call_to(f: &KtFile, call: u32, name: &[u8], package: &str) -> bool {
             }
         }
     }
-    refers_to(f, name, &format!("{package}.{}", String::from_utf8_lossy(name)))
+    refers_to(f, name, &format!("{package}.{}", String::from_utf8_lossy(name))) && !shadowed(f, call, name)
 }
 
 /// A `USimpleNameReferenceExpression` UAST visits in an argument whose declaration is state
@@ -118,8 +188,12 @@ fn is_state_backed_reference(f: &KtFile, n: u32) -> bool {
         K::UserType | K::ValueArgumentName => return false,
         K::DotQualified | K::SafeQualified => {
             if let Some((recv, sel)) = qualified_parts(f, parent) {
-                if sel == n && !(f.tree.k(recv) == K::This && f.tree.child(recv, K::LabelQualifier).is_none()) {
-                    return false;
+                if sel == n {
+                    if !(f.tree.k(recv) == K::This && f.tree.child(recv, K::LabelQualifier).is_none()) {
+                        return false;
+                    }
+                    // `this.x`: a member of the class whose `this` it is, never a local `x`.
+                    return this_member(f, parent, f.text(n)).is_some_and(|d| decl_is_state(f, d, 0));
                 }
             }
         }
@@ -127,6 +201,32 @@ fn is_state_backed_reference(f: &KtFile, n: u32) -> bool {
     }
     let Some(decl) = resolve_local(f, n, f.text(n)) else { return false };
     decl_is_state(f, decl, 0)
+}
+
+/// The property `this.name` reads, where `this` is known to be the class around: inside a member
+/// function (without a receiver), an accessor, an initializer or a property's initializer of the
+/// class, with no lambda in between (a lambda may have a receiver, which would be `this`).
+fn this_member(f: &KtFile, from: u32, name: &[u8]) -> Option<u32> {
+    let mut cur = f.tree.parent_of(from);
+    while let Some(n) = cur {
+        match f.tree.k(n) {
+            K::FunctionLiteral | K::ObjectLiteral => return None,
+            K::Fun if is_local(f, n) || f.name_node(n).is_none() || receiver_type(f, n).is_some() => return None,
+            K::ClassBody => {
+                let member = f.tree.children(n).find(|&m| f.tree.k(m) == K::Property && f.name(m) == Some(name));
+                if member.is_some() {
+                    return member;
+                }
+                let ctor = f.tree.parent_of(n).and_then(|c| f.tree.child(c, K::PrimaryConstructor))?;
+                return value_params(f, ctor)
+                    .find(|&p| f.name(p) == Some(name) && (f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()));
+            }
+            K::File => return None,
+            _ => {}
+        }
+        cur = f.tree.parent_of(n);
+    }
+    None
 }
 
 /// `isDelegateOfState() || isStateOrAnimatableVariable()` for a declaration lintel found.

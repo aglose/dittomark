@@ -20,7 +20,11 @@
 //! The analysed app: lint runs per application module over its dependencies (`checkDependencies`,
 //! the partial results of every module merged). lintel takes each application module of the
 //! Gradle build with the modules it depends on, directly or not; in lint's command-line layout
-//! (no Gradle build) the project itself, unless `project.properties` makes it a library.
+//! (no Gradle build) the project itself, unless `project.properties` makes it a library. Java code
+//! (not read by lintel) may track usage: an analysed module with Java sources reports nothing;
+//! so does an app whose dependencies the build scripts may hide (`module_closure`: a Groovy
+//! script, a project path that names no module directory) if any module tracks usage or has
+//! Java sources.
 
 use super::tile_service_activity::types;
 use crate::rules::prelude::*;
@@ -114,8 +118,9 @@ impl LintCheck for Check {
             "Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as `pushDynamicShortcut` or `reportShortcutUsed`. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see {URL}"
         );
         if p.modules.is_empty() || p.module_info.is_empty() {
-            // lint's command-line layout: one project.
-            if p.android_library || !tracks.is_empty() {
+            // lint's command-line layout: one project. lintel does not read Java: Java code may
+            // track usage.
+            if p.android_library || !tracks.is_empty() || p.has_java() {
                 return;
             }
             for fact in sets {
@@ -126,8 +131,11 @@ impl LintCheck for Check {
         let apps: Vec<usize> = p.module_info.iter().enumerate().filter(|(_, m)| m.kind == ModuleKind::Application).map(|(i, _)| i).collect();
         let mut reported = vec![false; sets.len()];
         for app in apps {
-            let analysed = closure(p, app);
-            if tracks.iter().any(|t| analysed.get(p.module(t.file) as usize).copied().unwrap_or(false)) {
+            let (analysed, unsure) = super::missing_class::module_closure(p, app);
+            // Where the build may hide a dependency, any module may be analysed with the app; and
+            // Java code (which lintel does not read) may track usage.
+            let maybe = |m: u32| unsure || analysed.get(m as usize).copied().unwrap_or(false);
+            if tracks.iter().any(|t| maybe(p.module(t.file))) || (0..p.modules.len() as u32).any(|m| maybe(m) && p.has_java_in_module(m)) {
                 continue;
             }
             for (i, fact) in sets.iter().enumerate() {
@@ -140,19 +148,3 @@ impl LintCheck for Check {
     }
 }
 
-/// The modules an application module's lint run analyses: itself and every module it depends
-/// on, directly or not.
-fn closure(p: &Project, root: usize) -> Vec<bool> {
-    let mut seen = vec![false; p.module_info.len().max(p.modules.len())];
-    let mut stack = vec![root];
-    while let Some(m) = stack.pop() {
-        if m >= seen.len() || seen[m] {
-            continue;
-        }
-        seen[m] = true;
-        if let Some(info) = p.module_info.get(m) {
-            stack.extend(info.dependencies.iter().map(|&d| d as usize));
-        }
-    }
-    seen
-}

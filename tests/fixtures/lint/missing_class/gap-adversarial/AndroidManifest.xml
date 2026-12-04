@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" />
+    <application android:name=".App">
+        <activity android:name=".Facade" />
+        <activity android:name=".UtilsKt" />
+        <activity android:name=".ObjAct" />
+        <activity android:name=".Holder$Companion" />
+        <activity android:name=".Holder$Nested$Deeper" />
+        <activity android:name=".AliasAct" />
+        <activity android:name=".LocalAct" />
+        <activity android:name=".Removed" tools:node="remove" />
+        <activity android:name=".Replaced" tools:node="replace" />
+        <activity android:name=".Ignored" tools:ignore="MissingClass" />
+        <activity android:name=" .Spaced " />
+        <activity android:name=".javapkg.JavaAct" />
+        <activity android:name=".javapkg.Nope" />
+        <activity android:name=".Misplaced" />
+        <activity android:name="test.pkg.elsewhere.Misplaced" />
+        <activity android:name=".MainActivity" android:parentActivityName=".MissingParent" />
+        <activity android:name=".Holder.Inner" />
+        <activity android:name="${applicationId}.Placeholder" />
+        <activity android:name=".EnumAct" />
+        <activity android:name=".Annot" />
+        <activity android:name=".IfaceAct" />
+        <activity android:name=".`Ticked`" />
+        <service android:name=".other.OtherService" />
+        <service android:name=".other.Gone" />
+        <receiver android:name=".Expect" />
+    </application>
+</manifest>

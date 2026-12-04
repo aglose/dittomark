@@ -142,12 +142,13 @@ fn declaration(f: &KtFile, fun: u32, out: &mut Sink) {
 /// `simple`): itself, not imported from elsewhere nor aliased away, or an alias of it.
 fn resolves(f: &KtFile, written: &[u8], simple: &[u8], fq: &str) -> bool {
     let fq = fq.as_bytes();
+    let written = strip_backticks(written);
     let mut aliased_away = false;
     for i in imports(f) {
         if i.star {
             continue;
         }
-        if i.local_name() == written {
+        if strip_backticks(i.local_name()) == written {
             return i.path == fq;
         }
         aliased_away |= i.alias.is_some() && i.path == fq;
@@ -178,7 +179,13 @@ fn only_lambda_argument(f: &KtFile, call: u32) -> Option<u32> {
             _ => {}
         }
     }
-    found.filter(|&e| f.tree.k(e) == K::Lambda)
+    // UAST drops a function literal's annotations (`@A { … }` is reported at the `{`, measured);
+    // a labeled one is not a lambda to it.
+    let mut e = found?;
+    while f.tree.k(e) == K::Annotated {
+        e = f.tree.last_child(e)?;
+    }
+    (f.tree.k(e) == K::Lambda).then_some(e)
 }
 
 /// lint's `isDefaultLambda`: `Some(uses isWhitespace)` when the literal is `{ it <= ' ' }` or
@@ -227,14 +234,19 @@ fn skip_parentheses(f: &KtFile, mut n: u32) -> u32 {
     n
 }
 
+fn strip_backticks(t: &[u8]) -> &[u8] {
+    t.strip_prefix(b"`").and_then(|t| t.strip_suffix(b"`")).unwrap_or(t)
+}
+
 /// Whether `e` names the literal's implicit `it` or its first declared parameter.
 fn is_parameter_reference(f: &KtFile, literal: u32, e: u32) -> bool {
     if f.tree.k(e) != K::NameRef {
         return false;
     }
-    let name = f.text(e);
+    // A backticked name is the same name (`` `it` `` is `it`, measured).
+    let name = strip_backticks(f.text(e));
     match f.tree.child(literal, K::ValueParameterList) {
         None => name == b"it",
-        Some(list) => f.tree.children(list).next().and_then(|p| f.name(p)).is_some_and(|first| first == name && first != b"_"),
+        Some(list) => f.tree.children(list).next().and_then(|p| f.name(p)).map(strip_backticks).is_some_and(|first| first == name && first != b"_"),
     }
 }

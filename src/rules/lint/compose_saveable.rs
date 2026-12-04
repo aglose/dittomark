@@ -13,7 +13,7 @@
 //! function of the project's holding a saver (`rememberSaveable(MySaver) { … }`) is the known gap.
 //! The message does not depend on which overload is called (only lint's quick fix does).
 
-use super::compose_runtime::{for_aliased_calls, last_segment, resolve_call, Callee};
+use super::compose_runtime::{for_aliased_calls, last_segment, resolve_call, shadowed, Callee};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -88,8 +88,14 @@ fn call(f: &KtFile, n: u32, name: &[u8], out: &mut Sink) {
     if f.own_token(arg, T::Mul).is_some() {
         return;
     }
-    let Some(e) = arg_expression(f, arg) else { return };
-    if is_saver(f, e) {
+    let Some(mut e) = arg_expression(f, arg) else { return };
+    // UAST drops an argument's annotations: the argument is what they annotate, and is reported
+    // there (measured: `rememberSaveable(@A autoSaver<Int>())` at `autoSaver`).
+    while f.tree.k(e) == K::Annotated {
+        let Some(inner) = f.tree.last_child(e) else { return };
+        e = inner;
+    }
+    if is_saver(f, e) && !shadowed(f, n, name) {
         // `context.getLocation(argument)`: the argument expression, parentheses included.
         out.report(&REMEMBER_SAVEABLE_SAVER_PARAMETER, n, f.span(e).0, "Passing `Saver` instance to vararg `inputs`");
     }
@@ -120,7 +126,7 @@ fn is_saver(f: &KtFile, mut e: u32) -> bool {
 
 fn is_factory_call(f: &KtFile, call: u32) -> bool {
     let Some(name) = callee_name(f, call) else { return false };
-    matches!(resolve_call(f, call, name), Some(Callee::Saver | Callee::ListSaver | Callee::MapSaver | Callee::AutoSaver))
+    matches!(resolve_call(f, call, name), Some(Callee::Saver | Callee::ListSaver | Callee::MapSaver | Callee::AutoSaver)) && !shadowed(f, call, name)
 }
 
 /// Whether a supertype names `androidx.compose.runtime.saveable.Saver`, simply (through the

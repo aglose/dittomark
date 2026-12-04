@@ -1,0 +1,1168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="    java.util.Locale.getDefault()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="100"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="    val l = java.util.Locale.getDefault()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="101"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="    if (true) java.util.Locale.getDefault()"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="102"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="NonObservableLocale"
+        severity="Error"
+        message="Reading locale in a non-observable way in a composable function"
+        category="Correctness"
+        priority="5"
+        summary="Reading locale in a non-observable way in a composable function"
+        explanation="Calling `java.util.Locale.getDefault()`, `android.os.LocaleList.getAdjustedDefault()` or `androidx.core.os.LocaleListCompat.getAdjustedDefault()` within a composable function is not recommended. Calling these functions does not read observable state and will not be updated if the user changes the locale. This can lead to subtle bugs in your UI where the wrong locale is used for formatting dates, times, numbers, and other locale-sensitive information. To fix this, you should use `androidx.compose.ui.platform.LocalLocale.current.platformLocale` instead. This will ensure that your UI is always up-to-date with the current locale."
+        errorLine1="    val o = object { val x = java.util.Locale.getDefault() }"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="103"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="InvalidColorHexValue"
+        severity="Warning"
+        message="Invalid Color hex value"
+        category="Correctness"
+        priority="3"
+        summary="Invalid Color hex value"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined / incorrect."
+        errorLine1="    Color(0x0)"
+        errorLine2="          ~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="48"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidColorHexValue"
+        severity="Warning"
+        message="Invalid Color hex value"
+        category="Correctness"
+        priority="3"
+        summary="Invalid Color hex value"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined / incorrect."
+        errorLine1="    Color(0xFF0000l)"
+        errorLine2="          ~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="59"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="InvalidColorHexValue"
+        severity="Warning"
+        message="Invalid Color hex value"
+        category="Correctness"
+        priority="3"
+        summary="Invalid Color hex value"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined / incorrect."
+        errorLine1="    androidx.compose.ui.graphics.Color(0x123)"
+        errorLine2="                                       ~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="60"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="InvalidColorHexValue"
+        severity="Warning"
+        message="Invalid Color hex value"
+        category="Correctness"
+        priority="3"
+        summary="Invalid Color hex value"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined / incorrect."
+        errorLine1="    val c = Color(0xFFFFFFFFF)"
+        errorLine2="                  ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="61"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(TAG)"
+        errorLine2="           ~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="23"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;en&quot; + &quot;_&quot; + &quot;US&quot;)"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="25"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;${&quot;en&quot;}_US&quot;)"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="26"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;en\u005FUS&quot;)"
+        errorLine2="           ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="27"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(&quot;&quot;&quot;en_US&quot;&quot;&quot;)"
+        errorLine2="           ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="28"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale(languageTag = &quot;en_US&quot;)"
+        errorLine2="                         ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="29"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    LocaleList(&quot;en_US,fr-FR&quot;)"
+        errorLine2="               ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="30"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    LocaleList(languageTags = &quot;en_US&quot;)"
+        errorLine2="                              ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="31"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    LocaleList(Locale(&quot;en_US&quot;))"
+        errorLine2="                      ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="32"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    Locale((&quot;en_US&quot;))"
+        errorLine2="            ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="35"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidLanguageTagDelimiter"
+        severity="Error"
+        message="A hyphen (-), not an underscore (_) delimiter should be used in a language tag"
+        category="Correctness"
+        priority="3"
+        summary="Undercore (_) is an unsupported delimiter for subtags"
+        explanation="A language tag must be compliant with IETF BCP47, specifically a sequence of subtags must be separated by hyphens (-) instead of underscores (_)"
+        errorLine1="    androidx.compose.ui.text.intl.Locale(&quot;en_US&quot;)"
+        errorLine2="                                         ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="41"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="LocalContextGetResourceValueCall"
+        severity="Error"
+        message="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Querying resource values using LocalContext.current is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current reads to be invalidated, so calls to APIs such as Context.getString() will not be updated when the Configuration changes, and so stale values might be used. Instead, you can use Compose APIs such as stringResource, colorResource, and painterResource - or LocalResources.current and query properties from Resources directly. Using these APIs will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="    val (a, b) = Pair(context.resources, context.getString(1))"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="87"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        severity="Warning"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current.resources reads to be invalidated, so calls to APIs such as Resources.getString() will not be updated when the Configuration changes. Instead, use LocalResources.current to retrieve the Resources - this will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="    val (a, b) = Pair(context.resources, context.getString(1))"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="87"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        severity="Warning"
+        message="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        category="Correctness"
+        priority="3"
+        summary="Reading Resources using LocalContext.current.resources is not configuration-aware and may return stale values if the Configuration changes"
+        explanation="Changes to the Configuration object will not cause LocalContext.current.resources reads to be invalidated, so calls to APIs such as Resources.getString() will not be updated when the Configuration changes. Instead, use LocalResources.current to retrieve the Resources - this will invalidate callers when the Configuration changes, to ensure that these calls reflect the latest values."
+        errorLine1="    contexts.forEach { context.resources }"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="94"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="MissingColorAlphaChannel"
+        severity="Warning"
+        message="Missing Color alpha channel"
+        category="Correctness"
+        priority="3"
+        summary="Missing Color alpha channel"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined. For example, passing 0xFF0000 will result in a missing alpha channel, so the color will not appear visible."
+        errorLine1="    Color(0xFF0000)"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="45"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MissingColorAlphaChannel"
+        severity="Warning"
+        message="Missing Color alpha channel"
+        category="Correctness"
+        priority="3"
+        summary="Missing Color alpha channel"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined. For example, passing 0xFF0000 will result in a missing alpha channel, so the color will not appear visible."
+        errorLine1="    Color(0xff0000L)"
+        errorLine2="          ~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="46"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MissingColorAlphaChannel"
+        severity="Warning"
+        message="Missing Color alpha channel"
+        category="Correctness"
+        priority="3"
+        summary="Missing Color alpha channel"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined. For example, passing 0xFF0000 will result in a missing alpha channel, so the color will not appear visible."
+        errorLine1="    Color(color = 0xFF0000)"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="47"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="MissingColorAlphaChannel"
+        severity="Warning"
+        message="Missing Color alpha channel"
+        category="Correctness"
+        priority="3"
+        summary="Missing Color alpha channel"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined. For example, passing 0xFF0000 will result in a missing alpha channel, so the color will not appear visible."
+        errorLine1="    Color(0XFF0000)"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="49"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MissingColorAlphaChannel"
+        severity="Warning"
+        message="Missing Color alpha channel"
+        category="Correctness"
+        priority="3"
+        summary="Missing Color alpha channel"
+        explanation="Creating a Color with a hex value requires a 32 bit value (such as 0xFF000000), with 8 bits being used per channel (ARGB). Not passing a full 32 bit value will result in channels being undefined. For example, passing 0xFF0000 will result in a missing alpha channel, so the color will not appear visible."
+        errorLine1="    Color(0xFF_00_00)"
+        errorLine2="          ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvMisc.kt"
+            line="50"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun plain(): Modifier = Modifier"
+        errorLine2="    ~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="5"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun Modifier.Companion.companion(): Modifier = Modifier"
+        errorLine2="                       ~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="7"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun &lt;T> T.generic(): Modifier = Modifier"
+        errorLine2="          ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="8"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun &lt;T : Modifier> T.bounded(): Modifier = this"
+        errorLine2="                     ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="9"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun Int.wrong(): Modifier = Modifier"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun `backtick`(): Modifier = Modifier"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun withNullable(): Modifier? = null"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun parenthesized(): (Modifier) = Modifier"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun qualified(): androidx.compose.ui.Modifier = Modifier"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    abstract fun abstractFactory(): Modifier"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="18"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    open fun member(): Modifier = Modifier"
+        errorLine2="             ~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="        fun inCompanion(): Modifier = Modifier"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="22"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    fun inObject(): Modifier = Modifier"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    @JvmStatic fun static(): Modifier = Modifier"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="27"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="val topLevel: Modifier get() = Modifier"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="val Int.extProp: Modifier get() = Modifier"
+        errorLine2="        ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="private val privateProp: Modifier get() = Modifier"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="36"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="val annotated: Modifier @Suppress(&quot;x&quot;) get() = Modifier"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="inline fun inlined(): Modifier = Modifier"
+        errorLine2="           ~~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="38"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun expect(): Modifier"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="        override fun f(): Modifier = Modifier"
+        errorLine2="                     ~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="42"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    abstract fun f(): Modifier"
+        errorLine2="                 ~">
+        <location
+            file="src/test/pkg/AdvFactories.kt"
+            line="44"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun `Backticked`(`mod ifier`: Modifier) {}"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="16"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="    fun Member(mod: Modifier) {}"
+        errorLine2="               ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="23"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="        fun InLiteral(mod: Modifier) {}"
+        errorLine2="                      ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="27"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="        fun Static(mod: Modifier) {}"
+        errorLine2="                   ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="33"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="        fun Static(mod: Modifier) {}"
+        errorLine2="                   ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="33"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="    fun Abstract(mod: Modifier)"
+        errorLine2="                 ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="45"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Optional Modifier parameter should have a default value of `Modifier`"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun DefaultParenthesized(modifier: Modifier = (Modifier)) {}"
+        errorLine2="                         ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="49"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Optional Modifier parameter should have a default value of `Modifier`"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun DefaultQualified(modifier: Modifier = androidx.compose.ui.Modifier) {}"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="52"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun Generic(mod: Modifier, t: () -> Unit = {}) {}"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="64"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be named modifier"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun Context.Ext(mod: Modifier = Modifier) {}"
+        errorLine2="                ~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="67"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ModifierParameter"
+        severity="Warning"
+        message="Modifier parameter should be the first optional parameter"
+        category="Correctness"
+        priority="3"
+        summary="Guidelines for Modifier parameters in a Composable function"
+        explanation="The first (or only) Modifier parameter in a Composable function should follow the following rules:&#xA;- Be named `modifier`&#xA;- Have a type of `Modifier`&#xA;- Either have no default value, or have a default value of `Modifier`&#xA;- If optional, be the first optional parameter in the parameter list"
+        errorLine1="fun WithLambda(onClick: () -> Unit = {}, modifier: Modifier = Modifier) {}"
+        errorLine2="                                         ~~~~~~~~">
+        <location
+            file="src/test/pkg/AdvParams.kt"
+            line="70"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val a = awaitPointerEventScope { 1 }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val b = @Suppress(&quot;x&quot;) awaitPointerEventScope { 1 }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="16"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val c = (awaitPointerEventScope { 1 })"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="17"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    var f = awaitPointerEventScope { 1 }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val g = run { awaitPointerEventScope { 1 } }"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="22"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val j = awaitPointerEventScope l@{ 1 }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val (k, m) = awaitPointerEventScope { 1 to 2 }"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="26"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val n = awaitPointerEventScope { 1 } ?: 2"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="27"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="suspend fun PointerInputScope.ret(): Int = awaitPointerEventScope { 1 }"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="31"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="suspend fun PointerInputScope.ret2(): Int { return awaitPointerEventScope { 1 } }"
+        errorLine2="                                                   ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="32"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="suspend fun PointerInputScope.ret3(): Int { return (awaitPointerEventScope { 1 }) }"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="33"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="ReturnFromAwaitPointerEventScope"
+        severity="Warning"
+        message="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        category="Correctness"
+        priority="3"
+        summary="Returning from awaitPointerEventScope may cause some input events to be dropped"
+        explanation="Pointer Input events are queued inside awaitPointerEventScope. By using the return value of awaitPointerEventScope one might unexpectedly lose events. If another awaitPointerEventScope is restarted there is no guarantee that the events will persist between those calls. In this case you should keep all events inside the awaitPointerEventScope block"
+        errorLine1="    val a = awaitPointerEventScope { 1 }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/other/Pointer.kt"
+            line="37"
+            column="13"/>
+    </issue>
+
+</issues>

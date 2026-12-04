@@ -301,6 +301,81 @@ fn resolve_unqualified(f: &KtFile, name: &[u8]) -> Option<Callee> {
     CALLEES.iter().find(|(_, fq)| last_segment(fq) == name && refers_to(f, name, fq)).map(|(c, _)| *c)
 }
 
+/// Whether a declaration of this file may be what a call of `name` resolves to, rather than the
+/// library function the file's imports name: the compiler looks at local declarations, then at
+/// the members of the classes around the call (and their companions), then (below an explicit
+/// import of the name, above a `*` import) at the declarations of the file's package, before the
+/// imports. lint resolves the call, so a call one of those declarations takes is not the library's
+/// (measured: a member `remember`, a local `fun remember` declared before the call, a parameter or
+/// local `val` of a function type, a top-level `fun remember` of the file under `import …*`; an
+/// explicit import beats the file's own top-level function, and a local function declared after
+/// the call does not count). Whether such a declaration is applicable to the call's arguments is
+/// the compiler's question: any one of the name counts here (a miss, never a guess). For a call
+/// on a receiver (`a.name(…)`) only extension functions can be in the way. What other files
+/// declare (the package's other files, supertypes, receivers of lambdas) is not seen.
+///
+/// Only asked where a finding is about to be reported.
+pub(super) fn shadowed(f: &KtFile, call: u32, name: &[u8]) -> bool {
+    let qualified = f
+        .tree
+        .parent_of(call)
+        .filter(|&p| matches!(f.tree.k(p), K::DotQualified | K::SafeQualified))
+        .and_then(|p| qualified_parts(f, p))
+        .is_some_and(|(_, s)| s == call);
+    let declares = |d: u32| -> bool {
+        match f.tree.k(d) {
+            K::Fun => f.name(d) == Some(name) && (!qualified || receiver_type(f, d).is_some()),
+            K::Property | K::Class | K::ObjectDeclaration => !qualified && f.name(d) == Some(name),
+            _ => false,
+        }
+    };
+    let mut child = call;
+    while let Some(p) = f.tree.parent_of(child) {
+        match f.tree.k(p) {
+            // Local declarations count from where they are declared on.
+            K::Block => {
+                if f.tree.children(p).take_while(|&s| s < child).any(|s| declares(s)) {
+                    return true;
+                }
+            }
+            K::ClassBody => {
+                for m in f.tree.children(p) {
+                    if declares(m) {
+                        return true;
+                    }
+                    if f.tree.k(m) == K::ObjectDeclaration && is_companion(f, m) {
+                        if let Some(body) = f.tree.child(m, K::ClassBody) {
+                            if f.tree.children(body).any(|c| declares(c)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                if !qualified {
+                    let ctor = f.tree.parent_of(p).and_then(|c| f.tree.child(c, K::PrimaryConstructor));
+                    if ctor.is_some_and(|c| value_params(f, c).any(|prm| f.name(prm) == Some(name))) {
+                        return true;
+                    }
+                }
+            }
+            K::Fun | K::FunctionLiteral | K::SecondaryConstructor | K::PropertyAccessor | K::PrimaryConstructor if !qualified => {
+                if f.tree.k(child) != K::ValueParameterList && value_params(f, p).any(|prm| f.name(prm) == Some(name)) {
+                    return true;
+                }
+            }
+            K::File => {
+                // An explicit import of the name (or an alias) comes before the package.
+                if imported(f, name).is_none() && f.tree.children(p).any(|d| declares(d)) {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+        child = p;
+    }
+    false
+}
+
 /// Runs `visit` on every call whose callee is an alias that the file's imports give one of
 /// `callees` under another name. Nothing is allocated, and the tree is not walked, unless the
 /// file has such an import.
@@ -427,7 +502,7 @@ fn in_companion(f: &KtFile, member: u32) -> bool {
 
 /// How many times lint reports what it has to say about a function: twice for a `@JvmStatic`
 /// function of a companion object.
-fn times(f: &KtFile, fun: u32, modifiers: u32) -> u32 {
+pub(super) fn times(f: &KtFile, fun: u32, modifiers: u32) -> u32 {
     if in_companion(f, fun) && has_annotation(f, modifiers, b"", JVM_STATIC) {
         2
     } else {
@@ -436,7 +511,8 @@ fn times(f: &KtFile, fun: u32, modifiers: u32) -> u32 {
 }
 
 /// `name.first().isUpperCase()`: of the first UTF-16 unit, so a first character outside the
-/// basic plane (a surrogate, to Kotlin) is never uppercase.
+/// basic plane (a surrogate, to Kotlin) is never uppercase. `Character.isUpperCase` as the JDK
+/// answers it (its Unicode version, not Rust's: U+A7CB is an uppercase letter only to newer ones).
 fn starts_uppercase(name: &[u8]) -> bool {
     let Some(&first) = name.first() else { return false };
     if first.is_ascii() {
@@ -447,7 +523,7 @@ fn starts_uppercase(name: &[u8]) -> bool {
         0xE0..=0xEF => 3,
         _ => return false,
     };
-    name.get(..len).and_then(|b| std::str::from_utf8(b).ok()).and_then(|s| s.chars().next()).is_some_and(char::is_uppercase)
+    name.get(..len).and_then(|b| std::str::from_utf8(b).ok()).and_then(|s| s.chars().next()).is_some_and(java::is_upper_case)
 }
 
 /// A composable function that returns `Unit` and has exactly one composable lambda parameter:
@@ -615,14 +691,32 @@ fn accessor_keyword(f: &KtFile, accessor: u32) -> Soft {
 }
 
 /// Whether a type, as written, is `Unit`. `Unit?` is too: lint compares the canonical text of
-/// the Java type, which is `kotlin.Unit` for both.
+/// the Java type, which is `kotlin.Unit` for both. A type alias of this file is expanded (lint
+/// sees `typealias U = Unit` as `Unit`); one declared in another file is taken as written, which
+/// is the one way `ComposableNaming` can say "with a return type" about a function returning `Unit`.
 fn is_unit(f: &KtFile, ty: u32) -> bool {
+    is_unit_at(f, ty, 0)
+}
+
+fn is_unit_at(f: &KtFile, ty: u32, depth: u32) -> bool {
     let Some(mut user) = f.tree.children(ty).find(|&c| f.tree.k(c) != K::ModifierList) else { return false };
     if f.tree.k(user) == K::NullableType {
         let Some(inner) = f.tree.children(user).find(|&c| f.tree.k(c) != K::ModifierList) else { return false };
         user = inner;
     }
-    f.tree.k(user) == K::UserType && names(f, user, UNIT)
+    if f.tree.k(user) != K::UserType {
+        return false;
+    }
+    if names(f, user, UNIT) {
+        return true;
+    }
+    // A simple name that a top-level `typealias` of this file declares (and no import hides).
+    let Some(simple) = f.tree.first_child(user).filter(|&c| f.tree.k(c) == K::NameRef).map(|c| f.text(c)) else { return false };
+    if depth > 8 || f.tree.child(user, K::TypeArgumentList).is_some() || imported(f, simple).is_some() {
+        return false;
+    }
+    let alias = f.tree.children(0).find(|&d| f.tree.k(d) == K::TypeAlias && f.name(d) == Some(simple));
+    alias.and_then(|a| f.tree.child(a, K::TypeReference)).is_some_and(|t| is_unit_at(f, t, depth + 1))
 }
 
 // --- CompositionLocalNaming ---------------------------------------------------------------------
@@ -813,6 +907,9 @@ fn autoboxing(f: &KtFile, call: u32, out: &mut Sink) {
             prim
         }
     };
+    if shadowed(f, call, callee_name(f, call).unwrap_or(b"")) {
+        return;
+    }
     out.report(&AUTOBOXING_STATE_CREATION, call, callee_start(f, call), format!("Prefer `{}` instead of `mutableStateOf`", prim.replacement()));
 }
 
@@ -887,7 +984,9 @@ fn int_literal(t: &[u8], negated: bool) -> Option<(Prim, Option<u128>)> {
     if long {
         return Some((Prim::Long, Some(v)));
     }
-    let (int_max, long_max) = if negated { (2_147_483_648, 9_223_372_036_854_775_808) } else { (2_147_483_647, 9_223_372_036_854_775_807) };
+    // `-2147483648` is an `Int` (measured), but `-9223372036854775808` is no `Long`: lint reports
+    // nothing for it (the literal is out of range; the compiler does not fold the sign into it).
+    let (int_max, long_max) = if negated { (2_147_483_648, 9_223_372_036_854_775_807) } else { (2_147_483_647, 9_223_372_036_854_775_807) };
     if v <= int_max {
         Some((Prim::Int, Some(v)))
     } else if v <= long_max {
@@ -952,6 +1051,9 @@ fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
         Callee::RememberSaveable if !all_args(f, call).any(|a| matches!(arg_name(f, a), Some(b"saver" | b"stateSaver"))) => {}
         _ => return None,
     }
+    if shadowed(f, call, name) {
+        return None;
+    }
     Some(call_expression(f, call))
 }
 
@@ -991,7 +1093,7 @@ fn remembers_unit(f: &KtFile, call: u32, name: &[u8], issue: &'static RuleMeta, 
     match type_argument(f, call) {
         Some(Some(ty)) => {
             // `Unit?` too: lint compares the canonical text, `kotlin.Unit` for both.
-            if type_names(f, ty, UNIT, true).is_some() {
+            if type_names(f, ty, UNIT, true).is_some() && !shadowed(f, call, name) {
                 out.report(issue, call, callee_start(f, call), message);
             }
             return;
@@ -1017,6 +1119,9 @@ fn remembers_unit(f: &KtFile, call: u32, name: &[u8], issue: &'static RuleMeta, 
     }
     // A `return@label value` in the lambda is a result too, and makes the type another.
     if f.tree.descendants(block).any(|n| f.tree.k(n) == K::Return && f.tree.children(n).any(|c| f.tree.k(c) != K::LabelQualifier)) {
+        return;
+    }
+    if shadowed(f, call, name) {
         return;
     }
     out.report(issue, call, callee_start(f, call), message);
