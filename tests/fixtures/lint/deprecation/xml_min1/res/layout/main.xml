@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AbsoluteLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:editable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <EditText android:editable="true" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <EditText android:editable="false" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <TextView android:inputMethod="a" android:autoText="true" android:capitalize="words" android:numeric="integer"
+        android:phoneNumber="true" android:password="true" android:singleLine="true" app:password="true"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <AbsoluteLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:sharedUserId="x" android:autoRevokePermissions="x" />
+    <android.widget.AbsoluteLayout android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</AbsoluteLayout>

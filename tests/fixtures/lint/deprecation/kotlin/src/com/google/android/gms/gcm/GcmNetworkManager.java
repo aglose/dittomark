@@ -1,0 +1,1 @@
+package com.google.android.gms.gcm; public class GcmNetworkManager { public static GcmNetworkManager getInstance(android.content.Context c) { return null; } public static GcmNetworkManager other() { return null; } }

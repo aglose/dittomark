@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:sharedUserId="a" android:sharedUserMaxSdkVersion="32">
+    <TextView tools:editable="true" android:name="x" android:permission="android.permission.BIND_CHOOSER_TARGET_SERVICE"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+</LinearLayout>

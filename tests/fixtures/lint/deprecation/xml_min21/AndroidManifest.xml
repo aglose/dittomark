@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg"
+    android:sharedUserId="a.b">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
+    <uses-permission-sdk-m android:name="android.permission.CAMERA" />
+    <uses-permission-sdk-23 android:name="android.permission.CAMERA" />
+    <application android:label="x" android:autoRevokePermissions="allowed">
+        <service android:name=".S" android:permission="android.permission.BIND_CHOOSER_TARGET_SERVICE" />
+        <service android:name=".T" android:permission="android.permission.OTHER" />
+        <activity android:name=".A" android:permission="android.permission.BIND_CHOOSER_TARGET_SERVICE" />
+    </application>
+</manifest>

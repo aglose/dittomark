@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;contents&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="contents"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @see Foo */"
+        errorLine2="   ~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="3"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @param x the value */"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="5"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1=" * @return the result"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="15"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1=" * @return the result"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="20"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* See [the docs](https://example.com) */"
+        errorLine2="       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="25"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* handlers[0](event) */"
+        errorLine2="           ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="27"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1=" * @param y z"
+        errorLine2="   ~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="38"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1=" * @see afterCode"
+        errorLine2="   ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="45"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* [a]("
+        errorLine2="^">
+        <location
+            file="src/app/pkg/C.kt"
+            line="50"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @property name the name */"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="53"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @constructor creates"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="55"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @param[x] y */"
+        errorLine2="   ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="58"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* ``@see backticks */"
+        errorLine2="     ~~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="62"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* [a.b.C] and [x](y) */"
+        errorLine2="               ~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="66"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @see a"
+        errorLine2="   ~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="68"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* @see tab */"
+        errorLine2="   ~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="71"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="    @see indented"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="WrongCommentType"
+        severity="Warning"
+        message="This block comment looks like it was intended to be a KDoc comment"
+        category="Correctness"
+        priority="9"
+        summary="Wrong Comment Type"
+        explanation="This check flags any block comments which look like they had been intended to be KDoc or javadoc comments instead.&#xA;&#xA;If you really want to use Javadoc-like constructs in a block comment, there&apos;s a convention you can use: include `(non-Javadoc)` somewhere in the comment, e.g.&#xA;```&#xA;  /* (non-Javadoc)&#xA;   * @see org.xml.sax.helpers.DefaultHandler#setDocumentLocator(org.xml.sax.Locator)&#xA;   */&#xA;  @Override&#xA;  public void setDocumentLocator(Locator locator) {&#xA;```&#xA;(see https://stackoverflow.com/questions/5172841/non-javadoc-meaning)"
+        errorLine1="/* Ünïcödé [lïnk](ürl) */"
+        errorLine2="           ~~~~~~~~~~~">
+        <location
+            file="src/app/pkg/C.kt"
+            line="79"
+            column="12"/>
+    </issue>
+
+</issues>
