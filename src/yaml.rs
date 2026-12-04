@@ -56,6 +56,112 @@ impl Yaml {
     }
 }
 
+/// Merge detekt configurations read in order, as detekt does with several `--config` files
+/// (`CompositeConfig`, the later file looked up first): maps merge key by key, and any other value
+/// of a later file replaces the earlier one. A key a later file leaves empty (`key:` or `~`)
+/// keeps the earlier value, since detekt falls back to the next file when a lookup finds nothing.
+pub fn merge(base: Yaml, over: Yaml) -> Yaml {
+    match (base, over) {
+        (base, Yaml::Null) => base,
+        (Yaml::Map(mut entries), Yaml::Map(more)) => {
+            for (k, v) in more {
+                // `get` takes a repeated key's last entry: merge into that one.
+                match entries.iter().rposition(|(e, _)| *e == k) {
+                    Some(i) => {
+                        let old = std::mem::replace(&mut entries[i].1, Yaml::Null);
+                        entries[i].1 = merge(old, v);
+                    }
+                    None => entries.push((k, v)),
+                }
+            }
+            Yaml::Map(entries)
+        }
+        (_, over) => over,
+    }
+}
+
+/// Write a value back as YAML text that `parse` reads as the same value (for plugins, which
+/// are given the configuration as text). Every scalar is quoted, so none reads as `~` or an alias.
+pub fn to_text(y: &Yaml) -> String {
+    let mut out = String::new();
+    match y {
+        Yaml::Map(m) if !m.is_empty() => write_map(m, 0, &mut out),
+        Yaml::List(l) if !l.is_empty() => write_list(l, 0, &mut out),
+        Yaml::Null => {}
+        other => {
+            out.push_str(&inline_text(other));
+            out.push('\n');
+        }
+    }
+    out
+}
+
+fn write_map(m: &[(String, Yaml)], indent: usize, out: &mut String) {
+    for (k, v) in m {
+        out.push_str(&" ".repeat(indent));
+        out.push_str(&quote(k));
+        out.push(':');
+        write_child(v, indent, out);
+    }
+}
+
+fn write_list(l: &[Yaml], indent: usize, out: &mut String) {
+    for v in l {
+        out.push_str(&" ".repeat(indent));
+        out.push('-');
+        write_child(v, indent, out);
+    }
+}
+
+/// A value after `key:` or `-`: on the same line, or as a block indented below it.
+fn write_child(v: &Yaml, indent: usize, out: &mut String) {
+    match v {
+        Yaml::Map(m) if !m.is_empty() => {
+            out.push('\n');
+            write_map(m, indent + 2, out);
+        }
+        Yaml::List(l) if !l.is_empty() => {
+            out.push('\n');
+            write_list(l, indent + 2, out);
+        }
+        _ => {
+            out.push(' ');
+            out.push_str(&inline_text(v));
+            out.push('\n');
+        }
+    }
+}
+
+fn inline_text(v: &Yaml) -> String {
+    match v {
+        Yaml::Scalar(s) => quote(s),
+        Yaml::Map(_) => "{}".to_string(),
+        Yaml::List(_) => "[]".to_string(),
+        Yaml::Null => "~".to_string(),
+    }
+}
+
+/// A scalar quoted the way `unquote` reads it back: single quotes, or double quotes with escapes
+/// when it holds a line break or tab (single-quoted text cannot).
+fn quote(s: &str) -> String {
+    if s.contains(['\n', '\t']) {
+        let mut out = String::from("\"");
+        for c in s.chars() {
+            match c {
+                '\n' => out.push_str("\\n"),
+                '\t' => out.push_str("\\t"),
+                '\\' => out.push_str("\\\\"),
+                '"' => out.push_str("\\\""),
+                c => out.push(c),
+            }
+        }
+        out.push('"');
+        out
+    } else {
+        format!("'{}'", s.replace('\'', "''"))
+    }
+}
+
 struct Line<'a> {
     indent: usize,
     text: &'a str,
@@ -90,11 +196,15 @@ pub fn parse(src: &str) -> Yaml {
 /// Cut a `# comment` off a line, leaving `#` inside quotes alone.
 fn strip_comment(line: &str) -> &str {
     let b = line.as_bytes();
-    let (mut single, mut double) = (false, false);
+    let (mut single, mut double, mut escaped) = (false, false, false);
     for i in 0..b.len() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
         match b[i] {
+            b'\\' if double => escaped = true,
             b'\'' if !double => single = !single,
-            b'"' if !single && (i == 0 || b[i - 1] != b'\\') => double = !double,
+            b'"' if !single => double = !double,
             b'#' if !single && !double && (i == 0 || b[i - 1] == b' ' || b[i - 1] == b'\t') => return &line[..i],
             _ => {}
         }
@@ -301,9 +411,14 @@ impl<'a> P<'a> {
 }
 
 fn balanced(s: &str) -> bool {
-    let (mut depth, mut single, mut double) = (0i32, false, false);
+    let (mut depth, mut single, mut double, mut escaped) = (0i32, false, false, false);
     for c in s.chars() {
+        // Inside double quotes a backslash escapes the next character (`\"` does not close them).
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
         match c {
+            '\\' if double => escaped = true,
             '\'' if !double => single = !single,
             '"' if !single => double = !double,
             '[' | '{' if !single && !double => depth += 1,
@@ -352,9 +467,13 @@ fn flow(s: &str) -> Yaml {
 /// Split a flow collection's inside at the commas of its own level.
 fn split_flow(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
-    let (mut single, mut double, mut start, mut depth) = (false, false, 0usize, 0i32);
+    let (mut single, mut double, mut start, mut depth, mut escaped) = (false, false, 0usize, 0i32, false);
     for (i, c) in s.char_indices() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
         match c {
+            '\\' if double => escaped = true,
             '\'' if !double => single = !single,
             '"' if !single => double = !double,
             '[' | '{' if !single && !double => depth += 1,
@@ -375,9 +494,13 @@ fn split_flow(s: &str) -> Vec<&str> {
 /// Split `key: value` at the first `: ` (or trailing `:`) outside quotes.
 fn split_key(text: &str) -> Option<(String, &str)> {
     let b = text.as_bytes();
-    let (mut single, mut double, mut depth) = (false, false, 0i32);
+    let (mut single, mut double, mut depth, mut escaped) = (false, false, 0i32, false);
     for i in 0..b.len() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
         match b[i] {
+            b'\\' if double => escaped = true,
             b'\'' if !double => single = !single,
             b'"' if !single => double = !double,
             b'[' | b'{' if !single && !double => depth += 1,
@@ -455,5 +578,39 @@ mod tests {
         assert_eq!(m.get("annotated").unwrap().as_str_list(), vec!["Composable", "Preview"]);
         let l = y.get("r").unwrap().get("list").unwrap();
         assert_eq!(l, &Yaml::List(vec![Yaml::Map(vec![("a".into(), Yaml::Scalar("1".into()))]), Yaml::List(vec![Yaml::Scalar("x".into()), Yaml::Scalar("y".into())])]));
+    }
+
+    #[test]
+    fn merge_later_wins() {
+        let base = parse("style:\n  MagicNumber:\n    active: true\n    ignoreNumbers: ['-1', '0', '1']\n  MaxLineLength:\n    maxLineLength: 120\ncomplexity:\n  LongMethod:\n    active: true\n");
+        let over = parse("style:\n  MagicNumber:\n    ignoreNumbers: ['2']\n  MaxLineLength:\n    active: false\n    maxLineLength: ~\nnaming:\n  active: false\n");
+        let y = merge(base, over);
+        let mn = y.get("style").unwrap().get("MagicNumber").unwrap();
+        // Nested maps merge; a list is replaced, not appended to.
+        assert_eq!(mn.get("active").unwrap().as_bool(), Some(true));
+        assert_eq!(mn.get("ignoreNumbers").unwrap().as_str_list(), vec!["2"]);
+        let ml = y.get("style").unwrap().get("MaxLineLength").unwrap();
+        assert_eq!(ml.get("active").unwrap().as_bool(), Some(false));
+        // An empty value in the later file falls back to the earlier one.
+        assert_eq!(ml.get("maxLineLength").unwrap().as_i64(), Some(120));
+        assert_eq!(y.get("complexity").unwrap().get("LongMethod").unwrap().get("active").unwrap().as_bool(), Some(true));
+        assert_eq!(y.get("naming").unwrap().get("active").unwrap().as_bool(), Some(false));
+        // A later scalar replaces an earlier map, and the other way round.
+        assert_eq!(merge(parse("a:\n  b: 1\n"), parse("a: x\n")).get("a").unwrap().as_str(), Some("x"));
+        assert_eq!(merge(parse("a: x\n"), parse("a:\n  b: 1\n")).get("a").unwrap().get("b").unwrap().as_i64(), Some(1));
+        assert_eq!(merge(Yaml::Null, parse("a: 1\n")), parse("a: 1\n"));
+    }
+
+    #[test]
+    fn to_text_round_trips() {
+        let src = "# c\nstyle:\n  MagicNumber:\n    active: true\n    ignoreNumbers: ['-1', \"0\"]\n    excludes: []\n    empty:\n    flow: {}\n  'odd: key':\n    v: \"it's # not a comment\"\n    n: 'null'\n    star: '*x'\n    text: |\n      one\n      two\\ \"q\"\n      \tz\n  ForbiddenComment:\n    comments:\n      - reason: 'r'\n        value: 'FIXME:'\n      - - nested\n        - list\n      - ~\n";
+        let y = parse(src);
+        let text = to_text(&y);
+        assert_eq!(parse(&text), y, "{text}");
+        // Double-quoted text (a line break or tab) with quotes, `: `, `#` and a final backslash.
+        let odd = Yaml::Map(vec![("k".into(), Yaml::List(vec![Yaml::Scalar("say \"hi: now\n# x \\".into()), Yaml::Scalar("[a, {b\t".into())]))]);
+        assert_eq!(parse(&to_text(&odd)), odd, "{}", to_text(&odd));
+        assert_eq!(to_text(&Yaml::Null), "");
+        assert_eq!(parse(&to_text(&Yaml::Map(Vec::new()))), Yaml::Map(Vec::new()));
     }
 }
