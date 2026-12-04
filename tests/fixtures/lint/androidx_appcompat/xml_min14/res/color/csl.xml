@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item app:alpha="?android:disabledAlpha"
+        android:color="#FF0000"
+        android:state_enabled="false" />
+    <item android:color="#00FF00" app:alpha="0.5" android:alpha="0.5" />
+    <item app:alpha="0.5" />
+    <item android:color="#0000FF" />
+    <item
+        android:color="#0000FF"
+        app:alpha="0.3" />
+</selector>

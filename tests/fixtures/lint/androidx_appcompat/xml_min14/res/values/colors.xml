@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <color name="c">#fff</color>
+    <selector>
+        <item android:color="#FF0000" app:alpha="0.5" />
+    </selector>
+</resources>

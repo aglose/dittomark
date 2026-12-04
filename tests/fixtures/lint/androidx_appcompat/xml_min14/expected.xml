@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="UseSwitchCompatOrMaterialXml"
+        severity="Warning"
+        message="Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library"
+        category="Correctness"
+        priority="5"
+        summary="Replace usage of `Switch` widget"
+        explanation="Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library"
+        errorLine1="    &lt;Switch"
+        errorLine2="    ^">
+        <location
+            file="res/layout/main.xml"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseSwitchCompatOrMaterialXml"
+        severity="Warning"
+        message="Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library"
+        category="Correctness"
+        priority="5"
+        summary="Replace usage of `Switch` widget"
+        explanation="Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library"
+        errorLine1="    &lt;Switch android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot;>&lt;/Switch>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseAndroidAlpha"
+        severity="Error"
+        message="Must use `android:alpha` if `app:alpha` is used"
+        category="Correctness"
+        priority="1"
+        summary="`android:alpha` attribute missing on `ColorStateList`"
+        explanation="`ColorStateList` uses app:alpha without `android:alpha`"
+        errorLine1="        &lt;item android:color=&quot;#FF0000&quot; app:alpha=&quot;0.5&quot; />"
+        errorLine2="                                      ~~~~~~~~~~~~~~~">
+        <location
+            file="res/values/colors.xml"
+            line="6"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="UseAndroidAlpha"
+        severity="Error"
+        message="Must use `android:alpha` if `app:alpha` is used"
+        category="Correctness"
+        priority="1"
+        summary="`android:alpha` attribute missing on `ColorStateList`"
+        explanation="`ColorStateList` uses app:alpha without `android:alpha`"
+        errorLine1="    &lt;item app:alpha=&quot;?android:disabledAlpha&quot;"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/csl.xml"
+            line="4"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UseAndroidAlpha"
+        severity="Error"
+        message="Must use `android:alpha` if `app:alpha` is used"
+        category="Correctness"
+        priority="1"
+        summary="`android:alpha` attribute missing on `ColorStateList`"
+        explanation="`ColorStateList` uses app:alpha without `android:alpha`"
+        errorLine1="        app:alpha=&quot;0.3&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/csl.xml"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseAndroidAlpha"
+        severity="Error"
+        message="Must use `android:alpha` if `app:alpha` is used"
+        category="Correctness"
+        priority="1"
+        summary="`android:alpha` attribute missing on `ColorStateList`"
+        explanation="`ColorStateList` uses app:alpha without `android:alpha`"
+        errorLine1="            &lt;item android:color=&quot;#FF0000&quot; custom:alpha=&quot;0.5&quot; />"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/nested.xml"
+            line="6"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="UseAndroidAlpha"
+        severity="Error"
+        message="Must use `android:alpha` if `app:alpha` is used"
+        category="Correctness"
+        priority="1"
+        summary="`android:alpha` attribute missing on `ColorStateList`"
+        explanation="`ColorStateList` uses app:alpha without `android:alpha`"
+        errorLine1="            &lt;item android:color=&quot;#FF0000&quot; custom:alpha=&quot;0.5&quot; />"
+        errorLine2="                                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/color/nested.xml"
+            line="6"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="UseAndroidAlpha"
+        severity="Error"
+        message="Must use `android:alpha` if `app:alpha` is used"
+        category="Correctness"
+        priority="1"
+        summary="`android:alpha` attribute missing on `ColorStateList`"
+        explanation="`ColorStateList` uses app:alpha without `android:alpha`"
+        errorLine1="    &lt;item android:color=&quot;#FF0000&quot; app:alpha=&quot;0.5&quot; />"
+        errorLine2="                                  ~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/sel.xml"
+            line="4"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        severity="Error"
+        message="Must use `app:tint` instead of `android:tint`"
+        category="Correctness"
+        priority="1"
+        summary="`app:tint` attribute should be used on `ImageView` and `ImageButton`"
+        explanation="`ImageView` or `ImageButton` uses `android:tint` instead of `app:tint`"
+        errorLine1="        android:tint=&quot;#FF0000&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        severity="Error"
+        message="Must use `app:tint` instead of `android:tint`"
+        category="Correctness"
+        priority="1"
+        summary="`app:tint` attribute should be used on `ImageView` and `ImageButton`"
+        explanation="`ImageView` or `ImageButton` uses `android:tint` instead of `app:tint`"
+        errorLine1="    &lt;ImageButton android:layout_width=&quot;wrap_content&quot; android:layout_height=&quot;wrap_content&quot; android:tint=&quot;@color/c&quot; />"
+        errorLine2="                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="15"
+            column="91"/>
+    </issue>
+
+    <issue
+        id="UseAppTint"
+        severity="Error"
+        message="Must use `app:tint` instead of `android:tint`"
+        category="Correctness"
+        priority="1"
+        summary="`app:tint` attribute should be used on `ImageView` and `ImageButton`"
+        explanation="`ImageView` or `ImageButton` uses `android:tint` instead of `app:tint`"
+        errorLine1="    a:tint=&quot;#FF0000&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/tinted.xml"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableTintMode` instead of `android:drawableTintMode`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableTintMode=&quot;src_in&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="49"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableEndCompat` instead of `android:drawableEnd`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableEnd=&quot;@drawable/sel&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="50"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableLeftCompat` instead of `android:drawableLeft`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableLeft=&quot;@drawable/sel&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="51"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableStartCompat` instead of `android:drawableStart`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableStart=&quot;@drawable/sel&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="52"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableTint` instead of `android:drawableTint`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableTint=&quot;#FF0000&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableBottomCompat` instead of `android:drawableBottom`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableBottom=&quot;@drawable/sel&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="54"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableTopCompat` instead of `android:drawableTop`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableTop=&quot;@drawable/sel&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="55"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCompatTextViewDrawableXml"
+        severity="Warning"
+        message="Use `app:drawableRightCompat` instead of `android:drawableRight`"
+        category="Correctness"
+        priority="1"
+        summary="Compat compound drawable attributes should be used on `TextView`"
+        explanation="`TextView` uses `android:` compound drawable attributes instead of `app:` ones"
+        errorLine1="        android:drawableRight=&quot;@drawable/sel&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="56"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UsingOnClickInXml"
+        severity="Warning"
+        message="Use databinding or explicit wiring of click listener in code"
+        category="Correctness"
+        priority="1"
+        summary="Using `android:onClick` on older version of the platform is broken"
+        explanation="Old versions of the platform do not properly support resolving `android:onClick`"
+        errorLine1="        android:onClick=&quot;myButtonClick&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="68"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UsingOnClickInXml"
+        severity="Warning"
+        message="Use databinding or explicit wiring of click listener in code"
+        category="Correctness"
+        priority="1"
+        summary="Using `android:onClick` on older version of the platform is broken"
+        explanation="Old versions of the platform do not properly support resolving `android:onClick`"
+        errorLine1="        app:onClick=&quot;other&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="78"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UsingOnClickInXml"
+        severity="Warning"
+        message="Use databinding or explicit wiring of click listener in code"
+        category="Correctness"
+        priority="1"
+        summary="Using `android:onClick` on older version of the platform is broken"
+        explanation="Old versions of the platform do not properly support resolving `android:onClick`"
+        errorLine1="        onClick=&quot;plain&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="83"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UsingOnClickInXml"
+        severity="Warning"
+        message="Use databinding or explicit wiring of click listener in code"
+        category="Correctness"
+        priority="1"
+        summary="Using `android:onClick` on older version of the platform is broken"
+        explanation="Old versions of the platform do not properly support resolving `android:onClick`"
+        errorLine1="        android:onClick=&quot;&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="88"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UsingOnClickInXml"
+        severity="Warning"
+        message="Use databinding or explicit wiring of click listener in code"
+        category="Correctness"
+        priority="1"
+        summary="Using `android:onClick` on older version of the platform is broken"
+        explanation="Old versions of the platform do not properly support resolving `android:onClick`"
+        errorLine1="        android:onClick=&quot; @{x}&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="93"
+            column="9"/>
+    </issue>
+
+</issues>

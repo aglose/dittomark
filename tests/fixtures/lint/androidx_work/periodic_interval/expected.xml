@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 10, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="20"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 10L, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="21"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class, 14, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 899, SECONDS)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, Duration.ofMinutes(10))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, Duration.ofSeconds(60))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(repeatIntervalTimeUnit = TimeUnit.MINUTES, repeatInterval = 5, workerClass = W::class.java)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, FIVE, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="28"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 10, TimeUnit.MINUTES, 5, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, java.time.Duration.ofMinutes(5))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="30"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, Duration.ofHours(0), Duration.ofMinutes(5))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, -1, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, (10), (TimeUnit.MINUTES))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="35"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, Duration.ofMillis(899_999L))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 0x0A, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    androidx.work.PeriodicWorkRequest.Builder(W::class.java, 3, TimeUnit.MINUTES).build()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 120_000_000_000, TimeUnit.NANOSECONDS)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="43"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 14 * 60 * 1000 * 1000L, TimeUnit.MICROSECONDS)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="44"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, repeatInterval = 14, repeatIntervalTimeUnit = TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="47"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    val b = PeriodicWorkRequest.Builder(W::class.java, 0, TimeUnit.DAYS).build()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, 2 * 7L, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="61"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, -(5), TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="63"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, SIX, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="64"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, SIX + 1, TimeUnit.MINUTES)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="65"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="InvalidPeriodicWorkRequestInterval"
+        severity="Fatal"
+        message="Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes."
+        category="Correctness"
+        priority="5"
+        summary="Invalid interval duration"
+        explanation="The interval duration for a `PeriodicWorkRequest` must be at least 15 minutes."
+        errorLine1="    PeriodicWorkRequest.Builder(W::class.java, Duration.ofMinutes(SIX))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Intervals.kt"
+            line="68"
+            column="5"/>
+    </issue>
+
+</issues>

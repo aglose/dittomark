@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="class WrongValue : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="16"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="class Relative : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="21"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="    class NestedUnreached(val a: Int, val b: String = &quot;&quot;) : Initializer&lt;Unit> {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="object ObjInit : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="45"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="abstract class AbstractInit : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="50"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="class SecondaryOnly : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="54"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="class JvmOver @JvmOverloads constructor(a: Int = 1) : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="61"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="// comment"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/B.kt"
+            line="13"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="class S2 : Init&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/B.kt"
+            line="34"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerMetadata"
+        severity="Fatal"
+        message="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        category="Correctness"
+        priority="5"
+        summary="Every Initializer needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        explanation="When a library defines a Initializer, it needs to be accompanied by a corresponding &lt;meta-data> entry in the AndroidManifest.xml file."
+        errorLine1="class Unreached2 : Init&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/B.kt"
+            line="40"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerNoArgConstr"
+        severity="Fatal"
+        message="Missing Initializer no-arg constructor"
+        category="Correctness"
+        priority="5"
+        summary="Missing Initializer no-arg constructor"
+        explanation="Every `Initializer` must have a no argument constructor."
+        errorLine1="    class NestedUnreached(val a: Int, val b: String = &quot;&quot;) : Initializer&lt;Unit> {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerNoArgConstr"
+        severity="Fatal"
+        message="Missing Initializer no-arg constructor"
+        category="Correctness"
+        priority="5"
+        summary="Missing Initializer no-arg constructor"
+        explanation="Every `Initializer` must have a no argument constructor."
+        errorLine1="class SecondaryOnly : Initializer&lt;Unit> {"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/A.kt"
+            line="54"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerNoArgConstr"
+        severity="Fatal"
+        message="Missing Initializer no-arg constructor"
+        category="Correctness"
+        priority="5"
+        summary="Missing Initializer no-arg constructor"
+        explanation="Every `Initializer` must have a no argument constructor."
+        errorLine1="/** Doc. */"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/B.kt"
+            line="6"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="EnsureInitializerNoArgConstr"
+        severity="Fatal"
+        message="Missing Initializer no-arg constructor"
+        category="Correctness"
+        priority="5"
+        summary="Missing Initializer no-arg constructor"
+        explanation="Every `Initializer` must have a no argument constructor."
+        errorLine1="// comment"
+        errorLine2="^">
+        <location
+            file="src/test/pkg/B.kt"
+            line="13"
+            column="1"/>
+    </issue>
+
+</issues>

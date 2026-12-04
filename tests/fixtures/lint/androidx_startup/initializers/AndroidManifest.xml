@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application android:label="app">
+        <provider android:name="androidx.startup.InitializationProvider" android:authorities="x">
+            <meta-data android:name="test.pkg.InManifest" android:value="androidx.startup" />
+            <meta-data android:name="test.pkg.ViaString" android:value="@string/androidx_startup" />
+            <meta-data android:name="test.pkg.WrongValue" android:value="other" />
+            <meta-data android:name=".Relative" android:value="androidx.startup" />
+        </provider>
+    </application>
+</manifest>
