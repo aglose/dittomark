@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="11" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="4" column="6" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="7" column="13" severity="error" message="Unexpected whitespace" source="standard:function-start-of-body-spacing" />
+        <error line="7" column="13" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="11" column="11" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="16" column="12" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="21" column="14" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="24" column="1" severity="error" message="Unexpected indentation (12) (should be 8)" source="standard:indent" />
+        <error line="24" column="13" severity="error" message="Unexpected newline before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="24" column="15" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="24" column="29" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="25" column="26" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="27" column="16" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="27" column="23" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="35" column="15" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="37" column="7" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="37" column="8" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="38" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="42" column="11" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="42" column="16" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="43" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+    </file>
+</checkstyle>
