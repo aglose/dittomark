@@ -25,6 +25,8 @@
 //! answers in a file between runs (`store`), and a run that finds the file for its archives
 //! opens none of them until it asks something no earlier run did.
 
+mod annotations;
+mod apidb;
 mod classfile;
 mod display;
 mod inflate;
@@ -38,6 +40,8 @@ mod store;
 mod tests;
 mod zip;
 
+pub use annotations::{Ann, AnnSource, AnnValue, ClassAnns, Const, MemberAnns, TopAnns};
+pub use apidb::{ApiDb, ApiInfo, ApiVersion, ExtensionSdk};
 pub use cached::Classpath;
 
 use classfile::ClassFile;
@@ -461,6 +465,8 @@ impl PartRef {
 #[derive(Default)]
 struct PackageData {
     parts: Vec<PartRef>,
+    /// For each part, the class file it came from (none for builtins).
+    part_names: Vec<Option<Box<str>>>,
     names: ByName<Slot>,
 }
 
@@ -473,6 +479,11 @@ pub(crate) struct Jars {
     classes: Vec<RwLock<ByName<Option<Arc<Class>>>>>,
     packages: Vec<RwLock<ByName<Arc<OnceLock<PackageData>>>>>,
     no_callables: Arc<[Callable]>,
+    /// The `annotations.zip` files of the classpath, what each package's say, and what has been
+    /// read of the classes' annotations (`annotations`).
+    external: OnceLock<Vec<annotations::ExtZip>>,
+    external_pkgs: RwLock<ByName<Arc<annotations::ExtPackage>>>,
+    class_anns: Vec<RwLock<ByName<Option<Arc<ClassAnns>>>>>,
     /// Set by a caller that already runs on every core: a package is then read on the thread
     /// that asks for it, not on threads of its own.
     serial: std::sync::atomic::AtomicBool,
@@ -729,6 +740,9 @@ impl Jars {
             classes: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
             packages: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
             no_callables: Arc::from(Vec::new()),
+            external: OnceLock::new(),
+            external_pkgs: RwLock::default(),
+            class_anns: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
             serial: std::sync::atomic::AtomicBool::new(false),
             stat_classes: AtomicU64::new(0),
             stat_packages: AtomicU64::new(0),
@@ -910,7 +924,7 @@ impl Jars {
         let parts = parallel(&facades, if facades.len() < 4 || self.serial.load(Ordering::Relaxed) { 1 } else { threads() }, |name| {
             let (archive, at) = self.find(name.as_bytes())?;
             match self.read(archive, at).and_then(|bytes| self.decode(&bytes)) {
-                Ok(Decoded::Facade(part)) => Some(part),
+                Ok(Decoded::Facade(part)) => Some((part, *name)),
                 Ok(_) => None,
                 Err(_) => {
                     self.stat_failures.fetch_add(1, Ordering::Relaxed);
@@ -918,11 +932,15 @@ impl Jars {
                 }
             }
         });
-        data.parts.extend(parts.into_iter().flatten().map(|p| PartRef::Own(Box::new(p))));
+        for (part, name) in parts.into_iter().flatten() {
+            data.parts.push(PartRef::Own(Box::new(part)));
+            data.part_names.push(Some(name.into()));
+        }
         // Builtins declare a few top-level functions too (`arrayOf`).
         for file in self.builtins.iter().filter(|f| &*f.package == package) {
             if let Some(b) = self.builtin_data(file) {
                 data.parts.push(PartRef::Builtin(b.clone()));
+                data.part_names.push(None);
             }
         }
         for (i, part) in data.parts.iter().enumerate() {

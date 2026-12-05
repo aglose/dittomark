@@ -17,6 +17,7 @@
 
 use super::{hash, CallableKind, ClassKind, Null, Origin, Variance};
 use super::{Callable, Class, Param, Ty, TyArg, TypeAlias, TypeParam};
+use super::{Ann, AnnSource, AnnValue, ClassAnns, Const, MemberAnns, TopAnns};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -25,7 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 const MAGIC: &[u8; 8] = b"dittolib";
 /// Changes with the layout of the file or of an answer in it.
-const FORMAT: u64 = 1;
+const FORMAT: u64 = 2;
 /// The fixed fields before the key.
 const HEADER: usize = 88;
 /// One entry of the answers' index: where its key and its answer are.
@@ -704,5 +705,272 @@ impl<'a> R<'a> {
     pub(crate) fn names(&mut self) -> Vec<Box<str>> {
         let n = self.len();
         (0..n).map(|_| self.s()).collect()
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Annotations as bytes.
+
+/// A signed number as an unsigned one with small magnitudes small.
+fn zigzag(v: i64) -> u64 {
+    ((v << 1) ^ (v >> 63)) as u64
+}
+
+fn unzigzag(v: u64) -> i64 {
+    (v >> 1) as i64 ^ -((v & 1) as i64)
+}
+
+impl W {
+    fn ann_value(&mut self, v: &AnnValue) {
+        match v {
+            AnnValue::Bool(b) => {
+                self.u(0);
+                self.u(*b as u64);
+            }
+            AnnValue::Int(i) => {
+                self.u(1);
+                self.u(zigzag(*i));
+            }
+            AnnValue::Char(c) => {
+                self.u(2);
+                self.u(*c as u64);
+            }
+            AnnValue::Float(f) => {
+                self.u(3);
+                self.u(f.to_bits());
+            }
+            AnnValue::Str(s) => {
+                self.u(4);
+                self.s(s);
+            }
+            AnnValue::Enum(ty, name) => {
+                self.u(5);
+                self.s(ty);
+                self.s(name);
+            }
+            AnnValue::Class(c) => {
+                self.u(6);
+                self.s(c);
+            }
+            AnnValue::Ann(a) => {
+                self.u(7);
+                self.ann(a);
+            }
+            AnnValue::Array(items) => {
+                self.u(8);
+                self.u(items.len() as u64);
+                items.iter().for_each(|i| self.ann_value(i));
+            }
+            AnnValue::Ref(r) => {
+                self.u(9);
+                self.s(r);
+            }
+            AnnValue::Expr(e) => {
+                self.u(10);
+                self.s(e);
+            }
+        }
+    }
+
+    fn ann(&mut self, a: &Ann) {
+        self.s(&a.fq);
+        self.u(a.source as u64);
+        self.u(a.values.len() as u64);
+        for (name, value) in &a.values {
+            self.s(name);
+            self.ann_value(value);
+        }
+    }
+
+    pub(crate) fn anns(&mut self, anns: &[Ann]) {
+        self.u(anns.len() as u64);
+        anns.iter().for_each(|a| self.ann(a));
+    }
+
+    pub(crate) fn member_anns(&mut self, m: &MemberAnns) {
+        self.s(&m.name);
+        self.s(&m.desc);
+        self.u(m.access as u64);
+        self.anns(&m.anns);
+        self.u(m.params.len() as u64);
+        m.params.iter().for_each(|p| self.anns(p));
+        match &m.constant {
+            None => self.u(0),
+            Some(Const::Int(i)) => {
+                self.u(1);
+                self.u(zigzag(*i));
+            }
+            Some(Const::Float(f)) => {
+                self.u(2);
+                self.u(f.to_bits());
+            }
+            Some(Const::Str(s)) => {
+                self.u(3);
+                self.s(s);
+            }
+        }
+    }
+
+    pub(crate) fn class_anns(&mut self, c: &ClassAnns) {
+        self.s(&c.internal);
+        self.u(c.access as u64);
+        match &c.super_class {
+            Some(s) => {
+                self.u(1);
+                self.s(s);
+            }
+            None => self.u(0),
+        }
+        self.names(&c.interfaces);
+        self.anns(&c.anns);
+        self.u(c.members.len() as u64);
+        for m in &c.members {
+            match m {
+                Some(m) => {
+                    self.u(1);
+                    self.member_anns(m);
+                }
+                None => self.u(0),
+            }
+        }
+        self.u(c.defaults.len() as u64);
+        for (name, value) in &c.defaults {
+            self.s(name);
+            self.ann_value(value);
+        }
+    }
+
+    pub(crate) fn top_anns(&mut self, tops: &[Option<TopAnns>]) {
+        self.u(tops.len() as u64);
+        for t in tops {
+            match t {
+                Some(t) => {
+                    self.u(1);
+                    self.s(&t.facade);
+                    self.member_anns(&t.member);
+                }
+                None => self.u(0),
+            }
+        }
+    }
+}
+
+impl R<'_> {
+    fn ann_value(&mut self, depth: u32) -> AnnValue {
+        if depth > 64 {
+            self.bad = true;
+        }
+        if self.bad {
+            return AnnValue::Bool(false);
+        }
+        match self.u() {
+            0 => AnnValue::Bool(self.u() != 0),
+            1 => AnnValue::Int(unzigzag(self.u())),
+            2 => AnnValue::Char(self.u() as u16),
+            3 => AnnValue::Float(f64::from_bits(self.u())),
+            4 => AnnValue::Str(self.s()),
+            5 => {
+                let ty = self.s();
+                AnnValue::Enum(ty, self.s())
+            }
+            6 => AnnValue::Class(self.s()),
+            7 => AnnValue::Ann(Box::new(self.ann(depth + 1))),
+            8 => {
+                let n = self.len();
+                AnnValue::Array((0..n).map(|_| self.ann_value(depth + 1)).collect())
+            }
+            9 => AnnValue::Ref(self.s()),
+            10 => AnnValue::Expr(self.s()),
+            _ => {
+                self.bad = true;
+                AnnValue::Bool(false)
+            }
+        }
+    }
+
+    fn ann(&mut self, depth: u32) -> Ann {
+        let fq = self.s();
+        let source = match self.u() {
+            0 => AnnSource::Visible,
+            1 => AnnSource::Invisible,
+            2 => AnnSource::External,
+            _ => {
+                self.bad = true;
+                AnnSource::Visible
+            }
+        };
+        let n = self.len();
+        let mut values = Vec::with_capacity(n);
+        for _ in 0..n {
+            let name = self.s();
+            values.push((name, self.ann_value(depth)));
+        }
+        Ann { fq, values, source }
+    }
+
+    pub(crate) fn anns(&mut self) -> Vec<Ann> {
+        let n = self.len();
+        (0..n).map(|_| self.ann(0)).collect()
+    }
+
+    pub(crate) fn member_anns(&mut self) -> MemberAnns {
+        let name = self.s();
+        let desc = self.s();
+        let access = self.u() as u16;
+        let anns = self.anns();
+        let n = self.len();
+        let params = (0..n).map(|_| self.anns()).collect();
+        let constant = match self.u() {
+            0 => None,
+            1 => Some(Const::Int(unzigzag(self.u()))),
+            2 => Some(Const::Float(f64::from_bits(self.u()))),
+            3 => Some(Const::Str(self.s())),
+            _ => {
+                self.bad = true;
+                None
+            }
+        };
+        MemberAnns { name, desc, access, anns, params, constant }
+    }
+
+    pub(crate) fn class_anns(&mut self) -> ClassAnns {
+        let internal = self.s();
+        let access = self.u() as u16;
+        let super_class = match self.u() {
+            0 => None,
+            _ => Some(self.s()),
+        };
+        let interfaces = self.names();
+        let anns = self.anns();
+        let n = self.len();
+        let mut members = Vec::with_capacity(n);
+        for _ in 0..n {
+            members.push(match self.u() {
+                0 => None,
+                _ => Some(self.member_anns()),
+            });
+        }
+        let n = self.len();
+        let mut defaults = Vec::with_capacity(n);
+        for _ in 0..n {
+            let name = self.s();
+            defaults.push((name, self.ann_value(0)));
+        }
+        ClassAnns { internal, access, super_class, interfaces, anns, members, defaults }
+    }
+
+    pub(crate) fn top_anns(&mut self) -> Vec<Option<TopAnns>> {
+        let n = self.len();
+        let mut out = Vec::with_capacity(n);
+        for _ in 0..n {
+            out.push(match self.u() {
+                0 => None,
+                _ => {
+                    let facade = self.s();
+                    Some(TopAnns { facade, member: self.member_anns() })
+                }
+            });
+        }
+        out
     }
 }
