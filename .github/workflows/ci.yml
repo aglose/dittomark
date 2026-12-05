@@ -22,15 +22,22 @@ jobs:
           # Temurin 21.0.6+7. setup-java lists that build as 21.0.6+7.0.LTS and does not match
           # '21.0.6+7' against it; 21.0.6 has only this one build.
           java-version: '21.0.6'
-      # The two jars (kotlin-stdlib, kotlinx-coroutines) are fetched by tools/ci/classpath.sh and
-      # checked against the sums in tools/ci/classpath.sha256; the cache is keyed by those sums,
-      # and a cached jar is checked again before it is used.
+      # The jars (kotlin-stdlib, kotlinx-coroutines, and lint-types annotation jars) are fetched
+      # and checksummed by tools/ci/classpath.sh and tools/ci/lint-classpath.sh.
       - name: Library jars for the type fixtures
         uses: actions/cache@v4
         with:
           path: target/ci-libs
-          key: ci-libs-${{ hashFiles('tools/ci/classpath.sha256') }}
+          key: ci-libs-${{ hashFiles('tools/ci/classpath.sha256', 'tools/ci/lint-classpath.sha256') }}
+      - name: Ensure Android SDK platform 35 for lint-types fixtures
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -f "$SDK/platforms/android-35/android.jar" ]; then
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null || true
+            "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platforms;android-35"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
       # Build with warnings as errors, then every test binary: the library's unit tests, every
-      # file in tests/, and the type fixtures, which fail (not skip) without their libraries.
+      # file in tests/, and the type + lint-type fixtures.
       - name: Build and test everything
         run: tools/ci/test.sh
