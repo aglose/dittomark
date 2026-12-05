@@ -81,7 +81,7 @@ them); the fixture test allows misses there and nothing else.
 - The root manifest's `<uses-sdk>` is read under the literal `android:` prefix, not by namespace.
 - The module model lacks manifestPlaceholders, resValue and external dependencies (rules that
   need the latter, like LogNotTimber, gate on it privately); no version-catalog API;
-  `in_test_sources` is wrong in the command-line layout; lint.xml `<option>`s are not read.
+  `in_test_sources` is wrong in the command-line layout.
 - `XmlFile::stem()` cuts at the first dot.
 - `@SuppressLint` without its import suppresses in dittomark and not in lint 9.6.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
@@ -119,6 +119,26 @@ them); the fixture test allows misses there and nothing else.
 - An imported report's absolute path outside the root loses its leading `/` and is reported under
   that path, though the import means to skip it.
 
+## Importing baselines (`baseline --import`)
+
+- **detekt signatures** come from the node a rule reports about (`Finding::node`), or the leaf or
+  other node it names with `Sink::sig_span` / `sig_node` (`tok()` names its token). A rule that
+  reports about one element and takes the entity from another needs one of those calls, else its
+  entries match nothing and are listed as such. On a project of 4,457 files and 23,911 entries
+  all but one match; the one is a `MaxLineLength` entry whose element is an expression with the
+  comment after it. Findings imported from a detekt report have no node: their entries stay
+  unmatched.
+- **detekt** looks a finding up by file *name* in the module's baseline, so does dittomark; a
+  module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
+  baseline's own.
+- **lint** is matched on id, exact message and path only. lint's tolerance for messages that
+  changed between versions (`sameMessage`) and an issue's second and later locations are not
+  modelled.
+- **ktlint** paths are read relative to the module, then to the root; an absolute path is
+  reduced against the root.
+- Entries for rules found only in a deep-tier report (`[import]`) are kept pending, not matched
+  to the imported findings.
+
 ## Code to consolidate
 
 Not wrong, but copied: three private Compose helper modules; `uast_visits` vs `uast_times`
@@ -127,3 +147,26 @@ Not wrong, but copied: three private Compose helper modules; `uast_visits` vs `u
 bidirectional_text.rs and string_auth_leak.rs; `value_type` in android.rs is not
 `ResourceType.fromXmlTag`; WrongCommentType keeps a private KDoc lexer on purpose (lint lexes
 KDoc code spans differently from detekt; 7 in 30,000 random comments still differ).
+
+## lint's options (`src/lintopts.rs`)
+
+Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/fixtures/lint/gradle_options`.
+
+- Options set anywhere but the literal statements of a module's `lint { }` block in its
+  `build.gradle.kts` are not seen: a convention plugin, `buildSrc`, `subprojects { }`, a Groovy
+  script, a value from a variable (dittomark warns about the last). State them under `[lint]`.
+- A module that is not covered by `checkDependencies` is judged by its own options, as its own lint
+  task does. A module covered by one (its `project(":x")` dependencies, transitively) is judged by
+  its own options with that module's flags laid over them, as that module's task does; the module's
+  own task would report the same files with the module's options only, which dittomark does not
+  also report. Flags are `warningsAsErrors`, `abortOnError` and so on; whether `disable`, the
+  severity lists and `lint.xml` of a covering module apply to the dependencies' files was only
+  checked for `lint.xml`, `warningsAsErrors` and the baseline.
+- `lintConfig` is read as a `lint.xml` after the module's own; where lint puts it relative to the
+  `lint.xml` of the directories above is not known.
+- The baseline matches on issue, file and message; lint also normalises some quotes in messages,
+  which dittomark does not. Entries that match nothing (lint's `LintBaselineFixed`) are not reported.
+- `checkOnly` was checked with severity lists only; with a `lint.xml` severity it is untested.
+- A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option
+  naming the issue keeps it; whether lint lets `lint.xml` override it was not measured.
+- `<option>` elements of `lint.xml` are still not read; `<ignore regexp>` is not either.

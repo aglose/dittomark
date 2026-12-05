@@ -1,0 +1,5 @@
+style:
+  UnusedPrivateFunction:
+    active: true
+    aliases: ['unused']
+    allowedNames: ''

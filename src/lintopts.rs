@@ -1,0 +1,1110 @@
+//! lint's options: what `lint { }` in an Android Gradle build (or `[lint]` in `dittomark.toml`)
+//! says about which issues are reported, with which severity, and whether the run fails.
+//!
+//! The rules were measured against `./gradlew lintDebug` on small projects (AGP 9.6.0-alpha02, lint
+//! 32.6.0-alpha02); `tests/fixtures/lint/gradle_options/` keeps their reports. For one issue:
+//!
+//! - `lint.xml` saying `ignore` turns it off, whatever else is set. Otherwise `disable` turns it
+//!   off, unless the issue is also in one of the severity lists (`informational`, `warning`,
+//!   `error`, `fatal`: then it is on, with that severity). `enable` and `disable` are two views of
+//!   one set: whichever statement comes last wins.
+//! - Its severity is the one `lint.xml` gives it, else the one a severity list gives it, else its
+//!   own. Any of those three also turns an issue that is off by default on, as `enable` and
+//!   `checkAllWarnings` do. `checkOnly` limits the issues to the ones it names (and the ones a
+//!   severity list names).
+//! - `ignoreWarnings` drops what is a warning by now; `warningsAsErrors` makes a warning an error,
+//!   unless `lint.xml` stated that warning. Informational findings stay informational.
+//! - `ignoreTestSources` and `ignoreTestFixturesSources` drop every finding in those source sets,
+//!   even the issues that look at tests whatever `checkTestSources` says.
+//! - `abortOnError = false` makes the run pass whatever it found. Otherwise an error (or fatal)
+//!   fails it, and warnings and informational findings never do.
+//! - `baseline` drops the findings its entries name: same issue, file and message, no line
+//!   numbers; an entry takes one finding, the first in the file.
+//! - A `lint.xml` is looked for in the module's directory and every directory above it, the
+//!   nearest first; `lintConfig` comes after the module's own `lint.xml`.
+//! - A module with `checkDependencies = true` analyses the modules it depends on in its own run:
+//!   its flags, its `lint.xml` and its baseline apply to their files too.
+//!
+//! Each module's options are read from its `build.gradle.kts` (the literal statements of its `lint`
+//! block); a value computed elsewhere (a convention plugin, a variable) is out of reach and
+//! reported as a warning. The `[lint]` keys of `dittomark.toml` apply to every module and are
+//! layered under each module's own.
+
+use crate::config::{Config, LintIssue};
+use crate::engine::{Finding, Run, SourceFile};
+use crate::kotlin::{KtFile, KtWorkspace, K, T};
+use crate::rules::{psi, Origin, RuleMeta, Severity};
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+use std::sync::Arc;
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LintOptions {
+    pub warnings_as_errors: Option<bool>,
+    pub ignore_warnings: Option<bool>,
+    pub check_all_warnings: Option<bool>,
+    pub ignore_test_sources: Option<bool>,
+    pub ignore_test_fixtures_sources: Option<bool>,
+    pub check_test_sources: Option<bool>,
+    pub check_dependencies: Option<bool>,
+    pub abort_on_error: Option<bool>,
+    /// Read, and without effect: it only decides whether `assembleRelease` runs lint.
+    pub check_release_builds: Option<bool>,
+    pub disable: Vec<String>,
+    pub enable: Vec<String>,
+    pub check_only: Vec<String>,
+    pub informational: Vec<String>,
+    pub warning: Vec<String>,
+    pub error: Vec<String>,
+    pub fatal: Vec<String>,
+    /// `lintConfig` files, relative to the project root.
+    pub lint_config: Vec<String>,
+    /// lint's baseline file, relative to the project root.
+    pub baseline: Option<String>,
+}
+
+fn add_unique(v: &mut Vec<String>, id: &str) {
+    if !v.iter().any(|x| x == id) {
+        v.push(id.to_string());
+    }
+}
+
+impl LintOptions {
+    pub fn is_empty(&self) -> bool {
+        *self == LintOptions::default()
+    }
+
+    /// `o` applied on top of these options: its flags win, its lists are added, and what it
+    /// enables or disables is enabled or disabled from here on.
+    pub fn over(mut self, o: &LintOptions) -> LintOptions {
+        macro_rules! flags {
+            ($($f:ident),*) => { $( if o.$f.is_some() { self.$f = o.$f; } )* };
+        }
+        flags!(warnings_as_errors, ignore_warnings, check_all_warnings, ignore_test_sources, ignore_test_fixtures_sources, check_test_sources, check_dependencies, abort_on_error, check_release_builds);
+        for id in &o.disable {
+            self.enable.retain(|e| e != id);
+            add_unique(&mut self.disable, id);
+        }
+        for id in &o.enable {
+            self.disable.retain(|e| e != id);
+            add_unique(&mut self.enable, id);
+        }
+        for (mine, theirs) in [
+            (&mut self.check_only, &o.check_only),
+            (&mut self.informational, &o.informational),
+            (&mut self.warning, &o.warning),
+            (&mut self.error, &o.error),
+            (&mut self.fatal, &o.fatal),
+            (&mut self.lint_config, &o.lint_config),
+        ] {
+            for id in theirs {
+                add_unique(mine, id);
+            }
+        }
+        if o.baseline.is_some() {
+            self.baseline = o.baseline.clone();
+        }
+        self
+    }
+
+    fn list(&mut self, name: &str) -> Option<&mut Vec<String>> {
+        Some(match name {
+            "disable" => &mut self.disable,
+            "enable" => &mut self.enable,
+            "checkOnly" => &mut self.check_only,
+            "informational" => &mut self.informational,
+            "warning" => &mut self.warning,
+            "error" => &mut self.error,
+            "fatal" => &mut self.fatal,
+            _ => return None,
+        })
+    }
+
+    /// `disable += id`, `enable += id`: the other of the two forgets the id.
+    pub fn add(&mut self, name: &str, ids: &[String]) {
+        for id in ids {
+            match name {
+                "disable" => self.enable.retain(|e| e != id),
+                "enable" => self.disable.retain(|e| e != id),
+                _ => {}
+            }
+            if let Some(l) = self.list(name) {
+                add_unique(l, id);
+            }
+        }
+    }
+}
+
+/// One `lint.xml` of a module's chain.
+#[derive(Clone, Debug)]
+pub struct XmlConfig {
+    /// The directory the file is in, relative to the root (`<ignore path>` is relative to it).
+    pub dir: String,
+    pub issues: Arc<Vec<LintIssue>>,
+    /// The configuration given with `--lint-config` / `[lint] config`: its ignored paths are the
+    /// rules' own scope already.
+    pub global: bool,
+}
+
+/// What one module's build says.
+#[derive(Clone, Debug, Default)]
+pub struct LintScope {
+    /// The module's directory, relative to the root (`""` for the root project).
+    pub dir: String,
+    pub opts: LintOptions,
+    /// Its `lint.xml`s, nearest first.
+    pub xml: Vec<XmlConfig>,
+    /// The directories of the modules its build depends on (`project(":x")`).
+    pub deps: Vec<String>,
+}
+
+/// What reading the build scripts found.
+#[derive(Default)]
+pub struct Found {
+    /// Every directory with a build script, sorted.
+    pub modules: Vec<String>,
+    pub scopes: Vec<LintScope>,
+    /// Ids that some module turns on that are not on by default, and whether some module checks
+    /// everything or only some issues, or looks at test sources.
+    pub forced_on: HashSet<String>,
+    pub check_all: bool,
+    pub tests: bool,
+    /// Whether any module has options or a `lint.xml` of its own.
+    pub active: bool,
+}
+
+// ---- Reading a build script ---------------------------------------------------------------
+
+struct Script {
+    opts: LintOptions,
+    /// Gradle project paths (`:a:b`) of `project(":a:b")` and `projects.a.b`.
+    deps: Vec<String>,
+    warnings: Vec<String>,
+}
+
+fn normalize(name: &[u8]) -> Option<String> {
+    let s = std::str::from_utf8(name).ok()?;
+    // The old DSL's `isWarningsAsErrors = true`.
+    let s = match s.strip_prefix("is") {
+        Some(r) if r.chars().next().is_some_and(|c| c.is_ascii_uppercase()) => {
+            let mut c = r.chars();
+            let first = c.next()?.to_ascii_lowercase();
+            format!("{first}{}", c.as_str())
+        }
+        _ => s.to_string(),
+    };
+    Some(s)
+}
+
+fn join(dir: &str, path: &str) -> String {
+    let mut parts: Vec<&str> = dir.split('/').filter(|s| !s.is_empty()).collect();
+    for seg in path.split('/') {
+        match seg {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            s => parts.push(s),
+        }
+    }
+    parts.join("/")
+}
+
+fn strings_of(f: &KtFile, e: u32) -> Option<Vec<String>> {
+    let e = psi::deparenthesize(f, e);
+    if let Some(s) = psi::plain_string(f, e) {
+        return Some(vec![String::from_utf8_lossy(s).into_owned()]);
+    }
+    if f.tree.k(e) != K::Call {
+        return None;
+    }
+    match psi::callee_name(f, e)? {
+        b"setOf" | b"listOf" | b"mutableSetOf" | b"mutableListOf" | b"arrayOf" | b"hashSetOf" | b"linkedSetOf" | b"emptySet" | b"emptyList" => {}
+        _ => return None,
+    }
+    let mut out = Vec::new();
+    for a in psi::value_args(f, e) {
+        let x = psi::arg_expression(f, a)?;
+        out.push(String::from_utf8_lossy(psi::plain_string(f, x)?).into_owned());
+    }
+    Some(out)
+}
+
+/// `file("x")`, `project.file("x")` (the module's) or `rootProject.file("x")` (the root's), as a
+/// path relative to the root.
+fn file_of(f: &KtFile, e: u32, dir: &str) -> Option<String> {
+    let e = psi::deparenthesize(f, e);
+    let (call, root) = match f.tree.k(e) {
+        K::Call => (e, false),
+        K::DotQualified => {
+            let (recv, sel) = psi::qualified_parts(f, e)?;
+            let r = f.text(recv);
+            if f.tree.k(sel) != K::Call || !matches!(r, b"project" | b"rootProject" | b"this") {
+                return None;
+            }
+            (sel, r == b"rootProject")
+        }
+        _ => return None,
+    };
+    if !matches!(psi::callee_name(f, call)?, b"file" | b"File") {
+        return None;
+    }
+    let mut args = psi::value_args(f, call);
+    let (a, none) = (args.next()?, args.next());
+    if none.is_some() {
+        return None;
+    }
+    let p = std::str::from_utf8(psi::plain_string(f, psi::arg_expression(f, a)?)?).ok()?;
+    if p.starts_with('/') {
+        return None;
+    }
+    Some(join(if root { "" } else { dir }, p))
+}
+
+fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
+    let mut ws = KtWorkspace::default();
+    ws.parse_script(src);
+    let f = KtFile { path: file, src, lexed: &ws.lexed, tree: &ws.tree, root: "", script: true };
+    let tree = f.tree;
+    let mut s = Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() };
+    let in_call = |n: u32, name: &[u8]| {
+        let mut p = tree.parent_of(n);
+        while let Some(a) = p {
+            if tree.k(a) == K::Call && psi::callee_name(&f, a) == Some(name) && tree.child(a, K::LambdaArgument).is_some() {
+                return true;
+            }
+            p = tree.parent_of(a);
+        }
+        false
+    };
+    for n in 0..tree.len() {
+        match tree.k(n) {
+            K::Call if matches!(psi::callee_name(&f, n), Some(b"lint" | b"lintOptions")) => {
+                let Some(block) = tree
+                    .child(n, K::LambdaArgument)
+                    .and_then(|l| tree.child(l, K::Lambda))
+                    .and_then(|l| tree.child(l, K::FunctionLiteral))
+                    .and_then(|l| tree.child(l, K::Block))
+                else {
+                    continue;
+                };
+                for st in tree.children(block) {
+                    statement(&f, st, dir, &mut s);
+                }
+            }
+            K::Call if psi::callee_name(&f, n) == Some(b"project") && in_call(n, b"dependencies") => {
+                if let Some(p) = psi::value_args(&f, n).next().and_then(|a| psi::arg_expression(&f, a)).and_then(|e| psi::plain_string(&f, e)) {
+                    s.deps.push(String::from_utf8_lossy(p).into_owned());
+                }
+            }
+            K::DotQualified if tree.parent_of(n).map(|p| tree.k(p)) != Some(K::DotQualified) && in_call(n, b"dependencies") => {
+                let text = f.text(n);
+                if let Some(rest) = text.strip_prefix(b"projects.") {
+                    if rest.iter().all(|&b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_') {
+                        let mut path = String::new();
+                        for seg in rest.split(|&b| b == b'.') {
+                            path.push(':');
+                            for &b in seg {
+                                if b.is_ascii_uppercase() {
+                                    path.push('-');
+                                    path.push(b.to_ascii_lowercase() as char);
+                                } else {
+                                    path.push(b as char);
+                                }
+                            }
+                        }
+                        s.deps.push(path);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    s
+}
+
+fn statement(f: &KtFile, st: u32, dir: &str, s: &mut Script) {
+    let tree = f.tree;
+    let unread = |s: &mut Script, name: &str| {
+        s.warnings.push(format!("lint option `{name}` is not set from a literal: dittomark does not read it (set it in `[lint]` of dittomark.toml)"));
+    };
+    match tree.k(st) {
+        K::Binary => {
+            let (Some(l), Some(r)) = (tree.first_child(st), tree.last_child(st)) else { return };
+            if tree.k(l) != K::NameRef {
+                return;
+            }
+            let Some(name) = normalize(f.text(l)) else { return };
+            let op = f.op_kind(st);
+            if !matches!(op, T::Eq | T::PlusEq) {
+                return;
+            }
+            set(f, &name, r, op == T::Eq, dir, s, &unread);
+        }
+        K::DotQualified => {
+            // `disable.add("x")`, `error.addAll(setOf("x"))`.
+            let Some((recv, sel)) = psi::qualified_parts(f, st) else { return };
+            if tree.k(recv) != K::NameRef || tree.k(sel) != K::Call {
+                return;
+            }
+            let Some(name) = normalize(f.text(recv)) else { return };
+            if !matches!(psi::callee_name(f, sel), Some(b"add" | b"addAll")) {
+                return;
+            }
+            if let Some(e) = psi::value_args(f, sel).next().and_then(|a| psi::arg_expression(f, a)) {
+                set(f, &name, e, false, dir, s, &unread);
+            }
+        }
+        K::Call => {
+            // The old DSL's `disable("A", "B")`.
+            let Some(name) = psi::callee_name(f, st).and_then(normalize) else { return };
+            if !matches!(name.as_str(), "disable" | "enable" | "checkOnly" | "informational" | "warning" | "error" | "fatal") {
+                return;
+            }
+            let mut ids = Vec::new();
+            for a in psi::value_args(f, st) {
+                match psi::arg_expression(f, a).and_then(|e| strings_of(f, e)) {
+                    Some(v) => ids.extend(v),
+                    None => return unread(s, &name),
+                }
+            }
+            s.opts.add(&name, &ids);
+        }
+        _ => {}
+    }
+}
+
+fn set(f: &KtFile, name: &str, value: u32, assign: bool, dir: &str, s: &mut Script, unread: &dyn Fn(&mut Script, &str)) {
+    let boolean = |s: &mut Script, slot: fn(&mut LintOptions) -> &mut Option<bool>| {
+        let v = psi::deparenthesize(f, value);
+        if f.tree.k(v) == K::BoolConst {
+            *slot(&mut s.opts) = Some(f.text(v) == b"true");
+        } else {
+            unread(s, name);
+        }
+    };
+    match name {
+        "warningsAsErrors" => boolean(s, |o| &mut o.warnings_as_errors),
+        "ignoreWarnings" => boolean(s, |o| &mut o.ignore_warnings),
+        "checkAllWarnings" => boolean(s, |o| &mut o.check_all_warnings),
+        "ignoreTestSources" => boolean(s, |o| &mut o.ignore_test_sources),
+        "ignoreTestFixturesSources" => boolean(s, |o| &mut o.ignore_test_fixtures_sources),
+        "checkTestSources" => boolean(s, |o| &mut o.check_test_sources),
+        "checkDependencies" => boolean(s, |o| &mut o.check_dependencies),
+        "abortOnError" => boolean(s, |o| &mut o.abort_on_error),
+        "checkReleaseBuilds" => boolean(s, |o| &mut o.check_release_builds),
+        "disable" | "enable" | "checkOnly" | "informational" | "warning" | "error" | "fatal" => match strings_of(f, value) {
+            Some(ids) => {
+                if assign {
+                    if let Some(l) = s.opts.list(name) {
+                        l.clear();
+                    }
+                }
+                s.opts.add(name, &ids);
+            }
+            None => unread(s, name),
+        },
+        "lintConfig" => match file_of(f, value, dir) {
+            Some(p) => s.opts.lint_config.push(p),
+            None => unread(s, name),
+        },
+        "baseline" => match file_of(f, value, dir) {
+            Some(p) => s.opts.baseline = Some(p),
+            None => unread(s, name),
+        },
+        _ => {}
+    }
+}
+
+// ---- Finding what the build says -----------------------------------------------------------
+
+const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
+
+fn walk_modules(root: &Path, out: &mut Vec<String>) {
+    // One directory: its subdirectories worth walking, and whether it has a build script.
+    let list = |rel: &String| -> (Vec<String>, bool) {
+        let mut subs = Vec::new();
+        let mut script = false;
+        let Ok(rd) = std::fs::read_dir(root.join(rel)) else { return (subs, false) };
+        for e in rd.flatten() {
+            let Some(name) = e.file_name().to_str().map(str::to_string) else { continue };
+            let Ok(ft) = e.file_type() else { continue };
+            if ft.is_dir() {
+                // A source tree holds no build script, and it is most of the directories: not
+                // walking into `src` keeps this scan to the build's own layout.
+                if !(name.starts_with('.') || name == "src" || SKIP_DIRS.contains(&name.as_str())) {
+                    subs.push(if rel.is_empty() { name } else { format!("{rel}/{name}") });
+                }
+            } else if name == "build.gradle.kts" || name == "build.gradle" {
+                script = true;
+            }
+        }
+        (subs, script)
+    };
+    // Level by level, each level's directories listed on several threads: a large build has
+    // hundreds of them, and listing one is a system call or two.
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mut level = vec![String::new()];
+    while !level.is_empty() {
+        let n = threads.min(level.len() / 8 + 1);
+        let listed: Vec<(Vec<String>, bool)> = if n <= 1 {
+            level.iter().map(list).collect()
+        } else {
+            let chunk = level.len().div_ceil(n);
+            std::thread::scope(|scope| {
+                let handles: Vec<_> = level.chunks(chunk).map(|part| scope.spawn(move || part.iter().map(list).collect::<Vec<_>>())).collect();
+                handles.into_iter().flat_map(|h| h.join().expect("directory walk panicked")).collect()
+            })
+        };
+        let mut next = Vec::new();
+        for (dir, (subs, script)) in level.iter().zip(listed) {
+            if script {
+                out.push(dir.clone());
+            }
+            next.extend(subs);
+        }
+        level = next;
+    }
+}
+
+fn parent_dir(d: &str) -> Option<&str> {
+    if d.is_empty() {
+        None
+    } else {
+        Some(d.rsplit_once('/').map_or("", |(p, _)| p))
+    }
+}
+
+/// Read the build scripts of the project at the root: each module's `lint { }` options, its
+/// `lint.xml`s and the modules it depends on. Does nothing for a project that is not a Gradle build.
+pub fn scan(cfg: &mut Config) {
+    if !cfg.lint_gradle || !cfg.lint_enabled || !cfg.only.is_empty() {
+        return;
+    }
+    let root = cfg.root.clone();
+    if !["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"].iter().any(|n| root.join(n).is_file()) {
+        return;
+    }
+    let mut modules = Vec::new();
+    walk_modules(&root, &mut modules);
+    modules.sort();
+    modules.dedup();
+    let mut found = Found { modules: modules.clone(), ..Found::default() };
+    let mut xml_cache: HashMap<String, Option<Arc<Vec<LintIssue>>>> = HashMap::new();
+    let mut warnings = Vec::new();
+    let mut read_xml = |cfg_root: &Path, rel: &str, warnings: &mut Vec<String>| -> Option<Arc<Vec<LintIssue>>> {
+        xml_cache
+            .entry(rel.to_string())
+            .or_insert_with(|| {
+                let p = cfg_root.join(rel);
+                if !p.is_file() {
+                    return None;
+                }
+                match crate::config::parse_lint_xml(&p) {
+                    Ok((issues, w)) => {
+                        warnings.extend(w);
+                        Some(Arc::new(issues))
+                    }
+                    Err(e) => {
+                        warnings.push(e);
+                        None
+                    }
+                }
+            })
+            .clone()
+    };
+    let mut groovy = false;
+    let mut parsed: HashSet<String> = HashSet::new();
+    // Each module's script read and, where it may set lint's options, parsed: on several threads,
+    // since a large build has hundreds. The results are taken in module order below.
+    let scripts = read_scripts(&root, &modules);
+    for (dir, read) in modules.iter().zip(scripts) {
+        let script = match read {
+            ModuleScript::None => continue,
+            ModuleScript::Groovy(has_lint) => {
+                groovy |= has_lint;
+                continue;
+            }
+            ModuleScript::Kts(script, lintish) => {
+                if lintish {
+                    parsed.insert(dir.clone());
+                }
+                script
+            }
+        };
+        let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+        warnings.extend(script.warnings.iter().map(|w| format!("{file}: {w}")));
+        // The module's lint.xml, then its `lintConfig`, then those of the directories above.
+        let mut xml: Vec<XmlConfig> = Vec::new();
+        let own = if dir.is_empty() { "lint.xml".to_string() } else { format!("{dir}/lint.xml") };
+        if let Some(i) = read_xml(&root, &own, &mut warnings) {
+            xml.push(XmlConfig { dir: dir.clone(), issues: i, global: false });
+        }
+        for c in &script.opts.lint_config {
+            if let Some(i) = read_xml(&root, c, &mut warnings) {
+                xml.push(XmlConfig { dir: parent_dir(c).unwrap_or("").to_string(), issues: i, global: false });
+            }
+        }
+        let mut up = parent_dir(dir);
+        while let Some(d) = up {
+            let p = if d.is_empty() { "lint.xml".to_string() } else { format!("{d}/lint.xml") };
+            if let Some(i) = read_xml(&root, &p, &mut warnings) {
+                xml.push(XmlConfig { dir: d.to_string(), issues: i, global: false });
+            }
+            up = parent_dir(d);
+        }
+        let deps = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
+        let scope = LintScope { dir: dir.clone(), opts: script.opts, xml, deps };
+        if !scope.opts.is_empty() || !scope.xml.is_empty() || !scope.deps.is_empty() && scope.opts.check_dependencies == Some(true) {
+            found.scopes.push(scope);
+        }
+    }
+    if groovy {
+        warnings.push("a build.gradle (Groovy) script has a lint block: only build.gradle.kts is read for lint's options".into());
+    }
+    // A module that checks dependencies reaches modules whose own scripts were not read for
+    // dependencies (no `lint` in them): read those too, for the project(...) lines.
+    if found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
+        for dir in &modules {
+            if parsed.contains(dir) {
+                continue;
+            }
+            let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else { continue };
+            let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+            let script = read_script(&src, dir, &file);
+            let deps: Vec<String> = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
+            if deps.is_empty() {
+                continue;
+            }
+            match found.scopes.iter_mut().find(|s| &s.dir == dir) {
+                Some(s) => s.deps = deps,
+                None => found.scopes.push(LintScope { dir: dir.clone(), opts: LintOptions::default(), xml: Vec::new(), deps }),
+            }
+        }
+    }
+    found.active = found.scopes.iter().any(|s| !s.opts.is_empty() || !s.xml.is_empty());
+    for s in &found.scopes {
+        let o = &s.opts;
+        for id in o.enable.iter().chain(&o.informational).chain(&o.warning).chain(&o.error).chain(&o.fatal).chain(&o.check_only) {
+            found.forced_on.insert(id.clone());
+        }
+        for x in &s.xml {
+            for i in x.issues.iter() {
+                if matches!(i.severity, Some(Some(_))) {
+                    found.forced_on.insert(i.id.clone());
+                }
+            }
+        }
+        found.check_all |= o.check_all_warnings == Some(true);
+        found.tests |= o.check_test_sources == Some(true);
+    }
+    cfg.warnings.extend(warnings);
+    cfg.lint_found = found;
+}
+
+/// What a module's build script says, as far as the scan reads it.
+enum ModuleScript {
+    /// No build script that could be read.
+    None,
+    /// A Groovy script; whether it has a lint block, which is not read.
+    Groovy(bool),
+    /// A Kotlin script, parsed if it mentions lint at all (the flag).
+    Kts(Script, bool),
+}
+
+/// The build scripts of `modules`, in their order, read on several threads.
+fn read_scripts(root: &Path, modules: &[String]) -> Vec<ModuleScript> {
+    let read = |dir: &String| -> ModuleScript {
+        let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else {
+            return match std::fs::read_to_string(root.join(dir).join("build.gradle")) {
+                Ok(g) => ModuleScript::Groovy(g.contains("lintOptions") || g.contains("lint {")),
+                Err(_) => ModuleScript::None,
+            };
+        };
+        let lintish = src.windows(4).any(|w| w.eq_ignore_ascii_case(b"lint"));
+        let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+        let script = if lintish { read_script(&src, dir, &file) } else { Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() } };
+        ModuleScript::Kts(script, lintish)
+    };
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(modules.len() / 16 + 1);
+    if threads <= 1 {
+        return modules.iter().map(read).collect();
+    }
+    let chunk = modules.len().div_ceil(threads);
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = modules.chunks(chunk).map(|part| scope.spawn(move || part.iter().map(read).collect::<Vec<_>>())).collect();
+        handles.into_iter().flat_map(|h| h.join().expect("build script reader panicked")).collect()
+    })
+}
+
+/// The module directory a Gradle project path (`:core:ui`) is: `core/ui`, or the one module
+/// directory named like its last part.
+fn module_of_path(modules: &[String], path: &str) -> Option<String> {
+    let dir = path.trim_start_matches(':').replace(':', "/");
+    if modules.binary_search(&dir).is_ok() {
+        return Some(dir);
+    }
+    let last = dir.rsplit('/').next()?;
+    let mut hits = modules.iter().filter(|m| m.rsplit('/').next() == Some(last));
+    let first = hits.next()?;
+    hits.next().is_none().then(|| first.clone())
+}
+
+/// Whether any of lint's options is in play, from the configuration or a build script. When not,
+/// nothing here touches a run.
+pub fn in_play(cfg: &Config) -> bool {
+    cfg.lint_enabled && cfg.only.is_empty() && (!cfg.lint_opts.is_empty() || cfg.lint_found.active)
+}
+
+/// Whether a lint issue that is not on by default may be on somewhere (so its check must run).
+pub fn may_be_enabled(cfg: &Config, id: &str) -> bool {
+    let g = &cfg.lint_opts;
+    let f = &cfg.lint_found;
+    f.check_all
+        || g.check_all_warnings == Some(true)
+        || f.forced_on.contains(id)
+        || [&g.enable, &g.check_only, &g.informational, &g.warning, &g.error, &g.fatal].iter().any(|l| l.iter().any(|x| x == id))
+}
+
+/// Whether some module looks at test sources for every issue (`checkTestSources`).
+pub fn tests_anywhere(cfg: &Config) -> bool {
+    cfg.lint_found.tests || cfg.lint_opts.check_test_sources == Some(true)
+}
+
+// ---- Resolving options for a file ----------------------------------------------------------
+
+pub struct Effective {
+    pub opts: LintOptions,
+    xml: Vec<XmlConfig>,
+    /// Baseline files, root-relative, the covering module's first.
+    baselines: Vec<String>,
+    dir: String,
+}
+
+pub struct Resolved {
+    pub on: bool,
+    pub severity: Severity,
+}
+
+impl Effective {
+    /// What `lint.xml` says about an issue: `Some(None)` is `ignore`.
+    fn xml_severity(&self, id: &str) -> Option<Option<Severity>> {
+        for x in &self.xml {
+            let mut said = None;
+            for i in x.issues.iter().filter(|i| i.id == id || i.id == "all") {
+                if let Some(s) = i.severity {
+                    said = Some(s);
+                }
+            }
+            if said.is_some() {
+                return said;
+            }
+        }
+        None
+    }
+
+    pub fn resolve(&self, meta: &RuleMeta, own: Option<Severity>) -> Resolved {
+        let o = &self.opts;
+        let id = meta.id;
+        let off = Resolved { on: false, severity: meta.severity };
+        let xml = self.xml_severity(id);
+        if xml == Some(None) {
+            return off;
+        }
+        let has = |l: &Vec<String>| l.iter().any(|x| x == id);
+        let listed = if has(&o.fatal) || has(&o.error) {
+            Some(Severity::Error)
+        } else if has(&o.warning) {
+            Some(Severity::Warning)
+        } else if has(&o.informational) {
+            Some(Severity::Info)
+        } else {
+            None
+        };
+        if has(&o.disable) && listed.is_none() {
+            return off;
+        }
+        let explicit = xml.flatten();
+        let on = if !o.check_only.is_empty() {
+            has(&o.check_only) || listed.is_some()
+        } else {
+            meta.default_active || xml.is_some() || listed.is_some() || has(&o.enable) || o.check_all_warnings == Some(true)
+        };
+        if !on {
+            return off;
+        }
+        let mut severity = explicit.or(listed).unwrap_or_else(|| own.unwrap_or(meta.severity));
+        if severity == Severity::Warning {
+            if o.ignore_warnings == Some(true) {
+                return off;
+            }
+            if o.warnings_as_errors == Some(true) && explicit.is_none() {
+                severity = Severity::Error;
+            }
+        }
+        Resolved { on: true, severity }
+    }
+
+    pub fn aborts(&self) -> bool {
+        self.opts.abort_on_error != Some(false)
+    }
+}
+
+/// Source sets: what lint's `ignoreTestSources` and `checkTestSources` look at.
+#[derive(PartialEq)]
+enum SourceSet {
+    Main,
+    Test,
+    Fixtures,
+}
+
+fn source_set(rel_in_module: &str) -> SourceSet {
+    let Some(set) = rel_in_module.strip_prefix("src/").and_then(|r| r.split('/').next()) else { return SourceSet::Main };
+    if set.starts_with("testFixtures") {
+        SourceSet::Fixtures
+    } else if set.starts_with("test") || set.starts_with("androidTest") || set.ends_with("Test") {
+        SourceSet::Test
+    } else {
+        SourceSet::Main
+    }
+}
+
+pub struct Resolver<'a> {
+    cfg: &'a Config,
+    effs: Vec<Effective>,
+    by_dir: HashMap<String, usize>,
+    owners: HashMap<String, String>,
+    baselines: HashMap<String, Arc<Vec<crate::oracle::Expected>>>,
+}
+
+impl<'a> Resolver<'a> {
+    pub fn new(cfg: &'a Config) -> Resolver<'a> {
+        Resolver { cfg, effs: Vec::new(), by_dir: HashMap::new(), owners: HashMap::new(), baselines: HashMap::new() }
+    }
+
+    fn base(&self) -> LintOptions {
+        let c = self.cfg;
+        let mut o = c.lint_opts.clone();
+        let g = LintOptions { enable: c.lint_enable.clone(), disable: c.lint_disable.clone(), ..LintOptions::default() };
+        // `[lint] enable` and `disable` name different ids; one in both is disabled.
+        let o2 = LintOptions { enable: g.enable, ..LintOptions::default() };
+        o = o.over(&o2);
+        o = o.over(&LintOptions { disable: g.disable, ..LintOptions::default() });
+        if o.check_test_sources.is_none() {
+            o.check_test_sources = Some(c.lint_check_tests);
+        }
+        o
+    }
+
+    /// The module directory a file belongs to: the nearest above it with a build script.
+    fn owner(&mut self, rel: &str) -> String {
+        let dir = rel.rsplit_once('/').map_or("", |(d, _)| d);
+        if let Some(o) = self.owners.get(dir) {
+            return o.clone();
+        }
+        let modules = &self.cfg.lint_found.modules;
+        let mut d = dir;
+        let owner = loop {
+            if modules.binary_search_by(|m| m.as_str().cmp(d)).is_ok() {
+                break d.to_string();
+            }
+            match parent_dir(d) {
+                Some(p) => d = p,
+                None => break String::new(),
+            }
+        };
+        self.owners.insert(dir.to_string(), owner.clone());
+        owner
+    }
+
+    fn reaches(&self, from: &str, to: &str) -> bool {
+        let scopes = &self.cfg.lint_found.scopes;
+        let mut seen: HashSet<&str> = HashSet::new();
+        let mut stack = vec![from];
+        while let Some(d) = stack.pop() {
+            if !seen.insert(d) {
+                continue;
+            }
+            if let Some(s) = scopes.iter().find(|s| s.dir == d) {
+                for dep in &s.deps {
+                    if dep == to {
+                        return true;
+                    }
+                    stack.push(dep);
+                }
+            }
+        }
+        false
+    }
+
+    fn effective(&mut self, rel: &str) -> usize {
+        let dir = self.owner(rel);
+        if let Some(&i) = self.by_dir.get(&dir) {
+            return i;
+        }
+        let scopes = &self.cfg.lint_found.scopes;
+        let scope = scopes.iter().find(|s| s.dir == dir);
+        let cover = scopes.iter().find(|a| a.opts.check_dependencies == Some(true) && a.dir != dir && self.reaches(&a.dir, &dir));
+        let mut opts = self.base();
+        let mut xml: Vec<XmlConfig> = Vec::new();
+        let mut baselines = Vec::new();
+        if let Some(a) = cover {
+            xml.extend(a.xml.iter().cloned());
+            baselines.extend(a.opts.baseline.clone());
+        }
+        if let Some(s) = scope {
+            opts = opts.over(&s.opts);
+            xml.extend(s.xml.iter().cloned());
+            baselines.extend(s.opts.baseline.clone());
+        }
+        if let Some(a) = cover {
+            opts = opts.over(&LintOptions { baseline: None, ..a.opts.clone() });
+        }
+        baselines.extend(self.cfg.lint_opts.baseline.clone());
+        baselines.dedup();
+        if !self.cfg.lint_issues.is_empty() {
+            xml.push(XmlConfig { dir: String::new(), issues: Arc::new(self.cfg.lint_issues.clone()), global: true });
+        }
+        self.effs.push(Effective { opts, xml, baselines, dir: dir.clone() });
+        self.by_dir.insert(dir, self.effs.len() - 1);
+        self.effs.len() - 1
+    }
+
+    /// Whether the run fails for an error in this file.
+    pub fn aborts(&mut self, rel: &str) -> bool {
+        let i = self.effective(rel);
+        self.effs[i].aborts()
+    }
+
+    fn baseline(&mut self, path: &str) -> Arc<Vec<crate::oracle::Expected>> {
+        if let Some(b) = self.baselines.get(path) {
+            return b.clone();
+        }
+        let p = self.cfg.root.join(path);
+        let entries = if p.is_file() { crate::oracle::read_lint(&p, &self.cfg.root, None).unwrap_or_default() } else { Vec::new() };
+        let a = Arc::new(entries);
+        self.baselines.insert(path.to_string(), a.clone());
+        a
+    }
+}
+
+fn ignored_by_path(eff: &Effective, id: &str, rel: &str) -> bool {
+    for x in eff.xml.iter().filter(|x| !x.global) {
+        for i in x.issues.iter().filter(|i| i.id == id || i.id == "all") {
+            for p in &i.ignore_paths {
+                let at = |q: &str| if x.dir.is_empty() { q.to_string() } else { format!("{}/{q}", x.dir) };
+                let pats: Vec<String> = if p.contains('*') || p.contains('?') {
+                    vec![at(p)]
+                } else {
+                    vec![at(p), at(&format!("{p}/**")), format!("**/{p}"), format!("**/{p}/**")]
+                };
+                if pats.iter().any(|g| crate::glob::glob_match(g.as_bytes(), rel.as_bytes())) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Apply the options to a run's findings (sorted by file, line and column): drop what the options
+/// turn off, give each lint finding its severity, and drop what a baseline names. Findings of
+/// other tools pass through.
+pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> Vec<Finding> {
+    if !in_play(cfg) {
+        return findings;
+    }
+    let mut r = Resolver::new(cfg);
+    // Baseline entries still unused, per baseline file: (issue, file, message) -> how many.
+    let mut left: HashMap<(String, String, String, String), usize> = HashMap::new();
+    let mut loaded: HashSet<String> = HashSet::new();
+    let mut out = Vec::with_capacity(findings.len());
+    for mut f in findings {
+        let meta = metas[f.rule as usize];
+        if meta.origin != Origin::Lint {
+            out.push(f);
+            continue;
+        }
+        let rel = files[f.file as usize].rel.as_str();
+        let ei = r.effective(rel);
+        let eff = &r.effs[ei];
+        let res = eff.resolve(meta, f.severity);
+        if !res.on || ignored_by_path(eff, meta.id, rel) {
+            continue;
+        }
+        let in_module = if eff.dir.is_empty() { rel } else { rel.strip_prefix(eff.dir.as_str()).map_or(rel, |r| r.trim_start_matches('/')) };
+        match source_set(in_module) {
+            SourceSet::Main => {}
+            set => {
+                let ignore = if set == SourceSet::Test { eff.opts.ignore_test_sources } else { eff.opts.ignore_test_fixtures_sources };
+                if ignore == Some(true) {
+                    continue;
+                }
+                if eff.opts.check_test_sources != Some(true) && !crate::config::LINT_TEST_SCOPE.contains(&meta.id) {
+                    continue;
+                }
+            }
+        }
+        f.severity = Some(res.severity);
+        let baselines = eff.baselines.clone();
+        let mut taken = false;
+        for b in baselines {
+            if loaded.insert(b.clone()) {
+                for e in r.baseline(&b).iter() {
+                    *left.entry((b.clone(), e.rule.clone(), e.file.clone(), e.msg.clone())).or_insert(0) += 1;
+                }
+            }
+            if let Some(n) = left.get_mut(&(b, meta.id.to_string(), rel.to_string(), f.msg.clone())) {
+                if *n > 0 {
+                    *n -= 1;
+                    taken = true;
+                    break;
+                }
+            }
+        }
+        if !taken {
+            out.push(f);
+        }
+    }
+    out
+}
+
+/// How many of the findings at `indices` fail the run: errors, except in a module whose lint was
+/// told not to abort on them.
+pub fn failing(run: &Run, cfg: &Config, indices: &[usize]) -> usize {
+    let mut r = Resolver::new(cfg);
+    let play = in_play(cfg);
+    indices
+        .iter()
+        .filter(|&&i| {
+            let f = &run.findings[i];
+            run.severity(f) == Severity::Error && (!play || run.metas[f.rule as usize].origin != Origin::Lint || r.aborts(&run.files[f.file as usize].rel))
+        })
+        .count()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn opts(src: &str) -> LintOptions {
+        read_script(src.as_bytes(), "app", "app/build.gradle.kts").opts
+    }
+
+    #[test]
+    fn reads_the_literal_statements_of_a_lint_block() {
+        let o = opts(
+            r#"
+android {
+    lint {
+        warningsAsErrors = true
+        checkAllWarnings = false
+        checkDependencies = isApp
+        disable += setOf("A", "B")
+        disable += "C"
+        informational.add("D")
+        warning += listOf("E")
+        error.addAll(setOf("F"))
+        fatal += "G"
+        lintConfig = rootProject.file("tools/lint.xml")
+        baseline = file("lint-baseline.xml")
+        abortOnError = false
+    }
+}"#,
+        );
+        assert_eq!(o.warnings_as_errors, Some(true));
+        assert_eq!(o.check_all_warnings, Some(false));
+        assert_eq!(o.check_dependencies, None, "an expression is not read");
+        assert_eq!(o.disable, ["A", "B", "C"]);
+        assert_eq!(o.informational, ["D"]);
+        assert_eq!(o.warning, ["E"]);
+        assert_eq!(o.error, ["F"]);
+        assert_eq!(o.fatal, ["G"]);
+        assert_eq!(o.lint_config, ["tools/lint.xml"]);
+        assert_eq!(o.baseline.as_deref(), Some("app/lint-baseline.xml"));
+        assert_eq!(o.abort_on_error, Some(false));
+    }
+
+    #[test]
+    fn the_old_dsl_and_the_last_of_enable_and_disable_win() {
+        let o = opts("android { lintOptions { isWarningsAsErrors = true; disable(\"A\", \"B\"); enable += \"A\"; enable += \"C\"; disable += \"C\" } }");
+        assert_eq!(o.warnings_as_errors, Some(true));
+        assert_eq!(o.disable, ["B", "C"]);
+        assert_eq!(o.enable, ["A"]);
+    }
+
+    #[test]
+    fn project_dependencies_are_read() {
+        let s = read_script(b"dependencies { implementation(project(\":core:ui\")); api(projects.coreUi.data) }", "app", "app/build.gradle.kts");
+        assert_eq!(s.deps, [":core:ui", ":core-ui:data"]);
+    }
+
+    fn meta(id: &'static str, sev: Severity, on: bool) -> RuleMeta {
+        RuleMeta { id, origin: Origin::Lint, set: "x", default_active: on, severity: sev, default_excludes: &[], aliases: &[] }
+    }
+
+    fn eff(o: LintOptions, xml: &str, sev: Option<Option<Severity>>) -> Effective {
+        let issues = if xml.is_empty() { Vec::new() } else { vec![LintIssue { id: xml.to_string(), severity: sev, ignore_paths: Vec::new() }] };
+        Effective { opts: o, xml: vec![XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }], baselines: Vec::new(), dir: String::new() }
+    }
+
+    fn sev(e: &Effective, m: &RuleMeta) -> Option<Severity> {
+        let r = e.resolve(m, None);
+        r.on.then_some(r.severity)
+    }
+
+    #[test]
+    fn severities_follow_what_lint_did_in_the_matrix() {
+        use Severity::*;
+        let warn = meta("W", Warning, true);
+        let off = meta("O", Warning, false);
+        let err = meta("E", Error, true);
+        let mut o = LintOptions::default();
+        assert_eq!((sev(&eff(o.clone(), "", None), &warn), sev(&eff(o.clone(), "", None), &off)), (Some(Warning), None));
+        // warningsAsErrors: warnings become errors, informational findings and errors stay.
+        o.warnings_as_errors = Some(true);
+        o.informational = vec!["W2".into()];
+        assert_eq!(sev(&eff(o.clone(), "", None), &warn), Some(Error));
+        assert_eq!(sev(&eff(o.clone(), "", None), &meta("W2", Warning, true)), Some(Info));
+        // lint.xml's own warning is not made an error, and an ignore beats everything.
+        assert_eq!(sev(&eff(o.clone(), "W", Some(Some(Warning))), &warn), Some(Warning));
+        o.error = vec!["W".into()];
+        assert_eq!(sev(&eff(o.clone(), "W", Some(None)), &warn), None);
+        // a severity list turns an issue on, and wins over disable; lint.xml's severity wins over the list.
+        let mut o = LintOptions { disable: vec!["W".into(), "O".into()], informational: vec!["W".into()], ..LintOptions::default() };
+        assert_eq!(sev(&eff(o.clone(), "", None), &warn), Some(Info));
+        assert_eq!(sev(&eff(o.clone(), "", None), &off), None);
+        assert_eq!(sev(&eff(LintOptions { warning: vec!["O".into()], ..LintOptions::default() }, "", None), &off), Some(Warning));
+        assert_eq!(sev(&eff(LintOptions { warning: vec!["E".into()], ..LintOptions::default() }, "E", Some(Some(Error))), &err), Some(Error));
+        // disable beats lint.xml's severity; enable and checkAllWarnings turn off-by-default issues on.
+        o.informational.clear();
+        assert_eq!(sev(&eff(o.clone(), "W", Some(Some(Error))), &warn), None);
+        assert_eq!(sev(&eff(LintOptions { enable: vec!["O".into()], ..LintOptions::default() }, "", None), &off), Some(Warning));
+        assert_eq!(sev(&eff(LintOptions { check_all_warnings: Some(true), disable: vec!["O".into()], ..LintOptions::default() }, "", None), &off), None);
+        assert_eq!(sev(&eff(LintOptions { check_all_warnings: Some(true), ..LintOptions::default() }, "", None), &off), Some(Warning));
+        // ignoreWarnings drops warnings, lint.xml's too, and keeps errors.
+        let ig = LintOptions { ignore_warnings: Some(true), warnings_as_errors: Some(true), ..LintOptions::default() };
+        assert_eq!(sev(&eff(ig.clone(), "W", Some(Some(Warning))), &warn), None);
+        assert_eq!(sev(&eff(ig, "", None), &err), Some(Error));
+        // checkOnly names the issues, and a severity list adds to them.
+        let only = LintOptions { check_only: vec!["O".into()], error: vec!["E".into()], ..LintOptions::default() };
+        assert_eq!((sev(&eff(only.clone(), "", None), &off), sev(&eff(only.clone(), "", None), &warn), sev(&eff(only, "", None), &err)), (Some(Warning), None, Some(Error)));
+    }
+
+    #[test]
+    fn enable_and_disable_are_one_set() {
+        let a = LintOptions { disable: vec!["A".into()], ..LintOptions::default() };
+        let b = a.over(&LintOptions { enable: vec!["A".into()], ..LintOptions::default() });
+        assert_eq!((b.enable, b.disable), (vec!["A".to_string()], Vec::<String>::new()));
+    }
+
+    #[test]
+    fn source_sets() {
+        assert!(source_set("src/main/res/a.xml") == SourceSet::Main);
+        assert!(source_set("src/test/java/a.kt") == SourceSet::Test);
+        assert!(source_set("src/androidTest/kotlin/a.kt") == SourceSet::Test);
+        assert!(source_set("src/commonTest/kotlin/a.kt") == SourceSet::Test);
+        assert!(source_set("src/testFixtures/java/a.kt") == SourceSet::Fixtures);
+        assert!(source_set("build.gradle.kts") == SourceSet::Main);
+    }
+}

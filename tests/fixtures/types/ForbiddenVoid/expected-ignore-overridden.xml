@@ -173,6 +173,9 @@
 	<error line="46" column="22" severity="error" message="&apos;Void&apos; should be replaced with &apos;Unit&apos;." source="detekt.ForbiddenVoid" />
 	<error line="47" column="29" severity="error" message="&apos;Void&apos; should be replaced with &apos;Unit&apos;." source="detekt.ForbiddenVoid" />
 </file>
+<file name="OwnFunInterface.kt">
+	<error line="7" column="16" severity="error" message="&apos;Void&apos; should be replaced with &apos;Unit&apos;." source="detekt.ForbiddenVoid" />
+</file>
 <file name="OwnImportAlias.kt">
 	<error line="5" column="8" severity="error" message="&apos;Void&apos; should be replaced with &apos;Unit&apos;." source="detekt.ForbiddenVoid" />
 	<error line="7" column="8" severity="error" message="&apos;Void&apos; should be replaced with &apos;Unit&apos;." source="detekt.ForbiddenVoid" />

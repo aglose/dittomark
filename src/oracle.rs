@@ -316,7 +316,7 @@ fn report_severity(s: &str) -> Option<Severity> {
     match s.to_ascii_lowercase().as_str() {
         "fatal" | "error" => Some(Severity::Error),
         "warning" => Some(Severity::Warning),
-        "information" | "info" | "informational" => Some(Severity::Info),
+        "information" | "info" | "informational" | "hint" => Some(Severity::Info),
         _ => None,
     }
 }

@@ -99,6 +99,7 @@ impl KtRule for Rule {
         if ws_start < imports_start as usize {
             if newlines(&src[ws_start..imports_start as usize]) != 2 {
                 out.at(FILE, ws_start as u32, PACKAGE_MESSAGE);
+                out.sig_span(ws_start as u32, imports_start);
             }
         } else if f.span(package).1 == imports_start && newlines(f.text(package)) != 2 {
             out.node(f, package, PACKAGE_MESSAGE);
@@ -152,6 +153,14 @@ impl KtRule for Rule {
             }
         };
         out.at(node, at, format!("There should be exactly one empty line in between the list of imports and the declaration of {name}."));
+        if node == FILE && !is_script {
+            // The whitespace after the list is the element.
+            let mut ws_end = at as usize;
+            while ws_end < src.len() && is_ws(src[ws_end]) {
+                ws_end += 1;
+            }
+            out.sig_span(at, ws_end as u32);
+        }
     }
 }
 

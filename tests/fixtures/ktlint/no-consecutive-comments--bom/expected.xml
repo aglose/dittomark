@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Cases.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="2" column="1" severity="error" message="an EOL comment may not be preceded by a block comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="3" column="1" severity="error" message="a block comment may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="3" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+    </file>
+</checkstyle>

@@ -1,0 +1,256 @@
+//! `dittomark baseline --import`: the baselines of detekt, lint and ktlint, taken over.
+//!
+//! `tests/fixtures/baseline-import` is a small project of two modules. Its `detekt-baseline.xml`
+//! files are what detekt 2.0.0-alpha.7 wrote for each module (`--all-rules --create-baseline`); its
+//! `ktlint-baseline.xml` is what ktlint 1.8.0's own baseline reporter wrote for `Greeter.kt`; its
+//! `lib/lint-baseline.xml` is made of lint's report for the layouts in `lib/res` (the issues and
+//! messages, one `<issue>` each, with no line numbers, as lint writes a baseline).
+
+use dittomark::baseline::Baseline;
+use dittomark::baseline_import::{self, Foreign};
+use dittomark::config::Config;
+use dittomark::engine::{Engine, Run};
+use dittomark::rules::Origin;
+use std::path::{Path, PathBuf};
+
+/// A copy of the fixture to change.
+fn project(name: &str) -> PathBuf {
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/baseline-import");
+    let root = std::env::temp_dir().join(format!("dittomark-import-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&from, &root);
+    root.canonicalize().unwrap()
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            copy_dir(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+/// What a run of dittomark over a project is: the engine and its findings, with detekt's rules all
+/// on (as the baselines were made) and lint's and ktlint's as asked.
+fn analyse(root: &Path, lint: bool, ktlint: bool, only: &[&str]) -> (Engine, Run) {
+    let mut cfg = Config::new(root.to_path_buf());
+    cfg.detekt_all_rules = true;
+    cfg.lint_enabled = lint;
+    cfg.ktlint_enabled = ktlint;
+    cfg.min_sdk = 21;
+    cfg.min_sdk_known = true;
+    cfg.only = only.iter().map(|s| s.to_string()).collect();
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    (engine, run)
+}
+
+fn active<'a>(engine: &'a Engine) -> impl Fn(Origin, &str) -> bool + 'a {
+    move |o, id| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active)
+}
+
+/// The findings the baseline at `path` does not hold, as `rule file:line`.
+fn fresh(engine: &Engine, run: &Run, path: &Path) -> Vec<String> {
+    let b = Baseline::load(path).unwrap();
+    let (new, stale) = b.diff(run);
+    let (new, _) = b.diff_pending(run, &engine.cfg.root, &active(engine), new, stale);
+    new.iter()
+        .map(|&i| {
+            let f = &run.findings[i];
+            format!("{} {}:{}", run.metas[f.rule as usize].id, run.files[f.file as usize].rel, f.line)
+        })
+        .collect()
+}
+
+fn count(path: &Path, needle: &str) -> usize {
+    std::fs::read_to_string(path).unwrap().matches(needle).count()
+}
+
+fn import(root: &Path, engine: &Engine, run: &Run, globs: &[&str], out: &Path) -> baseline_import::Report {
+    let globs: Vec<String> = globs.iter().map(|s| s.to_string()).collect();
+    baseline_import::import(run, root, &globs, out, &active(engine)).unwrap()
+}
+
+#[test]
+fn detekt_baselines_hold_what_detekt_held_and_no_more() {
+    let root = project("detekt");
+    let (engine, run) = analyse(&root, false, false, &[]);
+    let out = root.join("db.txt");
+    let report = import(&root, &engine, &run, &["**/detekt-baseline.xml"], &out);
+    // Every entry of both modules' baselines meets a finding: 36 + 11 entries, several findings
+    // sharing an entry, so more findings than entries are held.
+    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (47, 47, 0, 0), "{}", report.text);
+    assert!(report.held > 47, "{}", report.text);
+    // The findings left are two that detekt does not make without a classpath (its baselines
+    // were made without one).
+    assert_eq!(fresh(&engine, &run, &out), ["UnusedVariable app/src/main/kotlin/demo/Greeter.kt:7", "UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:5"]);
+    // Without detekt's baseline it would have been all of them.
+    assert_eq!(run.findings.len(), report.held + 2);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn what_the_baseline_did_not_cover_is_new_and_what_moved_is_still_held() {
+    let root = project("moved");
+    let (engine, run) = analyse(&root, false, false, &[]);
+    let out = root.join("db.txt");
+    import(&root, &engine, &run, &["**/detekt-baseline.xml"], &out);
+
+    // Lines move: three blank lines above the package. A function nobody baselined is added.
+    let shop = root.join("app/src/main/kotlin/demo/Shop.kt");
+    let text = std::fs::read_to_string(&shop).unwrap();
+    std::fs::write(&shop, format!("\n\n\n{text}")).unwrap();
+    let util = root.join("app/src/main/kotlin/demo/Util.kt");
+    let mut text = std::fs::read_to_string(&util).unwrap();
+    text.push_str("\nfun Another_Bad(a: Int): Int = a + 2\n");
+    std::fs::write(&util, text).unwrap();
+
+    let (engine, run) = analyse(&root, false, false, &[]);
+    let mut got = fresh(&engine, &run, &out);
+    got.sort();
+    assert_eq!(
+        got,
+        [
+            "FunctionNaming app/src/main/kotlin/demo/Util.kt:11",
+            "UndocumentedPublicFunction app/src/main/kotlin/demo/Util.kt:11",
+            "UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:8",
+            "UnusedVariable app/src/main/kotlin/demo/Greeter.kt:7",
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_baseline_holds_only_the_files_of_its_module() {
+    let root = project("scope");
+    let (engine, run) = analyse(&root, false, false, &["EmptyCatchBlock"]);
+    let out = root.join("db.txt");
+    // `lib` and `app` each have a `Util.kt` with the same empty catch block, and detekt matches by
+    // file name: the baseline of `lib` is not `app`'s.
+    let report = import(&root, &engine, &run, &["lib/detekt-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched), (11, 1), "{}", report.text);
+    assert_eq!(report.pending, 10, "{}", report.text);
+    let mut got = fresh(&engine, &run, &out);
+    got.sort();
+    assert_eq!(got, ["EmptyCatchBlock app/src/main/kotlin/demo/Shop.kt:20", "EmptyCatchBlock app/src/main/kotlin/demo/Shop.kt:33", "EmptyCatchBlock app/src/main/kotlin/demo/Util.kt:6"]);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn entries_that_match_nothing_are_listed_and_not_taken_over() {
+    let root = project("stale");
+    let path = root.join("app/detekt-baseline.xml");
+    let text = std::fs::read_to_string(&path).unwrap();
+    // The code this entry named was changed since: its signature no longer exists.
+    std::fs::write(&path, text.replace("<ID>ClassNaming:Shop.kt:bad_name</ID>", "<ID>ClassNaming:Shop.kt:old_name</ID>")).unwrap();
+    let (engine, run) = analyse(&root, false, false, &[]);
+    let out = root.join("db.txt");
+    let report = import(&root, &engine, &run, &["app/detekt-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched, report.unmatched), (36, 35, 1), "{}", report.text);
+    assert!(report.text.contains("ClassNaming:Shop.kt:old_name"), "{}", report.text);
+    // What dittomark reports in that file, to see why.
+    assert!(report.text.contains("\"bad_name\""), "{}", report.text);
+    // The finding the entry no longer holds is new.
+    assert!(fresh(&engine, &run, &out).contains(&"ClassNaming app/src/main/kotlin/demo/Shop.kt:44".to_string()));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn lint_entries_hold_one_finding_each_wherever_it_is() {
+    let root = project("lint");
+    let (engine, run) = analyse(&root, true, false, &["HardcodedText"]);
+    let out = root.join("db.txt");
+    let report = import(&root, &engine, &run, &["lib/lint-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (7, 7, 0, 0), "{}", report.text);
+    assert_eq!(fresh(&engine, &run, &out), Vec::<String>::new());
+
+    // Lines move: two comments are added under the XML declaration. Still held.
+    let p = root.join("lib/res/layout/suppress.xml");
+    let text = std::fs::read_to_string(&p).unwrap();
+    let (declaration, rest) = text.split_once('\n').unwrap();
+    std::fs::write(&p, format!("{declaration}\n<!-- moved -->\n<!-- moved -->\n{rest}")).unwrap();
+    let (engine, run) = analyse(&root, true, false, &["HardcodedText"]);
+    assert_eq!(run.findings.len(), 7);
+    assert_eq!(run.findings.iter().filter(|f| f.line == 9).count(), 1);
+    assert_eq!(fresh(&engine, &run, &out), Vec::<String>::new());
+
+    // A second finding with the same message in the same file is new: an entry is used up by one.
+    let p = root.join("lib/res/layout/suppress.xml");
+    let text = std::fs::read_to_string(&p).unwrap();
+    let line = text.lines().find(|l| l.contains("not suppressed")).unwrap().to_string();
+    std::fs::write(&p, text.replacen(&line, &format!("{line}\n{line}"), 1)).unwrap();
+    let (engine, run) = analyse(&root, true, false, &["HardcodedText"]);
+    assert_eq!(fresh(&engine, &run, &out).len(), 1);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn ktlint_entries_hold_by_position_and_those_of_rules_not_run_are_kept() {
+    let root = project("ktlint");
+    let (engine, run) = analyse(&root, false, true, &[]);
+    let out = root.join("db.txt");
+    let report = import(&root, &engine, &run, &["ktlint-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (23, 13, 10, 0), "{}", report.text);
+    let text = std::fs::read_to_string(&out).unwrap();
+    assert_eq!(text.matches("\n#pending\tktlint\t").count(), 10);
+    assert!(text.contains("standard:class-signature"));
+    let ktlint_fresh: Vec<String> = fresh(&engine, &run, &out).into_iter().filter(|f| f.starts_with("standard:")).collect();
+    assert_eq!(ktlint_fresh, Vec::<String>::new());
+
+    // Rewriting the baseline from the findings keeps the entries of rules that still do not run,
+    // and drops them for a rule that does.
+    let b: Vec<Foreign> = Baseline::carried(&out, &active(&engine));
+    assert_eq!(b.len(), 10);
+    let b = Baseline::carried(&out, &|o, id| o == Origin::Ktlint && id == "standard:class-signature");
+    assert_eq!(b.len(), 6);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn entries_of_rules_that_do_not_run_hold_once_the_rules_run() {
+    let root = project("pending");
+    let out = root.join("db.txt");
+    // Only one rule runs when the baselines are imported: the entries of the others are kept.
+    let (engine, run) = analyse(&root, false, false, &["ClassNaming"]);
+    let report = import(&root, &engine, &run, &["**/detekt-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched, report.pending), (47, 1, 46), "{}", report.text);
+    assert_eq!(count(&out, "#pending\tdetekt\t"), 46);
+
+    // The rules run now: the kept entries hold the findings of those rules as detekt's baselines did.
+    let (engine, run) = analyse(&root, false, false, &[]);
+    assert_eq!(fresh(&engine, &run, &out), ["UnusedVariable app/src/main/kotlin/demo/Greeter.kt:7", "UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:5"]);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_command_reads_baselines_told_apart_by_what_is_in_them() {
+    let root = project("cli");
+    // Names that say nothing.
+    std::fs::rename(root.join("lib/lint-baseline.xml"), root.join("lib/a.xml")).unwrap();
+    std::fs::rename(root.join("ktlint-baseline.xml"), root.join("b.xml")).unwrap();
+    std::fs::rename(root.join("app/detekt-baseline.xml"), root.join("app/c.xml")).unwrap();
+    let report = root.join("report.txt");
+    let db = root.join("db.txt");
+    let args = |extra: &[&str]| -> Vec<String> {
+        let mut v: Vec<String> = ["dittomark", "baseline", root.to_str().unwrap(), "--all-rules", "--min-sdk", "21", "--baseline", db.to_str().unwrap()].iter().map(|s| s.to_string()).collect();
+        v.extend(extra.iter().map(|s| s.to_string()));
+        v
+    };
+    let code = dittomark::cli::run(args(&["--import", "**/*.xml", "--output", report.to_str().unwrap()]));
+    assert_eq!(code, 0);
+    let text = std::fs::read_to_string(&report).unwrap();
+    // The manifest and the layouts are XML but no baseline: skipped, and said so.
+    assert!(text.contains("(detekt)") && text.contains("(lint)") && text.contains("(ktlint)"), "{text}");
+    assert!(text.contains("not a detekt, lint or ktlint baseline, skipped"), "{text}");
+    assert!(text.contains("entries read 77, matched 67"), "{text}");
+    // `dittomark baseline` without `--import` writes the baseline again and keeps the entries kept.
+    assert_eq!(count(&db, "#pending\t"), 10);
+    let code = dittomark::cli::run(args(&["--ktlint", "--quiet"]));
+    assert_eq!(code, 0);
+    assert_eq!(count(&db, "#pending\t"), 10);
+    let _ = std::fs::remove_dir_all(&root);
+}

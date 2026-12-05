@@ -1,0 +1,284 @@
+//! detekt `BooleanPropertyNaming` (naming).
+//!
+//! detekt source: detekt-rules-naming/src/main/kotlin/dev/detekt/rules/naming/BooleanPropertyNaming.kt
+//! Default options: {"allowedPattern": "^(is|has|are)"}; off by default.
+//!
+//! A rule of the second pass. detekt visits every property and every constructor parameter that
+//! is a `val` or `var`, and reports the ones whose type is `kotlin.Boolean` or `java.lang.Boolean`
+//! (nullable or not: only the class is compared, type aliases are expanded) when the name has no
+//! match of `allowedPattern` anywhere in it (`Regex.contains`), and the declaration is neither
+//! `const` nor `override`. The report is at the name.
+//!
+//! The type is the declared type, else (a property) the type of the initializer, of the getter's
+//! expression, or of the delegate's value (see [`property_type`]). The resolver says it only when
+//! it knows the class for certain; so these stay silent, and are misses where detekt reports
+//! them: a delegate other than the ones `property_type` reads, an initializer whose type the
+//! resolver does not infer, and a platform type (a Java method's result), whose class detekt's
+//! `isClassType` may not see.
+
+use crate::classpath::Null;
+use crate::rules::prelude::*;
+use crate::rules::psi;
+use crate::sem::ty::Ty;
+use crate::sem::{Local, Sem};
+
+pub const IMPLEMENTED: bool = true;
+
+pub static META: RuleMeta = RuleMeta {
+    id: "BooleanPropertyNaming",
+    origin: Origin::Detekt,
+    set: "naming",
+    default_active: false,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub struct Rule {
+    text: String,
+    pattern: Option<Regex>,
+}
+
+impl Default for Rule {
+    fn default() -> Rule {
+        let mut r = Rule { text: String::new(), pattern: None };
+        r.configure(&RuleConfig::empty());
+        r
+    }
+}
+
+fn unquote(n: &[u8]) -> &[u8] {
+    if n.len() >= 2 && n[0] == b'`' && n[n.len() - 1] == b'`' {
+        &n[1..n.len() - 1]
+    } else {
+        n
+    }
+}
+
+impl KtRule for Rule {
+    fn meta(&self) -> &'static RuleMeta {
+        &META
+    }
+
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.text = cfg.str("allowedPattern", "^(is|has|are)");
+        self.pattern = match Regex::new(&self.text) {
+            Ok(re) => Some(re),
+            Err(e) => {
+                cfg.invalid("allowedPattern", e);
+                None
+            }
+        };
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Property, K::ValueParameter]
+    }
+
+    fn sem_node(&self, cx: &mut Sem, decl: u32, out: &mut Sink) {
+        let Some(pattern) = &self.pattern else { return };
+        let f = cx.f;
+        if f.tree.k(decl) == K::ValueParameter && f.own_token(decl, T::Val).is_none() && f.own_token(decl, T::Var).is_none() {
+            return;
+        }
+        let Some(name) = f.name(decl) else { return };
+        let name = String::from_utf8_lossy(unquote(name)).into_owned();
+        // Cheapest first: the type is only asked for a name the pattern does not allow.
+        if f.has_modifier(decl, Soft::Const) || f.has_modifier(decl, Soft::Override) || pattern.contains_match(&name) {
+            return;
+        }
+        match property_type(cx, decl) {
+            Ty::Class { fq, null: Null::NotNull | Null::Nullable, .. } if &*fq == "kotlin.Boolean" || &*fq == "java.lang.Boolean" => {}
+            _ => return,
+        }
+        out.name(f, decl, format!("Boolean property name should match a {} pattern. Actual name is {}", self.text, name));
+    }
+}
+
+/// A property's or constructor parameter's type, as far as it can be told for certain.
+///
+/// The resolver gives the declared type and the type of an initializer. Three more places where
+/// the compiler finds a type are read here, only where the answer is the class of a value the
+/// resolver already knows:
+///
+/// - the expression of a getter (`val x get() = a > b`);
+/// - a delegate that is `lazy { … }` (the last expression of the lambda), or a Compose state
+///   (`mutableStateOf(v)`, `derivedStateOf { v }`, each alone or inside `remember { … }` /
+///   `rememberSaveable { … }`), whose value is the argument's type or the explicit type argument.
+///   The call must resolve, every candidate, to the library function of that name;
+/// - an initializer that is such a Compose state itself, whose class is `MutableState` or `State`
+///   (see [`state_class`]), when the resolver could not tell.
+pub(super) fn property_type(cx: &mut Sem, decl: u32) -> Ty {
+    let t = cx.local_type(Local::Var(decl));
+    if !matches!(t, Ty::Unknown) {
+        return t;
+    }
+    let f = cx.f;
+    if f.tree.k(decl) != K::Property || psi::declared_type(f, decl).is_some() {
+        return Ty::Unknown;
+    }
+    if let Some(delegate) = f.tree.child(decl, K::PropertyDelegate) {
+        let Some(e) = f.tree.first_child(delegate) else { return Ty::Unknown };
+        return delegate_value(cx, psi::deparenthesize(f, e));
+    }
+    if let Some(init) = psi::initializer(f, decl) {
+        return match state_class(cx, psi::deparenthesize(f, init)) {
+            Some(fq) => crate::sem::ty::cls(fq),
+            None => Ty::Unknown,
+        };
+    }
+    // A getter whose type is the type of its expression.
+    let getter = f.tree.children(decl).find(|&a| {
+        if f.tree.k(a) != K::PropertyAccessor {
+            return false;
+        }
+        let kw = match f.tree.child(a, K::ModifierList) {
+            Some(list) => f.tree.tok_end[list as usize],
+            None => f.tree.tok_start[a as usize],
+        };
+        f.tok(kw).soft() == Soft::Get && f.own_token(a, T::Eq).is_some()
+    });
+    match getter.and_then(|a| psi::body_expression(f, a)) {
+        Some(e) => cx.type_of(e),
+        None => Ty::Unknown,
+    }
+}
+
+const COMPOSE: &str = "androidx.compose.runtime";
+const COMPOSE_SAVEABLE: &str = "androidx.compose.runtime.saveable";
+
+/// Whether `call` is `name(…)` and every function it can mean is the top-level `name` of one
+/// of these packages.
+fn is_library_call(cx: &mut Sem, call: u32, name: &str, packages: &[&str]) -> bool {
+    let f = cx.f;
+    if f.tree.k(call) != K::Call || psi::callee_name(f, call) != Some(name.as_bytes()) {
+        return false;
+    }
+    match cx.call_cands(call) {
+        Ok(cands) => !cands.is_empty() && cands.iter().all(|c| &*c.sig.name == name && !c.sig.member && c.sig.recv.is_none() && packages.contains(&&*c.sig.owner)),
+        Err(_) => false,
+    }
+}
+
+/// The last expression of a call's trailing lambda, when the lambda has no parameters and no
+/// `return`.
+fn lambda_result(f: &KtFile, call: u32) -> Option<u32> {
+    let arg = f.tree.child(call, K::LambdaArgument)?;
+    let lambda = f.tree.child(arg, K::Lambda)?;
+    let lit = f.tree.child(lambda, K::FunctionLiteral)?;
+    if f.tree.child(lit, K::ValueParameterList).is_some() {
+        return None;
+    }
+    let block = f.tree.child(lit, K::Block)?;
+    let last = f.tree.last_child(block)?;
+    if !psi::is_expression(f.tree.k(last)) || matches!(f.tree.k(last), K::Return | K::Throw | K::Break | K::Continue | K::If | K::When | K::Try) {
+        return None;
+    }
+    if f.tree.descendants(block).any(|d| f.tree.k(d) == K::Return) {
+        return None;
+    }
+    Some(last)
+}
+
+/// The type of the value `by e` hands out, for the delegates read here.
+fn delegate_value(cx: &mut Sem, e: u32) -> Ty {
+    let f = cx.f;
+    if is_library_call(cx, e, "lazy", &["kotlin"]) {
+        return match lambda_result(f, e) {
+            Some(r) => cx.type_of(r),
+            None => Ty::Unknown,
+        };
+    }
+    state_value(cx, e)
+}
+
+/// The `T` of an expression that is a Compose `State<T>`.
+fn state_value(cx: &mut Sem, e: u32) -> Ty {
+    let f = cx.f;
+    let e = psi::deparenthesize(f, e);
+    if is_library_call(cx, e, "mutableStateOf", &[COMPOSE]) {
+        if let Some(targs) = f.tree.child(e, K::TypeArgumentList) {
+            let mut it = f.tree.children(targs);
+            return match (it.next(), it.next()) {
+                (Some(p), None) => match f.tree.child(p, K::TypeReference) {
+                    Some(t) if f.own_token(p, T::Mul).is_none() => cx.type_of_ref(t),
+                    _ => Ty::Unknown,
+                },
+                _ => Ty::Unknown,
+            };
+        }
+        let Some(first) = psi::value_args(f, e).next() else { return Ty::Unknown };
+        if f.own_token(first, T::Mul).is_some() || (psi::is_named_arg(f, first) && f.tree.child(first, K::ValueArgumentName).map(|n| f.text(n)) != Some(b"value")) {
+            return Ty::Unknown;
+        }
+        return match psi::arg_expression(f, first) {
+            Some(a) => cx.type_of(a),
+            None => Ty::Unknown,
+        };
+    }
+    if is_library_call(cx, e, "derivedStateOf", &[COMPOSE]) && f.tree.child(e, K::TypeArgumentList).is_none() {
+        return match lambda_result(f, e) {
+            Some(r) => cx.type_of(r),
+            None => Ty::Unknown,
+        };
+    }
+    if is_library_call(cx, e, "remember", &[COMPOSE]) || is_library_call(cx, e, "rememberSaveable", &[COMPOSE_SAVEABLE]) {
+        if f.tree.child(e, K::TypeArgumentList).is_some() {
+            return Ty::Unknown;
+        }
+        return match lambda_result(f, e) {
+            Some(r) => state_value(cx, r),
+            None => Ty::Unknown,
+        };
+    }
+    Ty::Unknown
+}
+
+/// The class of an expression that is a Compose state (`mutableStateOf(v)` is a `MutableState`,
+/// `derivedStateOf { v }` a `State`), alone or inside `remember { … }` / `rememberSaveable { … }`.
+pub(super) fn state_class(cx: &mut Sem, e: u32) -> Option<&'static str> {
+    let f = cx.f;
+    let e = psi::deparenthesize(f, e);
+    if is_library_call(cx, e, "mutableStateOf", &[COMPOSE]) {
+        return Some("androidx.compose.runtime.MutableState");
+    }
+    if is_library_call(cx, e, "derivedStateOf", &[COMPOSE]) {
+        return Some("androidx.compose.runtime.State");
+    }
+    if is_library_call(cx, e, "remember", &[COMPOSE]) || is_library_call(cx, e, "rememberSaveable", &[COMPOSE_SAVEABLE]) {
+        if f.tree.child(e, K::TypeArgumentList).is_some() {
+            return None;
+        }
+        let r = lambda_result(f, e)?;
+        return state_class(cx, r);
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::config::Config;
+    use crate::engine::Engine;
+    use std::path::Path;
+
+    /// `allowedPattern` other than the default, over the rule's fixture: `config-need.yml` beside
+    /// the real tool's `expected-need.xml`. (The fixture test of every type rule runs the default
+    /// options.) Needs `DITTOMARK_TEST_CLASSPATH`, as that test does.
+    #[test]
+    fn allowed_pattern_never_over_reports() {
+        let Some(classpath) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else { return };
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types/BooleanPropertyNaming");
+        let mut cfg = Config::new(dir.clone());
+        cfg.only = vec!["BooleanPropertyNaming".to_string()];
+        cfg.lint_enabled = false;
+        cfg.detekt = crate::yaml::parse(&std::fs::read_to_string(dir.join("config-need.yml")).unwrap());
+        cfg.detekt_defaults = false;
+        cfg.read_classpath_file(Path::new(&classpath));
+        let expected = crate::oracle::read_detekt(&dir.join("expected-need.xml"), &dir).unwrap();
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let table = crate::oracle::compare(&run, &expected, &|_| true, false);
+        let p = &table["BooleanPropertyNaming"];
+        assert!(p.both > 0 && p.extra == 0 && p.same_col == p.both && p.same_msg == p.both && p.missed <= 1, "both {} missed {} extra {} {:?}", p.both, p.missed, p.extra, p.extra_examples);
+    }
+}

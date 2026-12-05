@@ -1,0 +1,8 @@
+complexity:
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 2
+    allowedConstructorParameters: 2
+    ignoreDefaultParameters: false
+    ignoreDataClasses: true
+    ignoreAnnotatedParameter: []

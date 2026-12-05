@@ -1,0 +1,348 @@
+//! detekt's entity signature: what a baseline entry names a finding by.
+//!
+//! detekt writes a finding into its baseline as `<rule id>:<file name>:<signature>`, where the
+//! signature is its entity's (`dev.detekt.api.internal.Signatures.kt`, `buildFullSignature`):
+//!
+//! - the element the finding is about (`Entity.from(element)`; for `Entity.atName(declaration)` the
+//!   declaration) gives a signature of its own, `searchSignature`:
+//!   - a function: its text from the first token to the end of its return type, or to the end of
+//!     its parameter list when there is none, without the parameter list itself;
+//!   - a class or object: its name, its type parameters as written, and ` : ` followed by the
+//!     simple names of its supertypes, run together;
+//!   - a file: `<package>.<file name>`; a secondary constructor: `constructor`; a primary
+//!     constructor and a function literal: nothing;
+//!   - anything else: its text;
+//!   with line breaks turned into spaces and runs of white space into one space;
+//! - the names of the classes and objects around it, outermost first, joined by `.`, and `$`
+//!   between them and the element's own signature when that is not empty.
+//!
+//! A finding of dittomark's carries the node it is about (`Finding::node`, what a rule passes to
+//! the sink), which is the element detekt's rule gives `Entity`. The signature is worked out from
+//! it afterwards, for the findings a baseline could name, by parsing their files again.
+
+use crate::engine::{normalize_line_ends, FileKind, Finding, Run};
+use crate::kotlin::{KtFile, KtWorkspace, K, T};
+use crate::rules::psi::{psi_start, return_type, trailing_binder_at, trailing_end};
+use std::collections::HashMap;
+use std::path::Path;
+
+/// The signature of the element `n` of a file, as detekt's `Entity` builds it.
+pub fn entity_signature(f: &KtFile, n: u32) -> String {
+    entity_signature_at(f, n, crate::rules::NO_SIG)
+}
+
+/// `entity_signature`, where the entity is a leaf of the node `n` when `leaf` says which bytes.
+pub fn entity_signature_at(f: &KtFile, n: u32, leaf: (u32, u32)) -> String {
+    let own = if leaf.0 != u32::MAX && leaf.0 <= leaf.1 && (leaf.1 as usize) <= f.src.len() {
+        normalise(&lossy(&f.src[leaf.0 as usize..leaf.1 as usize]))
+    } else {
+        normalise(&search_signature(f, n))
+    };
+    let mut names: Vec<String> = Vec::new();
+    // A leaf is inside the node: the node itself is one of its parents.
+    let mut p = if leaf.0 != u32::MAX { Some(n) } else { f.tree.parent_of(n) };
+    while let Some(x) = p {
+        if is_class_or_object(f.tree.k(x)) {
+            names.push(class_name(f, x));
+        }
+        p = f.tree.parent_of(x);
+    }
+    names.reverse();
+    let parents = names.join(".");
+    if parents.is_empty() {
+        own
+    } else if own.is_empty() {
+        parents
+    } else {
+        format!("{parents}${own}")
+    }
+}
+
+fn is_class_or_object(k: K) -> bool {
+    matches!(k, K::Class | K::ObjectDeclaration | K::EnumEntry)
+}
+
+/// `nameAsSafeName`: the name, or the compiler's placeholder for a declaration without one
+/// (an anonymous object).
+fn class_name(f: &KtFile, n: u32) -> String {
+    match f.name(n) {
+        Some(name) => String::from_utf8_lossy(name).into_owned(),
+        None if f.tree.k(n) == K::ObjectDeclaration && f.has_modifier(n, crate::kotlin::Soft::Companion) => "Companion".to_string(),
+        None => "<no name provided>".to_string(),
+    }
+}
+
+/// `.replace('\n', ' ').replace(Regex("\\s{2,}"), " ")`: Java's `\s` is space, tab, line feed,
+/// vertical tab, form feed and carriage return.
+fn normalise(s: &str) -> String {
+    let is_space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\u{b}' | '\u{c}' | '\r');
+    let s = s.replace('\n', " ");
+    let mut out = String::with_capacity(s.len());
+    let mut run = String::new();
+    for c in s.chars() {
+        if is_space(c) {
+            run.push(c);
+            continue;
+        }
+        flush(&mut run, &mut out);
+        out.push(c);
+    }
+    flush(&mut run, &mut out);
+    out
+}
+
+fn flush(run: &mut String, out: &mut String) {
+    match run.chars().count() {
+        0 => {}
+        1 => out.push_str(run),
+        _ => out.push(' '),
+    }
+    run.clear();
+}
+
+/// A node's text in the compiler's tree: from the comments it binds to the comments that trail it.
+fn psi_text<'a>(f: &KtFile<'a>, n: u32) -> &'a [u8] {
+    let start = psi_start(f, n);
+    let end = psi_end(f, n);
+    &f.src[start as usize..end.max(start) as usize]
+}
+
+fn psi_end(f: &KtFile, n: u32) -> u32 {
+    let tree = f.tree;
+    let e = f.span(n).1;
+    let t = tree.tok_end[n as usize];
+    if t == tree.tok_start[n as usize] {
+        return e;
+    }
+    match trailing_binder_at(f, t - 1) {
+        Some(d) if d >= n && d < tree.end[n as usize] => {
+            let limit = f.toks().get(t as usize).map_or(f.src.len() as u32, |t| t.start);
+            trailing_end(f, e, limit)
+        }
+        _ => e,
+    }
+}
+
+fn lossy(b: &[u8]) -> String {
+    String::from_utf8_lossy(b).into_owned()
+}
+
+fn search_signature(f: &KtFile, n: u32) -> String {
+    match f.tree.k(n) {
+        K::Fun => function_signature(f, n),
+        K::Class | K::ObjectDeclaration | K::EnumEntry => class_signature(f, n),
+        K::File => file_signature(f, n),
+        K::SecondaryConstructor => "constructor".to_string(),
+        K::PrimaryConstructor | K::FunctionLiteral => String::new(),
+        _ => lossy(psi_text(f, n)),
+    }
+}
+
+fn file_signature(f: &KtFile, n: u32) -> String {
+    let mut pkg = String::new();
+    if let Some(d) = f.tree.child(n, K::PackageDirective) {
+        for t in f.tok_range(d) {
+            let tok = f.tok(t);
+            if tok.kind == T::Ident {
+                if !pkg.is_empty() {
+                    pkg.push('.');
+                }
+                let text = tok.text(f.src);
+                let text = if text.len() >= 2 && text[0] == b'`' { &text[1..text.len() - 1] } else { text };
+                pkg.push_str(&lossy(text));
+            }
+        }
+    }
+    let name = f.path.rsplit('/').next().unwrap_or(f.path);
+    format!("{pkg}.{name}")
+}
+
+fn function_signature(f: &KtFile, n: u32) -> String {
+    let (start, fun_end) = f.span(n);
+    let params = f.tree.child(n, K::ValueParameterList);
+    let end = match return_type(f, n) {
+        Some(t) => f.span(t).1,
+        None => params.map_or(0, |p| f.span(p).1),
+    };
+    if end <= start || end > fun_end {
+        return lossy(f.text(n));
+    }
+    match params {
+        None => lossy(&f.src[start as usize..end as usize]),
+        Some(p) => {
+            let (ps, pe) = f.span(p);
+            if ps < start || pe > end {
+                return lossy(&f.src[start as usize..end as usize]);
+            }
+            let mut s = lossy(&f.src[start as usize..ps as usize]);
+            s.push_str(&lossy(&f.src[pe as usize..end as usize]));
+            s
+        }
+    }
+}
+
+fn class_signature(f: &KtFile, n: u32) -> String {
+    let mut base = class_name(f, n);
+    if let Some(list) = f.tree.child(n, K::TypeParameterList) {
+        let params: Vec<String> = f.tree.children(list).filter(|&c| f.tree.k(c) == K::TypeParameter).map(|c| lossy(psi_text(f, c))).collect();
+        if !params.is_empty() {
+            base.push('<');
+            base.push_str(&params.join(", "));
+            base.push('>');
+        }
+    }
+    if let Some(list) = f.tree.child(n, K::SuperTypeList) {
+        let entries: Vec<u32> = f.tree.children(list).collect();
+        if !entries.is_empty() {
+            base.push_str(" : ");
+            for e in entries {
+                base.push_str(&user_type_name(f, e));
+            }
+        }
+    } else if f.tree.k(n) == K::EnumEntry && f.tree.child(n, K::ValueArgumentList).is_some() {
+        // `A(1)`: the entry's initializer is a call of the enum class's constructor.
+        if let Some(e) = f.tree.parent_of(n).and_then(|b| f.tree.parent_of(b)).filter(|&c| f.tree.k(c) == K::Class) {
+            base.push_str(" : ");
+            base.push_str(&class_name(f, e));
+        }
+    }
+    base
+}
+
+/// `typeReference?.typeElement as? KtUserType)?.referencedName`: the last name of a supertype
+/// written as a plain type (not nullable, not a function type).
+fn user_type_name(f: &KtFile, entry: u32) -> String {
+    let tree = f.tree;
+    let Some(user) = tree.child(entry, K::TypeReference).and_then(|t| tree.child(t, K::UserType)) else { return String::new() };
+    tree.child(user, K::NameRef).map(|r| lossy(f.text(r))).unwrap_or_default()
+}
+
+/// The bytes of a doc comment's first section (`KDocSection`): from its first character after `/**`
+/// to its last before the first tag line or `*/`, without the white space around them. A KDoc
+/// section has no leading or trailing white space, so its text starts at the first `*`.
+pub fn kdoc_default_section(src: &[u8], start: u32, end: u32) -> Option<(u32, u32)> {
+    if end < start + 5 {
+        return None;
+    }
+    let (from, to) = (start as usize + 3, end as usize - 2);
+    let is_ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
+    let mut s = (from..to).find(|&i| !is_ws(src[i]))?;
+    let mut e = to;
+    let mut tagged = false;
+    // The first tag: an `@` that starts a line's text (after its asterisk).
+    let mut i = s;
+    while i < to {
+        if src[i] == b'\n' {
+            let mut j = i + 1;
+            while j < to && (is_ws(src[j]) || src[j] == b'*') {
+                j += 1;
+            }
+            if j < to && src[j] == b'@' {
+                // The tag starts at its `@`: the section runs up to it, line breaks included.
+                tagged = true;
+                e = j;
+                break;
+            }
+        }
+        i += 1;
+    }
+    while !tagged && e > s && is_ws(src[e - 1]) {
+        e -= 1;
+    }
+    if e <= s {
+        s = e;
+    }
+    Some((s as u32, e as u32))
+}
+
+/// The signatures of the findings `wanted` picks that have a node, by finding index. Each file
+/// with such findings is parsed again.
+pub fn of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> bool) -> HashMap<usize, String> {
+    let mut by_file: HashMap<u32, Vec<usize>> = HashMap::new();
+    for (i, f) in run.findings.iter().enumerate() {
+        if f.node != u32::MAX && wanted(i, f) {
+            by_file.entry(f.file).or_default().push(i);
+        }
+    }
+    let mut files: Vec<(u32, Vec<usize>)> = by_file.into_iter().collect();
+    files.sort();
+    let mut out = HashMap::new();
+    let mut ws = KtWorkspace::default();
+    let mut buf = Vec::new();
+    for (file, idx) in files {
+        let sf = &run.files[file as usize];
+        if !matches!(sf.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle) {
+            continue;
+        }
+        buf.clear();
+        match std::fs::read(root.join(&sf.rel)) {
+            Ok(b) => buf = b,
+            Err(_) => continue,
+        }
+        normalize_line_ends(&mut buf);
+        if sf.kind == FileKind::Kotlin {
+            ws.parse(&buf);
+        } else {
+            ws.parse_script(&buf);
+        }
+        let kf = KtFile { path: &sf.rel, src: &buf, lexed: &ws.lexed, tree: &ws.tree, root: "", script: sf.kind != FileKind::Kotlin };
+        for i in idx {
+            let (mut n, mut leaf) = (run.findings[i].node, run.findings[i].sig);
+            if leaf.0 == crate::rules::SIG_NODE {
+                (n, leaf) = (leaf.1, crate::rules::NO_SIG);
+            }
+            if (n as usize) < ws.tree.kind.len() {
+                out.insert(i, entity_signature_at(&kf, n, leaf));
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sigs(src: &str, kinds: &[K]) -> Vec<String> {
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("pkg/Some.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        (0..ws.tree.len()).filter(|&n| kinds.contains(&f.tree.k(n))).map(|n| entity_signature(&f, n)).collect()
+    }
+
+    #[test]
+    fn a_function_loses_its_parameters_and_keeps_its_return_type() {
+        let got = sigs("class A {\n    @Foo fun <T>  T.ext(a: Int,\n  b: Int): List<T>? = null\n    fun plain(x: Int) {}\n}\n", &[K::Fun]);
+        assert_eq!(got, ["A$@Foo fun <T> T.ext: List<T>?", "A$fun plain"]);
+    }
+
+    #[test]
+    fn a_class_is_its_name_type_parameters_and_supertypes() {
+        let got = sigs("abstract class Foo<T : Any, out R>(val x: Int) : Base(), a.b.Iface<T> by d, Other? {\n    class In\n    companion object\n}\n", &[K::Class, K::ObjectDeclaration]);
+        assert_eq!(got, ["Foo<T : Any, out R> : BaseIface", "Foo$In", "Foo$Companion"]);
+    }
+
+    #[test]
+    fn a_doc_comments_section_starts_at_its_asterisk_and_runs_to_the_first_tag() {
+        let one = b"/**\n * Does it.\n */";
+        let (s, e) = kdoc_default_section(one, 0, one.len() as u32).unwrap();
+        assert_eq!(&one[s as usize..e as usize], b"* Does it.");
+        let tagged = b"/**\n * Does it.\n *\n * @param x it\n */";
+        let (s, e) = kdoc_default_section(tagged, 0, tagged.len() as u32).unwrap();
+        assert_eq!(&tagged[s as usize..e as usize], b"* Does it.\n *\n * ");
+        let inline = b"/** Does it. */";
+        let (s, e) = kdoc_default_section(inline, 0, inline.len() as u32).unwrap();
+        assert_eq!(&inline[s as usize..e as usize], b"Does it.");
+    }
+
+    #[test]
+    fn a_file_is_its_package_and_name_and_anything_else_its_text() {
+        let src = "package a.b\n\nval x =   1 +\n  2\n";
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("pkg/Some.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        assert_eq!(entity_signature(&f, 0), "a.b.Some.kt");
+        let prop = (0..ws.tree.len()).find(|&n| f.tree.k(n) == K::Property).unwrap();
+        assert_eq!(entity_signature(&f, prop), "val x = 1 + 2");
+    }
+}

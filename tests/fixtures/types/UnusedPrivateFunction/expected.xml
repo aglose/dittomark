@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case12.kt">
+	<error line="3" column="13" severity="error" message="Private function `unusedTopLevelFunction` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case15.kt">
+	<error line="4" column="17" severity="error" message="Private function `unusedFunction` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case17.kt">
+	<error line="4" column="17" severity="error" message="Private function `unusedFunction` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case18.kt">
+	<error line="4" column="17" severity="error" message="Private function `unusedFunction` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case20.kt">
+	<error line="3" column="13" severity="error" message="Private function `foo` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case29.kt">
+	<error line="5" column="30" severity="error" message="Private function `invoke` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case30.kt">
+	<error line="5" column="24" severity="error" message="Private function `invoke` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case31.kt">
+	<error line="4" column="24" severity="error" message="Private function `invoke` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case38.kt">
+	<error line="6" column="35" severity="error" message="Private function `minus` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case39.kt">
+	<error line="4" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="10" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case40.kt">
+	<error line="6" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="14" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case41.kt">
+	<error line="6" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="14" column="24" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case43.kt">
+	<error line="5" column="30" severity="error" message="Private function `minus` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case49.kt">
+	<error line="6" column="33" severity="error" message="Private function `getValue` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="10" column="33" severity="error" message="Private function `setValue` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case50.kt">
+	<error line="8" column="46" severity="error" message="Private function `get` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case54.kt">
+	<error line="7" column="42" severity="error" message="Private function `get` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="Case57.kt">
+	<error line="7" column="17" severity="error" message="Private function `foo` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnDelegates.kt">
+	<error line="12" column="30" severity="error" message="Private function `getValue` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="17" column="31" severity="error" message="Private function `getValue` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnExpectActual.kt">
+	<error line="8" column="17" severity="error" message="Private function `helper` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="9" column="17" severity="error" message="Private function `helper` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="13" column="20" severity="error" message="Private function `topExpect` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="15" column="20" severity="error" message="Private function `topExpect` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnInvoke.kt">
+	<error line="5" column="26" severity="error" message="Private function `invoke` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="19" column="26" severity="error" message="Private function `invoke` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnKDoc.kt">
+	<error line="7" column="17" severity="error" message="Private function `documented` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="12" column="17" severity="error" message="Private function `alsoDocumented` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="14" column="17" severity="error" message="Private function `overloaded` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="15" column="17" severity="error" message="Private function `overloaded` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnNames.kt">
+	<error line="10" column="17" severity="error" message="Private function `label` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnOperators.kt">
+	<error line="4" column="26" severity="error" message="Private function `compareTo` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="10" column="26" severity="error" message="Private function `set` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="16" column="26" severity="error" message="Private function `iterator` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="21" column="26" severity="error" message="Private function `component1` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="22" column="26" severity="error" message="Private function `component2` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="29" column="26" severity="error" message="Private function `unaryPlus` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="36" column="26" severity="error" message="Private function `dec` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="43" column="26" severity="error" message="Private function `rangeUntil` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="49" column="26" severity="error" message="Private function `minusAssign` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="62" column="26" severity="error" message="Private function `plus` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="68" column="26" severity="error" message="Private function `times` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="74" column="23" severity="error" message="Private function `with` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="84" column="30" severity="error" message="Private function `minus` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnOverloads.kt">
+	<error line="4" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="6" column="17" severity="error" message="Private function `f` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="12" column="17" severity="error" message="Private function `g` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="20" column="17" severity="error" message="Private function `h` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="26" column="17" severity="error" message="Private function `k` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="34" column="17" severity="error" message="Private function `v` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="41" column="17" severity="error" message="Private function `l` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="52" column="17" severity="error" message="Private function `same` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="56" column="17" severity="error" message="Private function `append` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="57" column="17" severity="error" message="Private function `append` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="61" column="13" severity="error" message="Private function `top` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnSameName.kt">
+	<error line="4" column="17" severity="error" message="Private function `shared` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="13" column="17" severity="error" message="Private function `lone` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="22" column="21" severity="error" message="Private function `ext` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="29" column="17" severity="error" message="Private function `rec` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="34" column="17" severity="error" message="Private function `r` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="39" column="17" severity="error" message="Private function `println` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="40" column="17" severity="error" message="Private function `println` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnScopes.kt">
+	<error line="11" column="21" severity="error" message="Private function `inInterfaceClass` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="17" column="21" severity="error" message="Private function `inEntry` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="19" column="17" severity="error" message="Private function `inEnum` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="23" column="17" severity="error" message="Private function `inObject` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="28" column="21" severity="error" message="Private function `inLiteral` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="36" column="21" severity="error" message="Private function `fromClass` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnSmartCast.kt">
+	<error line="8" column="21" severity="error" message="Private function `ext` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="10" column="21" severity="error" message="Private function `ext` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="15" column="30" severity="error" message="Private function `plus` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="22" column="30" severity="error" message="Private function `minus` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="33" column="17" severity="error" message="Private function `peer` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="39" column="17" severity="error" message="Private function `peer` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="40" column="17" severity="error" message="Private function `peer` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="45" column="17" severity="error" message="Private function `take` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+<file name="OwnSuppress.kt">
+	<error line="8" column="17" severity="error" message="Private function `byOtherCase` is unused." source="detekt.UnusedPrivateFunction" />
+	<error line="14" column="17" severity="error" message="Private function `byOldName` is unused." source="detekt.UnusedPrivateFunction" />
+</file>
+</checkstyle>

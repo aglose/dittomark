@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="11" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
+        <error line="1" column="11" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="2" column="1" severity="error" message="a KDoc may not be preceded by a KDoc" source="standard:no-consecutive-comments" />
+        <error line="2" column="1" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="2" column="11" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="3" column="1" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+    </file>
+</checkstyle>

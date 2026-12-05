@@ -71,6 +71,8 @@ impl KtRule for Rule {
         if count > self.max_jump_count {
             // At the `for` / `while` / `do` keyword, the loop's first token.
             out.node(f, n, MESSAGE);
+            let k = f.first_tok(n);
+            out.sig_span(k.start, k.end);
         }
     }
 }

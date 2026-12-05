@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="7" column="17" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="7" column="23" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="10" column="1" severity="error" message="Unexpected blank line(s) in value parameter list" source="standard:no-blank-line-in-list" />
+        <error line="12" column="1" severity="error" message="Unexpected blank line(s) in value parameter list" source="standard:no-blank-line-in-list" />
+        <error line="16" column="9" severity="error" message="Single newline expected after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="17" column="1" severity="error" message="Unexpected blank line(s) in type parameter list" source="standard:no-blank-line-in-list" />
+        <error line="19" column="1" severity="error" message="Unexpected blank line(s) in type parameter list" source="standard:no-blank-line-in-list" />
+        <error line="21" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="21" column="8" severity="error" message="Missing newline after &quot;:&quot;" source="standard:wrapping" />
+        <error line="21" column="9" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="22" column="1" severity="error" message="Unexpected blank line(s) in value argument list" source="standard:no-blank-line-in-list" />
+        <error line="24" column="3" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="24" column="4" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="25" column="1" severity="error" message="Unexpected blank line(s) in super type list" source="standard:no-blank-line-in-list" />
+        <error line="27" column="1" severity="error" message="Unexpected blank line(s) in type constraint list" source="standard:no-blank-line-in-list" />
+        <error line="28" column="1" severity="error" message="Unexpected indentation (4) (should be 10)" source="standard:indent" />
+        <error line="31" column="1" severity="error" message="Unexpected blank line(s) in value parameter list" source="standard:no-blank-line-in-list" />
+        <error line="34" column="1" severity="error" message="Unexpected blank line(s) in value parameter list" source="standard:no-blank-line-in-list" />
+        <error line="36" column="12" severity="error" message="Single newline expected after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="37" column="1" severity="error" message="Unexpected blank line(s) in type argument list" source="standard:no-blank-line-in-list" />
+        <error line="39" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="40" column="1" severity="error" message="Unexpected blank line(s) in value argument list" source="standard:no-blank-line-in-list" />
+        <error line="42" column="1" severity="error" message="Unexpected blank line(s) in value argument list" source="standard:no-blank-line-in-list" />
+        <error line="46" column="8" severity="error" message="Unexpected newline before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="46" column="8" severity="error" message="Unexpected whitespace" source="standard:function-return-type-spacing" />
+        <error line="47" column="1" severity="error" message="Unexpected blank line(s) in value parameter list" source="standard:no-blank-line-in-list" />
+        <error line="48" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="57" column="11" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="58" column="1" severity="error" message="Unexpected blank line(s) in type parameter list" source="standard:no-blank-line-in-list" />
+        <error line="59" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="59" column="6" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="59" column="14" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+    </file>
+</checkstyle>

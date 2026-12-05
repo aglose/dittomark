@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BracesOnWhenStatements:Helper.kt:Helper$-&gt;</ID>
+    <ID>EmptyCatchBlock:Util.kt:{ }</ID>
+    <ID>InvalidPackageDeclaration:Helper.kt:package demo.lib</ID>
+    <ID>MagicNumber:Helper.kt:Helper$365</ID>
+    <ID>MagicNumber:Util.kt:1000</ID>
+    <ID>SwallowedException:Util.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Util.kt:e: Exception</ID>
+    <ID>UndocumentedPublicClass:Helper.kt:Helper</ID>
+    <ID>UndocumentedPublicFunction:Helper.kt:Helper$fun compute: Int</ID>
+    <ID>UndocumentedPublicFunction:Util.kt:fun util: Int</ID>
+    <ID>UseIfInsteadOfWhen:Helper.kt:Helper$when (a) { 1 -&gt; { println("one") } else -&gt; println("many") }</ID>
+  </CurrentIssues>
+</SmellBaseline>

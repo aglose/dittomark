@@ -118,7 +118,26 @@ lexes as two tokens. Lint mode does report against the unmodified file (one pass
 parse error for a file the compiler rejects, so no ktlint rule runs on a file with a syntax error
 or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done:
 `ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups. Cost of the
-48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms.
+48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms. The comment and spacing
+group (comment-spacing, no-consecutive-comments, no-single-line-block-comment,
+block-comment-initial-star-alignment, comment-wrapping, discouraged-comment-location (a no-op in
+1.8.0), the four `*-comment` rules, kdoc, kdoc-wrapping, then-spacing, try-catch-finally-spacing,
+string-template, unnecessary-parentheses-before-trailing-lambda, mixed-condition-operators) adds no
+measurable cost; a comment's parent node is `ktlint/comment_util.rs`.
+
+**Status (second group: trailing commas, annotations, blank lines, bracing).** Ported, check
+only: `trailing-comma-on-call-site`, `trailing-comma-on-declaration-site`, `annotation`,
+`annotation-spacing`, `blank-line-before-declaration`, `blank-line-between-when-conditions`,
+`no-blank-line-in-list`, `spacing-between-declarations-with-annotations`,
+`spacing-between-declarations-with-comments`, `if-else-bracing`, `when-entry-bracing`,
+`multiline-if-else`, `multiline-loop`. None needs the wrapping or indentation machinery: their
+multiline tests read the unmodified file, and the indent ktlint computes is used only when
+autocorrecting. A node's siblings in the compiler's tree (its own tokens, the white space and
+comments between its elements, the code sibling before it) come from `ktlint/tree_util.rs`. With
+`standard:wrapping` disabled and a trailing-comma rule enabled ktlint refuses to run at all, so
+there is nothing to match there; dittomark skips the trailing-comma rules. Exact (no miss, no
+extra) on every fixture and on both real projects, also on copies of them with the code style
+set to `ktlint_official` (and one to `android_studio`) and on one's generated sources.
 
 ### Track M: the project model (#14 classpath, #16, parts of #21)
 
@@ -249,22 +268,24 @@ unknown, which is safe and loses recall); an oracle for a multiplatform project 
 per target. Not built yet from the T0 scope: the model command (the classpath came from a
 Gradle init script kept outside the repository) and module visibility in the symbol table.
 
-**Ports so far (2026-12-04): nine of the 102.** NoNameShadowing, UnusedPrivateProperty,
-ImplicitDefaultLocale, then, in #17's order, UnusedParameter, VarCouldBeVal,
-DoubleMutabilityForCollection, InjectDispatcher, ForbiddenVoid and ArrayPrimitive. How a port
-is done, and what the oracle gets wrong, is in `docs/PORTING-TYPES.md`; the scripts are in
-`tools/types/`.
+**Ports so far (2026-12-04): sixteen of the 102.** NoNameShadowing, UnusedPrivateProperty,
+ImplicitDefaultLocale, UnusedParameter, VarCouldBeVal, DoubleMutabilityForCollection,
+InjectDispatcher, ArrayPrimitive, ForbiddenVoid; then UnusedPrivateFunction, UnusedVariable,
+UnusedImport, LongParameterList, UseOrEmpty, BooleanPropertyNaming and
+NonBooleanPropertyPrefixedWithIs. How a port is done, and what the oracle gets wrong, is in
+`docs/PORTING-TYPES.md`; the scripts are in `tools/types/`.
 
-| | detekt's test cases and our own | Element X | HomeSafe |
+| The sixteen rules, of the real detekt's findings | Fixtures | Element X | HomeSafe |
 |---|---|---|---|
-| The nine rules, of the real detekt's findings | 602 of 694 | 20 of 20 | 168 of 180 outside the files of one target |
+| Decided | 1,059 of 1,151 | 1,465 of 1,549 | 2,348 of 2,437 outside the files of one target |
 | Over-reports | 0 | 0 | 0 |
 
-With nine rules on and the libraries kept, the type rules' share of a run is 28 ms on HomeSafe
-and 38 ms on Element X. What is left to the real tool needs a type inferred from a call's
-arguments (`with(x) { … }`, `arrayOf(1, 2)`) or a lambda's result, or a declaration the
-resolver does not look for yet; ForbiddenVoid's 55 are mostly positions where the port cannot
-tell that detekt sees the type reference. HomeSafe's other 54 are in `*.ios.kt` and
+The resolver now infers a generic call's type arguments from its arguments, lambda results and
+an expected type it can read, gives scope functions' lambdas their receivers, and types `if`,
+`when`, `try`, elvis and indexing expressions; resolving every call and lambda costs 0 to 10%
+more than before it did. What is left to the real tool needs smart casts, the most specific of
+several fitting overloads, callable references, delegated properties, or a declaration the
+resolver does not look for yet. HomeSafe's other findings are in `*.ios.kt` and
 `*.desktop.kt`, where an oracle run over all targets at once cannot resolve the classes each
 target declares.
 

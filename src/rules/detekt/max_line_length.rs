@@ -94,7 +94,11 @@ impl KtRule for Rule {
             }
             // Reported at the start of the line, about the first element on it that is more
             // than whitespace and quotes (which is where `@Suppress` is looked for).
-            out.at(first_meaningful_element(f, ls, le), ls, MSG);
+            let (node, leaf) = first_meaningful_element(f, ls, le);
+            out.at(node, ls, MSG);
+            if leaf != crate::rules::NO_SIG {
+                out.sig_span(leaf.0, leaf.1);
+            }
         }
     }
 }
@@ -565,7 +569,11 @@ fn comment_owner(f: &KtFile, start: u32, end: u32) -> u32 {
 /// largest syntax elements wholly on it, in order) whose text is more than whitespace and
 /// quotes; then the leaf at the start of the line; then the file. Returned as the node whose
 /// annotations, and whose ancestors', can suppress the finding.
-fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> u32 {
+///
+/// The second value is the leaf's bytes when the element is one (a comment, a keyword, a modifier),
+/// whose text is the entity's signature in a detekt baseline.
+fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> (u32, (u32, u32)) {
+    use crate::rules::NO_SIG;
     let toks = f.toks();
     let comments = &f.lexed.comments;
     let mut pos = ls;
@@ -579,7 +587,23 @@ fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> u32 {
                 // A doc comment has leaves of its own on each of its lines; any other comment
                 // is one leaf, and counts only if it is wholly on the line.
                 if c.kind == CommentKind::KDoc || (c.start >= ls && c.end <= le) {
-                    return comment_owner(f, c.start, c.end);
+                    let leaf = if c.start >= ls && c.end <= le {
+                        (c.start, c.end)
+                    } else if c.start >= ls {
+                        // The line `/**` is on: that leaf comes first.
+                        (c.start, c.start + 3)
+                    } else {
+                        // A later line of the doc comment: its section if that is all there is
+                        // (and then the whole section is the element), else its first leaf.
+                        let first = (ls..le).find(|&i| !java_space(f.src[i as usize])).unwrap_or(ls);
+                        match crate::signature::kdoc_default_section(f.src, c.start, c.end) {
+                            Some((s, e)) if s >= ls && e <= le => (s, e),
+                            _ if f.src[first as usize..le as usize].starts_with(b"*/") => (first, first + 2),
+                            _ if f.src[first as usize] == b'*' => (first, first + 1),
+                            _ => NO_SIG,
+                        }
+                    };
+                    return (comment_owner(f, c.start, c.end), leaf);
                 }
                 if c.end > le {
                     break;
@@ -592,14 +616,15 @@ fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> u32 {
                     let element = climb(f, n, ls, le);
                     let e = psi_end(f, element);
                     if !blank_or_quotes(&f.src[psi_start(f, element) as usize..e as usize]) {
-                        return element;
+                        return (element, NO_SIG);
                     }
                     pos = e;
                 } else {
                     // The token alone, or the part of a string's text that is on this line.
                     let (s, e) = (t.start.max(pos), t.end.min(le));
                     if !blank_or_quotes(&f.src[s as usize..e as usize]) {
-                        return n;
+                        let leaf = if matches!(t.kind, T::OpenQuote | T::CloseQuote) { NO_SIG } else { (t.start, t.end) };
+                        return (n, leaf);
                     }
                     pos = e;
                 }
@@ -611,10 +636,11 @@ fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> u32 {
     let ci = comments.partition_point(|c| c.end <= ls);
     if let Some(c) = comments.get(ci) {
         if c.start <= ls {
-            return comment_owner(f, c.start, c.end);
+            let first = (ls..le).find(|&i| !java_space(f.src[i as usize])).unwrap_or(ls);
+            return (comment_owner(f, c.start, c.end), (first, le));
         }
     }
-    0
+    (0, NO_SIG)
 }
 
 // --- java.net.URL and java.net.URI ---------------------------------------------------------------

@@ -66,6 +66,55 @@ Nothing of the sources is kept.
 
 On GitHub Actions, findings are reported as annotations on the pull request's diff.
 
+### lint's options
+
+Which lint findings are reported, with which severity, and whether the run fails, are decided as
+`./gradlew lint` decides them with the same options. They are read from the `lint { }` block of each
+module's `build.gradle.kts` (the literal statements of it: `warningsAsErrors = true`,
+`disable += setOf("A", "B")`, `error.add("C")`, `baseline = file("lint-baseline.xml")`, the old
+`lintOptions { isWarningsAsErrors = true }` too) and from the `[lint]` keys of `dittomark.toml`, which
+apply to every module and sit under each module's own:
+
+```toml
+[lint]
+warnings-as-errors = true            # warnings are errors (informational findings stay what they are)
+ignore-warnings = true
+check-all-warnings = false           # also run the issues that are off by default
+check-only = ["HardcodedText"]
+disable = ["Typos"]                  # enable / disable: the last statement wins in a build script
+enable = ["LogConditional"]
+informational = ["StringFormatMatches"]   # reported, never fail (lint shows them as hints)
+warning = ["AppCompatCustomView"]
+error = ["MissingTranslation"]
+fatal = []
+ignore-test-sources = true           # no findings in src/test, src/androidTest, ...
+ignore-test-fixtures-sources = true  # ... or in src/testFixtures
+check-test-sources = false           # (existing) test sources get only the issues that look at tests
+abort-on-error = true                # false: the run passes whatever lint found
+baseline = "app/lint-baseline.xml"   # lint's own baseline: the findings it names are dropped
+config = "lint.xml"                  # (existing) a lint.xml for every module
+check-dependencies = false           # read for the Gradle form only, see below
+check-release-builds = false         # no effect: it only decides whether assembleRelease runs lint
+gradle = false                       # do not read the build scripts for these options
+```
+
+Precedence, as lint has it for one issue: `lint.xml` saying `ignore` turns it off; otherwise `disable`
+turns it off unless a severity list names it; its severity is `lint.xml`'s, else its list's, else its
+own, and any of the three turns on an issue that is off by default (as `enable` and
+`check-all-warnings` do). `ignore-warnings` then drops warnings, and `warnings-as-errors` makes the
+rest errors, except one `lint.xml` stated. `check` exits 1 when a new finding is an error (lint's
+fatal counts), never for a warning or an informational finding, and never when `abort-on-error` is
+false for the module. A `lint.xml` is looked for in each module's directory and above it, the nearest
+first, then the module's `lintConfig`. A module with `checkDependencies = true` analyses the modules
+it depends on (`project(":x")`, `projects.x`) in its own run: its flags, `lint.xml` and baseline apply
+to their files. The matrix behind this was measured with AGP 9.6.0-alpha02 (`tests/fixtures/lint/gradle_options`).
+
+What is out of reach: an option set in a convention plugin, `buildSrc`, a `subprojects { }` block, a
+Groovy script, or from a variable (`checkDependencies = isApp`) is not seen; dittomark warns about the
+last and you state the rest under `[lint]`. The module model (`dittomark model`) does not carry lint's
+options yet. `check-only` and `check-dependencies` are read from the build scripts per module; under
+`[lint]` the latter has no effect.
+
 ### Library types
 
 A few rules need to know what the project's libraries declare. Gradle says which those are, once:
@@ -84,6 +133,38 @@ The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FI
 Not in the model yet: the classpaths of included builds and `buildSrc`, each module's classpath on
 its own (the rules see their union), merged manifests, `resValue`, lint options and compiler
 plugins.
+
+### Taking over existing baselines
+
+```bash
+./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt --import '**/*baseline.xml'
+```
+
+reads detekt's `detekt-baseline.xml`, lint's `lint-baseline.xml` and ktlint's `ktlint-baseline.xml`
+(one per module; the pattern is a path or a glob over the project root, and may repeat; the kind is
+told by what is inside, not by the name) and writes the findings they hold into dittomark's baseline,
+so that adopting dittomark changes nothing about what is suppressed. Run it with the configuration
+dittomark will run with (`--detekt-config`, `--all-rules`, ...); ktlint's rules are switched on when a
+ktlint baseline is among the files. Each entry is matched to dittomark's findings the way its tool
+matches its own:
+
+- **detekt**: an entry is `Rule:File.kt:signature`. A finding is held when its rule, its file's *name*
+  and its entity's signature (detekt's own: the declaration's header, a class's name, type
+  parameters and supertypes, an expression's text, with the names of the classes around it) are the
+  entry's, within the module the baseline sits in (the nearest directory with a `build.gradle[.kts]`).
+  Findings that share a signature share an entry, and all of them are held.
+- **lint**: an entry is an issue id, a message and a file, and the line is not looked at. The entry
+  holds one finding of that id and message in that file, wherever it is now; if several could be
+  held, the one on the line that reads like the entry's `errorLine1` is.
+- **ktlint**: an entry is a file, a line, a column and a rule; it holds the findings there.
+
+Entries for rules that dittomark does not run (not ported, or off in this configuration) are not
+lost: they are kept in the baseline as they are, in a `#pending` section at its end, and hold the
+findings of those rules, each tool's way, as soon as the rules run. `dittomark baseline` without
+`--import` keeps them while the rule still does not run. The report (printed, or written by
+`--output FILE`) counts the entries read, matched, kept and matched nothing, and lists the last, with
+what dittomark reports in a file of that name: they are code that was fixed since, or something
+dittomark misses. Importing again adds to the baseline file; delete it to start afresh.
 
 ## Docs
 

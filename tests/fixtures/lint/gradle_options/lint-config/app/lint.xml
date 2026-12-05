@@ -1,0 +1,6 @@
+<lint>
+    <issue id="HardcodedText" severity="error"/>
+    <issue id="UnusedResources" severity="warning"/>
+    <issue id="LogConditional" severity="warning"/>
+    <issue id="MissingTranslation" severity="error"/>
+</lint>

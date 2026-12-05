@@ -19,10 +19,13 @@ use crate::kotlin::{KtFile, K, T};
 use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
-mod imports;
+mod comment_util;
+pub(crate) mod imports;
 pub mod inventory;
 mod naming_util;
 mod spacing2_util;
+mod trailing_comma;
+mod tree_util;
 pub mod util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
@@ -37,11 +40,19 @@ macro_rules! ported {
 }
 
 ported! {
+    annotation,
+    annotation_spacing,
     backing_property_naming,
+    blank_line_before_declaration,
+    blank_line_between_when_conditions,
+    block_comment_initial_star_alignment,
     class_naming,
     colon_spacing,
     comma_spacing,
+    comment_spacing,
+    comment_wrapping,
     curly_spacing,
+    discouraged_comment_location,
     dot_spacing,
     double_colon_spacing,
     enum_entry_name_case,
@@ -53,14 +64,22 @@ ported! {
     function_start_of_body_spacing,
     function_type_modifier_spacing,
     function_type_reference_spacing,
+    if_else_bracing,
     import_ordering,
+    kdoc,
+    kdoc_wrapping,
     keyword_spacing,
     max_line_length,
+    mixed_condition_operators,
     modifier_list_spacing,
     modifier_order,
+    multiline_if_else,
+    multiline_loop,
     no_blank_line_before_rbrace,
+    no_blank_line_in_list,
     no_blank_lines_in_chained_method_calls,
     no_consecutive_blank_lines,
+    no_consecutive_comments,
     no_empty_class_body,
     no_empty_file,
     no_empty_first_line_in_class_body,
@@ -69,8 +88,10 @@ ported! {
     no_line_break_before_assignment,
     no_multi_spaces,
     no_semi,
+    no_single_line_block_comment,
     no_trailing_spaces,
     no_unit_return,
+    no_unused_imports,
     no_wildcard_imports,
     nullable_type_spacing,
     op_spacing,
@@ -80,11 +101,24 @@ ported! {
     property_naming,
     range_spacing,
     spacing_around_angle_brackets,
+    spacing_between_declarations_with_annotations,
+    spacing_between_declarations_with_comments,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
+    string_template,
+    then_spacing,
+    trailing_comma_on_call_site,
+    trailing_comma_on_declaration_site,
+    try_catch_finally_spacing,
+    type_argument_comment,
     type_argument_list_spacing,
+    type_parameter_comment,
     type_parameter_list_spacing,
     unary_op_spacing,
+    unnecessary_parentheses_before_trailing_lambda,
+    value_argument_comment,
+    value_parameter_comment,
+    when_entry_bracing,
 }
 
 /// The meta of a ktlint rule, by id.
@@ -362,6 +396,10 @@ impl Suppressions {
     }
 
     pub fn suppressed(&self, off: u32, id: &str) -> bool {
+        // `IgnoreKtlintSuppressions`: `no-unused-imports` reports whatever `@Suppress` says.
+        if id == "standard:no-unused-imports" {
+            return false;
+        }
         self.hints.iter().any(|(s, e, ids)| *s <= off && off <= *e && (ids.is_empty() || ids.iter().any(|i| i == id)))
     }
 }

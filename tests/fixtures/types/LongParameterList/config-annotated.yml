@@ -1,0 +1,14 @@
+complexity:
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 1
+    allowedConstructorParameters: 1
+    ignoreDefaultParameters: false
+    ignoreDataClasses: true
+    ignoreAnnotatedParameter:
+      - Generated
+      - kotlin.Deprecated
+      - kotlin.jvm.JvmName
+      - kotlin.Suppress
+      - Outer.Nested
+      - some.pkg.*

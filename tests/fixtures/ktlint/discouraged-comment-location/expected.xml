@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="7" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="1" column="7" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="1" column="15" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="1" column="22" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="1" column="22" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="1" column="31" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="1" column="37" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="1" column="38" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="1" column="42" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="3" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="3" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="3" column="17" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="3" column="19" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="3" column="28" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="3" column="29" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="3" column="34" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="5" column="17" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="5" column="17" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="5" column="32" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="5" column="32" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+    </file>
+</checkstyle>

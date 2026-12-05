@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="2" column="1" severity="error" message="File annotations should be separated from file contents with a blank line" source="standard:annotation" />
+        <error line="6" column="20" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="6" column="34" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="8" column="20" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="8" column="34" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="13" column="20" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="13" column="34" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="15" column="6" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="18" column="6" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="24" column="4" severity="error" message="All annotations should either be on a single line or all annotations should be on a separate line" source="standard:annotation" />
+        <error line="27" column="6" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="29" column="1" severity="error" message="@[...] style annotations should be on a separate line from other annotations." source="standard:annotation" />
+        <error line="36" column="4" severity="error" message="@[...] style annotations should be on a separate line from other annotations." source="standard:annotation" />
+        <error line="43" column="5" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="45" column="15" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="45" column="23" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="47" column="19" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="47" column="25" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="49" column="12" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="49" column="12" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="49" column="26" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="49" column="26" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="49" column="38" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="49" column="38" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="51" column="14" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="51" column="14" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="51" column="38" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="51" column="38" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="55" column="26" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="55" column="32" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="60" column="10" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="61" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="61" column="33" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="63" column="12" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="63" column="18" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="67" column="19" severity="error" message="Expected newline" source="standard:annotation" />
+        <error line="67" column="19" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="67" column="25" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="67" column="29" severity="error" message="Expected newline" source="standard:annotation" />
+        <error line="69" column="23" severity="error" message="Expected newline" source="standard:annotation" />
+        <error line="69" column="23" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="69" column="29" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="69" column="37" severity="error" message="Expected newline" source="standard:annotation" />
+        <error line="69" column="41" severity="error" message="Expected newline" source="standard:annotation" />
+        <error line="75" column="10" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="77" column="22" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="77" column="32" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="77" column="35" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="77" column="41" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="79" column="7" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="79" column="20" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="81" column="6" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="85" column="6" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="89" column="10" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="91" column="10" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="98" column="10" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+    </file>
+    <file name="FileAnnotations.kt">
+        <error line="2" column="20" severity="error" message="Expected newline before annotation" source="standard:annotation" />
+        <error line="2" column="21" severity="error" message="All annotations should either be on a single line or all annotations should be on a separate line" source="standard:annotation" />
+        <error line="4" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="5" column="1" severity="error" message="File annotations should be separated from file contents with a blank line" source="standard:annotation" />
+    </file>
+    <file name="FileComment.kt">
+        <error line="4" column="1" severity="error" message="File annotations should be separated from file contents with a blank line" source="standard:annotation" />
+    </file>
+</checkstyle>

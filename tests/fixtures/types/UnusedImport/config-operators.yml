@@ -1,0 +1,4 @@
+style:
+  UnusedImport:
+    active: true
+    additionalOperatorSet: ['assign', 'next', 'memberLike']

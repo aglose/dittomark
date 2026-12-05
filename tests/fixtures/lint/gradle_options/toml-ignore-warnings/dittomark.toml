@@ -1,0 +1,4 @@
+# The options of ../ignore-warnings, stated here instead of in the build script.
+[lint]
+ignore-warnings = true
+error = ["HardcodedText"]
