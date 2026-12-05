@@ -30,6 +30,7 @@ macro_rules! rules {
 rules! {
     absent_or_wrong_file_license,
     abstract_class_can_be_concrete_class,
+    abstract_class_can_be_interface,
     also_could_be_apply,
     avoid_referential_equality,
     boolean_property_naming,

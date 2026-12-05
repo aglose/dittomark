@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case02.kt">
+	<error line="6" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case12.kt">
+	<error line="3" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case13.kt">
+	<error line="3" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case18.kt">
+	<error line="3" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case24.kt">
+	<error line="3" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case25.kt">
+	<error line="5" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="Case33.kt">
+	<error line="3" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="OwnHeaders.kt">
+	<error line="6" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="16" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="17" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="21" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="22" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="23" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="24" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="25" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="26" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="27" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="29" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="31" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="32" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="34" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="35" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="58" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="65" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="70" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="95" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="100" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="120" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="126" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="145" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="150" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="171" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="192" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="196" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="207" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="214" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="221" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="254" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="260" column="20" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="263" column="26" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="306" column="23" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="314" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="319" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+<file name="OwnSupers.kt">
+	<error line="14" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="39" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="42" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="74" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="77" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="92" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="96" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="101" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="113" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="117" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="121" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="125" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="129" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="144" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="156" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="194" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="203" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="207" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="211" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="215" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="219" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="223" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="277" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="285" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="288" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="299" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="302" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="305" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+	<error line="308" column="16" severity="error" message="An abstract class without a concrete member can be refactored to an interface." source="detekt.AbstractClassCanBeInterface" />
+</file>
+</checkstyle>

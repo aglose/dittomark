@@ -1,0 +1,4 @@
+style:
+  AbstractClassCanBeInterface:
+    active: true
+    ignoreSealedClasses: true
