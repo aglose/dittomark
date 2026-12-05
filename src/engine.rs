@@ -45,6 +45,7 @@ pub enum FileKind {
     Text,
 }
 
+#[derive(Clone)]
 pub struct SourceFile {
     /// Path relative to the root, with `/` separators.
     pub rel: String,
@@ -244,6 +245,16 @@ pub struct Engine {
     tok_dispatch: Vec<Vec<u16>>,
     any_tok_rule: bool,
     gap_rules: Vec<u16>,
+    /// The root is a Gradle build and a lint check is on: which files lint's model has is
+    /// decided by `lint_sees`.
+    gradle: Option<GradleView>,
+}
+
+/// What lint's Gradle model knows of the build at the root.
+struct GradleView {
+    /// The directories of the projects `settings.gradle(.kts)` includes, sorted; `None` when it
+    /// cannot be read that way (then every directory with a build script counts as a project).
+    projects: Option<Vec<String>>,
 }
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
@@ -251,6 +262,9 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
         cfg.read_manifest_sdk();
+        if cfg.detekt_enabled {
+            cfg.check_detekt_rule_sets();
+        }
         // lint's command-line layout (a manifest at the root, no Gradle build): its projects have
         // no test source folders, so `src/test/…` is an ordinary source folder there (the
         // package `test.pkg` of lint's own tests lives in it).
@@ -397,6 +411,11 @@ impl Engine {
             }
         }
         let root_str = cfg.root.to_string_lossy().into_owned();
+        let lint_on = metas.iter().zip(&states).any(|(m, s)| s.active && m.origin == Origin::Lint);
+        let gradle = (gradle_root && lint_on).then(|| {
+            let settings = ["settings.gradle.kts", "settings.gradle"].iter().find_map(|n| std::fs::read_to_string(cfg.root.join(n)).ok());
+            GradleView { projects: settings.as_deref().and_then(crate::project::settings_project_dirs) }
+        });
         let mut scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)> = Vec::new();
         let mut rule_scope = Vec::with_capacity(states.len());
         for st in &states {
@@ -443,12 +462,50 @@ impl Engine {
             tok_dispatch,
             ktlint_rules,
             editorconfigs: crate::editorconfig::EditorConfigs::default(),
+            gradle,
         }
     }
 
     /// Whether a rule of the second pass is on: only then are the libraries read.
     pub fn needs_types(&self) -> bool {
         !self.sem_active.is_empty()
+    }
+
+    /// Whether lint's model of the build has this file. In a Gradle build lint reads the source
+    /// sets of the projects `settings.gradle(.kts)` includes: not the files of a directory with a
+    /// build script the settings leave out, nor a `src/` folder below a project's own directory
+    /// that belongs to no project (a left-over `old/src/main/res`). `projects` caches, per
+    /// directory, whether it is a project.
+    fn lint_sees(&self, rel: &str, projects: &mut HashMap<String, bool>) -> bool {
+        let Some(g) = &self.gradle else { return true };
+        let Some((dir, _)) = rel.rsplit_once('/') else { return true };
+        // Directory names compare as a case-insensitive file system (macOS's) would: a mismatch
+        // in case leaves the file visible, as it was before projects were told apart.
+        let included = |d: &str| g.projects.as_ref().is_none_or(|ps| ps.iter().any(|p| p.eq_ignore_ascii_case(d)));
+        // The project the file is in: the nearest directory above it that the settings include
+        // or that has a build script, the root's at the latest.
+        let mut owner = dir;
+        while !owner.is_empty() {
+            let is_project = match projects.get(owner) {
+                Some(&b) => b,
+                None => {
+                    let path = self.cfg.root.join(owner);
+                    let b = (g.projects.is_some() && included(owner)) || path.join("build.gradle.kts").is_file() || path.join("build.gradle").is_file();
+                    projects.insert(owner.to_string(), b);
+                    b
+                }
+            };
+            if is_project {
+                break;
+            }
+            owner = owner.rsplit_once('/').map_or("", |(up, _)| up);
+        }
+        if !included(owner) {
+            return false;
+        }
+        let inner = dir[owner.len()..].trim_start_matches('/');
+        let mut segments = inner.split('/');
+        segments.next() == Some("src") || !segments.any(|s| s == "src")
     }
 
     /// Every file under the root that a rule could look at, sorted by path.
@@ -538,7 +595,7 @@ impl Engine {
                                 }
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, seen, modules, w.stubs)
+                        (w.findings, w.stats, w.sink.facts, seen, modules, w.stubs, w.hidden)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
@@ -556,12 +613,14 @@ impl Engine {
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
         let mut stubs = Vec::new();
-        for (f, s, facts, seen, m, st) in parts {
+        let mut hidden = Vec::new();
+        for (f, s, facts, seen, m, st, h) in parts {
             stubs.extend(st);
             findings.extend(f);
             stats.add(&s, facts.facts.len());
             fact_bufs.push(facts);
             modules.extend(m);
+            hidden.extend(h);
             for (id, file) in seen {
                 slots[id as usize] = Some(file);
             }
@@ -584,9 +643,12 @@ impl Engine {
         for s in &mut stubs {
             s.file = rank[s.file as usize];
         }
+        for h in &mut hidden {
+            *h = rank[*h as usize];
+        }
         modules.sort();
         let has_version_catalog = self.cfg.root.join("gradle/libs.versions.toml").is_file();
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden)
     }
 
     fn threads(&self) -> usize {
@@ -651,6 +713,7 @@ impl Engine {
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
         let mut stubs = Vec::new();
+        let mut hidden = Vec::new();
         std::thread::scope(|scope| {
             let mut handles = Vec::new();
             for _ in 0..threads {
@@ -670,20 +733,21 @@ impl Engine {
                                 w.check(i as u32, &files[i]);
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, w.stubs)
+                        (w.findings, w.stats, w.sink.facts, w.stubs, w.hidden)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, s, facts, st) = h.join().expect("worker panicked");
+                let (f, s, facts, st, h) = h.join().expect("worker panicked");
                 stubs.extend(st);
                 findings.extend(f);
                 stats.add(&s, facts.facts.len());
                 fact_bufs.push(facts);
+                hidden.extend(h);
             }
         });
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden)
     }
 
     /// The second pass: the rules that need names and types, over every Kotlin file again, now
@@ -762,8 +826,10 @@ impl Engine {
         }
     }
 
-    /// Run the project checks, and put the findings in order.
-    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>) -> Run {
+    /// Run the project checks, and put the findings in order. `hidden` are the files lint's model
+    /// does not have (`lint_sees`).
+    #[allow(clippy::too_many_arguments)]
+    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>) -> Run {
         if !self.sem_active.is_empty() {
             // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
@@ -773,6 +839,38 @@ impl Engine {
             }
             self.sem_pass(&files, stubs, &mut findings, &mut stats);
         }
+        let metas = &self.metas;
+        let mut is_hidden = vec![false; files.len()];
+        for &h in &hidden {
+            is_hidden[h as usize] = true;
+        }
+        findings.retain(|f| metas[f.rule as usize].origin != Origin::Lint || !is_hidden[f.file as usize]);
+        // The project checks see only the files lint sees, numbered among themselves: `from_view`
+        // takes a number back to the run's.
+        let (view_files, from_view): (Vec<SourceFile>, Vec<u32>) = if hidden.is_empty() {
+            (Vec::new(), Vec::new())
+        } else {
+            let mut to_view = vec![u32::MAX; files.len()];
+            let mut from_view = Vec::new();
+            for i in 0..files.len() {
+                if !is_hidden[i] {
+                    to_view[i] = from_view.len() as u32;
+                    from_view.push(i as u32);
+                }
+            }
+            for b in &mut fact_bufs {
+                b.facts.retain_mut(|f| match to_view.get(f.file as usize) {
+                    Some(&v) if v != u32::MAX => {
+                        f.file = v;
+                        true
+                    }
+                    _ => false,
+                });
+            }
+            (from_view.iter().map(|&i| files[i as usize].clone()).collect(), from_view)
+        };
+        let view: &[SourceFile] = if hidden.is_empty() { &files } else { &view_files };
+        let to_view = |file: u32| if hidden.is_empty() { file } else { from_view.binary_search(&file).map_or(u32::MAX, |v| v as u32) };
         // lint analyses only Android modules: in a Gradle build, a lint finding in a module that
         // applies no Android plugin (a JVM or desktop-only module) is not lint's to make. The
         // module model comes from the Gradle scripts' facts, so the project is built once, here,
@@ -780,7 +878,7 @@ impl Engine {
         let lint_on = self.metas.iter().zip(&self.states).any(|(m, s)| s.active && m.origin == Origin::Lint);
         let filter_modules = lint_on && !modules.is_empty();
         if !self.project_checks.is_empty() || filter_modules {
-            let mut project = Project::build(&files, &modules, has_version_catalog, self.cfg.min_sdk, fact_bufs);
+            let mut project = Project::build(view, &modules, has_version_catalog, self.cfg.min_sdk, fact_bufs);
             project.min_sdk_known = self.cfg.min_sdk_known;
             project.root = self.cfg.root.clone();
             project.target_sdk = self.cfg.target_sdk;
@@ -793,7 +891,7 @@ impl Engine {
             }
             let android: Vec<bool> = project.module_info.iter().map(|mi| mi.plugins.iter().any(|p| p.starts_with("com.android."))).collect();
             let any_android = filter_modules && android.iter().any(|&a| a);
-            let keep: Vec<bool> = (0..files.len() as u32)
+            let keep: Vec<bool> = (0..view.len() as u32)
                 .map(|file| match project.module(file) {
                     _ if !any_android => true,
                     u32::MAX => true,
@@ -801,11 +899,15 @@ impl Engine {
                 })
                 .collect();
             let keep_file = |file: u32| keep.get(file as usize).copied().unwrap_or(true);
-            let metas = &self.metas;
-            findings.retain(|f| metas[f.rule as usize].origin != Origin::Lint || keep_file(f.file));
+            findings.retain(|f| metas[f.rule as usize].origin != Origin::Lint || keep_file(to_view(f.file)));
             if !self.project_checks.is_empty() {
                 let mut more = self.finish(&mut project);
                 more.retain(|f| keep_file(f.file));
+                if !hidden.is_empty() {
+                    for f in &mut more {
+                        f.file = from_view[f.file as usize];
+                    }
+                }
                 findings.extend(more);
             }
         }
@@ -942,6 +1044,10 @@ struct Worker<'e> {
     /// What each Kotlin file declares, for the second pass (kept only when a rule needs it).
     stubs: Vec<crate::sem::stub::FileStub>,
     sem_cache: crate::sem::Cache,
+    /// Per directory met, whether it holds a Gradle build script (`Engine::lint_sees`).
+    projects: HashMap<String, bool>,
+    /// The files lint's model does not have (`Engine::lint_sees`): no lint check sees them.
+    hidden: Vec<u32>,
 }
 
 impl<'e> Worker<'e> {
@@ -961,6 +1067,8 @@ impl<'e> Worker<'e> {
             stats: Stats::default(),
             stubs: Vec::new(),
             sem_cache: crate::sem::Cache::default(),
+            projects: HashMap::new(),
+            hidden: Vec::new(),
         }
     }
 
@@ -1061,7 +1169,12 @@ impl<'e> Worker<'e> {
 
     fn check_file(&mut self, id: u32, file: &SourceFile) {
         let e = self.engine;
-        let collect = !e.project_checks.is_empty();
+        let hidden = !e.lint_sees(&file.rel, &mut self.projects);
+        if hidden {
+            self.hidden.push(id);
+        }
+        // What lint does not see leaves no facts for its project checks either.
+        let collect = !e.project_checks.is_empty() && !hidden;
         match file.kind {
             FileKind::Dir | FileKind::Text => return,
             FileKind::Asset => {
@@ -1123,7 +1236,7 @@ impl<'e> Worker<'e> {
             self.check_on[ci] = e.check_active[ci] && {
                 let base = e.issue_base[ci] as usize;
                 check.wants_project() || self.on[base..base + check.issues().len()].iter().any(|&b| b)
-            };
+            } && !(hidden && check.issues().iter().any(|m| m.origin == Origin::Lint));
         }
         self.sink.raw.clear();
         let first_fact = self.sink.facts.facts.len();
@@ -1656,7 +1769,7 @@ fn kt_suppressed(f: &KtFile, node: u32, meta: &RuleMeta, st: &RuleState, suppres
                             continue;
                         }
                         let Some(e) = tree.children(arg).filter(|&c| tree.k(c) != K::ValueArgumentName).last() else { continue };
-                        if detekt_suppresses(f.text(e), meta, &st.aliases) {
+                        if detekt_suppresses(f.text(e), meta.id, st.set, &st.aliases) {
                             return true;
                         }
                     }
@@ -1829,9 +1942,9 @@ fn annotation_matches(wanted: &str, name: &[u8]) -> bool {
 /// Whether one string in a `@Suppress(...)` names this rule.
 fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
     match meta.origin {
-        Origin::Detekt => detekt_suppresses(arg, meta, &st.aliases),
+        Origin::Detekt => detekt_suppresses(arg, meta.id, st.set, &st.aliases),
         // A pack's rules are suppressed as detekt's are: by id, by the pack's name, or `all`.
-        Origin::Custom => detekt_suppresses(arg, meta, &[]),
+        Origin::Custom => detekt_suppresses(arg, meta.id, meta.set, &[]),
         Origin::Lint => lint_suppresses(arg, meta),
         Origin::Ktlint => false,
     }
@@ -1840,7 +1953,7 @@ fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
 /// detekt's `isSuppressedBy`: every `detekt.` / `detekt:` (any case) and every `"` is removed from
 /// the argument's text, which must then be the rule's id, `ALL`, `all` or `All`, its rule set, `set.Id`, `set:Id`, or
 /// one of the aliases the configuration gives the rule.
-fn detekt_suppresses(arg: &[u8], meta: &RuleMeta, aliases: &[String]) -> bool {
+fn detekt_suppresses(arg: &[u8], id: &str, set: &str, aliases: &[String]) -> bool {
     let mut buf = [0u8; 128];
     let mut len = 0;
     let mut i = 0;
@@ -1861,7 +1974,7 @@ fn detekt_suppresses(arg: &[u8], meta: &RuleMeta, aliases: &[String]) -> bool {
         i += 1;
     }
     let s = &buf[..len];
-    let (id, set) = (meta.id.as_bytes(), meta.set.as_bytes());
+    let (id, set) = (id.as_bytes(), set.as_bytes());
     if s == id || s == b"ALL" || s == b"all" || s == b"All" || s == set {
         return true;
     }
@@ -1998,6 +2111,36 @@ mod tests {
     use super::*;
     use crate::rules::Severity;
 
+    /// Which files lint's model of a Gradle build has (`Engine::lint_sees`).
+    #[test]
+    fn lint_sees_the_included_projects_source_sets() {
+        let root = std::env::temp_dir().join(format!("dittomark-lint-sees-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        for (path, text) in [
+            ("settings.gradle.kts", "include(\":app\", \":lib\")\n"),
+            ("build.gradle.kts", ""),
+            ("app/build.gradle.kts", ""),
+            ("unused/build.gradle.kts", ""),
+        ] {
+            let path = root.join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        let engine = Engine::new(Config::new(root.clone()));
+        let mut cache = HashMap::new();
+        let sees = |rel: &str, cache: &mut HashMap<String, bool>| engine.lint_sees(rel, cache);
+        // The included projects' sources, build scripts, files outside source folders. `lib` has no
+        // build script of its own (the root's `subprojects {}` may configure it).
+        for rel in ["app/src/main/res/values-fr/strings.xml", "app/src/main/java/a/src/B.kt", "app/build.gradle.kts", "app/proguard/rules.pro", "lib/src/main/res/values/strings.xml", "gradle/libs.versions.toml", "src/main/AndroidManifest.xml"] {
+            assert!(sees(rel, &mut cache), "{rel}");
+        }
+        // A project the settings leave out; source folders of directories that are no project.
+        for rel in ["unused/src/main/res/values-es/strings.xml", "unused/build.gradle.kts", "app/old/src/main/res/values-it/strings.xml", "legacy/src/main/res/values-de/strings.xml", "lib/old/src/main/res/values/strings.xml"] {
+            assert!(!sees(rel, &mut cache), "{rel}");
+        }
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     #[test]
     fn line_ends_normalised_in_place() {
         let mut b = b"a\r\nb\rc\n\r".to_vec();
@@ -2022,10 +2165,10 @@ mod tests {
     fn detekt_suppression_ids() {
         let al = vec!["PropertyName".to_string()];
         for yes in ["\"VariableNaming\"", "\"naming:VariableNaming\"", "\"detekt.naming.VariableNaming\"", "\"DETEKT:VariableNaming\"", "\"All\"", "\"naming\"", "\"PropertyName\"", "\"\"\"VariableNaming\"\"\""] {
-            assert!(detekt_suppresses(yes.as_bytes(), &META, &al), "{yes}");
+            assert!(detekt_suppresses(yes.as_bytes(), META.id, META.set, &al), "{yes}");
         }
         for no in ["\"aLL\"", "\"naming:PropertyName\"", "[\"VariableNaming\"]", "\"Variable\" + \"Naming\"", "arrayOf(\"VariableNaming\")"] {
-            assert!(!detekt_suppresses(no.as_bytes(), &META, &al), "{no}");
+            assert!(!detekt_suppresses(no.as_bytes(), META.id, META.set, &al), "{no}");
         }
     }
 

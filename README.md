@@ -40,7 +40,9 @@ rules = ["dittomark/rules.yml"]          # custom rule packs
 
 [detekt]
 config = "config/detekt/detekt.yml"   # the project's existing detekt configuration, read as is
+# config = ["../detekt.yml", "detekt.yml"]   # or several, merged in order: later files win
 build-upon-default-config = true
+config-version = "2.0.0-alpha.7"      # or "2.0.0-alpha.5": the detekt release the config is for
 
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml
@@ -85,7 +87,7 @@ plugins.
 
 ## Docs
 
-- [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins)
+- [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins), and keeping detekt and lint jars
 - [docs/PORTING.md](docs/PORTING.md): the Kotlin tree, and porting a detekt rule
 - [docs/PORTING-LINT.md](docs/PORTING-LINT.md): porting an Android lint detector
 - [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md): checklist for trying dittomark on another repository

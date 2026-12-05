@@ -18,6 +18,12 @@ tools, run off the pull request path) still catches.
 - **Command-line layout manifests.** Outside Gradle, dittomark checks manifests below the root with
   the root's SDK levels; lint checks only the root project, or each top-level subproject with
   its own levels (12 extra findings in one probe). Gradle builds are not affected.
+- **Gradle settings dittomark cannot evaluate.** lint checks see only the projects
+  `settings.gradle(.kts)` includes. When the includes are not string literals (a loop, a list
+  variable, a settings plugin) or a `projectDir` line is not `project("…").projectDir =
+  file("…")` (or `File("…")`) with double quotes, every directory with a build script counts as a
+  project, so a left-over module the settings leave out is still checked. A `src/` folder of a
+  directory that is no project is left out either way.
 - **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by dittomark and not by lint.
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
@@ -30,6 +36,25 @@ tools, run off the pull request path) still catches.
   Gradle's.
 - **LintImpl checks** (`lint_detector.rs`): a bad URL written twice in one detector is reported
   where it is first written, which assumes lint visits the class in that order.
+
+## Findings lost coming from an earlier alpha
+
+Some rules that an earlier 2.0 alpha runs without a classpath run only with type resolution in
+alpha.7, so dittomark does not port them. A project that moves its pull-request gate from such an
+alpha to dittomark loses their findings silently.
+
+- **UnusedParameter** (on by default). alpha.6 reports unused function parameters with no
+  classpath; alpha.7 reports none.
+
+This is the only such rule between alpha.6 and alpha.7: of the rules both releases have, it is the
+only one that gained detekt's `RequiresAnalysisApi` marker, and on dittomark's detekt fixtures
+alpha.6, with no classpath, reports no other rule that `dittomark rules --unported` lists as needing
+type resolution. Releases before alpha.6 were not checked.
+
+The deep tier covers it: import a real detekt report (`[import]` in `dittomark.toml`) made by a
+run that includes the rule, which for alpha.7 means one with type resolution. Following an earlier
+alpha's defaults is [issue #2](https://github.com/aglose/dittomark/issues/2); as decided there, it
+covers only the rules dittomark implements, so it does not bring these back.
 
 ## Reviews not done
 
@@ -62,6 +87,12 @@ them); the fixture test allows misses there and nothing else.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
   layouts); it was checked against `./gradlew lint` on HomeSafe only.
 - MergeMarker scans manifest and resource XML; lint also scans Gradle scripts and .properties.
+- Rule packs: in a declaration pattern that lists no modifier or annotation (`fun $F($$$)`,
+  `class $C`, `val $V = $_`), the name hole binds the modifier list of a declaration that has one,
+  so `where`, `report` and the message see that instead of the name.
+- lint's source sets are taken to be `<project>/src/<set>/`: a source folder a build adds from
+  elsewhere (`java.srcDir("../shared/src/main/java")`, `res.srcDirs("legacy/src/res")`) is not
+  seen by lint checks (detekt rules still see it).
 
 ## Parser
 
@@ -76,6 +107,17 @@ them); the fixture test allows misses there and nothing else.
   rules the config does not name.
 - detekt trims messages in its checkstyle report; rules whose message can end in white space
   must trim themselves.
+- `[detekt] config-version = "2.0.0-alpha.5"` follows alpha.5's default configuration only: the
+  rule set each rule's settings are read from (and `@Suppress` by set name), which rules are on by
+  default, and alpha.5's `maxDestructuringEntries` of 3. A rule whose own behaviour changed between
+  alpha.5 and alpha.7 still behaves as in alpha.7, and the rules alpha.5 does not have
+  (EqualsWithHashCodeUseSameFields, OneTopLevelClassOrObjectPerFile among the ported ones) do not
+  run. alpha.6, other alphas and detekt 1.x are not supported. `dittomark rules` lists alpha.7's
+  rule sets and defaults whatever the version.
+- The YAML reader (rule packs, detekt configurations) does not read a `|` or `>` block scalar that
+  is a list item, and silently drops what follows it in that list.
+- An imported report's absolute path outside the root loses its leading `/` and is reported under
+  that path, though the import means to skip it.
 
 ## Code to consolidate
 

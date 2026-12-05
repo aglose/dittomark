@@ -3,6 +3,7 @@
 //! dittomark reads a detekt configuration file as it is, so a project that has one keeps it. The
 //! rest (which files, where the baseline is, lint's options) is a few lines of TOML.
 
+use crate::rules::detekt_versions::DetektVersion;
 use crate::rules::{Origin, RuleMeta, Severity};
 use crate::yaml::{self, Yaml};
 use std::path::{Path, PathBuf};
@@ -19,6 +20,9 @@ pub struct Config {
     /// Turns on every detekt rule (detekt's `allRules`), for measuring against detekt itself.
     pub detekt_all_rules: bool,
     pub detekt_enabled: bool,
+    /// `[detekt] config-version`: the detekt release the configuration is written for. It picks
+    /// that release's rule sets (where a rule's settings are read from) and default-active rules.
+    pub detekt_version: DetektVersion,
     pub lint_enabled: bool,
     /// ktlint's rules: off unless `[ktlint] enabled = true`, `--ktlint` or a ktlint report to
     /// compare with. Which of them run on a file is then up to its `.editorconfig`, as in ktlint.
@@ -88,6 +92,7 @@ impl Config {
             detekt_defaults: true,
             detekt_all_rules: false,
             detekt_enabled: true,
+            detekt_version: DetektVersion::default(),
             lint_enabled: true,
             ktlint_enabled: false,
             detekt_include: Vec::new(),
@@ -169,13 +174,18 @@ impl Config {
                 }
                 ("detekt", "enabled") => cfg.detekt_enabled = value == "true",
                 ("detekt", "config") => {
-                    let p = cfg.root.join(toml_str(value));
-                    let y = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-                    cfg.detekt = yaml::parse(&y);
-                    cfg.detekt_text = y;
+                    let paths: Vec<PathBuf> = toml_list(value).iter().map(|p| cfg.root.join(p)).collect();
+                    cfg.load_detekt_configs(&paths)?;
                 }
                 ("detekt", "build-upon-default-config") => cfg.detekt_defaults = value == "true",
                 ("detekt", "all-rules") => cfg.detekt_all_rules = value == "true",
+                ("detekt", "config-version") => {
+                    let v = toml_str(value);
+                    cfg.detekt_version = DetektVersion::parse(&v).ok_or_else(|| {
+                        let names: Vec<&str> = DetektVersion::ALL.iter().map(|v| v.name()).collect();
+                        format!("{}:{}: unsupported detekt config-version `{v}` (supported: {})", path.display(), n + 1, names.join(", "))
+                    })?;
+                }
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
                 ("ktlint", "enabled") => cfg.ktlint_enabled = value == "true",
                 ("detekt", "include") => cfg.detekt_include = toml_list(value),
@@ -202,6 +212,34 @@ impl Config {
             }
         }
         Ok(cfg)
+    }
+
+    /// Read detekt configuration files, merged in order as detekt merges several `--config`
+    /// files: a later file's settings win over an earlier one's (see `yaml::merge`).
+    pub fn load_detekt_configs(&mut self, paths: &[PathBuf]) -> Result<(), String> {
+        if paths.is_empty() {
+            return Err("no detekt configuration file given".into());
+        }
+        let mut texts = Vec::new();
+        for p in paths {
+            texts.push(std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?);
+        }
+        self.set_detekt_configs(texts);
+        Ok(())
+    }
+
+    fn set_detekt_configs(&mut self, mut texts: Vec<String>) {
+        if texts.len() == 1 {
+            // One file: plugins are given its text as written.
+            let text = texts.pop().unwrap_or_default();
+            self.detekt = yaml::parse(&text);
+            self.detekt_text = text;
+            return;
+        }
+        let merged = texts.iter().fold(Yaml::Null, |acc, t| yaml::merge(acc, yaml::parse(t)));
+        // Plugins take the configuration as text: give them the merged one, written back.
+        self.detekt_text = yaml::to_text(&merged);
+        self.detekt = merged;
     }
 
     /// Read a `lint.xml`: per issue, its severity (`ignore` turns it off; anything else turns it
@@ -287,16 +325,71 @@ impl Config {
         }
     }
 
+    /// Note each rule the detekt configuration names under a rule set that rule is not in, in the
+    /// detekt release the configuration is written for: its settings there are not read. Only
+    /// detekt's own rule sets are looked at (a plugin's set may hold rules of the same names), and
+    /// it is a warning, not an error, for the same reason.
+    pub fn check_detekt_rule_sets(&mut self) {
+        let empty = Vec::new();
+        let sets = match &self.detekt {
+            Yaml::Map(sets) => sets,
+            _ => &empty,
+        };
+        let known = crate::rules::detekt_versions::known_rules();
+        let place = |v: DetektVersion, id: &str, set: &'static str, on: bool| v.place(id, set, on).0;
+        let builtin = |s: &str| DetektVersion::ALL.iter().any(|&v| known.iter().any(|&(id, set, on)| place(v, id, set, on) == Some(s)));
+        let ours = self.detekt_version;
+        let mut warnings = Vec::new();
+        for (set, rules) in sets {
+            let Yaml::Map(rules) = rules else { continue };
+            if !builtin(set) {
+                continue;
+            }
+            for (id, _) in rules {
+                let Some(&(id, set7, on7)) = known.iter().find(|(i, _, _)| i == id) else { continue };
+                let mut w = match place(ours, id, set7, on7) {
+                    Some(s) if s == set => continue,
+                    Some(s) => format!("detekt configuration: the settings of {id} under `{set}` are not read: detekt {} has it in `{s}`", ours.name()),
+                    None => format!("detekt configuration: the settings of {id} under `{set}` are not read: detekt {} has no such rule", ours.name()),
+                };
+                if let Some(v) = DetektVersion::ALL.iter().find(|&&v| place(v, id, set7, on7) == Some(set.as_str())) {
+                    w.push_str(&format!(" (detekt {0} has it there: `[detekt] config-version = \"{0}\"` in dittomark.toml)", v.name()));
+                }
+                warnings.push(w);
+            }
+        }
+        for id in &self.only {
+            if let Some(&(id, set7, on7)) = known.iter().find(|(i, _, _)| i == id) {
+                if place(ours, id, set7, on7).is_none() {
+                    warnings.push(format!("--only {id}: detekt {} has no such rule, so it does not run", ours.name()));
+                }
+            }
+        }
+        self.warnings.extend(warnings);
+    }
+
     /// Whether detekt's own default configuration is part of the configuration in effect: it is
     /// when no detekt configuration file is given, or when one is given to build upon it.
     pub fn detekt_defaults_in_effect(&self) -> bool {
         self.detekt_defaults || self.detekt == Yaml::Null
     }
 
+    /// A rule's rule set and whether it is on by default, in the detekt release the
+    /// configuration is written for (`None` for a detekt rule that release does not have).
+    /// Other rules keep their own.
+    pub fn rule_place(&self, meta: &RuleMeta) -> (Option<&'static str>, bool) {
+        match meta.origin {
+            Origin::Detekt => self.detekt_version.place(meta.id, meta.set, meta.default_active),
+            Origin::Lint | Origin::Custom | Origin::Ktlint => (Some(meta.set), meta.default_active),
+        }
+    }
+
     /// The settings of one rule, resolved once before the run.
     pub fn rule_state(&self, meta: &RuleMeta) -> RuleState {
+        let (place, default_active) = self.rule_place(meta);
         let mut st = RuleState {
-            active: meta.default_active,
+            active: default_active,
+            set: place.unwrap_or(meta.set),
             excludes: meta.default_excludes.iter().map(|s| s.to_string()).collect(),
             ..RuleState::default()
         };
@@ -306,17 +399,18 @@ impl Config {
                 return st;
             }
         }
-        if !self.only_sets.is_empty() && !self.only_sets.iter().any(|s| s == meta.set) {
+        if !self.only_sets.is_empty() && !self.only_sets.iter().any(|s| place == Some(s.as_str())) {
             st.active = false;
             return st;
         }
         match meta.origin {
             Origin::Detekt => {
-                if !self.detekt_enabled {
+                // A rule the configuration's detekt release does not have: detekt would not run it.
+                if !self.detekt_enabled || place.is_none() {
                     st.active = false;
                     return st;
                 }
-                let set = self.detekt.get(meta.set);
+                let set = self.detekt.get(st.set);
                 let rule = set.and_then(|s| s.get(meta.id));
                 // compose-rules is a detekt plugin: detekt runs its rules only where the plugin is
                 // loaded, which a project says by configuring it. dittomark runs them only when the
@@ -346,7 +440,7 @@ impl Config {
                     st.active = if self.detekt_all_rules {
                         true
                     } else if self.detekt_defaults {
-                        meta.default_active
+                        default_active
                     } else {
                         false
                     };
@@ -426,12 +520,20 @@ impl Config {
 
     /// The options of one rule, for the rule itself to read.
     pub fn rule_config<'a>(&'a self, meta: &RuleMeta) -> RuleConfig<'a> {
-        let node = match meta.origin {
-            Origin::Detekt => self.detekt.get(meta.set).and_then(|s| s.get(meta.id)),
-            Origin::Lint | Origin::Custom | Origin::Ktlint => None,
+        let (node, defaults) = match meta.origin {
+            Origin::Detekt => {
+                let set = self.rule_place(meta).0;
+                // detekt generates its default configuration from the rules' own defaults, so a
+                // release's default option values hold without `build-upon-default-config` too (the
+                // alpha.5 `DestructuringDeclarationWithTooManyEntries` fixture: 3 with a config
+                // file that sets no maximum).
+                (set.and_then(|set| self.detekt.get(set)).and_then(|s| s.get(meta.id)), self.detekt_version.option_defaults(meta.id))
+            }
+            Origin::Lint | Origin::Custom | Origin::Ktlint => (None, None),
         };
         RuleConfig {
             node,
+            defaults,
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
@@ -519,6 +621,9 @@ pub const LINT_TEST_SOURCES: &[&str] = &[
 #[derive(Default, Clone)]
 pub struct RuleState {
     pub active: bool,
+    /// The rule's set (detekt) or category (lint), as the configuration's detekt release has it:
+    /// what `@Suppress` accepts by set.
+    pub set: &'static str,
     /// The severity the configuration gives the rule, if it gives one.
     pub severity: Option<Severity>,
     pub excludes: Vec<String>,
@@ -538,6 +643,9 @@ pub struct RuleState {
 
 pub struct RuleConfig<'a> {
     node: Option<&'a Yaml>,
+    /// The default options of the configuration's detekt release where they differ from the
+    /// ones the rule falls back to (alpha.7's).
+    defaults: Option<&'a Yaml>,
     /// lint's minSdkVersion (1 when not stated: see `min_sdk_known`).
     pub min_sdk: u32,
     /// Whether the minSdkVersion was stated (configuration, `--min-sdk`, the manifest).
@@ -564,6 +672,7 @@ impl<'a> RuleConfig<'a> {
     pub fn empty() -> RuleConfig<'static> {
         RuleConfig {
             node: None,
+            defaults: None,
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
@@ -625,7 +734,7 @@ impl<'a> RuleConfig<'a> {
     }
 
     fn get(&self, key: &str) -> Option<&'a Yaml> {
-        self.node.and_then(|n| n.get(key))
+        self.node.and_then(|n| n.get(key)).or_else(|| self.defaults.and_then(|d| d.get(key)))
     }
 
     pub fn int(&self, key: &str, default: i64) -> i64 {
@@ -721,4 +830,161 @@ fn toml_list(v: &str) -> Vec<String> {
         return vec![toml_str(v)];
     }
     v[1..v.len().saturating_sub(1)].split(',').map(toml_str).filter(|s| !s.is_empty()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detekt_config_list_merges_in_order() {
+        let dir = std::env::temp_dir().join(format!("dittomark-config-{}", std::process::id()));
+        let app = dir.join("app");
+        std::fs::create_dir_all(&app).unwrap();
+        std::fs::write(dir.join("detekt.yml"), "style:\n  MagicNumber:\n    active: true\n    ignoreNumbers: ['-1', '0']\n  MaxLineLength:\n    maxLineLength: 120\n").unwrap();
+        std::fs::write(app.join("detekt.yml"), "style:\n  MagicNumber:\n    ignoreNumbers: ['2']\n").unwrap();
+
+        std::fs::write(app.join("one.toml"), "[detekt]\nconfig = \"detekt.yml\"\n").unwrap();
+        let one = Config::load(app.clone(), &app.join("one.toml")).unwrap();
+        assert_eq!(one.detekt_text, "style:\n  MagicNumber:\n    ignoreNumbers: ['2']\n");
+
+        std::fs::write(app.join("two.toml"), "[detekt]\nconfig = [\"../detekt.yml\", \"detekt.yml\"]\n").unwrap();
+        let two = Config::load(app.clone(), &app.join("two.toml")).unwrap();
+        let style = two.detekt.get("style").unwrap();
+        assert_eq!(style.get("MagicNumber").unwrap().get("active").unwrap().as_bool(), Some(true));
+        assert_eq!(style.get("MagicNumber").unwrap().get("ignoreNumbers").unwrap().as_str_list(), vec!["2"]);
+        assert_eq!(style.get("MaxLineLength").unwrap().get("maxLineLength").unwrap().as_i64(), Some(120));
+        // Plugins are given the merged configuration.
+        assert_eq!(yaml::parse(&two.detekt_text), two.detekt);
+
+        std::fs::write(app.join("missing.toml"), "[detekt]\nconfig = [\"detekt.yml\", \"nope.yml\"]\n").unwrap();
+        assert!(Config::load(app.clone(), &app.join("missing.toml")).err().unwrap().contains("nope.yml"));
+        std::fs::write(app.join("empty.toml"), "[detekt]\nconfig = []\n").unwrap();
+        assert!(Config::load(app.clone(), &app.join("empty.toml")).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn meta(id: &str) -> &'static RuleMeta {
+        crate::rules::detekt::known().into_iter().find(|(m, _)| m.id == id).unwrap().0
+    }
+
+    fn config(version: DetektVersion, detekt: &str) -> Config {
+        let mut cfg = Config::new(PathBuf::from("."));
+        cfg.detekt_version = version;
+        if !detekt.is_empty() {
+            cfg.detekt = yaml::parse(detekt);
+        }
+        cfg
+    }
+
+    const ALPHA5: DetektVersion = DetektVersion::Alpha5;
+    const ALPHA7: DetektVersion = DetektVersion::Alpha7;
+
+    /// Issue 1: a rule's settings are read from the set it has in the configuration's release.
+    #[test]
+    fn settings_are_read_from_the_versions_rule_set() {
+        let off_in = |set: &str| format!("{set}:\n  ForEachOnRange:\n    active: false\n");
+        let m = meta("ForEachOnRange");
+        assert!(!config(ALPHA5, &off_in("performance")).rule_state(m).active);
+        assert!(config(ALPHA5, &off_in("standard-library")).rule_state(m).active);
+        assert!(!config(ALPHA7, &off_in("standard-library")).rule_state(m).active);
+        assert!(config(ALPHA7, &off_in("performance")).rule_state(m).active);
+        for id in ["IteratorHasNextCallsNextMethod", "IteratorNotThrowingNoSuchElementException"] {
+            let yml = format!("potential-bugs:\n  {id}:\n    active: false\n");
+            assert!(!config(ALPHA5, &yml).rule_state(meta(id)).active, "{id}");
+            assert!(config(ALPHA7, &yml).rule_state(meta(id)).active, "{id}");
+        }
+        // Options too, and the set `@Suppress` names.
+        let yml = "performance:\n  ForEachOnRange:\n    active: true\n    excludes: ['**/x/**']\n";
+        assert_eq!(config(ALPHA5, yml).rule_state(m).excludes, vec!["**/x/**"]);
+        assert_eq!(config(ALPHA5, yml).rule_state(m).set, "performance");
+        assert_eq!(config(ALPHA7, yml).rule_state(m).set, "standard-library");
+    }
+
+    /// Issue 2: the release's default-active rules.
+    #[test]
+    fn default_active_rules_follow_the_version() {
+        for id in ["RedundantConstructorKeyword", "StringShouldBeRawString"] {
+            assert!(config(ALPHA7, "").rule_state(meta(id)).active, "{id}");
+            assert!(!config(ALPHA5, "").rule_state(meta(id)).active, "{id}");
+            assert!(!config(ALPHA5, "style:\n  MaxLineLength:\n    active: true\n").rule_state(meta(id)).active, "{id}");
+            assert!(config(ALPHA5, &format!("style:\n  {id}:\n    active: true\n")).rule_state(meta(id)).active, "{id}");
+        }
+        assert!(config(ALPHA5, "").rule_state(meta("ForEachOnRange")).active);
+        assert!(config(ALPHA5, "").rule_state(meta("MaxLineLength")).active);
+    }
+
+    /// A rule the release does not have does not run, not even with every rule on.
+    #[test]
+    fn rules_the_version_lacks_do_not_run() {
+        let m = meta("EqualsWithHashCodeUseSameFields");
+        let mut cfg = config(ALPHA5, "potential-bugs:\n  EqualsWithHashCodeUseSameFields:\n    active: true\n");
+        assert!(!cfg.rule_state(m).active);
+        cfg.detekt_all_rules = true;
+        assert!(!cfg.rule_state(m).active);
+        cfg.detekt_version = ALPHA7;
+        assert!(cfg.rule_state(m).active);
+        let mut cfg = config(ALPHA5, "");
+        cfg.only = vec!["EqualsWithHashCodeUseSameFields".into(), "ForEachOnRange".into()];
+        cfg.check_detekt_rule_sets();
+        assert_eq!(cfg.warnings, vec!["--only EqualsWithHashCodeUseSameFields: detekt 2.0.0-alpha.5 has no such rule, so it does not run"]);
+    }
+
+    #[test]
+    fn only_set_uses_the_versions_rule_set() {
+        let mut cfg = config(ALPHA5, "");
+        cfg.only_sets = vec!["performance".into()];
+        assert!(cfg.rule_state(meta("ForEachOnRange")).active);
+        cfg.detekt_version = ALPHA7;
+        assert!(!cfg.rule_state(meta("ForEachOnRange")).active);
+    }
+
+    #[test]
+    fn option_defaults_follow_the_version() {
+        let m = meta("DestructuringDeclarationWithTooManyEntries");
+        assert_eq!(config(ALPHA5, "").rule_config(m).int("maxDestructuringEntries", 5), 3);
+        assert_eq!(config(ALPHA7, "").rule_config(m).int("maxDestructuringEntries", 5), 5);
+        let yml = "style:\n  DestructuringDeclarationWithTooManyEntries:\n    maxDestructuringEntries: 4\n";
+        assert_eq!(config(ALPHA5, yml).rule_config(m).int("maxDestructuringEntries", 5), 4);
+        let yml = "performance:\n  ForEachOnRange:\n    excludes: []\n";
+        assert!(config(ALPHA5, yml).rule_config(meta("ForEachOnRange")).has("excludes"));
+        assert!(!config(ALPHA7, yml).rule_config(meta("ForEachOnRange")).has("excludes"));
+    }
+
+    #[test]
+    fn rules_under_another_set_are_noted() {
+        let yml = "performance:\n  ForEachOnRange:\n    active: false\n  SpreadOperator:\n    active: false\nstandard-library:\n  UseLet:\n    active: true\npotential-bugs:\n  EqualsWithHashCodeUseSameFields:\n    active: true\nformatting:\n  ForEachOnRange:\n    active: false\n";
+        let mut cfg = config(ALPHA7, yml);
+        cfg.check_detekt_rule_sets();
+        assert_eq!(
+            cfg.warnings,
+            vec!["detekt configuration: the settings of ForEachOnRange under `performance` are not read: detekt 2.0.0-alpha.7 has it in `standard-library` (detekt 2.0.0-alpha.5 has it there: `[detekt] config-version = \"2.0.0-alpha.5\"` in dittomark.toml)"]
+        );
+        let mut cfg = config(ALPHA5, yml);
+        cfg.check_detekt_rule_sets();
+        assert_eq!(
+            cfg.warnings,
+            vec![
+                "detekt configuration: the settings of UseLet under `standard-library` are not read: detekt 2.0.0-alpha.5 has it in `style` (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in dittomark.toml)",
+                "detekt configuration: the settings of EqualsWithHashCodeUseSameFields under `potential-bugs` are not read: detekt 2.0.0-alpha.5 has no such rule (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in dittomark.toml)",
+            ]
+        );
+    }
+
+    #[test]
+    fn config_version_key() {
+        let dir = std::env::temp_dir().join(format!("dittomark-config-version-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let toml = dir.join("dittomark.toml");
+        std::fs::write(&toml, "[detekt]\nconfig-version = \"2.0.0-alpha.5\"\n").unwrap();
+        assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_version, ALPHA5);
+        std::fs::write(&toml, "[detekt]\nconfig-version = \"2.0.0-alpha.7\"\n").unwrap();
+        assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_version, ALPHA7);
+        std::fs::write(&toml, "[detekt]\nenabled = true\n").unwrap();
+        assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_version, ALPHA7);
+        std::fs::write(&toml, "[detekt]\nconfig-version = \"2.0.0-alpha.6\"\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.ends_with(":2: unsupported detekt config-version `2.0.0-alpha.6` (supported: 2.0.0-alpha.5, 2.0.0-alpha.7)"), "{err}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

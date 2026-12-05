@@ -60,7 +60,7 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
         }
     }
     let expected_path = root.join("expected.xml");
-    let expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, "") }.ok()?;
+    let expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, Some("")) }.ok()?;
     let engine = Engine::new(cfg);
     let run = engine.run();
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
@@ -324,4 +324,82 @@ fn ktlint_fixtures_match_ktlint() {
     }
     eprintln!("ktlint fixtures: {ran} run, {} differ", failures.len());
     assert!(failures.is_empty(), "fixtures that differ from ktlint:\n{}", failures.join("\n"));
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            copy_dir(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+/// lint's baselines have no line or column, one per module with paths relative to it, and an app
+/// module's (`checkDependencies`) holds its dependencies' findings as `../core/…`. Made from a
+/// fixture's real report by taking those away, they must compare as the report itself does.
+#[test]
+fn lint_baselines_without_lines_match_as_the_report_does() {
+    let case = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint/hardcoded_values/engine_xml");
+    let root = std::env::temp_dir().join(format!("dittomark-baseline-parity-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&case, &root.join("core"));
+    std::fs::create_dir_all(root.join("app")).unwrap();
+    let report = std::fs::read_to_string(case.join("expected.xml")).unwrap();
+    // Each `<issue …/>` element, without its location's line and column.
+    let issues: Vec<String> = report
+        .split("\n    <issue")
+        .skip(1)
+        .map(|s| {
+            let s = &s[..s.find("</issue>").unwrap() + "</issue>".len()];
+            let s: Vec<&str> = s.lines().filter(|l| !l.trim_start().starts_with("line=\"") && !l.trim_start().starts_with("column=\"")).collect();
+            format!("    <issue{}", s.join("\n"))
+        })
+        .collect();
+    assert!(issues.len() >= 4);
+    let baseline = |issues: &[String]| format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<issues format=\"6\" by=\"lint 9.6.0\" type=\"baseline\">\n{}\n</issues>\n", issues.join("\n"));
+    let (core, app) = issues.split_at(issues.len() / 2);
+    // The location's file attribute ends the element when line and column are gone.
+    let close = |s: &String| s.replace("\"\n    </issue>", "\"/>\n    </issue>");
+    let core: Vec<String> = core.iter().map(close).collect();
+    let app: Vec<String> = app.iter().map(close).map(|s| s.replace("file=\"", "file=\"../core/")).collect();
+    std::fs::write(root.join("core/lint-baseline.xml"), baseline(&core)).unwrap();
+    std::fs::write(root.join("app/lint-baseline.xml"), baseline(&app)).unwrap();
+
+    let parity = |root: &Path, reports: &[PathBuf]| {
+        let mut cfg = Config::new(root.canonicalize().unwrap());
+        cfg.only = vec!["HardcodedText".to_string()];
+        cfg.detekt_enabled = false;
+        cfg.exclude = vec!["**/expected.xml".into(), "**/lint-baseline.xml".into()];
+        cfg.min_sdk = 21;
+        cfg.min_sdk_known = true;
+        let root = cfg.root.clone();
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let mut expected = Vec::new();
+        for r in reports {
+            expected.extend(oracle::read_lint(r, &root, None).unwrap());
+        }
+        oracle::place_by_text(&mut expected, &run, &root);
+        let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+        let p = &oracle::compare(&run, &expected, &active, false)["HardcodedText"];
+        (p.both, p.missed, p.extra, p.same_col, p.same_msg)
+    };
+    let want = parity(&case, &[case.join("expected.xml")]);
+    let got = parity(&root, &[root.join("core/lint-baseline.xml"), root.join("app/lint-baseline.xml")]);
+    // Another message on a line that reads the same is a match with a different message; an entry
+    // whose line no longer reads the same is missed, and meets no finding without a line.
+    let mut changed = app.clone();
+    changed[0] = changed[0].replacen("message=\"Hardcoded string", "message=\"Hard-coded string", 1);
+    changed.push(changed[0].replacen("errorLine1=\"", "errorLine1=\"gone ", 1));
+    std::fs::write(root.join("app/lint-baseline.xml"), baseline(&changed)).unwrap();
+    let stale = parity(&root, &[root.join("core/lint-baseline.xml"), root.join("app/lint-baseline.xml")]);
+    let _ = std::fs::remove_dir_all(&root);
+    let n = issues.len() as u32;
+    assert_eq!(want, (n, 0, 0, n, n));
+    assert_eq!(got, want);
+    assert_eq!(stale, (n, 1, 0, n, n - 1));
 }

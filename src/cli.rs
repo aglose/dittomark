@@ -29,7 +29,8 @@ Usage:
 
 Options:
   --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
-  --detekt-config FILE   A detekt configuration file to read rules' settings from
+  --detekt-config FILE   A detekt configuration file to read rules' settings from; several,
+                         separated by `,` or `;`, are merged in order (later files win)
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
   --no-default-config    Only rules the detekt configuration turns on are active
   --ktlint               Run ktlint's rules too, as each file's .editorconfig says
@@ -57,9 +58,10 @@ Options:
   --quiet                Print nothing but the report
 Parity options:
   --detekt-report FILE   detekt's checkstyle (XML) report
-  --lint-report FILE     A lint XML report or lint baseline
+  --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
   --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
-  --lint-base DIR        The module the lint report's relative paths start from
+  --lint-base DIR        The directory every lint report's relative paths start from (default:
+                         a baseline's own directory, the root for other reports)
   --all                  List rules dittomark doesn't implement too
   --examples             Show a few of the findings that differ
 ";
@@ -92,10 +94,10 @@ struct Args {
     no_cache: bool,
     quiet: bool,
     detekt_report: Option<PathBuf>,
-    lint_report: Option<PathBuf>,
+    lint_reports: Vec<PathBuf>,
     ktlint_report: Option<PathBuf>,
     ktlint: bool,
-    lint_base: String,
+    lint_base: Option<String>,
     all: bool,
     examples: bool,
     unported: bool,
@@ -133,10 +135,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         no_cache: false,
         quiet: false,
         detekt_report: None,
-        lint_report: None,
+        lint_reports: Vec::new(),
         ktlint_report: None,
         ktlint: false,
-        lint_base: String::new(),
+        lint_base: None,
         all: false,
         examples: false,
         unported: false,
@@ -181,10 +183,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--no-cache" => a.no_cache = true,
             "--quiet" => a.quiet = true,
             "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
-            "--lint-report" => a.lint_report = Some(PathBuf::from(value()?)),
+            "--lint-report" => a.lint_reports.push(PathBuf::from(value()?)),
             "--ktlint-report" => a.ktlint_report = Some(PathBuf::from(value()?)),
             "--ktlint" => a.ktlint = true,
-            "--lint-base" => a.lint_base = value()?,
+            "--lint-base" => a.lint_base = Some(value()?),
             "--all" => a.all = true,
             "--unported" => a.unported = true,
             "--leaves" => a.leaves = true,
@@ -227,9 +229,9 @@ fn build_config(a: &Args) -> Result<Config, String> {
         None => Config::new(root),
     };
     if let Some(p) = &a.detekt_config {
-        let text = std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?;
-        cfg.detekt = crate::yaml::parse(&text);
-        cfg.detekt_text = text;
+        // Several files, separated by `,` or `;` as detekt's `--config` takes them.
+        let paths: Vec<PathBuf> = p.to_string_lossy().split([',', ';']).map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from).collect();
+        cfg.load_detekt_configs(&paths)?;
     }
     if a.all_rules {
         cfg.detekt_all_rules = true;
@@ -416,7 +418,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let root = engine.cfg.root.clone();
     for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint)] {
         for p in paths.iter().filter(|p| p.is_file()) {
-            let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, "")? };
+            let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, Some(""))? };
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
                 eprintln!("dittomark: {n} findings taken from {}", p.display());
@@ -555,7 +557,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if a.detekt_report.is_none() {
         cfg.detekt_enabled = false;
     }
-    if a.lint_report.is_none() {
+    if a.lint_reports.is_empty() {
         cfg.lint_enabled = false;
     }
     if a.ktlint_report.is_none() {
@@ -568,21 +570,22 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     if engine.needs_types() {
         crate::model::apply(&mut engine.cfg);
-        for w in &engine.cfg.warnings {
-            eprintln!("dittomark: warning: {w}");
-        }
+    }
+    for w in &engine.cfg.warnings {
+        eprintln!("dittomark: warning: {w}");
     }
     let run = engine.run();
     let mut expected = Vec::new();
     if let Some(p) = &a.detekt_report {
         expected.extend(oracle::read_detekt(p, &root)?);
     }
-    if let Some(p) = &a.lint_report {
-        expected.extend(oracle::read_lint(p, &root, &a.lint_base)?);
+    for p in &a.lint_reports {
+        expected.extend(oracle::read_lint(p, &root, a.lint_base.as_deref())?);
     }
     if let Some(p) = &a.ktlint_report {
         expected.extend(oracle::read_ktlint(p, &root)?);
     }
+    oracle::place_by_text(&mut expected, &run, &root);
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let table = oracle::compare(&run, &expected, &active, a.all);
     let mut out = String::new();

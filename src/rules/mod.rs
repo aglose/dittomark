@@ -13,6 +13,7 @@ use crate::xml::{Attr, XmlFile};
 
 pub mod android;
 pub mod detekt;
+pub mod detekt_versions;
 pub mod inventory;
 pub mod ktlint;
 pub mod lint;
