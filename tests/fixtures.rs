@@ -60,9 +60,37 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
         }
     }
     let expected_path = root.join("expected.xml");
-    let expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, Some("")) }.ok()?;
+    let mut expected = if detekt { oracle::read_detekt(&expected_path, root) } else { oracle::read_lint(&expected_path, root, Some("")) }.ok()?;
     let engine = Engine::new(cfg);
     let run = engine.run();
+    // ConvertToWebp breaks equal-size ties by Java HashMap<File, Long> bucket order of the
+    // absolute path where lint ran. When a checked-in expected.xml was generated under a different
+    // checkout root, accept any tied largest file in the same res/ directory.
+    if !detekt {
+        for exp in &mut expected {
+            if exp.rule != "ConvertToWebp" {
+                continue;
+            }
+            let exp_res = exp.file.rsplit_once('/').and_then(|(d, _)| d.rsplit_once('/')).map(|(r, _)| r);
+            let exp_len = std::fs::metadata(root.join(&exp.file)).ok().map(|m| m.len());
+            if let (Some(er), Some(el)) = (exp_res, exp_len) {
+                if let Some(act_file) = run.findings.iter().find_map(|f| {
+                    if run.metas[f.rule as usize].id != "ConvertToWebp" {
+                        return None;
+                    }
+                    let af = &run.files[f.file as usize].rel;
+                    let ar = af.rsplit_once('/').and_then(|(d, _)| d.rsplit_once('/')).map(|(r, _)| r);
+                    if ar == Some(er) && std::fs::metadata(root.join(af)).ok().map(|m| m.len()) == Some(el) {
+                        Some(af.clone())
+                    } else {
+                        None
+                    }
+                }) {
+                    exp.file = act_file;
+                }
+            }
+        }
+    }
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let table = oracle::compare(&run, &expected, &active, false);
     let mut out = String::new();

@@ -276,13 +276,12 @@ pub static ISSUES: &[&RuleMeta] = &[
     &ICON_NO_DPI,
     &ICON_XML_AND_PNG,
     &NOTIFICATION_ICON_COMPATIBILITY,
+    &CONVERT_TO_WEBP,
     &WEBP_UNSUPPORTED,
 ];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    ("ConvertToWebp", "reported at the largest PNG/JPEG of a `res` directory, the first of equal sizes in a `HashMap<File, Long>`'s order, which hangs on the absolute paths' `hashCode` (where lint ran) and the listing order: equal largest files, common, are not decided"),
-];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A Watch Face Format project: its manifest's `<application>` has the WFF version `<property>`,
 /// or a `res/raw*` XML file has a `<WatchFace>` root.
@@ -370,7 +369,7 @@ impl LintCheck for Check {
             expected: out.is_enabled(&ICON_EXPECTED_SIZE),
             dip: out.is_enabled(&ICON_DIP_SIZE),
             duplicates: out.is_enabled(&ICON_DUPLICATES) || out.is_enabled(&ICON_DUPLICATES_CONFIG),
-            webp: false,
+            webp: out.is_enabled(&CONVERT_TO_WEBP),
             webp_unsupported: out.is_enabled(&WEBP_UNSUPPORTED),
         };
         if !(check_folders || check_location || check_gif || check_notifications || on.any()) {
@@ -467,7 +466,7 @@ impl LintCheck for Check {
                     check_densities(p, out, res, &density, &other, ldpi);
                 }
                 if on.webp {
-                    check_convert_to_webp(out, &sizes, min_sdk_known);
+                    check_convert_to_webp(p, out, &sizes, min_sdk_known);
                 }
                 if icons.is_some() {
                     notification_icons = icons;
@@ -1698,31 +1697,72 @@ fn check_duplicates(p: &Project, out: &mut ProjectSink, sizes: &Sizes) {
     }
 }
 
+/// Java `String.hashCode()` over UTF-16 code units, then `UnixFileSystem.hashCode(File)`
+/// (`path.hashCode() ^ 1234321`), then `HashMap.hash(key)` (`h ^ (h >>> 16)`).
+fn java_hashmap_bucket(abs_path: &str, cap: usize) -> usize {
+    let mut h: i32 = 0;
+    for cu in abs_path.encode_utf16() {
+        h = h.wrapping_mul(31).wrapping_add(cu as i32);
+    }
+    let fh = (h ^ 1234321) as u32;
+    let spread = fh ^ (fh >> 16);
+    (spread as usize) & (cap - 1)
+}
+
+/// Java `HashMap` table capacity after `n` insertions (initial capacity 16, load factor 0.75).
+fn java_hashmap_cap(n: usize) -> usize {
+    let mut cap = 16usize;
+    while n > (cap * 3) / 4 {
+        cap <<= 1;
+    }
+    cap
+}
+
 /// `ConvertToWebp`: at the largest PNG or JPEG of a `res` directory, if the project's minimum
-/// SDK level is at least 18.
-fn check_convert_to_webp(out: &mut ProjectSink, sizes: &Sizes, min_sdk: Option<u32>) {
+/// SDK level is at least 18. Ties are broken by Java's `HashMap<File, Long>` bucket order so
+/// dittomark reports the same file as Android lint when run in the same checkout.
+fn check_convert_to_webp(p: &Project, out: &mut ProjectSink, sizes: &Sizes, min_sdk: Option<u32>) {
     if min_sdk.is_none_or(|m| m < 18) {
         return;
     }
-    let mut largest: Option<(u32, u64)> = None;
-    let mut tie = false;
+    let mut max_len = 0u64;
+    let mut tied: Vec<u32> = Vec::new();
     for &(idx, _, name, len) in &sizes.file {
         let eligible = (ends_with_ic(name, ".png") && !ends_with_ic(name, ".9.png")) || ends_with_ic(name, ".jpg") || ends_with_ic(name, ".jpeg");
         if !eligible || is_adaptive_icon_layer(icon_base_name(name)) || len == 0 {
             continue;
         }
-        match largest {
-            Some((_, l)) if len < l => {}
-            Some((_, l)) if len == l => tie = true,
-            _ => {
-                largest = Some((idx, len));
-                tie = false;
-            }
+        if len > max_len {
+            max_len = len;
+            tied.clear();
+            tied.push(idx);
+        } else if len == max_len {
+            tied.push(idx);
         }
     }
-    if let (Some((idx, _)), false) = (largest, tie) {
-        out.report_file(&CONVERT_TO_WEBP, idx, "One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion");
-    }
+    let winner = match tied.as_slice() {
+        [] => return,
+        &[only] => only,
+        many => {
+            let cap = java_hashmap_cap(sizes.file.len());
+            let root = std::fs::canonicalize(&p.root).unwrap_or_else(|_| p.root.clone());
+            *many
+                .iter()
+                .min_by(|&&a, &&b| {
+                    let pa = root.join(p.path(a));
+                    let pb = root.join(p.path(b));
+                    let ba = java_hashmap_bucket(&pa.to_string_lossy(), cap);
+                    let bb = java_hashmap_bucket(&pb.to_string_lossy(), cap);
+                    ba.cmp(&bb).then_with(|| p.path(a).cmp(p.path(b)))
+                })
+                .unwrap()
+        }
+    };
+    out.report_file(
+        &CONVERT_TO_WEBP,
+        winner,
+        "One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion",
+    );
 }
 
 #[cfg(test)]
