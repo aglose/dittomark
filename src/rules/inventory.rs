@@ -6,7 +6,6 @@ use crate::rules::Origin;
 
 /// (origin, rule set or category, id, on by default, why dittomark does not run it).
 pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
-    (Origin::Detekt, "complexity", "LongParameterList", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "complexity", "NamedArguments", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "CoroutineLaunchedInTestWithoutRunTest", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "MissingStackTraceRecoverable", false, "needs type resolution (detekt runs it only with a classpath)"),
@@ -65,7 +64,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "standard-library", "UseEmptyCounterpart", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseIfEmptyOrIfBlank", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseIsNullOrEmpty", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UseOrEmpty", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseRequire", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseRequireNotNull", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseSumOfInsteadOfFlatMapSize", false, "needs type resolution (detekt runs it only with a classpath)"),

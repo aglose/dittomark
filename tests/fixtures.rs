@@ -253,10 +253,13 @@ fn type_fixtures_never_over_report() {
         if found(&cold) != found(&run) || found(&warm) != found(&run) {
             failures.push(format!("{rule}: the findings differ with the libraries kept between runs ({} plain, {} keeping, {} from what was kept)\n", run.findings.len(), cold.findings.len(), warm.findings.len()));
         }
+        // A rule that is syntax alone with the fixture's options (LongParameterList's defaults) asks
+        // the libraries nothing, so nothing is read or kept.
+        let resolves = run.stats.sem_files > 0;
         if cold.stats.lib_opened && !cold.stats.lib_saved {
             failures.push(format!("{rule}: the libraries were read and nothing was kept\n"));
         }
-        if warm.stats.lib_opened || warm.stats.lib_cached == 0 {
+        if resolves && (warm.stats.lib_opened || warm.stats.lib_cached == 0) {
             failures.push(format!("{rule}: the second run read the libraries again\n"));
         }
         let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
