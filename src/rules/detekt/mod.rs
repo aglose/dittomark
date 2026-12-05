@@ -30,6 +30,7 @@ macro_rules! rules {
 rules! {
     absent_or_wrong_file_license,
     also_could_be_apply,
+    boolean_property_naming,
     braces_on_if_statements,
     braces_on_when_statements,
     cascading_call_wrapping,
@@ -157,6 +158,7 @@ rules! {
     new_line_at_end_of_file,
     no_name_shadowing,
     no_tabs,
+    non_boolean_property_prefixed_with_is,
     not_implemented_declaration,
     object_property_naming,
     one_top_level_class_or_object_per_file,

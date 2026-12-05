@@ -1,0 +1,4 @@
+naming:
+  NonBooleanPropertyPrefixedWithIs:
+    active: true
+    allowSingleTypedGenerics: true
