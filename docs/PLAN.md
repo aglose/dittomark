@@ -51,11 +51,12 @@ the order below.
    start with one real lint run on the project to tell real misses from stale entries, then fix
    the misses. That run settles the open decision on a real lint report (under "Rounds").
 3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
-   AppBundleLocaleChanges showed as unported on that project, though `main` has a detector for
-   each. Find out why. A first look: on `main` each detector is `IMPLEMENTED = true` but reports
-   no issue, and lists its one issue in `UNPORTED` (UnclosedTrace needs a control-flow graph over
-   resolved calls; the other two need resolved calls, and PictureInPictureIssue the merged
-   manifest too). So check whether the run was right, and what says they are implemented.
+   AppBundleLocaleChanges. **Settled: the run was right.** Each is in its detector's `UNPORTED`
+   list on `main` (UnclosedTrace needs a control-flow graph over resolved calls; the other two
+   need resolved calls, and PictureInPictureIssue the merged manifest too). What said they were
+   implemented was this plan's table of the port checklists, whose lint counts were wrong: the
+   script that made them read `rules --unported` by column and missed every check listed in a
+   detector's `UNPORTED`. The table below is corrected.
 4. **Track M's merged manifest (#16) moves ahead of the remaining type rules**, for
    MissingPermission (38); then the transitive dependency graph, for AppCompatCustomView (13).
 5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
@@ -64,6 +65,8 @@ the order below.
    own checks are merged like those of other unported checks. Later: rule packs, or #26's worked
    examples ([CUSTOM-RULES.md](CUSTOM-RULES.md)).
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
+   None is ported yet (the corrected table below: 0 of 29 and 0 of 24), so this waits for their
+   ports; until then the import covers them.
 
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work, fix mode, and #26.
@@ -626,8 +629,9 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand on
-`main` at `898acd78` (`dittomark rules --unported`; CheckResult and UseCheckPermission are counted
-as ported, since #55, though their rows in `src/rules/inventory.rs` still say otherwise). What the
+`main` at `2405eb0b`: a rule counts as ported when `dittomark rules` lists it as implemented, and
+as left when `dittomark rules --unported` lists it, under the inventory or a detector's
+`UNPORTED` (every rule of the ten is in exactly one of the two). What the
 rest need is a lead from triage, to confirm against each tool's sources when the rule is ported.
 
 | Issue | Rules | Ported | Left | What the rest need |
@@ -636,12 +640,12 @@ rest need is a lead from triage, to confirm against each tool's sources when the
 | #42 detekt standard-library | 24 | 15 | 9 | resolved calls on collections and scope functions: CouldBeSequence, DontDowncastCollectionTypes, NestedScopeFunctions, UnnecessaryAny, UnnecessaryLet, UnnecessaryReversed, UseIfEmptyOrIfBlank, UseSumOfInsteadOfFlatMapSize; nullability: ReplaceSafeCallChainWithRun |
 | #43 detekt style | 27 | 9 | 18 | references only: UseDataClass, UnnecessaryInnerClass, UnnecessaryFullyQualifiedName; resolved calls: ForbiddenAnnotation, ForbiddenMethodCall, ForbiddenNamedParam, ForbiddenOptIn, ForbiddenSuperclass, RedundantExplicitType, UnnecessaryCompanionObjectAccess, MaxChainedCallsOnSameLine; flow and "is the value used": CanBeNonNullable, NullableBooleanCheck, UnnecessaryChainedSafeCall, OptionalUnit, DoubleNegativeExpression; not yet read: AvoidDollarLiteralInterpolation, CollapseAnnotationUseSiteTargets |
 | #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
-| #45 lint Correctness | 50 | 8 | 42 | on the bridge next: OpenForTesting and ReturnThis (#73 open); the merged manifest (#16): MissingPermission; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
+| #45 lint Correctness | 50 | 10 | 40 | the merged manifest (#16): MissingPermission; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
 | #46 lint Security, Performance, Accessibility | 19 | 1 | 18 | resolved calls on the bridge (JavascriptInterface, the Intent and PendingIntent family, StaticFieldLeak, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
-| #47 lint Compose and Navigation | 29 | 29 | 0 | nothing to port; most decide from the sources and stay silent where a type would decide, so what is left is recall, through the upgrade of partial ports above |
-| #48 lint AndroidX | 24 | 21 | 3 | the transitive dependency graph (track M): AppCompatCustomView; PendingBindings; PublicKeyCredential |
-| #49 lint platform APIs and SDK levels | 29 | 24 | 5 | typedefs as WrongConstant reads them: SwitchIntDef; resolved types: Instantiatable; not started: AddJavascriptInterface, AnnotateVersionCheck, StringFormatTrivial |
-| #50 lint Wear, build, lint-implementation | 19 | 18 | 1 | resolved calls: WearRecents |
+| #47 lint Compose and Navigation | 29 | 0 | 29 | all on the bridge: whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
+| #48 lint AndroidX | 24 | 0 | 24 | the resolved dependency graph (track M): AppCompatCustomView, AppCompatResource, CredentialDependency, InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks; a control-flow graph over resolved calls: UnclosedTrace; not started: PublicKeyCredential |
+| #49 lint platform APIs and SDK levels | 29 | 5 | 24 | receiver types and supertypes through library classes: SetWorldReadable, SetWorldWritable, ShortAlarm, QueryPermissionsNeeded, AppBundleLocaleChanges, PictureInPictureIssue, GetContentDescriptionOverride, WrongViewCast, and others; also the merged manifest or `targetSdkVersion`: ScheduleExactAlarm, CustomSplashScreen, SetAndClearCommunicationDevice; API 36's constants: WrongSdkInt; typedefs: SwitchIntDef; not started: AddJavascriptInterface, AnnotateVersionCheck, StringFormatTrivial |
+| #50 lint Wear, build, lint-implementation | 19 | 0 | 19 | the build variant's resolved dependencies and versions (track M): CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WatchFaceForAndroidX, WearableActionDuplicate, WearableConfigurationAction, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
 
 The questions asked in their triage, as this plan answers them now:
 
