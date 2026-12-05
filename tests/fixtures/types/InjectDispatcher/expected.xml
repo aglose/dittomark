@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="9" column="28" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case07.kt">
+	<error line="18" column="42" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case08.kt">
+	<error line="18" column="28" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case09.kt">
+	<error line="18" column="42" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case11.kt">
+	<error line="18" column="42" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case12.kt">
+	<error line="18" column="42" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case14.kt">
+	<error line="13" column="30" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="19" column="27" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="22" column="58" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="26" column="24" severity="error" message="Dispatcher Unconfined is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="27" column="43" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="31" column="33" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="34" column="33" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="37" column="53" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="41" column="31" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="42" column="17" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case15.kt">
+	<error line="11" column="34" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="19" column="33" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="22" column="28" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="32" column="73" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case16.kt">
+	<error line="7" column="66" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="15" column="44" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="27" column="39" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="35" column="43" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="42" column="15" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="43" column="15" severity="error" message="Dispatcher Unconfined is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="47" column="34" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+<file name="Case17.kt">
+	<error line="22" column="28" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="25" column="34" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="26" column="30" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="31" column="56" severity="error" message="Dispatcher IO is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="33" column="23" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="36" column="26" severity="error" message="Dispatcher Default is used without dependency injection." source="detekt.InjectDispatcher" />
+	<error line="40" column="19" severity="error" message="Dispatcher Unconfined is used without dependency injection." source="detekt.InjectDispatcher" />
+</file>
+</checkstyle>

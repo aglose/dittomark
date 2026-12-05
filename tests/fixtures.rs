@@ -206,7 +206,8 @@ fn lint_fixtures_match_lint() {
 /// one detekt does not, nor at another place or with another message.
 ///
 /// Needs the libraries: `DITTOMARK_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
-/// the JDK's `java.base.jmod`. Skipped without it.
+/// the JDK's `java.base.jmod`. Skipped without it. A fixture that needs another library says so
+/// in `requires.txt`, and is skipped when the classpath does not have it.
 ///
 /// Each rule runs three times: reading the libraries and keeping nothing, reading them and
 /// keeping what was read, and from what was kept. The three must find the same.
@@ -221,8 +222,17 @@ fn type_fixtures_never_over_report() {
     let (mut both, mut missed) = (0, 0);
     let kept = std::env::temp_dir().join(format!("dittomark-test-{}-fixtures", std::process::id()));
     let _ = std::fs::remove_dir_all(&kept);
+    let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
     for dir in dirs(&base) {
         let rule = dir.file_name().unwrap().to_string_lossy().to_string();
+        // `requires.txt`: libraries the fixture compiles against besides the standard library,
+        // one part of a jar's file name per line. Without them on the classpath it is skipped.
+        let requires = std::fs::read_to_string(dir.join("requires.txt")).unwrap_or_default();
+        let lacking: Vec<&str> = requires.lines().map(str::trim).filter(|r| !r.is_empty() && !cp_text.lines().any(|l| Path::new(l.trim()).file_name().is_some_and(|n| n.to_string_lossy().contains(r)))).collect();
+        if !lacking.is_empty() {
+            println!("types fixtures: {rule} skipped (the classpath has no {})", lacking.join(", "));
+            continue;
+        }
         let run_with = |lib_cache: Option<&Path>| {
             let mut cfg = Config::new(dir.clone());
             cfg.only = vec![rule.clone()];
