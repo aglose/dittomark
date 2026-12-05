@@ -51,7 +51,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "style", "CanBeNonNullable", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "CollapseAnnotationUseSiteTargets", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "DoubleNegativeExpression", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "style", "ExplicitCollectionElementAccessMethod", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "ForbiddenAnnotation", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "ForbiddenMethodCall", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "ForbiddenNamedParam", false, "needs type resolution (detekt runs it only with a classpath)"),
